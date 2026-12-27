@@ -1,11 +1,11 @@
-/* TURF production login bridge v48.
+/* TURF production login bridge v49.
    Worker authenticates. The current Apps Script deployment is the visual/runtime source of truth. */
 (function(){
 'use strict';
-if(window.__TURF_LIVE_WORKER_PARENT_V48__)return;
-window.__TURF_LIVE_WORKER_PARENT_V48__=true;
+if(window.__TURF_LIVE_WORKER_PARENT_V49__)return;
+window.__TURF_LIVE_WORKER_PARENT_V49__=true;
 
-var VERSION='worker-auth-48';
+var VERSION='worker-auth-49';
 var APP_SRC='https://script.google.com/macros/s/AKfycbwEEff6PG1QLNEcNE5nyr0qcn53iB-pAia8AR5MLpiouZVYeUnUGoEISGL_Z3j1gkhM2A/exec';
 var GOOGLE_CLIENT_ID='981412579361-ebftqmubklnd2pk5k88s8kcbh27cj7i8.apps.googleusercontent.com';
 var activeProfile=null,bridgeWindow=null,bridgeOrigin='',appStarted=false,busy=false,googleRendered=false,revealed=false,revealTimer=null;
@@ -24,7 +24,7 @@ function clearSaved(){try{localStorage.removeItem(TOKEN_KEY);localStorage.remove
 function savedToken(){var t='';try{t=String(localStorage.getItem(TOKEN_KEY)||'').trim()}catch(e){}if(!t){try{var p=JSON.parse(localStorage.getItem(PROFILE_KEY)||'null');if(p&&p.token)t=String(p.token).trim()}catch(e){}}return t}
 function cancelReveal(){if(revealTimer){clearTimeout(revealTimer);revealTimer=null}}
 function reveal(){if(revealed||!activeProfile||!activeProfile.token)return;cancelReveal();revealed=true;document.body.classList.add('turf-authenticated');status('',false);setBusy(false);try{app().focus()}catch(e){}}
-function scheduleReveal(ms){cancelReveal();revealTimer=setTimeout(function(){handoff();reveal()},ms||1400)}
+var loadRetries=0;function scheduleReveal(ms){cancelReveal();revealTimer=setTimeout(function(){handoff();if(revealed)return;if(loadRetries<1){loadRetries++;var a=app();if(a&&activeProfile){a.src=APP_SRC+'?parentauth='+encodeURIComponent(VERSION)+'&accountToken='+encodeURIComponent(String(activeProfile.token))+'&ts='+Date.now();scheduleReveal(12000);return}}clearSaved();appStarted=false;showChooser('TURF did not finish loading. Tap Continue as Guest to retry.',true)},ms||12000)}
 function showChooser(message,isError){cancelReveal();revealed=false;document.body.classList.remove('turf-authenticated');var c=q('authChoices');if(c)c.style.display='grid';var pulse=q('authPulse');if(pulse)pulse.style.display='none';status(message||'Choose how you want to continue.',!!isError);setBusy(false);renderGoogle()}
 function showLoading(message){var c=q('authChoices');if(c)c.style.display='none';var pulse=q('authPulse');if(pulse)pulse.style.display='block';status(message||'Opening TURF…',false)}
 function handoff(){if(!activeProfile||!activeProfile.token)return false;var a=app(),targetWindow=bridgeWindow||(a&&a.contentWindow);if(!targetWindow)return false;var target=bridgeWindow&&bridgeOrigin?bridgeOrigin:'*';try{targetWindow.postMessage({type:'turf-auth-resume',token:String(activeProfile.token),profile:activeProfile,version:VERSION},target);targetWindow.postMessage({type:'turf-auth-worker-profile',profile:activeProfile,version:VERSION},target);return true}catch(e){return false}}
@@ -32,9 +32,9 @@ function queueHandoff(){[0,50,120,250,500,900,1500,2400,3800,6000,9000].forEach(
 function startExistingTurf(profile){
   saveProfile(profile);showLoading('Opening TURF…');
   var a=app();if(!a)throw new Error('TURF app frame is unavailable.');
-  if(appStarted){handoff();queueHandoff();scheduleReveal(900);return}
+  if(appStarted){handoff();queueHandoff();scheduleReveal(12000);return}
   appStarted=true;
-  a.addEventListener('load',function(){status('Opening TURF…',false);handoff();queueHandoff();scheduleReveal(1400)});
+  a.addEventListener('load',function(){status('Opening TURF…',false);handoff();queueHandoff();scheduleReveal(12000)});
   a.src=APP_SRC+(APP_SRC.indexOf('?')>=0?'&':'?')+'parentauth='+encodeURIComponent(VERSION)+'&accountToken='+encodeURIComponent(String(profile.token))+'&ts='+Date.now();
   handoff();queueHandoff();
 }
