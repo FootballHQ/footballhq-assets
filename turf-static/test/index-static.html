@@ -11699,7 +11699,7 @@ if(b){
 <!-- DISABLED FOR SAFE ROLLBACK: <script id="turf-v8943-hl-whoami-hardfix" src="https://turftrials.com/v88-36/js/86-turf-hl-whoami-hardfix-v8943.js?v=8943"></script> -->
 
 <!-- V89.44 DATA BRIDGE DISABLED: caused/associated with startup regression. -->
-<!-- <!-- DISABLED FOR SAFE ROLLBACK: <script id="turf-v8944-data-bridge" src="https://turftrials.com/v88-36/js/87-turf-data-bridge-v8944.js?v=8944"></script> --> -->
+<!-- DISABLED FOR SAFE ROLLBACK: turf-v8944-data-bridge script removed -->
 <!-- ============================================================
      TURF BATCH 1B — SIGN-IN GATE
      PASTE THIS ENTIRE BLOCK IMMEDIATELY BEFORE 
@@ -14979,8 +14979,6 @@ if(document.readyState==='loading'){
   }
 })();
 </script>
-     DO NOT REPLACE THE REST OF Index.html
-     ============================================================ -->
 
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 
@@ -17167,12 +17165,6 @@ if(document.readyState==='loading'){
 <script src="https://turftrials.com/v88-36/js/110-turf-worker-auth-profile-v8968.js?v=newest1"></script>
 <script src="https://turftrials.com/v88-36/js/111-turf-game-fullscreen-v8970.js?v=newest1"></script>
 <script src="https://turftrials.com/v88-36/js/112-turf-game-effects-fullscreen-v8971.js?v=newest1"></script>
-</body>,
- AFTER the Batch 1B login gate you already added.
-
- This does NOT run Google Sign-In inside Apps Script.
- It receives verified credentials from the top-level turftrials.com wrapper.
- ============================================================ -->
 
 <style id="turf-batch1b-bridge-css">
   /* The top-level turftrials.com wrapper owns the visible sign-in screen. */
@@ -22414,8 +22406,7 @@ window.TURF_EXACT_BRAND_V8940={"full":"data:image/png;base64,iVBORw0KGgoAAAANSUh
     background-color:transparent!important;
     background-image:
       radial-gradient(circle at 18% 24%,rgba(42,186,255,.12),transparent 22%),
-      radial-gradient(circle at 82% 68%,rgba(57,109,255,.10),transparent 24%),
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 1000'%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg stroke='%235ee4ff' opacity='.38' stroke-width='4'%3E%3Cpath d='M138 116 L104 210 L154 190 L116 314'/%3E%3Cpath d='M370 196 L344 272 L382 260 L354 350'/%3E%3Cpath d='M1260 114 L1226 208 L1275 190 L1238 312'/%3E%3Cpath d='M1450 346 L1418 432 L1462 418 L1428 526'/%3E%3Cpath d='M250 668 L218 756 L262 740 L230 842'/%3E%3C/g%3E%3Cg stroke='%2368ccff' opacity='.20' stroke-width='4'%3E%3Cellipse cx='1310' cy='820' rx='150' ry='86'/%3E%3Cpath d='M1188 820h244'/%3E%3Cpath d='M1250 764q56 54 0 112'/%3E%3Cpath d='M1370 764q-56 54 0 112'/%3E%3Cpath d='M1288 802l42 40M1330 802l-42 40'/%3E%3Cellipse cx='270' cy='852' rx='120' ry='66'/%3E%3Cpath d='M174 852h192'/%3E%3Cpath d='M224 812q44 40 0 84M316 812q-44 40 0 84'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")!important;
+      radial-gradient(circle at 82% 68%,rgba(57,109,255,.10),transparent 24%)!important;
     background-repeat:no-repeat,no-repeat,no-repeat!important;
     background-size:auto,auto,cover!important;
     background-position:center center,center center,center top!important;
@@ -24017,6 +24008,57 @@ new MutationObserver(function(){schedule()}).observe(document.documentElement,{c
 [0,200,600,1500,3000].forEach(function(ms){setTimeout(apply,ms)});
 setInterval(apply,400);
 window.__TURF_SHOPFIX3_APPLY__=apply;
+})();
+</script>
+
+<style id="turf-shopfix4-style">
+/* Clean background, final authority: plain dark gradient, no lightning/sludge art */
+html body,html body #fhqHome,html body #fhqShopPage,html body #fhqGamesHub,html body .fhq-page,
+html body .fhq-leader-page,html body .fhq-rankings-page,html body .fhq-shop-page,html body #fhqMain,
+html body .fhq-main,html body main,html body #fhqApp,html body .fhq-app,html body #turfApp{
+ background-color:#04101e!important;
+ background-image:radial-gradient(ellipse 90% 42% at 50% -8%,rgba(56,189,248,.14),transparent 62%),linear-gradient(180deg,#071a2e 0%,#04101e 46%,#030b16 100%)!important;
+ background-repeat:no-repeat!important;background-size:auto!important;background-position:center top!important;background-attachment:fixed!important;
+}
+</style>
+<script id="turf-shopfix4">
+(function(){'use strict';if(window.__TURF_SHOPFIX4__)return;window.__TURF_SHOPFIX4__=true;
+var BAD=/Google linked|already-loaded page|still shows 0 coins|AFTER the handshake|DO NOT REPLACE THE REST|AFTER the Batch 1B login gate|^\s*-->\s*$/i;
+var BG='radial-gradient(ellipse 90% 42% at 50% -8%,rgba(56,189,248,.14),transparent 62%),linear-gradient(180deg,#071a2e 0%,#04101e 46%,#030b16 100%)';
+function imp(el,prop,val){try{el.style.setProperty(prop,val,'important')}catch(e){}}
+function cleanBg(el){imp(el,'background-color','#04101e');imp(el,'background-image',BG);imp(el,'background-repeat','no-repeat');imp(el,'background-attachment','fixed')}
+function apply(){
+ if(!document.body)return;
+ cleanBg(document.body);
+ document.querySelectorAll('#fhqHome,#fhqShopPage,#fhqGamesHub,.fhq-page,.fhq-leader-page,.fhq-rankings-page,.fhq-shop-page,#fhqMain,.fhq-main,main,#fhqApp,.fhq-app,#turfApp').forEach(cleanBg);
+ /* Any large element still painting svg/url art (external scripts) gets clean gradient */
+ document.querySelectorAll('div,section').forEach(function(el){
+  if(el.closest&&el.closest('#fhqShopGrid,article,.fhq-card,#fhqSidebar,#turfTopbar'))return;
+  var r=el.getBoundingClientRect();if(r.width<400||r.height<250)return;
+  var bi='';try{bi=getComputedStyle(el).backgroundImage||''}catch(e){}
+  if(bi.indexOf('data:image/svg')>=0||bi.indexOf('url(')>=0)cleanBg(el);
+ });
+ /* Decorative lightning/electric overlays */
+ document.querySelectorAll('[class*="lightning"],[id*="lightning"],[class*="electric-bg"],[class*="bolt-bg"]').forEach(function(el){
+  if(el.closest&&el.closest('button,a,nav,#fhqSidebar'))return;
+  imp(el,'display','none');imp(el,'visibility','hidden');
+ });
+ /* Stray developer text: remove node, hide containing element */
+ var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),nodes=[],n;
+ while(n=walker.nextNode()){var par=n.parentNode;if(!par||par.tagName==='SCRIPT'||par.tagName==='STYLE')continue;
+  if(BAD.test(n.nodeValue||''))nodes.push(n);}
+ nodes.forEach(function(node){node.nodeValue='';var el=node.parentElement;
+  if(el&&el!==document.body&&!el.querySelector('article,#fhqShopGrid,nav')){imp(el,'display','none');imp(el,'visibility','hidden');}});
+ document.querySelectorAll('div,p,span,section').forEach(function(el){
+  if(el.children.length>3)return;
+  if(BAD.test(el.textContent||'')&&!(el.closest&&el.closest('#fhqShopGrid,article,nav'))){imp(el,'display','none');imp(el,'visibility','hidden');}
+ });
+}
+var queued=false;function schedule(){if(queued)return;queued=true;requestAnimationFrame(function(){queued=false;apply()})}
+new MutationObserver(schedule).observe(document.documentElement,{childList:true,subtree:true,characterData:true});
+[0,200,600,1500,3000].forEach(function(ms){setTimeout(apply,ms)});
+setInterval(apply,500);
+window.__TURF_SHOPFIX4_APPLY__=apply;
 })();
 </script>
 </body>
