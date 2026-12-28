@@ -23867,5 +23867,111 @@ function watch(){var grid=document.getElementById('fhqShopGrid');if(grid&&!grid.
 window.__TURF_SHOPFIX_APPLY__=apply;window.TURF_PACKS=PACKS;
 })();
 </script>
+<style id="turf-shopfix2-style">
+/* Shopfix2: out-specify v8853 adapter (article[data-fhq-v8853-pack]{display:flex!important},
+   .fhq-v8853-art img{width:250px;height:292px;object-fit:contain!important}) */
+#fhqShopGrid article.turf-legacy-hidden[data-fhq-v8853-pack],
+#fhqShopGrid article.turf-legacy-hidden[data-shop-pack-card],
+body #fhqShopGrid article.turf-legacy-hidden{display:none!important;visibility:hidden!important}
+body #fhqShopGrid article[data-fhq-v8853-pack] .fhq-shop-preview,
+body #fhqShopGrid article .fhq-shop-preview{padding:0!important;overflow:hidden!important;min-height:0!important;max-height:none!important;height:auto!important;aspect-ratio:720/860!important;display:block!important}
+body #fhqShopGrid article[data-fhq-v8853-pack] .fhq-v8853-art,
+body #fhqShopGrid article .fhq-v8849-pack-art,
+body #fhqShopGrid article .turf-pack-wrap{width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;display:block!important;overflow:hidden!important;position:relative!important}
+body #fhqShopGrid article[data-fhq-v8853-pack] .fhq-v8853-art img,
+body #fhqShopGrid article .fhq-v8849-pack-art img,
+body #fhqShopGrid article img.turf-pack-art-img{width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;object-fit:cover!important;object-position:center!important;display:block!important;border-radius:14px!important;filter:none!important}
+body #fhqShopGrid .fhq-v8853-art-bg,body #fhqShopGrid .fhq-v8853-art-shade{display:none!important}
+body #fhqShopGrid .fhq-shop-buy .fhq-coin-icon::after,
+body .fhq-coin-icon::after{content:"T"!important;font-size:11px!important;font-weight:1000!important;color:#fff8dc!important;letter-spacing:0!important}
+body #fhqShopGrid .fhq-shop-buy .fhq-coin-icon,
+body .fhq-coin-icon{background:radial-gradient(circle at 34% 30%,#fff3b0 0 8%,#ffd34d 9% 38%,#b8860b 39% 68%,#6b4e00 69%)!important;border-color:#ffe27a!important}
+.turf-coin-icon{display:inline-grid!important;place-items:center!important;width:18px!important;height:18px!important;border-radius:50%!important;background:radial-gradient(circle at 34% 30%,#fff3b0 0 8%,#ffd34d 9% 38%,#b8860b 39% 68%,#6b4e00 69%)!important;border:2px solid #ffe27a!important;color:#fff8dc!important;font-size:11px!important;font-weight:1000!important;vertical-align:middle!important;box-sizing:border-box!important}
+</style>
+<script id="turf-shopfix2">
+(function(){'use strict';if(window.__TURF_SHOPFIX2__)return;window.__TURF_SHOPFIX2__=true;
+var PACKS=[
+{id:'rookie',name:'Rookie Pack',price:75,cards:2,rarity:'Common+',odds:'70% Common / 25% Rare / 5% Epic',art:'pack-art/pack-rookie.webp'},
+{id:'gridiron',name:'Gridiron Pack',price:225,cards:3,rarity:'Rare+',odds:'60% Rare / 30% Epic / 10% Legendary',art:'pack-art/pack-gridiron.webp'},
+{id:'sideline',name:'Sideline Pack',price:350,cards:3,rarity:'Rare+',odds:'50% Rare / 35% Epic / 15% Legendary',art:'pack-art/pack-sideline.webp'},
+{id:'touchdown',name:'Touchdown Pack',price:525,cards:4,rarity:'Epic+',odds:'70% Epic / 25% Legendary / 5% Mythic',art:'pack-art/pack-touchdown.webp'},
+{id:'hailmary',name:'Hail Mary Pack',price:700,cards:4,rarity:'Legendary Chance',odds:'50% Epic / 40% Legendary / 10% Mythic',art:'pack-art/pack-hailmary.webp'},
+{id:'primetime',name:'Primetime Pack',price:1000,cards:5,rarity:'Legendary+',odds:'80% Legendary / 20% Mythic',art:'pack-art/pack-primetime.webp'}];
+function imp(el,prop,val){try{el.style.setProperty(prop,val,'important')}catch(e){}}
+function isLegacy(a){
+ var id=a.getAttribute('data-shop-pack-card')||'';
+ if(id==='primetime_pack'||id==='overtime_pack'||id==='avatar_pack')return true;
+ var t=(a.textContent||'').replace(/\s+/g,' ');
+ if(/Overtime Pack/i.test(t))return true;
+ if(/\b850\b/.test(t))return true;
+ if(/Primetime Pack/i.test(t)&&a.getAttribute('data-turf-pack')!=='primetime'&&!/1,?000/.test(t))return true;
+ return false;
+}
+function hide(a){a.classList.add('turf-legacy-hidden');a.setAttribute('aria-hidden','true');
+ imp(a,'display','none');imp(a,'visibility','hidden');imp(a,'position','absolute');imp(a,'width','0');imp(a,'height','0');imp(a,'overflow','hidden');imp(a,'pointer-events','none');}
+function forceArt(a,pk){
+ var prev=a.querySelector('.fhq-shop-preview');
+ if(prev){imp(prev,'padding','0');imp(prev,'overflow','hidden');imp(prev,'min-height','0');imp(prev,'max-height','none');imp(prev,'height','auto');imp(prev,'aspect-ratio','720/860');imp(prev,'display','block');}
+ a.querySelectorAll('.fhq-v8853-art-bg,.fhq-v8853-art-shade').forEach(function(n){imp(n,'display','none')});
+ a.querySelectorAll('.fhq-v8853-art,.fhq-v8849-pack-art,.turf-pack-wrap').forEach(function(n){
+  imp(n,'width','100%');imp(n,'height','100%');imp(n,'min-width','0');imp(n,'min-height','0');imp(n,'max-width','none');imp(n,'max-height','none');imp(n,'display','block');imp(n,'overflow','hidden');});
+ var img=a.querySelector('.fhq-v8853-art img,.fhq-v8849-pack-art img,.fhq-shop-preview img');
+ if(img){if((img.getAttribute('src')||'').indexOf(pk.art)===-1)img.src=pk.art;img.alt=pk.name;img.classList.add('turf-pack-art-img');
+  imp(img,'width','100%');imp(img,'height','100%');imp(img,'min-width','0');imp(img,'min-height','0');imp(img,'max-width','none');imp(img,'max-height','none');imp(img,'object-fit','cover');imp(img,'object-position','center');imp(img,'display','block');imp(img,'filter','none');}
+}
+function rewordHQ(root){
+ root.querySelectorAll('.fhq-coin-icon').forEach(function(c){
+  c.classList.remove('fhq-coin-icon');c.classList.add('turf-coin-icon');
+  if(c.textContent!=='T')c.textContent='T';
+  c.setAttribute('aria-label','TURF Coin');c.title='TURF Coins';
+  imp(c,'display','inline-grid');imp(c,'place-items','center');imp(c,'width','18px');imp(c,'height','18px');
+  imp(c,'border-radius','50%');imp(c,'background','radial-gradient(circle at 34% 30%,#fff3b0 0 8%,#ffd34d 9% 38%,#b8860b 39% 68%,#6b4e00 69%)');
+  imp(c,'border','2px solid #ffe27a');imp(c,'color','#fff8dc');imp(c,'font-size','11px');imp(c,'font-weight','1000');
+  imp(c,'vertical-align','middle');imp(c,'box-sizing','border-box');});
+ var walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);var n;
+ while(n=walker.nextNode()){var par=n.parentNode;if(par&&(par.tagName==='SCRIPT'||par.tagName==='STYLE'))continue;
+  var v=n.nodeValue;if(!/HQ/.test(v))continue;
+  var nv=v.replace(/\bHQ Coins\b/gi,'TURF Coins').replace(/\bHQ Coin\b/gi,'TURF Coin').replace(/\bHQCoins\b/gi,'TURF Coins');
+  if(/^\s*HQ\s*$/.test(nv))nv=nv.replace('HQ','T');
+  if(nv!==v)n.nodeValue=nv;}
+ root.querySelectorAll('[title*="HQ Coin"],[aria-label*="HQ Coin"],[alt*="HQ Coin"],[placeholder*="HQ Coin"]').forEach(function(el){
+  ['title','aria-label','alt','placeholder'].forEach(function(at){var v=el.getAttribute(at);
+   if(v&&/HQ Coin/i.test(v))el.setAttribute(at,v.replace(/\bHQ Coins\b/gi,'TURF Coins').replace(/\bHQ Coin\b/gi,'TURF Coin'));});});
+}
+function fixCoins(root){rewordHQ(root)}
+var applying=false;
+function apply(){if(applying)return;try{rewordHQ(document.body)}catch(e){}var grid=document.getElementById('fhqShopGrid');if(!grid)return;applying=true;try{
+ var arts=[].slice.call(grid.querySelectorAll('article'));
+ var keep=[];
+ arts.forEach(function(a){if(a.hasAttribute('data-turf-shopfix-sentinel')){hide(a);return}
+  if(isLegacy(a))hide(a);else keep.push(a);});
+ keep.slice(6).forEach(hide);
+ keep.slice(0,6).forEach(function(a,i){var pk=PACKS[i];
+  a.classList.remove('turf-legacy-hidden','turf-six-hidden');a.removeAttribute('aria-hidden');
+  imp(a,'display','flex');imp(a,'visibility','visible');imp(a,'position','relative');imp(a,'width','auto');imp(a,'height','auto');imp(a,'pointer-events','auto');
+  a.setAttribute('data-turf-pack',pk.id);a.setAttribute('data-fhq-v8853-pack',pk.id);
+  var h=a.querySelector('h3,h2');if(h&&h.textContent!==pk.name)h.textContent=pk.name;
+  var meta=a.querySelector('.fhq-v8831-pack-meta');if(meta&&meta.textContent!==pk.cards+' '+pk.rarity.toUpperCase()+' CARDS')meta.textContent=pk.cards+' '+pk.rarity.toUpperCase()+' CARDS';
+  var desc=a.querySelector('p');if(desc&&desc.textContent!==pk.cards+' cards · '+pk.rarity+' · '+pk.odds)desc.textContent=pk.cards+' cards · '+pk.rarity+' · '+pk.odds;
+  var buySpan=a.querySelector('.fhq-shop-buy>span');
+  if(buySpan){[].slice.call(buySpan.childNodes).forEach(function(nd){if(nd.nodeType===3&&/\d/.test(nd.textContent)&&nd.textContent!==' '+pk.price.toLocaleString()+' ')nd.textContent=' '+pk.price.toLocaleString()+' ';});}
+  var info=a.querySelector('[data-pack-odds]');if(info){info.setAttribute('data-turf-odds',pk.id);info.title=pk.name+' odds: '+pk.odds;info.setAttribute('aria-label',pk.name+' odds');}
+  a.querySelectorAll('[data-pack-buy]').forEach(function(b){b.setAttribute('data-turf-price',pk.price)});
+  forceArt(a,pk);
+ });
+ if(!grid.querySelector('[data-turf-shopfix-sentinel]')){var sen=document.createElement('article');sen.setAttribute('data-turf-shopfix-sentinel','1');sen.setAttribute('data-fhq-v8853-pack','primetime_pack');grid.appendChild(sen);hide(sen);}
+}catch(e){}finally{applying=false}}
+var queued=false;
+function schedule(){if(queued)return;queued=true;requestAnimationFrame(function(){queued=false;apply()})}
+function watch(){var grid=document.getElementById('fhqShopGrid');
+ if(grid&&!grid.__turfShopfix2Watched){grid.__turfShopfix2Watched=true;
+  new MutationObserver(function(){if(!applying)schedule()}).observe(grid,{childList:true,subtree:true});}
+ apply();}
+document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('[data-fhq-nav="shop"],[data-shop-filter]'))[50,200,500,1200,2500].forEach(function(ms){setTimeout(apply,ms)})},true);
+[0,200,600,1500,3000].forEach(function(ms){setTimeout(watch,ms)});
+setInterval(watch,300);
+window.__TURF_SHOPFIX2_APPLY__=apply;
+})();
+</script>
 </body>
 </html>
