@@ -14,6 +14,7 @@ var pending=null,timer=null,tries=0;
 function classify(target){
  if(!target||!target.closest)return null;
  if(target.closest('#turfLeaderboardPage,#turfActivePlayers'))return null;
+ var og=target.closest('[data-game-open],[data-game]');if(og){var gv=og.dataset.gameOpen||og.dataset.game;if(gv&&gv!=='players')return null;}
  var nav=target.closest('[data-fhq-nav]');
  if(nav)return nav.dataset.fhqNav==='leaderboard'?'leaderboard':'other-nav';
  var el=target;
@@ -22,7 +23,7 @@ function classify(target){
   var oc=el.getAttribute&&el.getAttribute('onclick');
   if(oc&&/players/.test(oc)&&/open|game|play/i.test(oc))return 'active';
   var txt=(el.textContent||'').replace(/\s+/g,' ').trim();
-  if(/(^|[^A-Za-z])Active Players/.test(txt)&&txt.length<((el.tagName==='BUTTON'||el.tagName==='A')?640:240))return 'active';
+  if(/(^|[^A-Za-z])Active Players/.test(txt)&&txt.length<220&&(el.tagName==='BUTTON'||el.tagName==='A'||el.hasAttribute('data-game-open')||/card|tile|game/i.test(String(el.className||'')+' '+(el.id||'')))&&!/(Legends|Who Am I|Career Path|Higher \/ Lower|Imposter|Connections|Stat Line|Draft Class|Mogger|Timeline|Franchise Finder|Depth Chart|Chameleon|Two Face|Grid)/.test(txt.replace('Active Players','')))return 'active';
   if(txt==='Leaderboard'||txt==='★ Leaderboard')return 'leaderboard';
  }
  return null;
@@ -24869,9 +24870,9 @@ function tidySidebar(){
   btn.insertAdjacentHTML('afterbegin',svgIcon(key));
  });
  var brand=document.getElementById('fhqBrandHome');
- if(brand){brand.querySelectorAll('img').forEach(function(el){el.remove()});brand.style.background='none';brand.style.backgroundImage='none'}
+ if(brand){brand.querySelectorAll('img:not(.turf-exact-logo)').forEach(function(el){el.remove()});brand.style.background='none';brand.style.backgroundImage='none'}
  if(brand&&!brand.querySelector('.turf-brand-svg')){
-  brand.querySelectorAll('img,.fhq-brand-mark,.fhq-brand-copy').forEach(function(el){el.remove()});
+  brand.querySelectorAll('img:not(.turf-exact-logo),.fhq-brand-mark,.fhq-brand-copy').forEach(function(el){el.remove()});
   brand.style.background='none';brand.style.backgroundImage='none';
   brand.insertAdjacentHTML('afterbegin',
    '<svg class="turf-brand-svg" viewBox="0 0 220 62" role="img" aria-label="TURF">'+
@@ -25724,6 +25725,7 @@ wrap();setInterval(wrap,1000);
 function classify(target){
  if(!target||!target.closest)return null;
  if(target.closest('#turfLeaderboardPage,#turfActivePlayers'))return null;
+ var og=target.closest('[data-game-open],[data-game]');if(og){var gv=og.dataset.gameOpen||og.dataset.game;if(gv&&gv!=='players')return null;}
  var nav=target.closest('[data-fhq-nav]');
  if(nav)return nav.dataset.fhqNav==='leaderboard'?'leaderboard':'other-nav';
  var el=target;
@@ -25732,7 +25734,7 @@ function classify(target){
   var oc=el.getAttribute&&el.getAttribute('onclick');
   if(oc&&/players/.test(oc)&&/open|game|play/i.test(oc))return 'active';
   var txt=(el.textContent||'').replace(/\s+/g,' ').trim();
-  if(/(^|[^A-Za-z])Active Players/.test(txt)&&txt.length<((el.tagName==='BUTTON'||el.tagName==='A')?640:240))return 'active';
+  if(/(^|[^A-Za-z])Active Players/.test(txt)&&txt.length<220&&(el.tagName==='BUTTON'||el.tagName==='A'||el.hasAttribute('data-game-open')||/card|tile|game/i.test(String(el.className||'')+' '+(el.id||'')))&&!/(Legends|Who Am I|Career Path|Higher \/ Lower|Imposter|Connections|Stat Line|Draft Class|Mogger|Timeline|Franchise Finder|Depth Chart|Chameleon|Two Face|Grid)/.test(txt.replace('Active Players','')))return 'active';
   if(txt==='Leaderboard')return 'leaderboard';
  }
  return null;
@@ -25762,5 +25764,328 @@ new MutationObserver(function(){guard()}).observe(document.documentElement,{chil
 setInterval(guard,700);
 })();
 </script>
+
+<style id="turf-active2-style">
+#turfActivePlayers .tap-tabs{display:flex;gap:10px;margin:16px 0 10px;flex-wrap:wrap}
+#turfActivePlayers .tap-tabs button,#turfActivePlayers .tap-diff button{background:#0b2a44;color:#bae6fd;border:1px solid #1e4a6b;border-radius:999px;padding:11px 24px;font-weight:1000;letter-spacing:1px}
+#turfActivePlayers .tap-tabs button.active{background:#0284c7;color:#fff;border-color:#38bdf8}
+#turfActivePlayers .tap-diff{display:flex;gap:8px;margin:0 0 14px;flex-wrap:wrap;align-items:center}
+#turfActivePlayers .tap-diff span{color:#7dd3fc;font-weight:1000;letter-spacing:2px;font-size:12px}
+#turfActivePlayers .tap-diff button{padding:8px 18px}
+#turfActivePlayers .tap-diff button.active{background:#16a34a;color:#fff;border-color:#22c55e}
+#turfActivePlayers .tap-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+#turfActivePlayers .tap-sub{color:#a5c8e8;font-weight:700}
+#tapFlash{position:fixed;inset:0;pointer-events:none;z-index:99990;opacity:0}
+#tapFlash.wrong{box-shadow:inset 0 0 140px 40px rgba(239,68,68,.85);animation:tapFlashA .7s ease-out}
+#tapFlash.right{box-shadow:inset 0 0 140px 40px rgba(34,197,94,.85);animation:tapFlashA .9s ease-out}
+@keyframes tapFlashA{0%{opacity:0}18%{opacity:1}100%{opacity:0}}
+#tapEnd{position:fixed;inset:0;z-index:99995;display:grid;place-items:center;background:rgba(2,8,18,.72);backdrop-filter:blur(3px)}
+#tapEnd.hidden{display:none}
+#tapEnd .tap-end-card{position:relative;overflow:hidden;width:min(480px,92vw);background:linear-gradient(160deg,#0a2c4a,#04101e 70%);border:1px solid rgba(125,211,252,.45);border-radius:24px;padding:34px 30px;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+#tapEnd .tap-end-eyebrow{color:#38bdf8;font-weight:1000;letter-spacing:3px;font-size:12px}
+#tapEnd h2{color:#fff;font-style:italic;font-size:36px;margin:8px 0 4px}
+#tapEnd .tap-end-answer{color:#facc15;font-size:22px;font-weight:1000;margin:6px 0}
+#tapEnd .tap-end-sub{color:#a5c8e8;font-weight:700;margin:0 0 18px}
+#tapEnd .tap-end-grid{font-size:19px;line-height:1.5;letter-spacing:3px;margin:0 0 20px;white-space:pre-line}
+#tapEnd .tap-end-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+#tapEnd button{background:#16a34a;color:#fff;border:0;border-radius:12px;padding:13px 22px;font-weight:1000;cursor:pointer}
+#tapEnd button.alt{background:#0b2a44;color:#bae6fd;border:1px solid #38bdf8}
+#tapEnd .tap-confetti{position:absolute;top:-14px;width:9px;height:14px;border-radius:2px;animation:tapFall linear forwards;pointer-events:none}
+@keyframes tapFall{to{transform:translateY(560px) rotate(720deg);opacity:.15}}
+/* Exact TURF logo (home banner asset) in sidebar + topbar, no blue T, no box */
+#fhqSidebar .fhq-brand{background:none!important;background-image:none!important;border:0!important;box-shadow:none!important}
+#fhqSidebar .fhq-brand .turf-brand-svg,#turfTopbar .turf-major-logo svg{display:none!important}
+img.turf-exact-logo{display:block!important;visibility:visible!important;opacity:1!important;object-fit:contain;background:transparent!important;border:0!important;box-shadow:none!important;mix-blend-mode:screen}
+#fhqSidebar > img.turf-exact-logo{width:210px!important;max-width:92%!important;height:72px!important;object-position:left center;margin:10px 12px 4px}
+#turfTopbar .turf-major-logo{display:flex;align-items:center;margin-right:auto;padding:2px 8px;background:none!important;border:0!important}
+#turfTopbar .turf-major-logo img.turf-exact-logo{width:168px!important;max-width:168px!important;height:52px!important;object-position:left center}
+@media(max-width:900px){#turfTopbar img.turf-exact-logo{width:120px;height:40px}}
+</style>
+<script id="turf-active2">
+(function(){'use strict';if(window.__TURF_ACTIVE2__)return;window.__TURF_ACTIVE2__=true;
+/* team -> [conference, division] */
+var TD={BUF:['AFC','East'],MIA:['AFC','East'],NE:['AFC','East'],NYJ:['AFC','East'],
+BAL:['AFC','North'],CIN:['AFC','North'],CLE:['AFC','North'],PIT:['AFC','North'],
+HOU:['AFC','South'],IND:['AFC','South'],JAX:['AFC','South'],TEN:['AFC','South'],
+DEN:['AFC','West'],KC:['AFC','West'],LV:['AFC','West'],LAC:['AFC','West'],
+DAL:['NFC','East'],NYG:['NFC','East'],PHI:['NFC','East'],WAS:['NFC','East'],
+CHI:['NFC','North'],DET:['NFC','North'],GB:['NFC','North'],MIN:['NFC','North'],
+ATL:['NFC','South'],CAR:['NFC','South'],NO:['NFC','South'],TB:['NFC','South'],
+ARI:['NFC','West'],LAR:['NFC','West'],SF:['NFC','West'],SEA:['NFC','West']};
+/* [name,team,pos,age,heightIn,college,jersey,tier] — ages/heights/jerseys
+   approximate 2026, verify before calling final. */
+var RAW=[
+/* ROOKIE: starters / known names */
+['Josh Allen','BUF','QB',29,77,'Wyoming',17,'rookie'],['Patrick Mahomes','KC','QB',30,74,'Texas Tech',15,'rookie'],
+['Lamar Jackson','BAL','QB',28,74,'Louisville',8,'rookie'],['Joe Burrow','CIN','QB',29,76,'LSU',9,'rookie'],
+['Jalen Hurts','PHI','QB',27,73,'Oklahoma',1,'rookie'],['Jayden Daniels','WAS','QB',25,76,'LSU',5,'rookie'],
+['Caleb Williams','CHI','QB',24,73,'USC',18,'rookie'],['Drake Maye','NE','QB',23,76,'North Carolina',10,'rookie'],
+['Justin Jefferson','MIN','WR',26,73,'LSU',18,'rookie'],["Ja'Marr Chase",'CIN','WR',25,72,'LSU',1,'rookie'],
+['Tyreek Hill','MIA','WR',31,70,'West Alabama',10,'rookie'],['Amon-Ra St. Brown','DET','WR',26,72,'USC',14,'rookie'],
+['Puka Nacua','LAR','WR',24,74,'BYU',12,'rookie'],['Christian McCaffrey','SF','RB',29,71,'Stanford',23,'rookie'],
+['Saquon Barkley','PHI','RB',28,72,'Penn State',26,'rookie'],['Jahmyr Gibbs','DET','RB',23,69,'Alabama',0,'rookie'],
+['Travis Kelce','KC','TE',36,77,'Cincinnati',87,'rookie'],['George Kittle','SF','TE',32,76,'Iowa',85,'rookie'],
+['Brock Bowers','LV','TE',23,75,'Georgia',89,'rookie'],['Myles Garrett','CLE','EDGE',30,76,'Texas A&M',95,'rookie'],
+['Micah Parsons','GB','EDGE',26,75,'Penn State',1,'rookie'],['T.J. Watt','PIT','EDGE',31,76,'Wisconsin',90,'rookie'],
+['Sauce Gardner','IND','CB',25,75,'Cincinnati',1,'rookie'],['Patrick Surtain II','DEN','CB',25,74,'Alabama',2,'rookie'],
+/* NOVICE: depth-chart / rotational starters */
+['Khalil Shakir','BUF','WR',25,72,'Boise State',10,'novice'],['Romeo Doubs','GB','WR',25,74,'Nevada',87,'novice'],
+['Alec Pierce','IND','WR',25,75,'Cincinnati',14,'novice'],["Wan'Dale Robinson",'NYG','WR',24,68,'Kentucky',17,'novice'],
+['Rashid Shaheed','SEA','WR',27,72,'Weber State',22,'novice'],['Chuba Hubbard','CAR','RB',26,73,'Oklahoma State',30,'novice'],
+['Rachaad White','TB','RB',26,72,'Arizona State',1,'novice'],['Tyjae Spears','TEN','RB',24,70,'Tulane',2,'novice'],
+['Tucker Kraft','GB','TE',25,77,'South Dakota State',85,'novice'],['Jake Ferguson','DAL','TE',26,77,'Wisconsin',87,'novice'],
+['Pat Freiermuth','PIT','TE',27,77,'Penn State',88,'novice'],['Dalton Kincaid','BUF','TE',26,76,'Utah',86,'novice'],
+['Zach Allen','DEN','DL',28,77,'Boston College',99,'novice'],['Ed Oliver','BUF','DL',28,73,'Houston',91,'novice'],
+['Dre Greenlaw','DEN','LB',28,72,'Arkansas',57,'novice'],['Ernest Jones','SEA','LB',26,74,'South Carolina',13,'novice'],
+['Zaire Franklin','IND','LB',29,72,'Syracuse',44,'novice'],['Cam Taylor-Britt','CIN','CB',26,72,'Nebraska',29,'novice'],
+['Kyler Gordon','CHI','CB',26,72,'Washington',6,'novice'],['Brandon Stephens','NYJ','CB',28,73,'SMU',21,'novice'],
+['Reed Blankenship','PHI','S',26,73,'Middle Tennessee',32,'novice'],['Talanoa Hufanga','DEN','S',26,72,'USC',9,'novice'],
+['Taylor Decker','DET','OT',32,79,'Ohio State',68,'novice'],['Tyler Linderbaum','BAL','C',25,74,'Iowa',64,'novice'],
+/* VETERAN: niche / backup names */
+['Josh Johnson','WAS','QB',39,75,'San Diego',14,'veteran'],['Cooper Rush','BAL','QB',32,75,'Central Michigan',15,'veteran'],
+['Tyson Bagent','CHI','QB',25,75,'Shepherd',17,'veteran'],['Sam Howell','PHI','QB',25,73,'North Carolina',14,'veteran'],
+['Kyle Trask','TB','QB',27,77,'Florida',2,'veteran'],['Pierre Strong Jr.','CLE','RB',27,71,'South Dakota State',20,'veteran'],
+['Zamir White','LV','RB',26,72,'Georgia',3,'veteran'],['Kene Nwangwu','NYJ','RB',27,73,'Iowa State',34,'veteran'],
+['Ihmir Smith-Marsette','NYG','WR',26,73,'Iowa',87,'veteran'],['Velus Jones Jr.','NO','WR',28,72,'Tennessee',13,'veteran'],
+['Jalen Reagor','LAC','WR',27,71,'TCU',87,'veteran'],['Stone Smartt','NYJ','TE',27,76,'Old Dominion',84,'veteran'],
+['Luke Schoonmaker','DAL','TE',27,77,'Michigan',86,'veteran'],['Bo Richter','MIN','EDGE',25,73,'Air Force',54,'veteran'],
+['Kingsley Enagbare','GB','EDGE',26,76,'South Carolina',55,'veteran'],['Ben VanSumeren','PHI','LB',25,74,'Michigan State',57,'veteran'],
+['Shaq Quarterman','LAC','LB',28,72,'Miami',50,'veteran'],['Tremon Smith','HOU','CB',29,72,'Central Arkansas',24,'veteran'],
+['Keisean Nixon','GB','CB',28,71,'South Carolina',25,'veteran'],['Jalen Mills','HOU','S',31,72,'LSU',20,'veteran'],
+["D'Anthony Bell",'SEA','S',29,73,'West Florida',37,'veteran'],['Nick Herbig','PIT','EDGE',24,74,'Wisconsin',51,'veteran'],
+['Israel Abanikanda','SF','RB',23,71,'Pittsburgh',28,'veteran'],['Devin Asiasi','TEN','TE',28,75,'UCLA',86,'veteran']];
+var PLAYERS=RAW.map(function(r){var t=TD[r[1]]||['',''];
+ return {name:r[0],team:r[1],conf:t[0],div:t[1],pos:r[2],age:r[3],height:r[4],college:r[5],jersey:r[6],tier:r[7]}});
+function pool(tier){return PLAYERS.filter(function(p){return p.tier===tier})}
+function fmtH(h){return Math.floor(h/12)+"'"+(h%12)+'"'}
+function todayKey(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+function dailyAnswer(){var mix=pool('rookie').concat(pool('novice')),key=todayKey(),seed=0;
+ for(var i=0;i<key.length;i++)seed=(seed*31+key.charCodeAt(i))>>>0;
+ return mix[seed%mix.length]}
+/* sound (synthesized, respects mute) */
+var AC=null;
+function tone(f,t0,dur,type,vol){try{
+ if(localStorage.getItem('turfSoundMuted')==='1')return;
+ AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+ var o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.value=f;
+ g.gain.setValueAtTime(vol||.16,AC.currentTime+t0);
+ g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+t0+dur);
+ o.connect(g);g.connect(AC.destination);o.start(AC.currentTime+t0);o.stop(AC.currentTime+t0+dur);
+}catch(e){}}
+function sfx(kind){if(kind==='right'){[523,659,784,1047].forEach(function(f,i){tone(f,i*.09,.28,'triangle',.18)})}
+ else{tone(160,0,.22,'sawtooth',.12);tone(110,.08,.3,'sawtooth',.12)}}
+function flash(kind){var f=document.getElementById('tapFlash');
+ if(!f){f=document.createElement('div');f.id='tapFlash';document.body.appendChild(f)}
+ f.className='';void f.offsetWidth;f.className=kind;
+ setTimeout(function(){f.className=''},950)}
+/* state */
+var mode='daily',diff='rookie',state=null;
+function loadState(){
+ if(mode==='daily'){var key='turfAP2:daily:'+todayKey(),saved=[];
+  try{saved=JSON.parse(localStorage.getItem(key)||'[]')}catch(e){}
+  state={answer:dailyAnswer().name,guesses:saved,key:key}}
+ else{var k='turfAP2:unlimited:'+diff,s=null;
+  try{s=JSON.parse(localStorage.getItem(k)||'null')}catch(e){}
+  if(!s||!s.answer||pool(diff).every(function(p){return p.name!==s.answer}))
+   s={answer:pool(diff)[Math.floor(Math.random()*pool(diff).length)].name,guesses:[]};
+  state={answer:s.answer,guesses:s.guesses||[],key:k}}
+}
+function saveState(){try{
+ if(mode==='daily')localStorage.setItem(state.key,JSON.stringify(state.guesses));
+ else localStorage.setItem(state.key,JSON.stringify({answer:state.answer,guesses:state.guesses}));
+}catch(e){}}
+function answer(){return PLAYERS.filter(function(p){return p.name===state.answer})[0]}
+function done(){return state.guesses.indexOf(state.answer)>=0||state.guesses.length>=8}
+function won(){return state.guesses.indexOf(state.answer)>=0}
+function cells(p){var a=answer();
+ function num(v,t){return v===t?'g':(Math.abs(v-t)<=2?'y':'')}
+ function arrow(v,t){return v===t?'':(t>v?' ↑':' ↓')}
+ return [
+  ['PLAYER',p.name,p.name===a.name?'g':''],
+  ['TEAM',p.team,p.team===a.team?'g':(p.conf===a.conf?(p.div===a.div?'y':'y'):'')],
+  ['POS',p.pos,p.pos===a.pos?'g':''],
+  ['AGE',p.age+arrow(p.age,a.age),num(p.age,a.age)],
+  ['HEIGHT',fmtH(p.height)+arrow(p.height,a.height),num(p.height,a.height)],
+  ['COLLEGE',p.college,p.college===a.college?'g':''],
+  ['JERSEY','#'+p.jersey+arrow(p.jersey,a.jersey),num(p.jersey,a.jersey)]]}
+function shareText(){
+ var grid=state.guesses.map(function(name){
+  var p=PLAYERS.filter(function(x){return x.name===name})[0];if(!p)return '';
+  return cells(p).slice(1).map(function(c){return c[2]==='g'?'🟩':(c[2]==='y'?'🟨':'⬛')}).join('');
+ }).join('\n');
+ var head=mode==='daily'?'TURF Active Players · Daily '+todayKey()
+   :'TURF Active Players · Unlimited ('+diff[0].toUpperCase()+diff.slice(1)+')';
+ return head+'\n'+(won()?state.guesses.length+'/8':'X/8')+'\n'+grid+'\nhttps://turftrials.com'}
+function confetti(card){var colors=['#38bdf8','#22c55e','#facc15','#f472b6','#a78bfa','#fff'];
+ for(var i=0;i<90;i++){var d=document.createElement('div');d.className='tap-confetti';
+  d.style.left=(Math.random()*100)+'%';d.style.background=colors[i%colors.length];
+  d.style.animationDuration=(1.4+Math.random()*1.6)+'s';
+  d.style.animationDelay=(Math.random()*.5)+'s';card.appendChild(d)}}
+function showEnd(){
+ var old=document.getElementById('tapEnd');if(old)old.remove();
+ var w=won(),el=document.createElement('div');el.id='tapEnd';
+ el.innerHTML='<div class="tap-end-card"><div class="tap-end-eyebrow">TURF · ACTIVE PLAYERS · '+
+  (mode==='daily'?'DAILY':'UNLIMITED · '+diff.toUpperCase())+'</div>'+
+  '<h2>'+(w?'You got it! 🏆':'Out of guesses')+'</h2>'+
+  '<div class="tap-end-answer">'+state.answer+'</div>'+
+  '<p class="tap-end-sub">'+(w?'Solved in '+state.guesses.length+' of 8 guesses.'
+    :'The player was '+state.answer+'.')+
+  (mode==='daily'?' Come back tomorrow for a new Daily.':'')+'</p>'+
+  '<div class="tap-end-grid">'+shareText().split('\n').slice(2,-1).join('\n')+'</div>'+
+  '<div class="tap-end-btns"><button id="tapShare">📋 SHARE RESULT</button>'+
+  (mode==='unlimited'?'<button class="alt" id="tapAgain">▶ NEW PLAYER</button>'
+    :'<button class="alt" id="tapPlayUnlimited">▶ PLAY UNLIMITED</button>')+
+  '<button class="alt" id="tapEndClose">CLOSE</button></div></div>';
+ document.body.appendChild(el);
+ if(w)confetti(el.querySelector('.tap-end-card'));
+ el.querySelector('#tapEndClose').onclick=function(){el.remove()};
+ var again=el.querySelector('#tapAgain');
+ if(again)again.onclick=function(){el.remove();newUnlimited()};
+ var pu=el.querySelector('#tapPlayUnlimited');
+ if(pu)pu.onclick=function(){el.remove();mode='unlimited';loadState();render()};
+ el.querySelector('#tapShare').onclick=function(){
+  var txt=shareText(),btn=this;
+  function copied(){btn.textContent='✅ COPIED!';setTimeout(function(){btn.textContent='📋 SHARE RESULT'},2200)}
+  if(navigator.share){navigator.share({title:'TURF Active Players',text:txt}).then(copied).catch(function(){})}
+  else if(navigator.clipboard&&navigator.clipboard.writeText)
+   navigator.clipboard.writeText(txt).then(copied).catch(function(){fallbackCopy(txt);copied()});
+  else{fallbackCopy(txt);copied()}};
+ window.__TURF_AP2_END__={won:w,answer:state.answer,guesses:state.guesses.length};
+}
+function fallbackCopy(txt){var t=document.createElement('textarea');t.value=txt;
+ t.style.cssText='position:fixed;opacity:0';document.body.appendChild(t);
+ t.select();try{document.execCommand('copy')}catch(e){}t.remove()}
+function newUnlimited(){var p=pool(diff),next=state.answer,tries=0;
+ while(next===state.answer&&tries++<20)next=p[Math.floor(Math.random()*p.length)].name;
+ state={answer:next,guesses:[],key:'turfAP2:unlimited:'+diff};saveState();render()}
+function render(){
+ var el=document.getElementById('turfActivePlayers');if(!el)return;
+ var rows=state.guesses.map(function(name){
+  var p=PLAYERS.filter(function(x){return x.name===name})[0];if(!p)return '';
+  return '<div class="tap-row">'+cells(p).map(function(c){
+   return '<div class="tap-cell '+c[2]+'"><small>'+c[0]+'</small>'+c[1]+'</div>'}).join('')+'</div>'}).join('');
+ var msg=done()?(won()?'Solved in '+state.guesses.length+'!':'Out of guesses — it was '+state.answer+'.')
+   :(8-state.guesses.length)+' guesses left.';
+ el.innerHTML='<div class="tap-wrap"><div class="tap-head"><button id="tapBack" style="background:#0b2a44">← GAMES</button>'+
+  (done()?'<button id="tapResult" style="background:#0284c7">🏆 VIEW RESULT</button>':'')+'</div>'+
+  '<h1>Active Players</h1><p class="tap-sub">'+
+  (mode==='daily'?'Guess today’s player in 8 tries — one Daily for everyone.'
+   :'Unlimited practice — guess the player in 8 tries.')+
+  ' Green = exact, yellow = close, arrows point toward the answer.</p>'+
+  '<div class="tap-tabs"><button data-tap-mode="daily" class="'+(mode==='daily'?'active':'')+'">📅 DAILY</button>'+
+  '<button data-tap-mode="unlimited" class="'+(mode==='unlimited'?'active':'')+'">♾️ UNLIMITED</button></div>'+
+  (mode==='unlimited'?'<div class="tap-diff"><span>DIFFICULTY</span>'+
+   ['rookie','novice','veteran'].map(function(d){
+    return '<button data-tap-diff="'+d+'" class="'+(diff===d?'active':'')+'">'+
+     d.toUpperCase()+'</button>'}).join('')+
+   '<button id="tapNew" style="background:#0b2a44">↻ NEW PLAYER</button></div>':'')+
+  '<div style="display:flex;gap:10px"><input id="tapInput" list="tapList" placeholder="Type a player name…" autocomplete="off" '+(done()?'disabled':'')+'>'+
+  '<datalist id="tapList">'+PLAYERS.map(function(p){return '<option value="'+p.name+'">'}).join('')+'</datalist>'+
+  '<button id="tapGuess" '+(done()?'disabled style="opacity:.5"':'')+'>GUESS</button></div>'+
+  '<p id="tapMsg">'+msg+'</p><div id="tapRows">'+rows+'</div></div>';
+ el.querySelector('#tapBack').onclick=closeAP2;
+ var res=el.querySelector('#tapResult');if(res)res.onclick=showEnd;
+ el.querySelectorAll('[data-tap-mode]').forEach(function(b){b.onclick=function(){
+  mode=b.dataset.tapMode;loadState();render()}});
+ el.querySelectorAll('[data-tap-diff]').forEach(function(b){b.onclick=function(){
+  diff=b.dataset.tapDiff;loadState();render()}});
+ var nw=el.querySelector('#tapNew');if(nw)nw.onclick=newUnlimited;
+ var inp=el.querySelector('#tapInput');
+ function guess(){if(done())return;
+  var v=inp.value.trim(),m=el.querySelector('#tapMsg');
+  var p=PLAYERS.filter(function(x){return x.name.toLowerCase()===v.toLowerCase()})[0];
+  if(!p){m.textContent='Pick a player from the list.';return}
+  if(state.guesses.indexOf(p.name)>=0){m.textContent='Already guessed.';return}
+  state.guesses.push(p.name);saveState();
+  var right=p.name===state.answer;
+  flash(right?'right':'wrong');sfx(right?'right':'wrong');
+  render();
+  if(done())setTimeout(showEnd,right?950:750);
+ }
+ el.querySelector('#tapGuess').onclick=guess;
+ inp.addEventListener('keydown',function(e){if(e.key==='Enter')guess()});
+ window.__TURF_AP2__={mode:mode,diff:diff,answer:state.answer,
+  guesses:state.guesses.slice(),pool:PLAYERS.length,
+  tiers:{rookie:pool('rookie').length,novice:pool('novice').length,veteran:pool('veteran').length}};
+}
+function closeAP2(){var el=document.getElementById('turfActivePlayers');
+ if(el)el.classList.add('hidden');
+ document.body.classList.remove('turf-ap-open');
+ document.querySelectorAll('#fhqHome,#fhqGamesHub').forEach(function(x){x.style.removeProperty('display')});
+ var end=document.getElementById('tapEnd');if(end)end.remove()}
+function openAP2(){
+ var el=document.getElementById('turfActivePlayers');
+ if(!el){el=document.createElement('div');el.id='turfActivePlayers';document.body.appendChild(el)}
+ loadState();render();el.classList.remove('hidden');
+ document.body.classList.add('turf-ap-open');
+ window.__TURF_AP2_OPEN__=true;
+}
+window.TURF_OPEN_ACTIVE_PLAYERS=openAP2;
+window.TURF_OPEN_ACTIVE_PLAYERS_AUTHORITATIVE=function(){
+ if(typeof window.TURF_CLOSE_LEADERBOARD==='function')window.TURF_CLOSE_LEADERBOARD();
+ openAP2();
+ var el=document.getElementById('turfActivePlayers');
+ var bar=document.getElementById('turfTopbar'),side=document.getElementById('fhqSidebar');
+ if(el){el.style.top=(bar?Math.max(0,bar.getBoundingClientRect().bottom):78)+'px';
+  el.style.left=(side&&innerWidth>900?side.getBoundingClientRect().right:0)+'px';
+  el.style.right='0';el.style.bottom='0'}
+};
+/* If AP overlay is hidden (back/nav), never leave legacy hub/game suppressed. */
+setInterval(function(){
+ var el=document.getElementById('turfActivePlayers');
+ if(document.body.classList.contains('turf-ap-open')&&(!el||el.classList.contains('hidden')))
+  closeAP2();
+},600);
+/* ---- Exact TURF logo from home banner asset ---- */
+var FALLBACK='https://turftrials.com/v88-36/brand/turf-wordmark.svg';
+function bannerSrc(){
+ var best=null,bestArea=0;
+ document.querySelectorAll('#fhqHome img').forEach(function(im){
+  var src=im.currentSrc||im.src||'';
+  if(!src||im.classList.contains('turf-exact-logo')||/\/cards\/|pack-art/.test(src))return;
+  var w=im.naturalWidth||im.getBoundingClientRect().width;
+  var h=im.naturalHeight||im.getBoundingClientRect().height;
+  var score=w*h;
+  if(/brand|hero|logo|turf/i.test(src))score*=3;
+  if(w>=600&&h>0&&w/h>=1.7&&score>bestArea){bestArea=score;best=src}});
+ return best||FALLBACK;
+}
+function exactLogo(){
+ var src=bannerSrc();
+ var side=document.getElementById('fhqSidebar');
+ var brand=document.querySelector('#fhqSidebar .fhq-brand');
+ if(side){
+  /* sibling of brand: external scripts rewrite brand.innerHTML */
+  if(brand)brand.style.setProperty('display','none','important');
+  var im=side.querySelector(':scope > img.turf-exact-logo');
+  if(!im){im=document.createElement('img');im.className='turf-exact-logo';
+   im.alt='TURF — Compete · Collect · Climb';im.title='TURF home';
+   im.style.cursor='pointer';side.insertBefore(im,side.firstChild);
+   im.onclick=function(){var n=document.querySelector('[data-fhq-nav="home"]');if(n)n.click()}}
+  if(im.getAttribute('src')!==src)im.src=src;
+  im.style.display='block';
+ }
+ var bar=document.getElementById('turfTopbar');
+ if(bar){
+  var wrap=bar.querySelector('.turf-major-logo');
+  if(!wrap){wrap=document.createElement('div');wrap.className='turf-major-logo';
+   bar.insertBefore(wrap,bar.firstChild)}
+  wrap.querySelectorAll('svg').forEach(function(s){s.style.display='none'});
+  var im2=wrap.querySelector('img.turf-exact-logo');
+  if(!im2){im2=document.createElement('img');im2.className='turf-exact-logo';
+   im2.alt='TURF — Compete · Collect · Climb';wrap.insertBefore(im2,wrap.firstChild)}
+  if(im2.getAttribute('src')!==src)im2.src=src;
+  im2.style.display='block';
+ }
+ window.__TURF_EXACT_LOGO_SRC__=src;
+}
+function logoFix(){try{exactLogo()}catch(e){}}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',logoFix);else logoFix();
+[400,1200,3000,6000].forEach(function(t){setTimeout(logoFix,t)});
+setInterval(logoFix,2500);
+document.addEventListener('click',function(){setTimeout(logoFix,300)},true);
+})();
+</script>
+
 </body>
 </html>
