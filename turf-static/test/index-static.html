@@ -25540,7 +25540,7 @@ body:not(.turf-locker-cards) #fhqLockerPage .turf-cards-section{display:none!imp
 <script id="turf-major">
 (function(){'use strict';if(window.__TURF_MAJOR__)return;window.__TURF_MAJOR__=true;
 var LOGO='<svg viewBox="0 0 220 62" role="img" aria-label="TURF"><path d="M8 8h44l-6 10H32L24 54H10l8-36H4z" fill="#38bdf8"/><text x="58" y="36" font-family="system-ui,sans-serif" font-size="30" font-weight="1000" font-style="italic" fill="#f0f9ff" letter-spacing="1">TURF</text><text x="59" y="53" font-family="system-ui,sans-serif" font-size="8.5" font-weight="800" fill="#38bdf8" letter-spacing="1.3">COMPETE · COLLECT · CLIMB</text></svg>';
-function logo(){var bar=document.getElementById('turfTopbar');if(bar&&!bar.querySelector('.turf-major-logo')){var d=document.createElement('div');d.className='turf-major-logo';d.innerHTML=LOGO;bar.insertBefore(d,bar.firstChild)}}
+function logo(){/* no-op: #turf-logo-guard owns topbar logo */}
 function hero(){var home=document.getElementById('fhqHome');if(!home||home.querySelector('.turf-major-hero'))return;
  var h=document.createElement('section');h.className='turf-major-hero';
  h.innerHTML='<div class="tmh-field"></div><h2>Compete. Collect. Climb.</h2><p>Daily football games, card packs and collections — play today\u2019s challenges, earn TURF Coins, and chase the top of the leaderboard.</p><div class="tmh-cta"><button data-tmh="games">PLAY TODAY</button><button class="alt" data-tmh="shop">OPEN PACKS</button><button class="alt" data-tmh="album">COLLECTIONS</button></div>';
@@ -25811,14 +25811,6 @@ setInterval(guard,700);
 #tapEnd button.alt{background:#0b2a44;color:#bae6fd;border:1px solid #38bdf8}
 #tapEnd .tap-confetti{position:absolute;top:-14px;width:9px;height:14px;border-radius:2px;animation:tapFall linear forwards;pointer-events:none}
 @keyframes tapFall{to{transform:translateY(560px) rotate(720deg);opacity:.15}}
-/* Exact TURF logo (home banner asset) in sidebar + topbar, no blue T, no box */
-#fhqSidebar .fhq-brand{background:none!important;background-image:none!important;border:0!important;box-shadow:none!important}
-#fhqSidebar .fhq-brand .turf-brand-svg,#turfTopbar .turf-major-logo svg{display:none!important}
-img.turf-exact-logo,#fhqSidebar>img.turf-exact-logo,#turfTopbar .turf-major-logo img.turf-exact-logo{display:block!important;visibility:visible!important;opacity:1!important;object-fit:contain;background:transparent!important;border:0!important;box-shadow:none!important}#fhqSidebar .fhq-brand,#fhqSidebar .turf-brand-svg,#turfTopbar .turf-major-logo svg{display:none!important}
-#fhqSidebar > img.turf-exact-logo{width:210px!important;max-width:92%!important;height:72px!important;object-position:left center;margin:10px 12px 4px}
-#turfTopbar .turf-major-logo{display:flex;align-items:center;margin-right:auto;padding:2px 8px;background:none!important;border:0!important}
-#turfTopbar .turf-major-logo img.turf-exact-logo{width:168px!important;max-width:168px!important;height:52px!important;object-position:left center}
-@media(max-width:900px){#turfTopbar img.turf-exact-logo{width:120px;height:40px}}
 </style>
 <script id="turf-active2">
 (function(){'use strict';if(window.__TURF_ACTIVE2__)return;window.__TURF_ACTIVE2__=true;
@@ -26072,99 +26064,12 @@ setInterval(function(){
  if(document.body.classList.contains('turf-ap-open')&&(!el||el.classList.contains('hidden')))
   closeAP2();
 },600);
-/* ---- Exact silver TURF logo: hardcoded asset ----
-   The home banner silver lockup is the inline data-PNG
-   window.TURF_EXACT_BRAND_V8940.full (applied as hero background,
-   not an <img>). Use exactly that src in sidebar + topbar. */
-var EXACT_LOGO_FALLBACK='https://turftrials.com/v88-36/brand/turf-wordmark.svg?v=8936';
-function exactLogoSrc(){
- var A=window.TURF_EXACT_BRAND_V8940;
- return (A&&A.full)||EXACT_LOGO_FALLBACK;
-}
-function forceLogoImg(im,src,w,h){
- if(im.getAttribute('src')!==src)im.src=src;
- im.className='turf-exact-logo turf-home-lockup-8936';
- im.alt='TURF — Compete · Collect · Climb';
- im.style.setProperty('display','block','important');
- im.style.setProperty('visibility','visible','important');
- im.style.setProperty('opacity','1','important');
- im.style.setProperty('width',w,'important');
- im.style.setProperty('height',h,'important');
- im.style.setProperty('max-width','92%','important');
- im.style.setProperty('object-fit','contain','important');
- im.style.setProperty('object-position','left center','important');
- im.style.setProperty('background','transparent','important');
- im.style.setProperty('border','0','important');
- im.style.setProperty('box-shadow','none','important');
-}
-function hideBlue(root){
- if(!root)return;
- root.querySelectorAll('svg,.turf-brand-svg,.turf-final-logo,.turf-brand-mark-shell-8936,'+
-  '.turf-brand-top-shell-8936,img.turf-brand-mark-8936,img.turf-top-mark-8936')
-  .forEach(function(x){x.style.setProperty('display','none','important')});
-}
-function exactLogo(){
- var src=exactLogoSrc();
- var side=document.getElementById('fhqSidebar');
- if(side){
-  var brand=side.querySelector('.fhq-brand');
-  if(brand){hideBlue(brand);brand.style.setProperty('display','none','important')}
-  var im=side.querySelector(':scope > img.turf-exact-logo');
-  if(!im){im=document.createElement('img');
-   im.style.cursor='pointer';side.insertBefore(im,side.firstChild);
-   im.onclick=function(){var n=document.querySelector('[data-fhq-nav="home"]');if(n)n.click()}}
-  forceLogoImg(im,src,'210px','72px');
-  im.style.setProperty('margin','10px 12px 4px','important');
- }
- var bar=document.getElementById('turfTopbar');
- if(bar){
-  var wrap=bar.querySelector('.turf-major-logo');
-  if(!wrap){wrap=document.createElement('div');wrap.className='turf-major-logo';
-   bar.insertBefore(wrap,bar.firstChild)}
-  hideBlue(wrap);
-  wrap.style.setProperty('display','flex','important');
-  wrap.style.setProperty('align-items','center','important');
-  wrap.style.setProperty('margin-right','auto','important');
-  wrap.style.setProperty('background','none','important');
-  wrap.style.setProperty('border','0','important');
-  var im2=wrap.querySelector('img.turf-exact-logo');
-  if(!im2){im2=document.createElement('img');wrap.insertBefore(im2,wrap.firstChild)}
-  forceLogoImg(im2,src,'168px','52px');
- }
- window.__TURF_EXACT_LOGO_SRC__=src;
-}
-function logoFix(){try{exactLogo()}catch(e){}}
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',logoFix);else logoFix();
-[200,600,1200,2500,5000].forEach(function(t){setTimeout(logoFix,t)});
-setInterval(logoFix,1500);
-document.addEventListener('click',function(){setTimeout(logoFix,250)},true);
-/* Guard: external brand scripts (100/101/tidy2) re-inject blue mark and
-   hide non-exempt topbar imgs — reassert on sidebar/topbar mutations. */
-try{
- var logoTimer=null;
- var logoObs=new MutationObserver(function(){
-  clearTimeout(logoTimer);logoTimer=setTimeout(logoFix,60)});
- var watchLogo=function(){
-  ['fhqSidebar','turfTopbar'].forEach(function(id){
-   var n=document.getElementById(id);
-   if(n&&!n.__turfLogoWatched){n.__turfLogoWatched=true;
-    logoObs.observe(n,{childList:true,subtree:true,attributes:true,
-     attributeFilter:['style','class','src']})}})};
- watchLogo();setInterval(watchLogo,2000);
-}catch(e){}
+/* Logo: handled solely by #turf-logo-guard at end of body. Prior exactLogo interval/observer removed (fought revamp sizes). */
 })();
 </script>
 
 
 <style id="turf-revamp-style">
-/* ===== exact silver logo: emblem crop, no dark box, no blue T ===== */
-img.turf-exact-logo{mix-blend-mode:screen!important;background:transparent!important;
- border:none!important;box-shadow:none!important;border-radius:0!important;
- object-fit:cover!important;object-position:center 38%!important;
- -webkit-mask-image:radial-gradient(ellipse 72% 88% at 50% 50%,#000 62%,transparent 98%);
- mask-image:radial-gradient(ellipse 72% 88% at 50% 50%,#000 62%,transparent 98%)}
-#fhqSidebar img.turf-exact-logo{width:238px!important;height:82px!important;max-width:96%!important}
-#turfTopbar img.turf-exact-logo{width:196px!important;height:62px!important}
 /* ===== games tiles always clickable; hidden overlays never block ===== */
 .fhq-game-tile{pointer-events:auto!important;cursor:pointer!important}
 #footballGameOverlay[aria-hidden="true"],.fg-game-overlay.hidden,
@@ -26299,19 +26204,7 @@ function revampPage(page){
   ic.replaceWith(holder.firstChild);
  });
 }
-function fixLogo(){
- document.querySelectorAll('img.turf-exact-logo').forEach(function(im){
-  var side=!im.closest('#turfTopbar');
-  if(im.style.width===(side?'238px':'196px')&&im.style.objectFit==='cover')return;
-  im.style.setProperty('width',(side?238:196)+'px','important');
-  im.style.setProperty('height',(side?82:62)+'px','important');
-  im.style.setProperty('object-fit','cover','important');
-  im.style.setProperty('object-position','center 38%','important');
-  im.style.setProperty('mix-blend-mode','screen','important');
-  im.style.setProperty('background','transparent','important');
-  var mask='radial-gradient(ellipse 72% 88% at 50% 50%,#000 62%,transparent 98%)';
-  im.style.setProperty('-webkit-mask-image',mask,'important');
-  im.style.setProperty('mask-image',mask,'important')});
+function fixLogo(){/* no-op: #turf-logo-guard is sole logo authority */
 }
 function revampPassLocker(){
  fixLogo();
@@ -26319,7 +26212,7 @@ function revampPassLocker(){
  revampPage(document.getElementById('fhqLockerPage'));
 }
 setInterval(revampPassLocker,1600);
-setInterval(fixLogo,150);fixLogo();
+/* fixLogo 150ms interval removed: fought active2 sizes */
 document.addEventListener('click',function(){setTimeout(revampPassLocker,350)},true);
 /* ---------- pack reveal lag flag + card fit ---------- */
 setInterval(function(){
@@ -26673,6 +26566,130 @@ new MutationObserver(function(){enforce()})
 setInterval(enforce,350);
 enforce();
 window.__TURF_AP3_ENFORCE__=enforce;
+})();
+</script>
+
+
+<style id="turf-logo-guard-style">
+/* Sole logo authority: fixed-size slots, exact silver T TURF, no motion. */
+html body #fhqSidebar#fhqSidebar>#turfLogoSlotSidebar,
+html body #turfTopbar#turfTopbar>#turfLogoSlotTopbar{
+ position:relative!important;overflow:hidden!important;flex:none!important;
+ background:transparent!important;border:0!important;box-shadow:none!important;
+ animation:none!important;transition:none!important;transform:none!important;
+ contain:layout paint!important}
+html body #fhqSidebar#fhqSidebar>#turfLogoSlotSidebar{
+ width:238px!important;min-width:238px!important;max-width:238px!important;
+ height:82px!important;min-height:82px!important;max-height:82px!important;
+ margin:10px 12px 4px!important;cursor:pointer!important}
+html body #turfTopbar#turfTopbar>#turfLogoSlotTopbar{
+ width:196px!important;min-width:196px!important;max-width:196px!important;
+ height:62px!important;min-height:62px!important;max-height:62px!important;
+ margin:0 auto 0 0!important;padding:0!important;cursor:pointer!important}
+html body #turfLogoSlotSidebar>img.turf-exact-logo,
+html body #turfLogoSlotTopbar>img.turf-exact-logo{
+ display:block!important;visibility:visible!important;opacity:1!important;
+ width:100%!important;min-width:100%!important;max-width:100%!important;
+ height:100%!important;min-height:100%!important;max-height:100%!important;
+ margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;
+ background:transparent!important;object-fit:cover!important;
+ object-position:center 38%!important;mix-blend-mode:screen!important;
+ -webkit-mask-image:radial-gradient(ellipse 72% 88% at 50% 50%,#000 62%,transparent 98%)!important;
+ mask-image:radial-gradient(ellipse 72% 88% at 50% 50%,#000 62%,transparent 98%)!important;
+ animation:none!important;transition:none!important;transform:none!important;
+ pointer-events:none!important}
+html body #fhqSidebar#fhqSidebar>.fhq-brand,
+html body #fhqSidebar#fhqSidebar .turf-brand-svg,
+html body #turfTopbar#turfTopbar .turf-major-logo svg{display:none!important}
+</style>
+<script id="turf-logo-guard">
+(function(){'use strict';if(window.__TURF_LOGO_GUARD__)return;
+var DEFS=[
+ {root:'fhqSidebar',slot:'turfLogoSlotSidebar',w:'238px',h:'82px',
+  margin:'10px 12px 4px'},
+ {root:'turfTopbar',slot:'turfLogoSlotTopbar',w:'196px',h:'62px',
+  margin:'0 auto 0 0'}];
+var MASK='radial-gradient(ellipse 72% 88% at 50% 50%,#000 62%,transparent 98%)';
+function src(){var A=window.TURF_EXACT_BRAND_V8940;
+ return (A&&A.full)||'https://turftrials.com/v88-36/brand/turf-wordmark.svg?v=8936'}
+function setImp(el,prop,val){
+ if(el.style.getPropertyValue(prop)!==val||
+    el.style.getPropertyPriority(prop)!=='important')
+  el.style.setProperty(prop,val,'important')}
+function styleSlot(slot,d){
+ [['display','block'],['position','relative'],['overflow','hidden'],
+  ['flex','none'],['width',d.w],['min-width',d.w],['max-width',d.w],
+  ['height',d.h],['min-height',d.h],['max-height',d.h],
+  ['margin',d.margin],['padding','0'],['background','transparent'],
+  ['border','0'],['box-shadow','none'],['animation','none'],
+  ['transition','none'],['transform','none'],['cursor','pointer']]
+ .forEach(function(p){setImp(slot,p[0],p[1])})}
+function styleImg(im){
+ [['display','block'],['visibility','visible'],['opacity','1'],
+  ['width','100%'],['min-width','100%'],['max-width','100%'],
+  ['height','100%'],['min-height','100%'],['max-height','100%'],
+  ['margin','0'],['padding','0'],['border','0'],['box-shadow','none'],
+  ['background','transparent'],['object-fit','cover'],
+  ['object-position','center 38%'],['mix-blend-mode','screen'],
+  ['-webkit-mask-image',MASK],['mask-image',MASK],
+  ['animation','none'],['transition','none'],['transform','none'],
+  ['pointer-events','none']]
+ .forEach(function(p){setImp(im,p[0],p[1])})}
+function ensure(d){
+ var root=document.getElementById(d.root);if(!root)return;
+ var slot=document.getElementById(d.slot);
+ if(!slot){slot=document.createElement('div');slot.id=d.slot;
+  slot.className='turf-logo-slot'+(d.root==='turfTopbar'?' turf-major-logo':'');
+  slot.setAttribute('role','img');
+  slot.setAttribute('aria-label','TURF — Compete, Collect, Climb');
+  slot.addEventListener('click',function(){
+   var n=document.querySelector('[data-fhq-nav="home"]');if(n)n.click()})}
+ if(slot.parentNode!==root||root.firstElementChild!==slot)
+  root.insertBefore(slot,root.firstChild);
+ styleSlot(slot,d);
+ var imgs=root.querySelectorAll('img.turf-exact-logo');
+ var im=slot.querySelector('img.turf-exact-logo')||imgs[0];
+ if(!im){im=document.createElement('img')}
+ if(im.parentNode!==slot)slot.appendChild(im);
+ /* exactly one child: the exact logo */
+ Array.prototype.slice.call(slot.childNodes).forEach(function(n){
+  if(n!==im)slot.removeChild(n)});
+ imgs.forEach(function(x){if(x!==im)x.remove()});
+ var cls='turf-exact-logo turf-home-lockup-8936';
+ if(im.className!==cls)im.className=cls;
+ var s=src();if(im.getAttribute('src')!==s)im.src=s;
+ if(im.alt!=='TURF — Compete · Collect · Climb')
+  im.alt='TURF — Compete · Collect · Climb';
+ if(im.draggable)im.draggable=false;
+ if(im.getAttribute('decoding')!=='sync')im.setAttribute('decoding','sync');
+ styleImg(im);
+ if(d.root==='fhqSidebar'){
+  var brand=root.querySelector(':scope > .fhq-brand');
+  if(brand)setImp(brand,'display','none')}
+ window.__TURF_EXACT_LOGO_SRC__=s;
+}
+var obs=null,applying=false,queued=false;
+function apply(){
+ if(applying)return;applying=true;
+ if(obs)obs.disconnect();
+ try{DEFS.forEach(ensure)}catch(e){}
+ applying=false;bind();
+}
+function schedule(){
+ if(applying||queued)return;queued=true;
+ requestAnimationFrame(function(){queued=false;apply()})}
+function bind(){
+ if(!obs)obs=new MutationObserver(schedule);
+ DEFS.forEach(function(d){
+  var root=document.getElementById(d.root);
+  if(root)obs.observe(root,{childList:true,subtree:true,attributes:true,
+   attributeFilter:['style','class','src']})});
+ if(document.body)obs.observe(document.body,{childList:true});
+}
+window.__TURF_LOGO_GUARD__={apply:apply,version:1};
+apply();
+if(document.readyState==='loading')
+ document.addEventListener('DOMContentLoaded',apply);
 })();
 </script>
 
