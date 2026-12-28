@@ -754,7 +754,7 @@ window.__TURF_PRELOADED_ACTIVE_PLAYERS_ERROR__ = '';
         <div class="fhq-pass-profile-line">
           <div id="fhqPassAvatar" class="fhq-pass-avatar">🏈</div>
           <div><small id="fhqPassUsername">PLAYER</small><strong id="fhqPassLevelTitle">Level 1</strong><span id="fhqPassEquippedTitle">No title equipped</span></div>
-          <div class="fhq-pass-points"><strong id="fhqPassPoints">0</strong><span>HQ POINTS / XP</span><div class="fhq-wallet-pill"><span class="fhq-coin-icon" style="width:18px;height:18px"></span><b id="fhqPassCoins">0</b> HQ COINS</div></div>
+          <div class="fhq-pass-points"><strong id="fhqPassPoints">0</strong><span>TURF POINTS / XP</span><div class="fhq-wallet-pill"><span class="fhq-coin-icon" style="width:18px;height:18px"></span><b id="fhqPassCoins">0</b> TURF COINS</div></div>
         </div>
         <div class="fhq-pass-progress-label"><span id="fhqPassProgressCopy">0 / 50 XP</span><b id="fhqPassNextLevel">LEVEL 2</b></div>
         <div class="fhq-pass-progress"><i id="fhqPassProgressBar"></i></div>
@@ -1869,7 +1869,7 @@ try{
   }
 
   const FHQ_STARTER_AVATAR='HQ_STARTER';
-  const FHQ_STARTER_TITLE='HQ Rookie';
+  const FHQ_STARTER_TITLE='TURF Rookie';
   const FHQ_PASS_REWARDS=[
     {level:2,type:'avatar',value:'HQ_ROOKIE',name:'Rookie Helmet'},{level:3,type:'title',value:'Rookie Scout',name:'Rookie Scout',rarity:'common'},
     {level:5,type:'title',value:'Sunday Scholar',name:'Sunday Scholar',rarity:'uncommon'},{level:7,type:'avatar',value:'HQ_ELITE',name:'Coach Headset'},
@@ -23703,7 +23703,7 @@ function clean(){try{
  var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;
  while(n=w.nextNode()){var t=n.textContent;
   if(t.indexOf('Manage deployments')>=0||t.indexOf('Then Save -> Deploy')>=0){n.textContent='';continue}
-  if(t.indexOf('Football HQ')>=0||t.indexOf('FOOTBALL HQ')>=0)n.textContent=t.replace(/Football HQ/g,'TURF').replace(/FOOTBALL HQ/g,'TURF');
+  if(/Football HQ|FOOTBALL HQ|HQ POINTS|HQ COINS|HQ Rookie|HQ Collections/.test(t))n.textContent=t.replace(/Football HQ/g,'TURF').replace(/FOOTBALL HQ/g,'TURF').replace(/HQ POINTS/g,'TURF POINTS').replace(/HQ COINS/g,'TURF COINS').replace(/HQ Rookie/g,'TURF Rookie').replace(/HQ Collections/g,'TURF Collections');
   else if(t.trim()==='HQ Collections')n.textContent='TURF Collections';
  }
  var grid=document.querySelector('#fhqAlbumGrid');
