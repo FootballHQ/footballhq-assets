@@ -23875,7 +23875,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 </script>
 
-<style>body.turf-players-8952 #fhqSidebar{display:block!important;visibility:visible!important;pointer-events:auto!important}body.turf-players-8952 #turfTopbar{display:flex!important;visibility:visible!important;pointer-events:auto!important}#footballGameOverlay[aria-hidden="true"]{display:none!important;pointer-events:none!important}</style><script>var a=document.createElement("a");a.href="/trials/";a.textContent="⚡ Trials";a.style.cssText="position:fixed;left:18px;bottom:18px;z-index:99999;background:#0b2a3f;color:#9bddff;padding:10px 14px;border-radius:10px;font:900 13px system-ui;text-decoration:none";document.body.appendChild(a);</script><script id="turf-static-nav">
+<style>body.turf-players-8952 #fhqSidebar{display:block!important;visibility:visible!important;pointer-events:auto!important}body.turf-players-8952 #turfTopbar{display:flex!important;visibility:visible!important;pointer-events:auto!important}#footballGameOverlay[aria-hidden="true"]{display:none!important;pointer-events:none!important}</style><script>var a=document.createElement("a");a.id="turfTrialsFloat";a.href="/trials/";a.textContent="⚡ Trials";a.style.cssText="position:fixed;right:18px;left:auto;bottom:18px;z-index:99999;background:#0b2a3f;color:#9bddff;padding:10px 14px;border-radius:10px;font:900 13px system-ui;text-decoration:none";document.body.appendChild(a);</script><script id="turf-static-nav">
 /* Single nav handler (capture, delegated: survives sidebar rebuilds)
    + bounded auth-gate guard (observer, stops after gate stays gone). */
 (function(){
@@ -26570,7 +26570,7 @@ window.__TURF_AP3_ENFORCE__=enforce;
 </script>
 
 
-<style id="turf-logo-guard-style">
+<style id="turf-logo-guard-style" data-turf-narrow-fix="1">
 /* Sole logo authority: fixed-size slots, exact silver T TURF, no motion. */
 html body #fhqSidebar#fhqSidebar>#turfLogoSlotSidebar,
 html body #turfTopbar#turfTopbar>#turfLogoSlotTopbar{
@@ -26583,9 +26583,24 @@ html body #fhqSidebar#fhqSidebar>#turfLogoSlotSidebar{
  height:82px!important;min-height:82px!important;max-height:82px!important;
  margin:10px 12px 4px!important;cursor:pointer!important}
 html body #turfTopbar#turfTopbar>#turfLogoSlotTopbar{
- width:196px!important;min-width:196px!important;max-width:196px!important;
+ width:min(196px,17vw)!important;min-width:104px!important;
+ max-width:196px!important;flex:0 1 auto!important;
  height:62px!important;min-height:62px!important;max-height:62px!important;
  margin:0 auto 0 0!important;padding:0!important;cursor:pointer!important}
+html body #turfLogoSlotTopbar>img.turf-exact-logo{
+ object-fit:contain!important;object-position:center!important;
+ -webkit-mask-image:none!important;mask-image:none!important}
+@media(max-width:1180px){
+ html body #turfTopbar#turfTopbar{gap:8px!important;padding:0 12px!important}
+ html body #turfTopbar .turf-top-future,
+ html body #turfTopbar .turf-top-green{display:none!important}
+ html body #turfTopbar .turf-top-wallet{min-width:0!important}
+}
+html body #turfTrialsFloat{position:fixed!important;right:18px!important;
+ left:auto!important;bottom:18px!important;z-index:99999!important}
+@media(max-width:700px){
+ html body #turfTrialsFloat{right:12px!important;bottom:12px!important}
+}
 html body #turfLogoSlotSidebar>img.turf-exact-logo,
 html body #turfLogoSlotTopbar>img.turf-exact-logo{
  display:block!important;visibility:visible!important;opacity:1!important;
@@ -26607,7 +26622,8 @@ html body #turfTopbar#turfTopbar .turf-major-logo svg{display:none!important}
 var DEFS=[
  {root:'fhqSidebar',slot:'turfLogoSlotSidebar',w:'238px',h:'82px',
   margin:'10px 12px 4px'},
- {root:'turfTopbar',slot:'turfLogoSlotTopbar',w:'196px',h:'62px',
+ {root:'turfTopbar',slot:'turfLogoSlotTopbar',w:'min(196px,17vw)',
+  minW:'104px',maxW:'196px',flex:'0 1 auto',fit:'contain',h:'62px',
   margin:'0 auto 0 0'}];
 var MASK='radial-gradient(ellipse 72% 88% at 50% 50%,#000 62%,transparent 98%)';
 function src(){var A=window.TURF_EXACT_BRAND_V8940;
@@ -26618,20 +26634,24 @@ function setImp(el,prop,val){
   el.style.setProperty(prop,val,'important')}
 function styleSlot(slot,d){
  [['display','block'],['position','relative'],['overflow','hidden'],
-  ['flex','none'],['width',d.w],['min-width',d.w],['max-width',d.w],
+  ['flex',d.flex||'none'],['width',d.w],
+  ['min-width',d.minW||d.w],['max-width',d.maxW||d.w],
   ['height',d.h],['min-height',d.h],['max-height',d.h],
   ['margin',d.margin],['padding','0'],['background','transparent'],
   ['border','0'],['box-shadow','none'],['animation','none'],
   ['transition','none'],['transform','none'],['cursor','pointer']]
  .forEach(function(p){setImp(slot,p[0],p[1])})}
-function styleImg(im){
+function styleImg(im,d){var contain=d&&d.fit==='contain';
  [['display','block'],['visibility','visible'],['opacity','1'],
   ['width','100%'],['min-width','100%'],['max-width','100%'],
   ['height','100%'],['min-height','100%'],['max-height','100%'],
   ['margin','0'],['padding','0'],['border','0'],['box-shadow','none'],
-  ['background','transparent'],['object-fit','cover'],
-  ['object-position','center 38%'],['mix-blend-mode','screen'],
-  ['-webkit-mask-image',MASK],['mask-image',MASK],
+  ['background','transparent'],
+  ['object-fit',contain?'contain':'cover'],
+  ['object-position',contain?'center':'center 38%'],
+  ['mix-blend-mode','screen'],
+  ['-webkit-mask-image',contain?'none':MASK],
+  ['mask-image',contain?'none':MASK],
   ['animation','none'],['transition','none'],['transform','none'],
   ['pointer-events','none']]
  .forEach(function(p){setImp(im,p[0],p[1])})}
@@ -26662,7 +26682,7 @@ function ensure(d){
   im.alt='TURF — Compete · Collect · Climb';
  if(im.draggable)im.draggable=false;
  if(im.getAttribute('decoding')!=='sync')im.setAttribute('decoding','sync');
- styleImg(im);
+ styleImg(im,d);
  if(d.root==='fhqSidebar'){
   var brand=root.querySelector(':scope > .fhq-brand');
   if(brand)setImp(brand,'display','none')}
