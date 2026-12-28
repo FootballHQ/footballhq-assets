@@ -658,7 +658,7 @@ window.__TURF_PRELOADED_ACTIVE_PLAYERS_ERROR__ = '';
     <div class="fhq-dashboard" id="fhqDashboard">
       <div class="fhq-dashboard-card">
         <small>TODAY'S CHALLENGES</small>
-        <strong id="fhqDashProgress">0 / 12</strong>
+        <strong id="fhqDashProgress">0 / 16</strong>
         <span id="fhqDashProgressText">12 Daily games remaining</span>
         <div class="fhq-dashboard-progress"><i id="fhqDashProgressBar"></i></div>
       </div>
@@ -19535,7 +19535,7 @@ window.TURF_EXACT_BRAND_V8940={"full":"data:image/png;base64,iVBORw0KGgoAAAANSUh
     var focus=make('div','turf-pro-panel turf-pro-focus-panel');
     focus.innerHTML=`<div class="turf-pro-section-head"><div><h2>Featured Challenges</h2><p>Your live progress at a glance.</p></div></div>
       <div class="turf-pro-focus-list">
-        <div class="turf-pro-focus-item"><div class="turf-pro-focus-icon">✓</div><div class="turf-pro-focus-copy"><strong>Daily Challenges</strong><span>Complete today’s 12 daily games.</span><div class="turf-pro-mini-progress"><i id="turfProFocusDailyBar" style="width:0%"></i></div></div><div class="turf-pro-focus-value" id="turfProFocusDaily">0 / 12</div></div>
+        <div class="turf-pro-focus-item"><div class="turf-pro-focus-icon">✓</div><div class="turf-pro-focus-copy"><strong>Daily Challenges</strong><span>Complete today’s 16 games.</span><div class="turf-pro-mini-progress"><i id="turfProFocusDailyBar" style="width:0%"></i></div></div><div class="turf-pro-focus-value" id="turfProFocusDaily">0 / 16</div></div>
         <div class="turf-pro-focus-item"><div class="turf-pro-focus-icon">🔥</div><div class="turf-pro-focus-copy"><strong>Keep the streak alive</strong><span>Come back and complete a Daily each day.</span></div><div class="turf-pro-focus-value" id="turfProFocusStreak">0 days</div></div>
         <div class="turf-pro-focus-item"><div class="turf-pro-focus-icon">★</div><div class="turf-pro-focus-copy"><strong>Lifetime Points</strong><span>Every completed challenge adds to your climb.</span></div><div class="turf-pro-focus-value" id="turfProFocusLifetime">0</div></div>
       </div>`;
@@ -27492,6 +27492,225 @@ document.addEventListener('click',function(e){
   [400,1100,2200].forEach(function(ms){setTimeout(enhanceCasual,ms)});
 },true);
 setInterval(enhanceCasual,1500);
+})();
+</script>
+
+
+<style id="turf-audit2-style">
+/* ===== Audit2 authoritative guards ===== */
+/* Admin never public, whatever external scripts re-add */
+html body [data-fhq-nav="admin"],html body .admin-nav,
+html body #fhqSidebar [data-audit2-admin="1"],html body .fhq-sidebar [data-audit2-admin="1"],
+html body [data-audit2-admin="1"]{display:none!important;visibility:hidden!important;
+ pointer-events:none!important}
+html body #fhqAdminPage{display:none!important}
+/* Game header: modes row scrolls, FRANCHISE FINDER never clipped */
+html body #footballGameOverlay .football-game-shell{overflow-x:hidden!important}
+html body #footballGameOverlay .fg-head{overflow:visible!important;max-width:100%!important;
+ box-sizing:border-box!important}
+html body #footballGameOverlay .fg-title,html body #footballGameOverlay .fg-sub,
+html body #footballGameOverlay .fg-kicker{white-space:normal!important;overflow:visible!important;
+ text-overflow:clip!important;overflow-wrap:anywhere!important;max-width:100%!important}
+html body #footballGameOverlay .fg-modes{display:flex!important;flex-wrap:nowrap!important;
+ overflow-x:auto!important;overflow-y:hidden!important;max-width:100%!important;
+ box-sizing:border-box!important;padding:8px 14px 10px!important;scrollbar-width:thin;
+ -webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+html body #footballGameOverlay .fg-mode{flex:0 0 auto!important;white-space:nowrap!important;
+ max-width:none!important;overflow:visible!important;text-overflow:clip!important}
+html body #footballGameOverlay .fg-toolbar{display:flex!important;flex-wrap:wrap!important;
+ overflow:visible!important;max-width:100%!important;box-sizing:border-box!important}
+/* TURF Pass nav: no lingering mouse-focus outline (JS also blurs) */
+html body #fhqSidebar [data-fhq-nav="pass"]:focus:not(:focus-visible){
+ outline:none!important;box-shadow:none!important}
+</style>
+<script id="turf-audit2">
+(function(){'use strict';if(window.__TURF_AUDIT2__)return;
+var stats={adminHidden:0,statInjected:0,leftoverRemoved:0,revealDeduped:0,
+ copyFixed:0,passBlurred:0,activeFixed:0};
+window.__TURF_AUDIT2__=stats;
+function q(s,r){return (r||document).querySelector(s)}
+function qa(s,r){return [].slice.call((r||document).querySelectorAll(s))}
+function vis(el){if(!el)return false;var r=el.getBoundingClientRect(),c=getComputedStyle(el);
+ return r.width>0&&r.height>0&&c.display!=='none'&&c.visibility!=='hidden'&&+c.opacity>0}
+function txt(el){return ((el&&el.textContent)||'').replace(/\s+/g,' ').trim()}
+
+/* ---- Admin: any sidebar/nav node whose text is Admin ---- */
+function hideAdmin(){
+ var roots=qa('#fhqSidebar,.fhq-sidebar,nav,[class*="sidebar" i]');
+ var seen=[];
+ roots.forEach(function(root){
+  qa('button,a,[data-fhq-nav],[role="button"],li,div,span',root).forEach(function(el){
+   if(seen.indexOf(el)>-1)return;seen.push(el);
+   var t=txt(el).replace(/^[⚙🛠🔧\s]+/,'');
+   var isAdmin=el.getAttribute('data-fhq-nav')==='admin'||
+    /(^|\s)admin-nav(\s|$)/.test(String(el.className||''))||/^admin$/i.test(t);
+   if(!isAdmin)return;
+   /* hide the clickable row, not a huge container */
+   var row=el.closest?el.closest('button,a,[data-fhq-nav],li'):el;
+   row=row||el;
+   if(txt(row).length>24&&row.getAttribute('data-fhq-nav')!=='admin')row=el;
+   if(row.dataset.audit2Admin!=='1'||vis(row))stats.adminHidden++;
+   row.dataset.audit2Admin='1';
+   row.style.setProperty('display','none','important');
+   row.style.setProperty('visibility','hidden','important');
+   row.setAttribute('aria-hidden','true');row.setAttribute('tabindex','-1');
+  });});
+ /* floating Admin buttons anywhere outside the admin page itself */
+ qa('button,a,[role="button"]').forEach(function(el){
+  if(el.closest&&el.closest('#fhqAdminPage'))return;
+  if(/^admin$/i.test(txt(el).replace(/^[⚙🛠🔧\s]+/,''))){
+   el.dataset.audit2Admin='1';
+   el.style.setProperty('display','none','important');
+   el.setAttribute('aria-hidden','true');
+  }});
+ var page=document.getElementById('fhqAdminPage');
+ if(page&&vis(page))page.style.setProperty('display','none','important');
+}
+
+/* ---- 12 -> 16 games/challenges copy, live text nodes ---- */
+function fixCopy(){
+ var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+ var nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+ nodes.forEach(function(n){
+  var v=n.nodeValue;if(!v||v.indexOf('12')<0)return;
+  var nv=v
+   .replace(/\b12\s+DAILY\s+CHALLENGES\b/gi,'16 GAMES')
+   .replace(/\b12\s+daily\s+(games|challenges)\b/gi,'16 games')
+   .replace(/\b12\s+(games|challenges)\b/gi,'16 $1')
+   .replace(/\b12\s+DAILY\b/gi,'16 GAMES');
+  if(nv!==v){n.nodeValue=nv;stats.copyFixed++;}
+ });
+ ['fhqDashProgress','turfProFocusDaily'].forEach(function(id){
+  var el=document.getElementById(id);
+  if(el&&/\/\s*12\b/.test(el.textContent)){
+   el.textContent=el.textContent.replace(/\/\s*12\b/,'/ 16');stats.copyFixed++;}
+ });
+}
+
+/* ---- Duplicate REVEAL buttons / audit bars, continuously ---- */
+function dedupeReveal(){
+ var o=document.getElementById('footballGameOverlay');if(!o)return;
+ qa('.turf-audit-bar',o).slice(1).forEach(function(b){b.remove();stats.revealDeduped++});
+ var seen={};
+ qa('button',o).forEach(function(b){
+  var t=txt(b).toUpperCase();
+  if(!/^(REVEAL\b|REVEAL NEXT|SHOW HINT|NEXT HINT|SHOW CLUE|NEXT CLUE)/.test(t))return;
+  if(seen[t]){b.remove();stats.revealDeduped++;}
+  else seen[t]=b;
+ });
+}
+
+/* ---- Stat Line: playable fallback + leftover removal ---- */
+var LEFTOVER=/Loading[^…]*stats|Find the four NFL connections|Select exactly four cards|four NFL connections/i;
+function statOpen(o){
+ if(!o||!o.classList.contains('open'))return false;
+ var title=txt(q('.fg-title',o)).toUpperCase();
+ var mode=q('.fg-mode.active',o);
+ return /STAT/.test(title)||(mode&&mode.dataset.fgMode==='statline');
+}
+function statGuard(){
+ var o=document.getElementById('footballGameOverlay');
+ if(!statOpen(o))return;
+ /* remove leftover loading / Connections copy wherever external put it */
+ qa('*',o).forEach(function(el){
+  if(el.closest&&el.closest('.turf-audit-statline'))return;
+  if(el.children.length===0&&LEFTOVER.test(el.textContent||'')){
+   el.textContent='';el.style.setProperty('display','none','important');
+   stats.leftoverRemoved++;
+  }});
+ var prompt=q('#fgPrompt',o);
+ if(prompt&&LEFTOVER.test(prompt.textContent||'')){
+  prompt.textContent='';stats.leftoverRemoved++;}
+ /* dedupe fallback, inject one playable if missing */
+ qa('.turf-audit-statline',o).slice(1).forEach(function(d){d.remove()});
+ if(q('.turf-audit-statline',o))return;
+ /* only inject when legacy game is stuck/empty, not over a working game */
+ var special=q('#fgSpecialGame',o);
+ var bodyTxt=txt(special||q('.fg-body',o));
+ var playable=!!q('#fgSpecialGame button, #fgSpecialGame input',o);
+ if(playable&&bodyTxt.length>40&&!/loading/i.test(bodyTxt))return;
+ var host=special||q('.fg-body',o);if(!host)return;
+ stats.statInjected++;
+ var d=document.createElement('div');
+ d.className='turf-audit-fallback turf-audit-statline';
+ d.innerHTML='<h3>Stat Line</h3><p>2024 season: 3,731 passing yards · 28 passing TD · '+
+  '483 rushing yards · 12 rushing TD. Who is it?</p>'+
+  '<div class="turf-audit-choices"></div>'+
+  '<p class="turf-audit-msg" aria-live="polite"></p>';
+ var wrap=d.querySelector('.turf-audit-choices'),msg=d.querySelector('.turf-audit-msg');
+ ['Josh Allen','Patrick Mahomes','Joe Burrow','Lamar Jackson'].forEach(function(name){
+  var b=document.createElement('button');b.type='button';b.textContent=name;
+  b.addEventListener('click',function(){
+   msg.textContent=name==='Josh Allen'?'✅ Correct — Josh Allen!':'❌ Not quite — try again.';});
+  wrap.appendChild(b);});
+ host.appendChild(d);
+}
+
+/* ---- Header: active mode tab scrolled into view, no clip ---- */
+function headerGuard(){
+ var o=document.getElementById('footballGameOverlay');
+ if(!o||!o.classList.contains('open'))return;
+ var modes=q('.fg-modes',o);if(!modes)return;
+ modes.style.setProperty('overflow-x','auto','important');
+ modes.style.setProperty('flex-wrap','nowrap','important');
+ var active=q('.fg-mode.active',modes);
+ if(active&&modes.scrollWidth>modes.clientWidth){
+  var target=active.offsetLeft-(modes.clientWidth-active.offsetWidth)/2;
+  if(Math.abs(modes.scrollLeft-target)>4)modes.scrollLeft=Math.max(0,target);
+ }
+}
+
+/* ---- TURF Pass focus blur + single active nav ---- */
+var lastNav=null;
+window.addEventListener('click',function(e){
+ var nav=e.target.closest&&e.target.closest('[data-fhq-nav]');
+ if(!nav)return;
+ lastNav=nav.dataset.fhqNav;
+ if(lastNav==='pass'){
+  [0,60,250].forEach(function(ms){setTimeout(function(){
+   if(document.activeElement===nav){nav.blur();stats.passBlurred++;}
+   singleActive('pass');},ms)});
+ }else if(lastNav!=='coming'){
+  setTimeout(function(){singleActive(lastNav)},60);
+ }
+},true);
+function singleActive(want){
+ if(!want||want==='coming')return;
+ var navs=qa('#fhqSidebar [data-fhq-nav]').filter(function(n){
+  return n.dataset.fhqNav!=='admin'});
+ var changed=false;
+ navs.forEach(function(n){
+  var on=n.dataset.fhqNav===want;
+  if(n.classList.contains('active')!==on){n.classList.toggle('active',on);changed=true;}
+ });
+ if(changed)stats.activeFixed++;
+}
+function passGuard(){
+ var pass=q('#fhqSidebar [data-fhq-nav="pass"]');
+ if(pass&&document.activeElement===pass&&lastNav==='pass'){
+  pass.blur();stats.passBlurred++;}
+ if(lastNav&&lastNav!=='coming')singleActive(lastNav);
+}
+
+/* ---- Run continuously vs external re-adds ---- */
+var queued=false;
+function run(){
+ if(queued)return;queued=true;
+ requestAnimationFrame(function(){queued=false;
+  try{hideAdmin()}catch(e){}
+  try{fixCopy()}catch(e){}
+  try{dedupeReveal()}catch(e){}
+  try{statGuard()}catch(e){}
+  try{headerGuard()}catch(e){}
+  try{passGuard()}catch(e){}
+ });
+}
+window.__TURF_AUDIT2_RUN__=run;
+new MutationObserver(run).observe(document.documentElement,
+ {childList:true,subtree:true,characterData:true,attributes:true,
+  attributeFilter:['class','style','aria-hidden']});
+setInterval(run,300);
+run();
 })();
 </script>
 
