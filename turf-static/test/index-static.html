@@ -1,6 +1,6 @@
 
 <!DOCTYPE html>
-<!-- FOOTBALL HQ V88.30 - INTERACTIVE MADDEN-STYLE PACKS + SHOP POLISH -->
+<!-- TURF V88.30 - INTERACTIVE MADDEN-STYLE PACKS + SHOP POLISH -->
 <html lang="en">
 <head><script>/* TURF static shim: google.script.run -> Worker RPC. Load BEFORE app scripts. */
 (function(){
@@ -32,7 +32,7 @@ window.TurfRpc={call:function(m){var a=Array.prototype.slice.call(arguments,1);r
 </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Football HQ</title>
+  <title>TURF</title>
   <!-- DRAFT-TABS-BUILD-2026-08-07 -->
   <link rel="stylesheet" href="https://turftrials.com/v88-36/footballhq-v88-36.css?v=8836fix58">
 
@@ -143,35 +143,42 @@ window.TurfRpc={call:function(m){var a=Array.prototype.slice.call(arguments,1);r
   }
 })();
 </script>
-<script id="turf-shopfix5-early-auth">
-/* Static/Safari: never hang on Opening TURF. Cached profile wins; else stable guest. */
-(function(){'use strict';if(window.__TURF_SHOPFIX5_EARLY__)return;window.__TURF_SHOPFIX5_EARLY__=true;
+<style id="turf-shopfix6-head-css">
+/* Anti-flash: nothing legacy paints. TURF splash until patches applied. */
+html{background:#04101e!important}
+html:not(.turf-ready) body>*{visibility:hidden!important}
+html.turf-login body>#turfAuthGate{visibility:visible!important}
+html:not(.turf-ready) body::before{content:"T  TURF";position:fixed;inset:0;z-index:2147483645;display:grid;place-items:center;background:radial-gradient(circle at 50% 18%,rgba(13,147,213,.18),transparent 35%),linear-gradient(145deg,#03101a,#051927 50%,#020b12);color:#eefaff;font:1000 42px Inter,system-ui,sans-serif;letter-spacing:.04em;text-shadow:0 0 18px #26b6ff}
+html.turf-login body::before{display:none!important}
+html.turf-login #turfAuthGate{display:flex!important;visibility:visible!important;pointer-events:auto!important}
+html.turf-authed #turfAuthGate{display:none!important;visibility:hidden!important;pointer-events:none!important}
+</style>
+<script id="turf-shopfix6-early-auth">
+/* Login choice restored, no hang, never overwrite a cached account.
+   Cached profile+token -> auto-enter that account.
+   No profile -> show Google/Guest login; guest created only on tap. */
+(function(){'use strict';if(window.__TURF_SHOPFIX6_EARLY__)return;window.__TURF_SHOPFIX6_EARLY__=true;
  var prof=null,token=null;
  try{prof=JSON.parse(localStorage.getItem('turfAuthCachedProfileV1')||'null');
-     token=localStorage.getItem('turfAuthAccountTokenV1')||(prof&&prof.token);}catch(e){}
- if(!prof||!token){
-   try{token=localStorage.getItem('turfStableGuestTokenV1');}catch(e){}
-   if(!token)token='guest-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12);
-   prof={username:'Guest',displayName:'Guest',coins:0,hqCoins:0,points:0,guest:true,token:token};
-   try{localStorage.setItem('turfStableGuestTokenV1',token);
-       localStorage.setItem('turfAuthAccountTokenV1',token);
-       localStorage.setItem('turfAuthCachedProfileV1',JSON.stringify(prof));}catch(e){}
+     token=localStorage.getItem('turfAuthAccountTokenV1')||(prof&&prof.token)||null;}catch(e){}
+ var authed=!!(prof&&token);
+ window.__TURF_AUTH_MODE__=authed?'cached':'login';
+ try{document.documentElement.classList.add(authed?'turf-authed':'turf-login');
+     document.documentElement.classList.toggle('turf-auth-locked',!authed);
+     document.documentElement.classList.toggle('turf-parent-auth',authed);}catch(e){}
+ if(authed){
+   window.__TURF_AUTH_PROFILE__=prof;window.__TURF_AUTH_TOKEN__=token;
+   window.fhqGetToken=function(){return token;};
+   if(typeof window.fhqCachedCoins!=='function')window.fhqCachedCoins=function(){return Number(prof.hqCoins||prof.coins)||0;};
+   if(typeof window.fhqGetUsername!=='function')window.fhqGetUsername=function(){return prof.username||prof.displayName||'Guest';};
+   if(typeof window.getAccountProfile!=='function')window.getAccountProfile=function(){return Object.assign({points:0,totalDailies:0,history:[],streakDays:0,lastDailyDate:'',hqCoins:Number(prof.hqCoins||prof.coins)||0},prof);};
+   function ready(){try{window.dispatchEvent(new CustomEvent('turf:auth-ready',{detail:{profile:prof}}));}catch(e){}}
+   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ready);
+   [0,300,1200].forEach(function(ms){setTimeout(ready,ms)});
  }
- window.__TURF_AUTH_PROFILE__=prof;window.__TURF_AUTH_TOKEN__=token;
- window.fhqGetToken=function(){return token;};
- if(typeof window.fhqCachedCoins!=='function')window.fhqCachedCoins=function(){return Number(prof.hqCoins||prof.coins)||0;};
- if(typeof window.fhqGetUsername!=='function')window.fhqGetUsername=function(){return prof.username||'Guest';};
- if(typeof window.getAccountProfile!=='function'){
-   window.getAccountProfile=function(){return Object.assign({points:0,totalDailies:0,history:[],streakDays:0,lastDailyDate:'',hqCoins:Number(prof.hqCoins||prof.coins)||0},prof);};
- }
- try{document.documentElement.classList.remove('turf-auth-locked');
-     document.documentElement.classList.add('turf-parent-auth');}catch(e){}
- function ready(){try{window.dispatchEvent(new CustomEvent('turf:auth-ready',{detail:{profile:prof}}));}catch(e){}}
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ready);
- [0,300,1200].forEach(function(ms){setTimeout(ready,ms)});
+ /* login mode: create nothing, overwrite nothing. Final script wires buttons. */
 })();
 </script>
-<style id="turf-shopfix5-gate-css">#turfAuthGate{display:none!important;visibility:hidden!important;pointer-events:none!important}html.turf-auth-locked,html.turf-auth-locked body{overflow:auto!important}</style>
 </head>
 <body class="rankings-page rankings-loading">
 
@@ -363,7 +370,7 @@ window.__TURF_PRELOADED_ACTIVE_PLAYERS_ERROR__ = '';
   <button id="turfNotifyBtn" type="button" aria-label="Notifications" title="Notifications"><span class="turf-v8917-bell" aria-hidden="true">🔔</span></button>
   <button id="turfProfileBtn" type="button" aria-label="Profile" title="Profile"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACMAAAAmCAYAAABOFCLqAAAJgklEQVR4nHWYT4wl11XGf9+t+/50T894sD0DTIZgk4TYRkpsHGU0SRAgr6JISFmGHQvEgiiskUAsWCEWhAVI/MmGCIVIbECRwCJCyh+FKPKYYDvY4xiRYDLjeGY8092vu9+rqns+Freq+nUi3qK7btWtOud855zvnHP1xAc+fNw0M7AJwDaSwAjVpbExAkCAAVz/1ZvDpeofjQ9VvzUsVC+EsIxIGCWlYUNuC3THR3RdT9iYkEgG19cYvuNRkSp3VMQ2QvIZXap20+unb0z6gNHpBmHIq8OjcSVVSdb265PxAxqaFtV86cfEnt7RZMq4c1BFFbXxRt2XTSAhj6gLebB+e2N9ln7c0ElpT+sJnwm9KtmnD5ErqoNm2CaDJ0U0enWwWAPa27pVOTKq+z3E1iR6S6J+1K0jPoNADYaO38/b6NpYoxusyQmDYElpxHyKkTHYa+CDEoYEdg38SSWfQVmTcqc5kUEelB0UEqqWV2ySJIkIYQu7wWoIJ1myEEkJEgP2rVTz8ixUtqQJkiH6bI2ewGRQtYpkNKGtakZyccaa47yAvAfzPbE4R2rmjqYBUk1UBy5r1D6AzT5uV4giOwCPkThwhgfrJROTvrmmmGD00JgFqTFpV9Gcpywuot2HlXZ/wprvQTM3TVJKydN+QC5ocwCHt0gnb+PNCrdroICL5KjXNQqr+2IKHfKZqB9RSY2dzsuLR+l3LhG7j8LygjWb10QOy1GAIjAOKwZBKj15dt6NDSxBK1xaXDaSe6fYYHvwmKf8tiEPGT+lmZXt5gLsXKYsL1MWD9Ms9yhtp/5o5bLpJBfkvhKtC0QYQri36NQ7IHqSC5QGx4ISySk2zCnMU4D7GgnhiREyBqtGupUpzXlYXqYsLxHLhzBzlf2Vd5sTZurUuQMVcE+SgYAUIgq418jhbmpqpbyEZkZJiXnTsH5wm35zl5lU39VpqNfUVgIanM/h5SPqFxddmj3QDrkrPHftffzOr3+UK5f36LuYuFopkVLNpqQaALZrWXFo1shSIiRiscNX/uMWf/rZz/HmzW+70b4Sa2ocDaldeUKE5nj2EF2z59Ls4GYB6w0ffvIKf/SZj+u973l0IqgzjDsy1nCrJqmlgTIqMcjv3F/xza99g3sHhywf/knNygKv71I2R4zcnCsd2ZrP1ec5fTPHqcHrEx6/cpE/+K2P+/HHHqHbtEJQikEJSTTNaXlwVDX6EkQE2EpJzrO59/eP+exf/yNf/vLXWR+tyKl3sVVpLhmHhMm2ITWKNKfXEqelog1fWC74vd/8JNee/VkklBdzbFuNh5J5tqMYK6yaNNV4SXRd4fmvvMI/fe0V7t9/QFJLoUipoAhr5L3qJnBqXLSQtQORvNzd4Xc//Smeu/Ye/uX5bxEKN7OFds/tqi/w1tsHPPXUz/GBJy8RYRyVWPsi/v3l2+wfHHL54jkfdxtu31vx+S993a/dfA15w2wepARS4L4MZFztygLCUijjlCibnid+8f088+x7+ZM/+yJf/Lt/oFDU9p1zk+XIHD64z9/+zZ/zzC9cpnRBCaNG3Nnv/Pt//AW99NIrPHxxB2VYHZ9w/+4PRbIXixp0UsLRA4XatVkIDwxc+zpFRzOf8fqrr/Ibv/2HrN+5a8/35Dhy26213pzQH534oUeu6NmnH6vOkkE4At14+X/4zmvf4fDeDzi+v8HqQcF855yVM00SqQYYlA6iGyuuK8PVuqUmOkqcQJNZrx+wPrZ3dnbUpAZ1vSgtWTOvV4d67lc/xpWf3qEfusO+R6uN/fxXX9DB27ecFz2zZJSzlbLIuRKchh4mCnI3VIVapzFkSAicKMoqLnRKOSMa7OLOJTWSSYIiROLXPvErlos27caloLYkv/G/h/zbt15xaU9Iy4TyDM3ngNykRIkYmtMYEOnGlJ7apSxVjHMyUUJuBqYoPVYjkCOE0pzN4T7vevdj/qVrT6kvQdsGm7awjsyNl/9b37v5n04z0+QZs+WCAIVxGSi/RNBQUHS1qOKttt4kY1IjJdlpKAsJrCQRUfVJiZwbunbN9WvXufzI0u3GdCVx0uJ3Vj1f/cYNH9+7xeJcJueZI0Sl4gIKEoXEUNPcVxcNPf+Y27niVFDf0SzCxVaUkJNQaohSEImIBpfgYx/5EAiO1oX9ww3r1rzx5n1u3HgRNabJmZQkT1ab5OqM5EClR1G2nOOp080TfbqVokXqYL7EIY+NhtTQtT3Li5f44NNP0nXmh3dWXq03zBYLXnz5u7z1/f9ifm5O0zT2UKfSSCAORDBWexynSpx1k4xD0a1Nd+jkE4iufqMv2MYJNifHXH3341x910V9780DXn39tt65v2J1tObFF79NvzpgsZjZtmqIWBCD4IAoNXCjdnaeaPu03mUcqqHTK3UnTjwgMaPMLhglXAKn5H4devqZD7LM+F9vvMFxa8/2lnTHa27efJ20nNHkZujjwbZNdQ0eFelrNk1YeOgTq0uHmAmkZJdO+MhKC5kZni1BItpWaTbj+vWnuXXngLXEo1d/ijurfW7ffos7b92yFrsKUuWMCKAGLTEGbItcJkjGbttbVT/XFh3ZYUgmWqX20ImFQg2kOe3qgCs//6R/+SNPkPtWi/M7fP7vv8QL33yB1cFdur5jtrfEybaLEmExxkdXlYnY6ien+Xur1IrsCuww4AciWf2xsh7QK0Heoxyd+EMfva7z57P/4nP/zF/+1Rd48OYPSOdmbhZJ8/M7pER1B3Ylth6iHVCpAVwrzyB6ewAdE+XyzzxxDKcDdh2XkkvKiuYCkc/TbmD36vtIarn32ktoNmO+d45mlqqtQ9qmqEg00aNYS+4sD6PJ1HSMrvHZidigS1fff3w6IGjSxyScFkRaEmmHk66AxHyxozSbOTxUW9uya2xES4o1KhuS+4rGJO907j1te892iVnanojH23WV3OHeanKws9iFvMSWFYXkgggrejmKVTopNk7uJJcxqYacGc2chtozpxajxtmnz1zVGN0awmG5NkEpCkRL0FTIXUjut7JloP7JHVvm6bQkjgObOfsTNZu2veeaXKf7a1YE0ReIDc0AsmtQehxXxwaB0R6fFfSjws/8Bul5MMSn2yWPI960eRDowDEc9digU2+4TvbD9ukobkuhMw4YiuS2Pto6Ehl0qPx/5iYj9NXv0xA8GvX/G65RiXFdzwaH6Wiyd3Rr9phBZ/OsHkyMN8cDtjMyNX1FW588NdXjWc4UJ7KmSWDkmW0H/B8LsyzaDo5S8QAAAABJRU5ErkJggg==" alt=""></button>
   <button id="turfMenuBtn" type="button" aria-label="Menu" title="Menu"><span class="turf-v8909-menu">☰</span></button>
-</header><div id="fhqWalletBar" class="fhq-walletbar"><div class="fhq-wallet-chip"><span class="fhq-coin-icon"></span><div class="fhq-wallet-copy"><small>HQ COINS</small><strong id="fhqGlobalCoins">0</strong></div></div></div>
+</header><div id="fhqWalletBar" class="fhq-walletbar"><div class="fhq-wallet-chip"><span class="fhq-coin-icon"></span><div class="fhq-wallet-copy"><small>TURF COINS</small><strong id="fhqGlobalCoins">0</strong></div></div></div>
 
 <script id="fhq-v852-card-store-init" src="https://turftrials.com/v88-36/js/01-fhq-v852-card-store-init.js?v=8836fix54"></script>
 <script id="fhq-v88-rarity-variant-bootstrap" src="https://turftrials.com/v88-36/js/02-fhq-v88-rarity-variant-bootstrap.js?v=8836fix54"></script>
@@ -391,13 +398,13 @@ window.__TURF_PRELOADED_ACTIVE_PLAYERS_ERROR__ = '';
       <text x="24" y="25" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="900" fill="#f6f8fa">HQ</text>
       <path d="M15 34c5-6 13-7 18-3-2 6-9 10-15 9-2-1-3-3-3-6Z" fill="#e8edf1" transform="rotate(-18 24 35)"/>
     </svg>
-    <span>FOOTBALL HQ</span>
+    <span>TURF</span>
   </div>
 </div>
 <div id="fhqMobileScrim" class="fhq-mobile-scrim" onclick="closeFootballHQMobileMenu()"></div>
 
 <aside id="fhqSidebar" class="fhq-sidebar">
-  <div class="fhq-brand" id="fhqBrandHome" role="button" tabindex="0" aria-label="Go to Football HQ home">
+  <div class="fhq-brand" id="fhqBrandHome" role="button" tabindex="0" aria-label="Go to TURF home">
     <span class="fhq-brand-mark" aria-hidden="true">
       <svg viewBox="0 0 48 56" role="img">
         <path d="M24 2 43 9v15c0 13-8 23-19 30C13 47 5 37 5 24V9L24 2Z" fill="#111a21" stroke="#8fc8ef" stroke-width="2"/>
@@ -407,10 +414,10 @@ window.__TURF_PRELOADED_ACTIVE_PLAYERS_ERROR__ = '';
         <path d="M22 31.5v7M19.5 33.2l5 3M19.2 36l5-3" stroke="#111a21" stroke-width="1.3" stroke-linecap="round"/>
       </svg>
     </span>
-    <span class="fhq-brand-copy">FOOTBALL HQ<small>2026 FOOTBALL CENTER</small></span>
+    <span class="fhq-brand-copy">TURF<small>2026 FOOTBALL CENTER</small></span>
   </div>
 
-  <button id="fhqProfileButton" class="fhq-profile-button fhq-sidebar-profile" type="button" aria-label="Open Football HQ profile">
+  <button id="fhqProfileButton" class="fhq-profile-button fhq-sidebar-profile" type="button" aria-label="Open TURF profile">
     <span id="fhqProfileButtonAvatar" class="fhq-profile-button-avatar">👤</span>
     <span class="fhq-sidebar-profile-copy">
       <span class="fhq-account-name" id="fhqAccountName">Guest</span>
@@ -421,7 +428,7 @@ window.__TURF_PRELOADED_ACTIVE_PLAYERS_ERROR__ = '';
 
   <div class="fhq-nav">
     <button class="active" data-fhq-nav="home">⌂ Home</button>
-    <button data-fhq-nav="pass">▣ HQ Pass</button>
+    <button data-fhq-nav="pass">▣ TURF Pass</button>
     <button data-fhq-nav="shop">◉ Shop</button>
     <button data-fhq-nav="locker">▤ Locker</button>
     <button data-fhq-nav="album">▦ Collections</button>
@@ -445,7 +452,7 @@ window.__TURF_PRELOADED_ACTIVE_PLAYERS_ERROR__ = '';
       <div>
         <div class="fhq-home-brandline">
           <span class="fhq-home-shield" aria-hidden="true"><svg viewBox="0 0 64 74"><path d="M32 3 57 12v20c0 18-10 30-25 39C17 62 7 50 7 32V12L32 3Z" fill="#102b3b" stroke="#7ad1ff" stroke-width="3"/><path d="M20 22h24v22H20z" fill="none" stroke="#e7f7ff" stroke-width="2.5"/><text x="32" y="37" text-anchor="middle" fill="#e7f7ff" font-size="13" font-weight="900">HQ</text><path d="M26 51c4-6 13-7 17-2 3 4 0 8-4 10-5 2-12 0-13-4-.2-1 0-3 0-4Z" fill="none" stroke="#8edcff" stroke-width="2"/><path d="m31 50 7 7m-5-5 2-2m0 4 2-2" stroke="#8edcff" stroke-width="1.5"/></svg></span>
-          <h1>Football HQ</h1>
+          <h1>TURF</h1>
         </div>
         <p>Rankings, daily NFL games, draft simulation, streaks, and one place to compete with friends all season.</p>
         <div class="fhq-hero-actions">
@@ -490,7 +497,7 @@ window.__TURF_PRELOADED_ACTIVE_PLAYERS_ERROR__ = '';
     <div class="fhq-daily-rewards" id="fhqDailyRewards">
       <div class="fhq-daily-reward" id="fhqDailyGiftCard">
         <div class="icon"><span class="fhq-coin-icon" style="width:34px;height:34px"></span></div>
-        <div><h3>Daily Gift <span id="fhqDailyGiftDot" class="fhq-reward-dot"></span></h3><p id="fhqDailyGiftCopy">50 HQ Coins • refreshes at 12:00 AM Pacific.</p></div>
+        <div><h3>Daily Gift <span id="fhqDailyGiftDot" class="fhq-reward-dot"></span></h3><p id="fhqDailyGiftCopy">50 TURF Coins • refreshes at 12:00 AM Pacific.</p></div>
         <button id="fhqDailyGiftBtn" type="button">CLAIM</button>
       </div>
       <div class="fhq-daily-reward" id="fhqFreePackCard">
@@ -525,10 +532,10 @@ window.__TURF_PRELOADED_ACTIVE_PLAYERS_ERROR__ = '';
 <div id="fhqComingModal" class="fhq-coming-modal" aria-hidden="true">
   <div class="fhq-coming-dialog">
     <button id="fhqComingClose" class="fhq-coming-close" type="button" aria-label="Close">×</button>
-    <div class="fhq-profile-kicker">FOOTBALL HQ ROADMAP</div>
-    <h2>More is coming to Football HQ.</h2>
+    <div class="fhq-profile-kicker">TURF ROADMAP</div>
+    <h2>More is coming to TURF.</h2>
     <p>New games, multiplayer features, rewards, draft tools, and more are already on the roadmap.</p>
-    <div class="fhq-coming-chips"><span>Multiplayer Drafts</span><span>New Games</span><span>More HQ Pass Rewards</span></div>
+    <div class="fhq-coming-chips"><span>Multiplayer Drafts</span><span>New Games</span><span>More TURF Pass Rewards</span></div>
   </div>
 </div>
 
@@ -536,7 +543,7 @@ window.__TURF_PRELOADED_ACTIVE_PLAYERS_ERROR__ = '';
   <div class="fhq-placement-card">
     <div id="fhqPlacementRank" class="rank">#1</div>
     <h2 id="fhqPlacementTitle">Leaderboard Finish!</h2>
-    <p id="fhqPlacementCopy">You earned a competitive Football HQ reward.</p>
+    <p id="fhqPlacementCopy">You earned a competitive TURF reward.</p>
     <div class="fhq-placement-prize">
       <div id="fhqPlacementPrizeIcon" class="fhq-placement-prize-icon"></div>
       <div><strong id="fhqPlacementPrizeName">Reward</strong><span id="fhqPlacementPrizeMeta">Added to your locker</span></div>
@@ -574,7 +581,7 @@ window.__TURF_PRELOADED_ACTIVE_PLAYERS_ERROR__ = '';
       <div class="fhq-rank-row header"><span>RANK</span><span>PLAYER</span><span>POINTS</span><span>DAILIES</span></div>
       <div id="fhqLeaderboardRows"></div>
     </div>
-    <div class="fhq-leader-note">Create a username to sync Daily Challenge points to the shared Football HQ leaderboard. Points are permanent and only increase when you complete a new Daily Challenge.</div>
+    <div class="fhq-leader-note">Create a username to sync Daily Challenge points to the shared TURF leaderboard. Points are permanent and only increase when you complete a new Daily Challenge.</div>
   </div>
 </div>
 
@@ -592,8 +599,8 @@ window.__TURF_PRELOADED_ACTIVE_PLAYERS_ERROR__ = '';
 
 <div id="fhqAccountModal" class="fhq-account-modal">
   <div class="fhq-account-dialog">
-    <h2>Sign in to Football HQ</h2>
-    <p>Choose how you want to use Football HQ. Guest works immediately; a Football HQ username joins the shared leaderboard.</p>
+    <h2>Sign in to TURF</h2>
+    <p>Choose how you want to use TURF. Guest works immediately; a TURF username joins the shared leaderboard.</p>
 
     <div class="fhq-signin-choices">
       <button id="fhqGuestChoice" class="fhq-signin-choice" type="button">
@@ -601,7 +608,7 @@ window.__TURF_PRELOADED_ACTIVE_PLAYERS_ERROR__ = '';
         <span class="state">READY</span>
       </button>
       <button id="fhqFootballAccountChoice" class="fhq-signin-choice" type="button">
-        <span><strong>Football HQ Account</strong><small>Choose a username and save Daily points.</small></span>
+        <span><strong>TURF Account</strong><small>Choose a username and save Daily points.</small></span>
         <span class="state">READY</span>
       </button>
       <button id="fhqGoogleChoice" class="fhq-signin-choice" type="button">
@@ -630,7 +637,7 @@ window.__TURF_PRELOADED_ACTIVE_PLAYERS_ERROR__ = '';
         <button id="fhqAvatarChangeBtn" class="fhq-avatar-change-btn" type="button">Change</button>
       </div>
       <div>
-        <div class="fhq-profile-kicker">FOOTBALL HQ PROFILE</div>
+        <div class="fhq-profile-kicker">TURF PROFILE</div>
         <h2 id="fhqProfileName">Guest</h2>
         <div id="fhqProfileSub">Your football identity, stats, and achievements.</div>
         <button id="fhqChangeUsernameBtn" type="button" class="fhq-profile-secondary">Change username</button>
@@ -663,14 +670,14 @@ window.__TURF_PRELOADED_ACTIVE_PLAYERS_ERROR__ = '';
       <button id="fhqAvatarPanelClose" class="fhq-avatar-panel-close" type="button" aria-label="Close profile picture chooser">×</button>
       <h3>Profile Picture</h3>
       <div id="fhqAvatarChoices" class="fhq-avatar-choices"></div>
-      <div class="fhq-avatar-lock-copy">Starter avatar is always available. HQ Pass avatars unlock as you level up.</div>
+      <div class="fhq-avatar-lock-copy">Starter avatar is always available. TURF Pass avatars unlock as you level up.</div>
     </div>
 
     <div id="fhqProfilePanelRecovery" class="fhq-profile-section fhq-profile-panel" data-profile-panel-body="recovery">
       <h3>Account & Recovery</h3>
       <div class="fhq-account-recovery">
         <h4>Keep this profile on future visits</h4>
-        <p>Football HQ now saves your selected account in several browser storage locations. Your recovery code is a backup if a browser update, deployment, or new device loses that saved identity.</p>
+        <p>TURF now saves your selected account in several browser storage locations. Your recovery code is a backup if a browser update, deployment, or new device loses that saved identity.</p>
         <div class="fhq-recovery-code"><span id="fhqRecoveryCode">Loading recovery code…</span><button id="fhqRecoveryCopy" type="button" class="fhq-profile-secondary">Copy</button></div>
         <div class="fhq-recovery-form">
           <input id="fhqRecoveryUsername" maxlength="20" name="fhq_recovery_username" autocomplete="new-password" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="Username">
@@ -682,7 +689,7 @@ window.__TURF_PRELOADED_ACTIVE_PLAYERS_ERROR__ = '';
     </div>
 
     <div id="fhqProfilePanelCareer" class="fhq-profile-section fhq-profile-panel" data-profile-panel-body="career">
-      <h3>Football HQ Career</h3>
+      <h3>TURF Career</h3>
       <div class="fhq-profile-reward-grid">
         <div class="fhq-profile-reward"><strong id="fhqProfileGamesPlayed">0</strong><span>TOTAL GAMES OPENED</span></div>
         <div class="fhq-profile-reward"><strong id="fhqProfileTop10">0</strong><span>TOP-10 FINISHES</span></div>
@@ -711,7 +718,7 @@ window.__TURF_PRELOADED_ACTIVE_PLAYERS_ERROR__ = '';
 <div id="fhqAdminPage" class="fhq-admin-page">
   <div class="fhq-admin-hero">
     <div>
-      <div style="font-size:10px;font-weight:950;letter-spacing:2px;color:#7d8d98">FOOTBALL HQ ADMIN</div>
+      <div style="font-size:10px;font-weight:950;letter-spacing:2px;color:#7d8d98">TURF ADMIN</div>
       <h1>Database Health</h1>
       <p>Audit rankings, photos, player identity, team mappings, game pools, and the Top 500 from one place. This screen is read-only; it does not change your public rankings.</p>
     </div>
@@ -755,7 +762,7 @@ window.__TURF_PRELOADED_ACTIVE_PLAYERS_ERROR__ = '';
   <div id="fhqAdminAccounts" class="fhq-admin-panel">
     <div class="fhq-admin-card">
       <h3>Account Recovery</h3>
-      <p>Use this to attach this browser to an existing Football HQ account during testing or recovery.</p>
+      <p>Use this to attach this browser to an existing TURF account during testing or recovery.</p>
       <button type="button" id="fhqAdminRefreshAccounts" class="fhq-admin-btn">REFRESH ACCOUNTS</button>
       <div id="fhqAdminAccountsList" class="fhq-admin-accounts-list"></div>
       <div id="fhqAdminAccountsStatus" class="fhq-account-error"></div>
@@ -768,8 +775,8 @@ window.__TURF_PRELOADED_ACTIVE_PLAYERS_ERROR__ = '';
   <div class="fhq-pass-inner">
     <div class="fhq-pass-hero">
       <div>
-        <div class="fhq-pass-kicker">FOOTBALL HQ PROGRESSION</div>
-        <h1>HQ Pass</h1>
+        <div class="fhq-pass-kicker">TURF PROGRESSION</div>
+        <h1>TURF Pass</h1>
         <p>Daily Challenges are the main way to earn XP. Achievements add one-time bonus points and unlock new rewards.</p>
       </div>
       <div class="fhq-pass-level-badge"><small>LEVEL</small><strong id="fhqPassLevelBadge">1</strong></div>
@@ -806,19 +813,19 @@ window.__TURF_PRELOADED_ACTIVE_PLAYERS_ERROR__ = '';
 
 
 <div id="fhqLockerPage" class="fhq-locker-page hidden"><div class="fhq-locker-inner">
-<div class="fhq-locker-head"><div><h1>Locker</h1><p>Customize your Football HQ identity — equip your avatar, title, ring, and banner.</p></div><div class="fhq-shop-wallet"><span class="fhq-coin-icon"></span><span><small>HQ COINS</small><strong id="fhqLockerCoins">0</strong></span></div></div>
+<div class="fhq-locker-head"><div><h1>Locker</h1><p>Customize your TURF identity — equip your avatar, title, ring, and banner.</p></div><div class="fhq-shop-wallet"><span class="fhq-coin-icon"></span><span><small>TURF COINS</small><strong id="fhqLockerCoins">0</strong></span></div></div>
 <div class="fhq-locker-tabs"><button class="active" data-locker-page-filter="all">ALL</button><button data-locker-page-filter="avatar">AVATARS</button><button data-locker-page-filter="title">TITLES</button><button data-locker-page-filter="ring">RINGS</button><button data-locker-page-filter="banner">BANNERS</button></div>
 <div id="fhqLockerGrid" class="fhq-locker-grid"></div></div></div>
-<div id="fhqAlbumPage" class="fhq-album-page hidden"><div class="fhq-album-inner"><div class="fhq-album-head"><h1>HQ Collections</h1><p>Complete original Football HQ card sets for bonus Coins and exclusive cosmetics.</p></div><div id="fhqAlbumGrid" class="fhq-album-grid"></div></div></div>
-<div id="fhqDailyGiftOverlay" class="fhq-daily-gift-overlay"><div class="fhq-daily-gift-card"><div class="gift-icon"><span class="fhq-coin-icon" style="width:48px;height:48px"></span></div><h2>Daily Gift Claimed!</h2><p>Come back after 12:00 AM Pacific for another Football HQ reward.</p><div style="font-size:28px;font-weight:1000;color:#8ce3ff;margin:8px 0 18px">+50 HQ COINS</div><button id="fhqDailyGiftClose" type="button">CONTINUE</button></div></div>
+<div id="fhqAlbumPage" class="fhq-album-page hidden"><div class="fhq-album-inner"><div class="fhq-album-head"><h1>HQ Collections</h1><p>Complete original TURF card sets for bonus Coins and exclusive cosmetics.</p></div><div id="fhqAlbumGrid" class="fhq-album-grid"></div></div></div>
+<div id="fhqDailyGiftOverlay" class="fhq-daily-gift-overlay"><div class="fhq-daily-gift-card"><div class="gift-icon"><span class="fhq-coin-icon" style="width:48px;height:48px"></span></div><h2>Daily Gift Claimed!</h2><p>Come back after 12:00 AM Pacific for another TURF reward.</p><div style="font-size:28px;font-weight:1000;color:#8ce3ff;margin:8px 0 18px">+50 TURF COINS</div><button id="fhqDailyGiftClose" type="button">CONTINUE</button></div></div>
 
 <div id="fhqDuplicateOverlay" aria-hidden="true">
   <div class="fhq-dup-stage">
-    <div class="fhq-dup-kicker">FOOTBALL HQ DUPLICATE CONVERSION</div>
+    <div class="fhq-dup-kicker">TURF DUPLICATE CONVERSION</div>
     <div class="fhq-dup-card"></div>
     <div class="fhq-dup-scan"></div>
     <div class="fhq-dup-label">DUPLICATE</div>
-    <div class="fhq-dup-copy">ALREADY OWNED • CONVERTING TO HQ COINS</div>
+    <div class="fhq-dup-copy">ALREADY OWNED • CONVERTING TO TURF COINS</div>
     <div class="fhq-dup-ring"></div>
     <div class="fhq-dup-coin">HQ</div>
     <div class="fhq-dup-value"></div>
@@ -827,11 +834,11 @@ window.__TURF_PRELOADED_ACTIVE_PLAYERS_ERROR__ = '';
 
 <div id="fhqPackOverlay" class="fhq-pack-overlay"><div class="fhq-pack-modal">
   <div id="fhqPackOpenStage" class="fhq-pack-open-stage"><span class="stadium-beam"></span><span class="stadium-beam b2"></span><div id="fhqOpeningPack" class="fhq-pack-opening"></div></div>
-  <h2 id="fhqPackTitle">Pack Opened!</h2><p id="fhqPackSubtitle">New Football HQ collectibles have been added to your account.</p>
+  <h2 id="fhqPackTitle">Pack Opened!</h2><p id="fhqPackSubtitle">New TURF collectibles have been added to your account.</p>
   <div id="fhqPackRewards" class="fhq-pack-rewards"></div><button id="fhqPackClose" class="fhq-pack-close">ADD TO LOCKER</button>
 </div></div>
-<div id="fhqOddsOverlay" class="fhq-odds-overlay"><div class="fhq-odds-card"><h2 id="fhqOddsTitle">Pack Odds</h2><p>Published Football HQ rarity odds for each standard card pull.</p><div id="fhqOddsRows"></div><button id="fhqOddsClose" class="fhq-odds-close" type="button">CLOSE</button></div></div>
-<div id="fhqWelcomeOverlay" class="fhq-welcome-overlay"><div class="fhq-welcome-card"><div id="fhqWelcomeShield" class="fhq-welcome-shield"></div><h2>WELCOME TO FOOTBALL HQ</h2><p>Your first Locker build is on us.</p><div class="fhq-welcome-coins"><span class="fhq-coin-icon" style="width:34px;height:34px"></span><span>+500 HQ COINS</span></div><button id="fhqWelcomeClaim" type="button">ENTER FOOTBALL HQ</button></div></div>
+<div id="fhqOddsOverlay" class="fhq-odds-overlay"><div class="fhq-odds-card"><h2 id="fhqOddsTitle">Pack Odds</h2><p>Published TURF rarity odds for each standard card pull.</p><div id="fhqOddsRows"></div><button id="fhqOddsClose" class="fhq-odds-close" type="button">CLOSE</button></div></div>
+<div id="fhqWelcomeOverlay" class="fhq-welcome-overlay"><div class="fhq-welcome-card"><div id="fhqWelcomeShield" class="fhq-welcome-shield"></div><h2>WELCOME TO TURF</h2><p>Your first Locker build is on us.</p><div class="fhq-welcome-coins"><span class="fhq-coin-icon" style="width:34px;height:34px"></span><span>+500 TURF COINS</span></div><button id="fhqWelcomeClaim" type="button">ENTER TURF</button></div></div>
 <div id="fhqPurchaseOverlay" class="fhq-purchase-overlay" aria-hidden="true">
   <div class="fhq-purchase-modal">
     <h2 id="fhqPurchaseTitle">Confirm Purchase</h2>
@@ -848,12 +855,12 @@ window.__TURF_PRELOADED_ACTIVE_PLAYERS_ERROR__ = '';
   </div>
 </div>
 
-<div id="fhqShopPage" class="fhq-shop-page hidden"><div class="fhq-shop-inner"><div class="fhq-shop-hero"><div style="width:145px"></div><h1>HQ Shop</h1><div class="fhq-shop-wallet"><span class="fhq-coin-icon"></span><span><small>HQ COINS</small><strong id="fhqShopCoins">0</strong></span></div></div><div class="fhq-shop-tabs"><button class="active" data-shop-filter="all">FEATURED</button><button data-shop-filter="pack">PACKS</button><button data-shop-filter="avatar">AVATARS</button><button data-shop-filter="ring">RINGS</button><button data-shop-filter="banner">BANNERS</button><button data-shop-filter="title">TITLES</button></div><div id="fhqShopGrid" class="fhq-shop-grid"></div></div></div>
+<div id="fhqShopPage" class="fhq-shop-page hidden"><div class="fhq-shop-inner"><div class="fhq-shop-hero"><div style="width:145px"></div><h1>TURF Shop</h1><div class="fhq-shop-wallet"><span class="fhq-coin-icon"></span><span><small>TURF COINS</small><strong id="fhqShopCoins">0</strong></span></div></div><div class="fhq-shop-tabs"><button class="active" data-shop-filter="all">FEATURED</button><button data-shop-filter="pack">PACKS</button><button data-shop-filter="avatar">AVATARS</button><button data-shop-filter="ring">RINGS</button><button data-shop-filter="banner">BANNERS</button><button data-shop-filter="title">TITLES</button></div><div id="fhqShopGrid" class="fhq-shop-grid"></div></div></div>
 <div id="fhqGamesHub" class="fhq-games-hub hidden">
   <div class="fhq-games-inner">
     <div class="fhq-games-hero">
       <div>
-        <div style="font-size:11px;font-weight:950;letter-spacing:2px;color:#778793">FOOTBALL HQ GAME CENTER</div>
+        <div style="font-size:11px;font-weight:950;letter-spacing:2px;color:#778793">TURF GAME CENTER</div>
         <h1>Games</h1>
         <div class="fhq-hero-detailbar"><span>12 DAILY CHALLENGES</span><span>WORLD RECORDS</span><span>UNLIMITED MODES</span></div>
       </div>
@@ -991,7 +998,7 @@ window.__TURF_PRELOADED_ACTIVE_PLAYERS_ERROR__ = '';
               <th>Pos. Rank</th>
               <th class="team">Team</th>
               <th class="consensus-only consensus-col"><button type="button" class="fhq-sort-head" data-rank-sort="consensus" onclick="fhqSetRankingsSort('consensus')">Consensus <span class="fhq-sort-arrow">↕</span></button></th>
-              <th class="consensus-only consensus-col"><button type="button" class="fhq-sort-head active" data-rank-sort="hq" onclick="fhqSetRankingsSort('hq')">Football HQ Rank <span class="fhq-sort-arrow">↑</span></button></th>
+              <th class="consensus-only consensus-col"><button type="button" class="fhq-sort-head active" data-rank-sort="hq" onclick="fhqSetRankingsSort('hq')">TURF Rank <span class="fhq-sort-arrow">↑</span></button></th>
               <th class="tier">Risk</th>
               <th class="draft-column" style="display:none">Draft Action</th>
             </tr>
@@ -1004,7 +1011,7 @@ window.__TURF_PRELOADED_ACTIVE_PLAYERS_ERROR__ = '';
     <!-- DRAFT SIMULATOR SETUP -->
     
     <div id="draftLanding" class="draft-landing draft-flow-screen viewer-draft-only">
-      <div class="draft-flow-kicker">FOOTBALL HQ DRAFT ROOM</div>
+      <div class="draft-flow-kicker">TURF DRAFT ROOM</div>
       <div class="draft-flow-title">How do you want to draft?</div>
       <div class="draft-flow-sub">Choose a room type first. We’ll set up your league on the next screen.</div>
       <div class="draft-choice-grid">
@@ -1193,7 +1200,7 @@ window.__TURF_PRELOADED_ACTIVE_PLAYERS_ERROR__ = '';
     <div id="draftWaitingRoom" class="draft-waiting-room draft-flow-screen viewer-draft-only">
       <div class="draft-wait-top">
         <div class="draft-wait-copy">
-          <div class="draft-flow-kicker" style="text-align:left">FOOTBALL HQ WAITING ROOM</div>
+          <div class="draft-flow-kicker" style="text-align:left">TURF WAITING ROOM</div>
           <h2 id="draftWaitingTitle">Draft starts soon</h2>
           <p id="draftWaitingSubtitle">Managers are taking their seats.</p>
         </div>
@@ -1311,7 +1318,7 @@ window.__TURF_PRELOADED_ACTIVE_PLAYERS_ERROR__ = '';
       </div>
       <div id="draftBoardStatus" style="position:sticky;top:55px;z-index:85;padding:7px 12px;font-size:12px;font-weight:800;color:#666;background:white;border-bottom:1px solid #eee;">Best available players</div>
     <table>
-      <thead><tr><th>Rank</th><th>Player</th><th>Pos. Rank</th><th class="team">Team</th><th class="consensus-only consensus-col"><button type="button" class="fhq-sort-head" data-rank-sort="consensus" onclick="fhqSetRankingsSort('consensus')">Consensus <span class="fhq-sort-arrow">↕</span></button></th><th class="consensus-only consensus-col"><button type="button" class="fhq-sort-head active" data-rank-sort="hq" onclick="fhqSetRankingsSort('hq')">Football HQ Rank <span class="fhq-sort-arrow">↑</span></button></th><th class="tier">Risk</th><th id="draftHeader" class="draft-column draft-hidden">Draft Action</th></tr></thead>
+      <thead><tr><th>Rank</th><th>Player</th><th>Pos. Rank</th><th class="team">Team</th><th class="consensus-only consensus-col"><button type="button" class="fhq-sort-head" data-rank-sort="consensus" onclick="fhqSetRankingsSort('consensus')">Consensus <span class="fhq-sort-arrow">↕</span></button></th><th class="consensus-only consensus-col"><button type="button" class="fhq-sort-head active" data-rank-sort="hq" onclick="fhqSetRankingsSort('hq')">TURF Rank <span class="fhq-sort-arrow">↑</span></button></th><th class="tier">Risk</th><th id="draftHeader" class="draft-column draft-hidden">Draft Action</th></tr></thead>
       <tbody id="draftRankingsBody"></tbody>
     </table>
     </div>
@@ -1383,7 +1390,7 @@ window.__TURF_PRELOADED_ACTIVE_PLAYERS_ERROR__ = '';
         </div>
       </div>
       <div class="rank-compare">
-        <div class="rank-box"><div class="rank-box-label">FOOTBALL HQ RANK</div><div id="cardMyRank" class="rank-box-value"></div></div>
+        <div class="rank-box"><div class="rank-box-label">TURF RANK</div><div id="cardMyRank" class="rank-box-value"></div></div>
         <div class="rank-box"><div class="rank-box-label">EXPERT CONSENSUS</div><div id="cardConsensusRank" class="rank-box-value"></div></div>
         <div class="rank-box"><div class="rank-box-label">FLOCK RANK</div><div id="cardFlockRank" class="rank-box-value"></div></div>
       </div>
@@ -1469,7 +1476,7 @@ function selectPlayer(index) {
     <div class="football-game-shell">
       <div class="fg-head">
         <button id="footballGameClose" class="fg-close" type="button" aria-label="Close">×</button>
-        <div class="fg-kicker">Football HQ game center</div>
+        <div class="fg-kicker">TURF game center</div>
         <div class="fg-title">FOOTBALL DAILY</div>
         <div class="fg-sub">Daily challenges + unlimited football games.</div>
       </div>
@@ -1538,13 +1545,13 @@ function selectPlayer(index) {
   </div>
 
 <script>
-/* FOOTBALL HQ FIX5.7.2 — COLLECTIONS GLOBAL META SAFETY */
+/* TURF FIX5.7.2 — COLLECTIONS GLOBAL META SAFETY */
 try{
   window.FHQ_COLLECTION_SET_META = window.FHQ_COLLECTION_SET_META || {
     'The Gridiron':{
       slug:'gridiron',
       label:'The Gridiron',
-      copy:'Football HQ original character collection.',
+      copy:'TURF original character collection.',
       rewardCoins:1200,
       rewardTitle:'Gridiron Founder'
     }
@@ -1907,7 +1914,7 @@ try{
     {level:20,type:'title',value:'Football Genius',name:'Football Genius',rarity:'epic'},{level:25,type:'avatar',value:'HQ_FIRE',name:'Flaming Football'},
     {level:30,type:'title',value:'Fourth Quarter Clutch',name:'Fourth Quarter Clutch',rarity:'clutch'},{level:35,type:'avatar',value:'HQ_DIAMOND',name:'Diamond Football'},
     {level:40,type:'title',value:'HQ Elite',name:'HQ Elite',rarity:'elite'},{level:50,type:'avatar',value:'HQ_LEGEND',name:'Legend Helmet'},
-    {level:50,type:'title',value:'Football HQ Legend',name:'Football HQ Legend',rarity:'legendary'},
+    {level:50,type:'title',value:'TURF Legend',name:'TURF Legend',rarity:'legendary'},
     {level:60,type:'title',value:'Film Room Professor',name:'Film Room Professor',rarity:'elite'},{level:70,type:'avatar',value:'HQ_70',name:'Ice Cold QB'},
     {level:75,type:'title',value:'Sunday Commander',name:'Sunday Commander',rarity:'legendary'},{level:85,type:'avatar',value:'HQ_85',name:'Grid Iron King'},
     {level:90,type:'title',value:'Football Oracle',name:'Football Oracle',rarity:'legendary'},{level:100,type:'avatar',value:'HQ_100',name:'Century Club'},
@@ -1919,7 +1926,7 @@ try{
     if(specials.length)return specials;
     if(level===1)return [{level:1,type:'starter',value:'HQ_STARTER',name:'HQ Starter'}];
     const amount=level<10?50:level<25?75:level<50?100:level<75?125:150;
-    return [{level:level,type:'coins',value:amount,name:amount+' HQ Coins',rarity:'currency'}];
+    return [{level:level,type:'coins',value:amount,name:amount+' TURF Coins',rarity:'currency'}];
   }
   function fhqRewardUnlocked(r,points){return fhqLevelInfo(points).level>=Number(r.level||999)}
   function fhqUnlockedTitles(points){return [FHQ_STARTER_TITLE].concat(FHQ_PASS_REWARDS.filter(r=>r.type==='title'&&fhqRewardUnlocked(r,points)).map(r=>r.value))}
@@ -1980,7 +1987,7 @@ try{
     const overlay=document.getElementById('fhqLevelUpOverlay');if(!overlay)return;
     const reward=fhqRewardForLevel(level),rewardText=reward.length?'Unlocked: '+reward.map(r=>r.name).join(' + '):'Keep climbing for more HQ rewards.';
     const title=document.getElementById('fhqLevelUpTitle'),copy=document.getElementById('fhqLevelUpCopy'),rw=document.getElementById('fhqLevelUpReward');
-    if(title)title.textContent='LEVEL '+level;if(copy)copy.textContent='Your Football HQ level increased.';if(rw)rw.textContent=rewardText;
+    if(title)title.textContent='LEVEL '+level;if(copy)copy.textContent='Your TURF level increased.';if(rw)rw.textContent=rewardText;
     overlay.classList.add('show');overlay.setAttribute('aria-hidden','false');
     fhqPlayAchievementSound();fhqLaunchAchievementConfetti();
   }
@@ -2117,12 +2124,12 @@ try{
     if(btn){btn.disabled=true;btn.textContent='LOADING…'}
     if(!fhqHasServer()){
       if(o)o.classList.remove('open');
-      if(btn){btn.disabled=false;btn.textContent='ENTER FOOTBALL HQ'}
+      if(btn){btn.disabled=false;btn.textContent='ENTER TURF'}
       return;
     }
     google.script.run
       .withSuccessHandler(function(result){
-        if(btn){btn.disabled=false;btn.textContent='ENTER FOOTBALL HQ'}
+        if(btn){btn.disabled=false;btn.textContent='ENTER TURF'}
         if(o)o.classList.remove('open');
         const profile=result&&result.profile?result.profile:null;
         if(profile){fhqSetRuntimeIdentity(profile);fhqRememberCoins(profile.hqCoins);}
@@ -2135,7 +2142,7 @@ try{
         try{localStorage.setItem(fhqWelcomeSeenKey(),'1')}catch(e){}
       })
       .withFailureHandler(function(err){
-        if(btn){btn.disabled=false;btn.textContent='ENTER FOOTBALL HQ'}
+        if(btn){btn.disabled=false;btn.textContent='ENTER TURF'}
         console.warn('Welcome acknowledgement failed',err);
       })
       .acknowledgeFootballHQWelcome(fhqGetToken());
@@ -2401,7 +2408,7 @@ try{
         const cachedCoins=Math.max(Number(last&&last.hqCoins)||0,fhqCachedCoins());
         fhqUpdateAccountUI({username:savedUsername||String(last&&last.username||'Player'),points:cachedPoints,hqCoins:cachedCoins});
         fhqRememberCoins(cachedCoins);refreshFootballHQScoreDisplays();refreshFootballHQDashboard();
-        if(showWarning)fhqBalanceMessage('Saved Football HQ account is still being protected. Open Account Recovery if it does not reconnect.',true);
+        if(showWarning)fhqBalanceMessage('Saved TURF account is still being protected. Open Account Recovery if it does not reconnect.',true);
         return;
       }
       renderStandaloneLeaderboard();
@@ -2469,7 +2476,7 @@ try{
     const after=Number.isFinite(Number(newBalance))?Number(newBalance):before+amount;
     let el=document.getElementById('fhqCoinToast');
     if(!el){el=document.createElement('div');el.id='fhqCoinToast';el.className='fhq-coin-toast';document.body.appendChild(el)}
-    el.innerHTML='<span class="fhq-coin-icon" style="width:24px;height:24px"></span><b>+'+amount+'</b> HQ Coins';
+    el.innerHTML='<span class="fhq-coin-icon" style="width:24px;height:24px"></span><b>+'+amount+'</b> TURF Coins';
     el.classList.remove('show');void el.offsetWidth;el.classList.add('show');
     const target=document.getElementById('fhqGlobalCoins')||document.getElementById('fhqShopCoins')||document.getElementById('fhqPassCoins')||document.getElementById('fhqProfileButton');
     const tr=target&&target.getBoundingClientRect?target.getBoundingClientRect():null;
@@ -2816,7 +2823,7 @@ try{
     list.innerHTML='<div class="fhq-world-empty">Loading world rankings…</div>';
     modal.classList.add('open');modal.setAttribute('aria-hidden','false');
     if(!fhqHasServer()){
-      list.innerHTML='<div class="fhq-world-empty">World rankings require the Football HQ backend.</div>';return;
+      list.innerHTML='<div class="fhq-world-empty">World rankings require the TURF backend.</div>';return;
     }
     google.script.run
       .withSuccessHandler(function(rows){
@@ -2929,7 +2936,7 @@ try{
   function fhqRenderAvatarChoices(){
     const root=document.getElementById('fhqAvatarChoices');if(!root)return;
     const points=Math.max(getDailyPoints(),fhqLastKnownLifetimePoints()),unlocked=fhqUnlockedAvatarTokens(points),pref=fhqProfilePrefs();
-    const items=[{value:FHQ_STARTER_AVATAR,name:'Football HQ Starter',level:1}].concat(FHQ_PASS_REWARDS.filter(r=>r.type==='avatar'));
+    const items=[{value:FHQ_STARTER_AVATAR,name:'TURF Starter',level:1}].concat(FHQ_PASS_REWARDS.filter(r=>r.type==='avatar'));
     root.innerHTML=items.map(function(r){
       const ok=unlocked.includes(r.value),active=!pref.image&&pref.avatar===r.value;
       return '<button type="button" data-fhq-avatar="'+esc(r.value)+'" class="'+(ok?'':'locked')+' '+(active?'active':'')+'" '+(ok?'':'disabled')+' title="'+esc(ok?r.name:(r.name+' • Unlock at Level '+r.level))+'">'+fhqAvatarTokenHTML(r.value)+'</button>';
@@ -3070,7 +3077,7 @@ try{
       ['50_games','🎮','Game Room Regular','Open 50 games',total>=50,4],
       ['100_games','🕹️','Centurion','Open 100 games',total>=100,6],
       ['favorite_10','⭐','Favorite Found','Play one game 10 times',Number(most.count)>=10,4],
-      ['all_games','🧭','Tour the HQ','Open every Football HQ game',Object.keys(FHQ_GAME_LABELS).filter(k=>k!=='leaderboard').every(k=>pc(k)>0),8],
+      ['all_games','🧭','Tour the HQ','Open every TURF game',Object.keys(FHQ_GAME_LABELS).filter(k=>k!=='leaderboard').every(k=>pc(k)>0),8],
       ['wordle_first','🟩','Active Players Winner','Win Active Players',best('players')>0||pc('players')>0&&dailyWins>0,3],
       ['wordle_3','🟩','Active Players Regular','Play Active Players 3 times',pc('players')>=3,2],
       ['grid_complete','🧩','Grid Complete','Finish a Grid',pc('grid')>=1,3],
@@ -3141,9 +3148,9 @@ try{
       ['team_10','🏟️','Front Office','Play Franchise Finder 10 times',pc('guessteam')>=10,8],
       ['depth_10','📋','Depth Room Regular','Reach a 10 Depth Chart streak',streak('depthchart')>=10,8],
       ['depth_25','📋','Roster Architect','Reach a 25 Depth Chart streak',streak('depthchart')>=25,18],
-      ['level_10','⬆️','Level 10','Reach Football HQ Level 10',level>=10,10],
-      ['level_20','⬆️','Level 20','Reach Football HQ Level 20',level>=20,15],
-      ['level_30','⬆️','Level 30','Reach Football HQ Level 30',level>=30,20],
+      ['level_10','⬆️','Level 10','Reach TURF Level 10',level>=10,10],
+      ['level_20','⬆️','Level 20','Reach TURF Level 20',level>=20,15],
+      ['level_30','⬆️','Level 30','Reach TURF Level 30',level>=30,20],
       ['achievement_50','🎖️','Halfway There','Unlock 50 achievements',unlockedCount>=50,15],
       ['achievement_75','🎖️','Achievement Hunter','Unlock 75 achievements',unlockedCount>=75,20],
       ['football_genius','🧠','Football Genius','Reach Level 20, 50 Daily wins, and a World Top 10',level>=20&&dailyWins>=50&&Number(summary.worldTop10)>=1,30]
@@ -6092,13 +6099,13 @@ try{
       timeline:'Put four football moments in chronological order.',
       guessteam:'Reveal progressive clues and identify the NFL franchise.',
       depthchart:'Arrange a current NFL position room in depth-chart order.'
-    }[m]||'Football HQ game';
+    }[m]||'TURF game';
   }
   function updateStandaloneGameHeader(){
     const title=document.querySelector('#footballGameOverlay .fg-title');
     const sub=document.querySelector('#footballGameOverlay .fg-sub');
     const kicker=document.querySelector('#footballGameOverlay .fg-kicker');
-    if(kicker)kicker.textContent='Football HQ';
+    if(kicker)kicker.textContent='TURF';
     if(title)title.textContent=modeLabel().toUpperCase();
     if(sub)sub.textContent=standaloneGameSubtitle(mode);
   }
@@ -6136,7 +6143,7 @@ try{
     const resultKicker=document.getElementById('fgResultKicker');
     const resultCard=document.querySelector('#fgResultOverlay .fg-result-card');
     if(resultTitle)resultTitle.textContent=gameWon?'TOUCHDOWN!':'GAME OVER';
-    if(resultKicker)resultKicker.textContent=gameWon?'FOOTBALL HQ WIN':'FOOTBALL HQ RESULT';
+    if(resultKicker)resultKicker.textContent=gameWon?'TURF WIN':'TURF RESULT';
     if(resultCard){resultCard.classList.toggle('win',!!gameWon);resultCard.classList.toggle('loss',!gameWon)}
     let sub='';
     if(mode==='grid')sub=gameWon?'You filled all 9 squares!':'You finished with '+Object.keys(gridAnswers).length+' of 9 squares.';
@@ -6255,7 +6262,7 @@ try{
   function share(){
     const rows=fhqShareEmojiRows();
     const day=playType==='daily'?' '+dailyDateKey():'';
-    const out='Football HQ • '+modeLabel()+day+'\n'+fhqShareScoreLine()+'\n\n'+rows.join('\n')+'\n\n🏈 Football HQ';
+    const out='TURF • '+modeLabel()+day+'\n'+fhqShareScoreLine()+'\n\n'+rows.join('\n')+'\n\n🏈 TURF';
     if(navigator.share)navigator.share({text:out}).catch(()=>{});
     else if(navigator.clipboard){
       navigator.clipboard.writeText(out);
@@ -6393,7 +6400,7 @@ try{
     try{
       reset(false);
     }catch(err){
-      console.error('Football HQ initial game render failed:',game,err);
+      console.error('TURF initial game render failed:',game,err);
       if(game==='grid'){
         const gridBox=document.getElementById('fgGridGame');
         const weddle=document.getElementById('fgWeddleWrap');
@@ -6421,7 +6428,7 @@ try{
         if(game==='statline'){
           setTimeout(function(){if(mode===game)reset(true)},260);
         }else{
-          try{reset(true)}catch(e){console.error('Football HQ database refresh failed:',game,e)}
+          try{reset(true)}catch(e){console.error('TURF database refresh failed:',game,e)}
         }
       }).catch(function(err){
         console.warn('NFL database unavailable; keeping local game pool.',err);
@@ -6898,7 +6905,7 @@ try{
 
               }).map(function(x){return x.card}),
 
-              m=meta[openName]||{label:openName,copy:'Football HQ collection.',rewardCoins:400,rewardTitle:'Set Complete'},
+              m=meta[openName]||{label:openName,copy:'TURF collection.',rewardCoins:400,rewardTitle:'Set Complete'},
 
               n=cards.filter(c=>owned.includes(c.id)).length,
 
@@ -6920,11 +6927,11 @@ try{
 
               '<div class="fhq-v823-detail-copy">'+
 
-                '<span>FOOTBALL HQ COLLECTION</span>'+
+                '<span>TURF COLLECTION</span>'+
 
                 '<h2>'+esc(openName)+'</h2>'+
 
-                '<p>'+esc(m.copy||'Complete this Football HQ set to earn an exclusive reward.')+'</p>'+
+                '<p>'+esc(m.copy||'Complete this TURF set to earn an exclusive reward.')+'</p>'+
 
                 '<div class="fhq-v823-detail-stats"><b>'+n+' / '+total+' COLLECTED</b><b>'+pct+'% COMPLETE</b><b>'+Number(m.rewardCoins||0)+' COINS + '+esc(m.rewardTitle||'EXCLUSIVE TITLE')+'</b></div>'+
 
@@ -7004,11 +7011,11 @@ try{
 
         '<div class="fhq-v823-library-intro">'+
 
-          '<span>FOOTBALL HQ COLLECTION LIBRARY</span>'+
+          '<span>TURF COLLECTION LIBRARY</span>'+
 
           '<h2>Build the Ultimate Football Locker</h2>'+
 
-          '<p>Each set has its own theme, rarity chase, artwork, and completion reward. Open packs, finish sets, and collect the rarest Football HQ cards.</p>'+
+          '<p>Each set has its own theme, rarity chase, artwork, and completion reward. Open packs, finish sets, and collect the rarest TURF cards.</p>'+
 
         '</div>'+
 
@@ -7022,7 +7029,7 @@ try{
 
                 total=cards.length,
 
-                m=meta[name]||{label:name,copy:'Football HQ collection.',rewardCoins:400,rewardTitle:'Set Complete'},
+                m=meta[name]||{label:name,copy:'TURF collection.',rewardCoins:400,rewardTitle:'Set Complete'},
 
                 pct=total?Math.round(n/total*100):0;
 
@@ -7036,13 +7043,13 @@ try{
 
               '<div class="fhq-v823-cover-title"><div><span>COLLECTION</span><h3>'+esc(name)+'</h3></div><strong>'+n+' / '+total+'</strong></div>'+
 
-              '<p>'+esc(m.copy||'Complete this Football HQ collection.')+'</p>'+
+              '<p>'+esc(m.copy||'Complete this TURF collection.')+'</p>'+
 
               '<div class="fhq-v823-cover-meter"><i style="width:'+pct+'%"></i></div>'+
 
               '<div class="fhq-v823-cover-meta"><span>'+pct+'% COMPLETE</span><span>'+rareCount+' PREMIUM CARDS</span></div>'+
 
-              '<div class="fhq-v823-cover-reward"><span>SET COMPLETION REWARD</span><b>'+Number(m.rewardCoins||0)+' HQ COINS + '+esc(m.rewardTitle||'EXCLUSIVE TITLE')+'</b></div>'+
+              '<div class="fhq-v823-cover-reward"><span>SET COMPLETION REWARD</span><b>'+Number(m.rewardCoins||0)+' TURF COINS + '+esc(m.rewardTitle||'EXCLUSIVE TITLE')+'</b></div>'+
 
               '<div class="fhq-v823-open-btn">VIEW COLLECTION <b>→</b></div>'+
 
@@ -7050,7 +7057,7 @@ try{
 
           '</button>';
 
-        }).join(''):'<div class="fhq-locker-empty"><strong>No collections available</strong><span>Open packs to begin your Football HQ collection.</span></div>')+
+        }).join(''):'<div class="fhq-locker-empty"><strong>No collections available</strong><span>Open packs to begin your TURF collection.</span></div>')+
 
         '</div>';
 
@@ -7092,7 +7099,7 @@ try{
 
             '<button type="button" class="fhq-v833-view-close" aria-label="Close">×</button>'+
 
-            '<div class="fhq-v833-view-kicker">FOOTBALL HQ COLLECTIBLE</div>'+
+            '<div class="fhq-v833-view-kicker">TURF COLLECTIBLE</div>'+
 
             '<h2 class="fhq-v833-view-title"></h2>'+
 
@@ -7108,7 +7115,7 @@ try{
 
                   '<div class="fhq-v833-back-orbit"></div>'+
 
-                  '<div class="fhq-v834-back-logo" aria-label="Football HQ logo">'+
+                  '<div class="fhq-v834-back-logo" aria-label="TURF logo">'+
 
                     '<svg viewBox="0 0 48 56" aria-hidden="true">'+
 
@@ -7122,7 +7129,7 @@ try{
 
                   '</div>'+
 
-                  '<div class="fhq-v833-back-brand">FOOTBALL HQ</div>'+
+                  '<div class="fhq-v833-back-brand">TURF</div>'+
 
                   '<div class="fhq-v833-back-meta"></div>'+
 
@@ -7168,13 +7175,13 @@ try{
 
       overlay.querySelector('.fhq-v833-view-sub').textContent=
 
-        String(card.rarity||'common').toUpperCase()+' • '+String(card.set||'Football HQ');
+        String(card.rarity||'common').toUpperCase()+' • '+String(card.set||'TURF');
 
       overlay.querySelector('.fhq-v833-front').innerHTML=fhqV85CardMarkup(card);
 
       overlay.querySelector('.fhq-v833-back-meta').textContent=
 
-        String(card.set||'Football HQ')+' • '+String(card.rarity||'common').toUpperCase();
+        String(card.set||'TURF')+' • '+String(card.rarity||'common').toUpperCase();
 
       overlay.classList.add('open');
 
@@ -7641,7 +7648,7 @@ try{
   }
 
   function fhqFix3RenderShopFallback(error){
-    console.error('FootballHQ Shop primary renderer failed',error);
+    console.error('FootballTURF Shop primary renderer failed',error);
     const g=document.getElementById('fhqShopGrid');
     if(!g)return;
     const c=window.__fhqCosmetics||{};
@@ -7661,7 +7668,7 @@ try{
         '<div class="fhq-shop-preview">'+preview+'</div>'+
         '<h3>'+esc(pk.name||'HQ Pack')+'</h3>'+
         '<div class="fhq-v8831-pack-meta">'+esc(pk.guaranteeLabel||((pk.count||1)+' CARDS'))+'</div>'+
-        '<p>'+esc(pk.description||'Football HQ card pack.')+'</p>'+
+        '<p>'+esc(pk.description||'TURF card pack.')+'</p>'+
         '<div class="fhq-shop-buy"><span><span class="fhq-coin-icon" style="display:inline-grid;width:18px;height:18px;vertical-align:middle"></span> '+Number(pk.price||0)+
         '</span><button data-pack-buy="'+esc(pk.id)+'">PURCHASE</button></div></article>';
     }
@@ -7674,7 +7681,7 @@ try{
       );
       return '<article class="fhq-shop-item '+esc(i.rarity||'')+'">'+
         '<div class="fhq-shop-preview">'+preview+'</div>'+
-        '<h3>'+esc(i.name||'Avatar')+'</h3><p>'+esc(i.description||'Football HQ avatar.')+'</p>'+
+        '<h3>'+esc(i.name||'Avatar')+'</h3><p>'+esc(i.description||'TURF avatar.')+'</p>'+
         '<div class="fhq-shop-buy"><span><span class="fhq-coin-icon" style="display:inline-grid;width:18px;height:18px;vertical-align:middle"></span> '+Number(i.price||0)+'</span>'+
         (owned?'<b class="fhq-shop-owned">OWNED</b>':'<button data-shop-buy="'+esc(i.id)+'">PURCHASE</button>')+
         '</div></article>';
@@ -7687,7 +7694,7 @@ try{
       html='<div class="fhq-v8831-shop-heading"><span>AVATARS</span><h2>Avatars</h2><p>Profile cosmetics and avatar packs.</p></div>'+
         (avatarPack?packHTML(avatarPack):'')+items.filter(function(i){return i&&i.type==='avatar'}).map(avatarHTML).join('');
     }else{
-      html='<div class="fhq-v8831-shop-heading"><span>FEATURED</span><h2>Featured Packs</h2><p>The Football HQ packs currently in rotation.</p></div>'+
+      html='<div class="fhq-v8831-shop-heading"><span>FEATURED</span><h2>Featured Packs</h2><p>The TURF packs currently in rotation.</p></div>'+
         cardPacks.map(packHTML).join('');
     }
 
@@ -7743,7 +7750,7 @@ try{
 
     const list=inv.filter(function(x){return x&&x.type!=='coins'&&x.type!=='welcome'&&(fhqLockerPageFilter==='all'||x.type===fhqLockerPageFilter)});
     if(!list.length){
-      grid.innerHTML='<div class="fhq-locker-empty"><div class="empty-icon">◇</div><strong>No items in this filter yet</strong><span>Earn items through packs, collections, HQ Pass, and leaderboards.</span></div>';
+      grid.innerHTML='<div class="fhq-locker-empty"><div class="empty-icon">◇</div><strong>No items in this filter yet</strong><span>Earn items through packs, collections, TURF Pass, and leaderboards.</span></div>';
       return;
     }
 
@@ -7776,7 +7783,7 @@ try{
       (Array.isArray(window.__fhqCardCatalog)?window.__fhqCardCatalog:[]);
     const owned=(window.__fhqCosmetics&&Array.isArray(window.__fhqCosmetics.collection))?window.__fhqCosmetics.collection:[];
     const sets={};
-    catalog.forEach(function(c){if(!c)return;const s=c.set||'Football HQ';(sets[s]||(sets[s]=[])).push(c)});
+    catalog.forEach(function(c){if(!c)return;const s=c.set||'TURF';(sets[s]||(sets[s]=[])).push(c)});
     const names=Object.keys(sets);
     if(!names.length){
       root.innerHTML='<div class="fhq-locker-empty"><strong>Collections are loading</strong><span>Please refresh once.</span></div>';
@@ -7943,7 +7950,7 @@ try{
     const label=document.getElementById('fhqLeaderPointLabel');
     if(copy)copy.textContent=period==='daily'?'Points earned since 12:00 AM Pacific today.':
       period==='weekly'?'Points earned during the current Monday–Sunday week.':
-      'Lifetime Football HQ points. These never reset.';
+      'Lifetime TURF points. These never reset.';
     if(label)label.textContent=period==='daily'?'TODAY’S POINTS':period==='weekly'?'WEEKLY POINTS':'ALL-TIME POINTS';
     renderStandaloneLeaderboard();
   }
@@ -8237,7 +8244,7 @@ try{
     const item=fhqPlacementQueue.shift(),overlay=document.getElementById('fhqPlacementOverlay');if(!item||!overlay)return;
     const rank=document.getElementById('fhqPlacementRank'),title=document.getElementById('fhqPlacementTitle'),copy=document.getElementById('fhqPlacementCopy'),icon=document.getElementById('fhqPlacementPrizeIcon'),name=document.getElementById('fhqPlacementPrizeName'),meta=document.getElementById('fhqPlacementPrizeMeta');
     if(rank)rank.textContent='#'+Number(item.rank||0);if(title)title.textContent=Number(item.rank)===1?'You placed 1st!':'You placed #'+item.rank+'!';
-    if(copy)copy.textContent='You finished #'+item.rank+' on '+item.periodLabel+'. Here is your Football HQ prize.';if(icon)icon.innerHTML=fhqCompetitiveRewardIcon(item);if(name)name.textContent=item.name||'Competitive Reward';if(meta)meta.textContent='Added to your locker • +'+Number(item.coins||0)+' HQ Coins';
+    if(copy)copy.textContent='You finished #'+item.rank+' on '+item.periodLabel+'. Here is your TURF prize.';if(icon)icon.innerHTML=fhqCompetitiveRewardIcon(item);if(name)name.textContent=item.name||'Competitive Reward';if(meta)meta.textContent='Added to your locker • +'+Number(item.coins||0)+' TURF Coins';
     overlay.dataset.rewardType=item.type||'';overlay.dataset.rewardValue=item.value||'';overlay.classList.add('open');overlay.setAttribute('aria-hidden','false');try{launchGameConfetti(true)}catch(e){}
   }
   function fhqClosePlacementReward(){const overlay=document.getElementById('fhqPlacementOverlay');if(overlay){overlay.classList.remove('open');overlay.setAttribute('aria-hidden','true')}try{stopGameConfetti()}catch(e){}if(fhqPlacementQueue.length)setTimeout(fhqShowNextPlacementReward,250)}
@@ -8296,7 +8303,7 @@ try{
 
   let fhqLockerFilter='all',fhqShopFilter='all';
   const FHQ_SHOP_FALLBACK=[
-    {id:'film_room_bro',type:'avatar',value:'SHOP_FILM_BRO',name:'Film Room Bro',price:450,rarity:'rare',description:'Original Football HQ film-room personality.'},
+    {id:'film_room_bro',type:'avatar',value:'SHOP_FILM_BRO',name:'Film Room Bro',price:450,rarity:'rare',description:'Original TURF film-room personality.'},
     {id:'sunday_sicko',type:'avatar',value:'SHOP_SUNDAY_SICKO',name:'Sunday Sicko',price:700,rarity:'epic',description:'For the person who watches every snap.'},
     {id:'sideline_general',type:'avatar',value:'SHOP_SIDELINE_GENERAL',name:'Sideline General',price:600,rarity:'rare',description:'Cool-headed sideline commander.'},
     {id:'fourth_down_face',type:'avatar',value:'SHOP_FOURTH_DOWN',name:'Fourth Down Face',price:850,rarity:'epic',description:'Built for fourth-and-one.'},
@@ -8345,9 +8352,9 @@ try{
 
   ];
   const FHQ_PACK_FALLBACK=[
-    {id:'rookie_cards',name:'Rookie Card Pack',price:90,count:3,rarity:'common',art:'starter',odds:'standard',category:'card',guaranteeLabel:'3 CARDS',description:'3 collection cards • Build your first Football HQ sets.'},
+    {id:'rookie_cards',name:'Rookie Card Pack',price:90,count:3,rarity:'common',art:'starter',odds:'standard',category:'card',guaranteeLabel:'3 CARDS',description:'3 collection cards • Build your first TURF sets.'},
     {id:'sunday_pack',name:'Sunday Survivor Pack',price:180,count:4,rarity:'rare',art:'sunday',odds:'sunday',category:'card',guaranteeLabel:'1 RARE+ GUARANTEED',description:'4 Sunday Survivor cards • 1 Rare-or-better guaranteed.'},
-    {id:'avatar_pack',name:'Avatar Pack',price:240,count:1,rarity:'rare',art:'avatar',category:'avatar',guaranteeLabel:'1 UNOWNED AVATAR',description:'1 random unowned Football HQ avatar.'},
+    {id:'avatar_pack',name:'Avatar Pack',price:240,count:1,rarity:'rare',art:'avatar',category:'avatar',guaranteeLabel:'1 UNOWNED AVATAR',description:'1 random unowned TURF avatar.'},
     {id:'primetime_pack',name:'Prime Time Pack',price:325,count:4,rarity:'epic',art:'primetime',odds:'primetime',category:'card',guaranteeLabel:'1 RARE+ GUARANTEED',description:'4 collection cards • 1 Rare-or-better guaranteed.'},
     {id:'elite_pack',name:'Elite Card Pack',price:650,count:5,rarity:'legendary',art:'elite',odds:'elite',category:'card',guaranteeLabel:'2 RARE+ GUARANTEED',description:'5 collection cards • 2 Rare-or-better guaranteed.'}
   ];
@@ -8450,7 +8457,7 @@ try{
   }
  
  function fhqV832RichScene(card,p){
-   const name=String(card&&card.name||'HQ Card'), setName=String(card&&card.set||'Football HQ');
+   const name=String(card&&card.name||'HQ Card'), setName=String(card&&card.set||'TURF');
    const n=name.toLowerCase(), s=setName.toLowerCase();
    const c=p[2], c2=p[1], dark='#07131c', white='#eefaff';
 
@@ -8592,7 +8599,7 @@ try{
  }
 
  function fhqV836EditorialArt(card,p){
-   const n=String(card&&card.name||'FOOTBALL HQ'), kind=fhqV836SceneType(card),
+   const n=String(card&&card.name||'TURF'), kind=fhqV836SceneType(card),
          accent=p[2]||'#3189c8', dark='#151a1f', paper='#e8e6e1';
    let s='<rect width="100" height="118" fill="'+paper+'"/>'+
          '<rect x="4" y="4" width="92" height="110" rx="2" fill="#f3f1ed"/>'+
@@ -8664,7 +8671,7 @@ try{
  }
 
  function fhqV836PremiumArt(card,p,rarity){
-   const n=String(card&&card.name||'FOOTBALL HQ'),kind=fhqV836SceneType(card);
+   const n=String(card&&card.name||'TURF'),kind=fhqV836SceneType(card);
    let base=fhqV836EditorialArt(card,p);
    if(rarity==='legendary'){
      return '<rect width="100" height="118" fill="#260807"/>'+
@@ -8696,7 +8703,7 @@ try{
  }
 
  function fhqV835Signature(card){
-   const name=String(card&&card.name||'FOOTBALL HQ');
+   const name=String(card&&card.name||'TURF');
    const words=name.replace(/[^A-Za-z0-9 ]/g,'').split(/\s+/).filter(Boolean);
    const sign=words.length>1?words[0][0]+'. '+words[words.length-1]:name;
    return '<div class="fhq-v835-signature"><span>'+esc(sign)+'</span></div>';
@@ -8716,7 +8723,7 @@ try{
     return '<div class="fhq-pack-art '+cls+'">'+
       '<span class="pack-crimp-top"></span>'+
       '<span class="pack-x x1"></span><span class="pack-x x2"></span>'+
-      '<div class="pack-brand">FOOTBALL HQ • 2026</div>'+
+      '<div class="pack-brand">TURF • 2026</div>'+
       '<div class="pack-shield">HQ</div>'+
       (isSunday?'<div class="pack-score">HOME 20&nbsp;&nbsp; 0:31&nbsp;&nbsp; AWAY 26</div>':'')+
       '<div class="pack-title">'+esc(short.toUpperCase())+'</div>'+
@@ -8747,22 +8754,22 @@ try{
       return '<article class="fhq-shop-item fhq-pack-card '+esc(pk.rarity||'')+'" data-shop-pack-card="'+esc(pk.id)+'">'+
         '<div class="fhq-shop-preview">'+fhqPackPreview(pk)+'</div><h3>'+esc(pk.name)+'</h3>'+
         '<div class="fhq-v8831-pack-meta">'+esc(pk.guaranteeLabel||((pk.count||1)+' CARDS'))+'</div>'+
-        '<p>'+esc(pk.description||'Football HQ card pack.')+'</p><div class="fhq-shop-buy"><span><span class="fhq-coin-icon" style="display:inline-grid;width:18px;height:18px;vertical-align:middle"></span> '+pk.price+
+        '<p>'+esc(pk.description||'TURF card pack.')+'</p><div class="fhq-shop-buy"><span><span class="fhq-coin-icon" style="display:inline-grid;width:18px;height:18px;vertical-align:middle"></span> '+pk.price+
         ' <button class="fhq-pack-odds-btn" data-pack-odds="'+esc(pk.id)+'" aria-label="View pack odds">i</button></span><button data-pack-buy="'+esc(pk.id)+'">PURCHASE</button></div></article>';
     }
     function avatarHTML(i){
       const owned=inv.some(x=>x&&x.source==='shop'&&x.shopId===i.id);
-      return '<article class="fhq-shop-item '+esc(i.rarity||'')+'"><div class="fhq-shop-preview">'+fhqShopPreview(i)+'</div><h3>'+esc(i.name)+'</h3><p>'+esc(i.description||'Football HQ avatar.')+'</p><div class="fhq-shop-buy"><span><span class="fhq-coin-icon" style="display:inline-grid;width:18px;height:18px;vertical-align:middle"></span> '+i.price+'</span>'+(owned?'<b class="fhq-shop-owned">OWNED</b>':'<button data-shop-buy="'+esc(i.id)+'">PURCHASE</button>')+'</div></article>';
+      return '<article class="fhq-shop-item '+esc(i.rarity||'')+'"><div class="fhq-shop-preview">'+fhqShopPreview(i)+'</div><h3>'+esc(i.name)+'</h3><p>'+esc(i.description||'TURF avatar.')+'</p><div class="fhq-shop-buy"><span><span class="fhq-coin-icon" style="display:inline-grid;width:18px;height:18px;vertical-align:middle"></span> '+i.price+'</span>'+(owned?'<b class="fhq-shop-owned">OWNED</b>':'<button data-shop-buy="'+esc(i.id)+'">PURCHASE</button>')+'</div></article>';
     }
     let html='';
     if(filter==='all'){
-      html='<div class="fhq-v8831-shop-heading"><span>FEATURED</span><h2>Featured Packs</h2><p>The four Football HQ card packs currently in rotation.</p></div>'+cardPacks.map(packHTML).join('');
+      html='<div class="fhq-v8831-shop-heading"><span>FEATURED</span><h2>Featured Packs</h2><p>The four TURF card packs currently in rotation.</p></div>'+cardPacks.map(packHTML).join('');
     }else if(filter==='pack'){
       html='<div class="fhq-v8831-shop-heading"><span>PACKS</span><h2>Card Packs</h2><p>Collection cards only. Avatar products stay in the Avatars tab.</p></div>'+cardPacks.map(packHTML).join('');
     }else{
       html='<div class="fhq-v8831-shop-heading"><span>AVATARS</span><h2>Avatars</h2><p>Profile cosmetics and the Avatar Pack live here.</p></div>'+(avatarPack?packHTML(avatarPack):'')+items.filter(i=>i.type==='avatar').map(avatarHTML).join('');
     }
-    g.innerHTML=html+'<div class="fhq-shop-exclusive"><strong>Prestige stays earned.</strong> Daily/Weekly champion, achievement, and prestige HQ Pass rewards cannot be purchased.</div>';
+    g.innerHTML=html+'<div class="fhq-shop-exclusive"><strong>Prestige stays earned.</strong> Daily/Weekly champion, achievement, and prestige TURF Pass rewards cannot be purchased.</div>';
     g.querySelectorAll('[data-shop-buy]').forEach(b=>b.onclick=function(){fhqBuyShopItem(this.dataset.shopBuy)});
     g.querySelectorAll('[data-pack-buy]').forEach(b=>b.onclick=function(){fhqV8831UnlockAudio();fhqBuyPack(this.dataset.packBuy)});
     g.querySelectorAll('[data-pack-odds]').forEach(b=>b.onclick=function(e){e.stopPropagation();fhqOpenPackOdds(this.dataset.packOdds)});
@@ -8782,7 +8789,7 @@ try{
     if(o)o.classList.add('open');
   }
   function fhqClosePackOdds(){const o=document.getElementById('fhqOddsOverlay');if(o)o.classList.remove('open')}
-  /* ================= FOOTBALL HQ V88.19 — PACK AUDIO ENGINE =================
+  /* ================= TURF V88.19 — PACK AUDIO ENGINE =================
      Clip-first architecture. Real prerecorded sounds live in AudioAssets.
      If a clip is not installed yet, FootballHQ falls back to a soft synth cue.
      Visual/card geometry is intentionally untouched.
@@ -9107,7 +9114,7 @@ try{
       const card=overlay.querySelector('.fhq-dup-card'),
         value=overlay.querySelector('.fhq-dup-value');
       card.innerHTML=node?node.innerHTML:fhqCardArtHTML(reward);
-      value.textContent='+'+amount+' HQ COINS';
+      value.textContent='+'+amount+' TURF COINS';
 
       overlay.className='open '+rarity;
       overlay.setAttribute('aria-hidden','false');
@@ -9158,13 +9165,13 @@ try{
     o.className='fhq-pack-overlay open fhq-pack-cinematic fhq-v8832-owned';
     if(close)close.style.visibility='hidden';
     if(stage)stage.classList.add('active');
-    if(title)title.textContent=pack&&pack.name||'Football HQ Pack';
+    if(title)title.textContent=pack&&pack.name||'TURF Pack';
     if(sub)sub.textContent='Opening pack…';
 
     if(opening){
       opening.className='fhq-pack-opening '+esc(pack&&pack.art||'starter');
       const short=String(pack&&pack.name||'HQ PACK').replace(' Card Pack','').replace(' Pack','').toUpperCase(),count=Math.max(1,Number(pack&&pack.count)||rewards.length||1);
-      opening.innerHTML='<span class="fhq-pack-crimp top"></span><span class="fhq-pack-crimp bottom"></span><span class="fhq-pack-tear-strip"></span><span class="fhq-pack-seam"></span><span class="fhq-pack-foil-left"></span><span class="fhq-pack-foil-right"></span><span class="fhq-pack-burst"></span><span class="fhq-pack-open-emblem">HQ</span><span class="fhq-pack-open-title">'+esc(short)+'</span><span class="fhq-pack-open-sub">FOOTBALL HQ • CARD PACK</span><span class="fhq-pack-open-count">'+count+' CARD'+(count===1?'':'S')+'</span>';
+      opening.innerHTML='<span class="fhq-pack-crimp top"></span><span class="fhq-pack-crimp bottom"></span><span class="fhq-pack-tear-strip"></span><span class="fhq-pack-seam"></span><span class="fhq-pack-foil-left"></span><span class="fhq-pack-foil-right"></span><span class="fhq-pack-burst"></span><span class="fhq-pack-open-emblem">HQ</span><span class="fhq-pack-open-title">'+esc(short)+'</span><span class="fhq-pack-open-sub">TURF • CARD PACK</span><span class="fhq-pack-open-count">'+count+' CARD'+(count===1?'':'S')+'</span>';
     }
 
     fhqV8831Sfx('pack');
@@ -9187,7 +9194,7 @@ try{
             return '<div class="fhq-v8832-art-wrap"><img class="fhq-v8832-card-art" src="'+esc(src)+'" alt="" draggable="false"></div>';
           }
           if(x.type==='avatar')return '<div class="fhq-v8832-special-front">'+fhqAvatarTokenHTML(x.value)+'<strong>'+esc(x.name||'Avatar')+'</strong></div>';
-          if(x.type==='coins')return '<div class="fhq-v8832-special-front"><span class="fhq-pass-coin-reward"></span><strong>'+esc(x.name||('+'+Number(x.value||0)+' HQ Coins'))+'</strong></div>';
+          if(x.type==='coins')return '<div class="fhq-v8832-special-front"><span class="fhq-pass-coin-reward"></span><strong>'+esc(x.name||('+'+Number(x.value||0)+' TURF Coins'))+'</strong></div>';
           return '<div class="fhq-v8832-special-front"><strong>'+esc(x.name||x.value||'Reward')+'</strong></div>';
         }
 
@@ -9196,7 +9203,7 @@ try{
           return '<div class="fhq-v8832-slide '+(i===0?'active':'')+'" data-i="'+i+'" data-rarity="'+esc(rarity)+'">'+
             '<div class="fhq-v8832-card-shell">'+
               '<div class="fhq-v8832-card-inner">'+
-                '<div class="fhq-v8832-face fhq-v8832-back"><div class="fhq-fix5-back"><div class="f5-back-core"><span>★</span><strong>HQ</strong><small>FOOTBALL HQ</small></div></div></div>'+
+                '<div class="fhq-v8832-face fhq-v8832-back"><div class="fhq-fix5-back"><div class="f5-back-core"><span>★</span><strong>HQ</strong><small>TURF</small></div></div></div>'+
                 '<div class="fhq-v8832-face fhq-v8832-front">'+cardFrontHTML(x)+'</div>'+
               '</div>'+
               '<div class="fhq-v8832-rarity-burst"></div>'+
@@ -9366,7 +9373,7 @@ try{
             '</article>';
           }).join('');
           box.className='fhq-pack-rewards fhq-v8832-results-box';
-          box.innerHTML='<div class="fhq-v8832-results-head"><span>PACK SUMMARY</span><strong>'+rewards.length+' PULL'+(rewards.length===1?'':'S')+'</strong></div><div class="fhq-v8832-results-grid">'+cards+'</div><div class="fhq-v8832-results-stats"><b>'+newCardCount+' NEW</b><b>'+duplicateCount+' DUPLICATE'+(duplicateCount===1?'':'S')+'</b><b>+'+(duplicateCoins+bonusCoins)+' HQ COINS</b></div><div class="fhq-v8832-results-actions"><button type="button" data-v8832-done>DONE</button><button type="button" data-v8832-open-again>OPEN ANOTHER</button></div>';
+          box.innerHTML='<div class="fhq-v8832-results-head"><span>PACK SUMMARY</span><strong>'+rewards.length+' PULL'+(rewards.length===1?'':'S')+'</strong></div><div class="fhq-v8832-results-grid">'+cards+'</div><div class="fhq-v8832-results-stats"><b>'+newCardCount+' NEW</b><b>'+duplicateCount+' DUPLICATE'+(duplicateCount===1?'':'S')+'</b><b>+'+(duplicateCoins+bonusCoins)+' TURF COINS</b></div><div class="fhq-v8832-results-actions"><button type="button" data-v8832-done>DONE</button><button type="button" data-v8832-open-again>OPEN ANOTHER</button></div>';
           box.querySelectorAll('.fhq-v8832-card-art').forEach(function(img){img.loading='eager';img.alt='';img.onerror=function(){this.onerror=null;this.alt='';try{this.src=FHQ_V85_PLACEHOLDER}catch(e){this.style.display='none'}}});
           const done=box.querySelector('[data-v8832-done]'),again=box.querySelector('[data-v8832-open-again]');
           if(done)done.onclick=function(e){if(e)e.preventDefault();fhqClosePack()};
@@ -9401,10 +9408,10 @@ try{
   }
   function fhqOpenPurchaseConfirm(kind,id,name,price){
     const balance=fhqCachedCoins(),overlay=document.getElementById('fhqPurchaseOverlay');
-    if(balance<Number(price||0)){fhqBalanceMessage('INSUFFICIENT BALANCE • Need '+Math.max(0,Number(price||0)-balance)+' more HQ Coins',true);fhqTone&&fhqTone('wrong');return}
+    if(balance<Number(price||0)){fhqBalanceMessage('INSUFFICIENT BALANCE • Need '+Math.max(0,Number(price||0)-balance)+' more TURF Coins',true);fhqTone&&fhqTone('wrong');return}
     fhqPendingPurchase={kind,id,name,price:Number(price||0)};
     const t=document.getElementById('fhqPurchaseTitle'),c=document.getElementById('fhqPurchaseCopy'),b=document.getElementById('fhqPurchaseBefore'),a=document.getElementById('fhqPurchaseAfter');
-    if(t)t.textContent='Purchase '+name+'?';if(c)c.textContent='This purchase uses HQ Coins and cannot be undone.';if(b)b.textContent=String(balance);if(a)a.textContent=String(balance-Number(price||0));
+    if(t)t.textContent='Purchase '+name+'?';if(c)c.textContent='This purchase uses TURF Coins and cannot be undone.';if(b)b.textContent=String(balance);if(a)a.textContent=String(balance-Number(price||0));
     if(overlay){overlay.classList.add('open');overlay.setAttribute('aria-hidden','false')}
   }
   function fhqClosePurchaseConfirm(){fhqPendingPurchase=null;const o=document.getElementById('fhqPurchaseOverlay');if(o){o.classList.remove('open');o.setAttribute('aria-hidden','true')}}
@@ -9508,7 +9515,7 @@ try{
     if(fhqLockerPageFilter==='card')fhqLockerPageFilter='all';
     const grid=document.getElementById('fhqLockerGrid');if(!grid)return;
     const p=getAccountProfile(),c=window.__fhqCosmetics||{},cardCatalog=Array.isArray(window.__fhqCardCatalog)?window.__fhqCardCatalog:[],ownedCards=Array.isArray(c.collection)?c.collection:[],inv=(Array.isArray(c.inventory)?c.inventory.slice():[]).filter(x=>fhqFix4LockerItemAllowed(x,ownedCards,cardCatalog)),level=fhqLevelInfo(Math.max(Number(p.points)||0,fhqLastKnownLifetimePoints())).level;
-    FHQ_PASS_REWARDS.filter(r=>['avatar','title','ring','banner'].includes(String(r.type||''))&&level>=r.level).forEach(r=>{if(!inv.some(x=>x.type===r.type&&x.value===r.value))inv.push({id:'pass|'+r.level+'|'+r.value,type:r.type,value:r.value,name:r.name,source:'HQ Pass',rarity:r.rarity||'common'})});
+    FHQ_PASS_REWARDS.filter(r=>['avatar','title','ring','banner'].includes(String(r.type||''))&&level>=r.level).forEach(r=>{if(!inv.some(x=>x.type===r.type&&x.value===r.value))inv.push({id:'pass|'+r.level+'|'+r.value,type:r.type,value:r.value,name:r.name,source:'TURF Pass',rarity:r.rarity||'common'})});
     if(!inv.some(x=>x.type==='avatar'&&x.value===FHQ_STARTER_AVATAR))inv.unshift({id:'starter-avatar',type:'avatar',value:FHQ_STARTER_AVATAR,name:'HQ Starter',source:'Starter',rarity:'common'});
     if(!inv.some(x=>x.type==='title'&&x.value===FHQ_STARTER_TITLE))inv.unshift({id:'starter-title',type:'title',value:FHQ_STARTER_TITLE,name:FHQ_STARTER_TITLE,source:'Starter',rarity:'common'});
     const eq=function(x){return (x.type==='avatar'&&fhqProfilePrefs().avatar===x.value)||(x.type==='ring'&&c.ring===x.value)||(x.type==='banner'&&c.banner===x.value)||(x.type==='title'&&fhqEquippedTitle()===x.value)};
@@ -9526,7 +9533,7 @@ try{
     const cw=document.getElementById('fhqLockerCoins');if(cw)cw.textContent=String(fhqCachedCoins());
     if(!list.length){
       const names={avatar:'Avatars',title:'Titles',ring:'Rings',banner:'Banners',card:'Cards',all:'Items'},name=names[fhqLockerPageFilter]||'Items';
-      grid.innerHTML='<div class="fhq-locker-empty"><div class="empty-icon">◇</div><strong>No '+esc(name)+' Available Yet</strong><span>Earn them through HQ Pass, Daily/Weekly Leaderboards, Packs, Collections, or the Shop.</span></div>';return;
+      grid.innerHTML='<div class="fhq-locker-empty"><div class="empty-icon">◇</div><strong>No '+esc(name)+' Available Yet</strong><span>Earn them through TURF Pass, Daily/Weekly Leaderboards, Packs, Collections, or the Shop.</span></div>';return;
     }
     let lastType='';
     grid.innerHTML=list.map(function(x){
@@ -9553,7 +9560,7 @@ try{
 'Football Foodies':{kicker:'FOOTBALL FOODIES',title:'The Tailgate Kitchen',scene:'food'},
 'Couch League':{kicker:'COUCH LEAGUE',title:'Home Field Advantage',scene:'couchleague'},
 'Rivalry Week':{kicker:'RIVALRY WEEK',title:'House Divided',scene:'rivalry'},
-'HQ Originals':{kicker:'HQ ORIGINALS',title:'The Football HQ Vault',scene:'hq'},
+'HQ Originals':{kicker:'HQ ORIGINALS',title:'The TURF Vault',scene:'hq'},
 'Tailgate Legends':{kicker:'TAILGATE LEGENDS',title:'Parking Lot Royalty',scene:'tailgate'},
 'Commissioner Chaos':{kicker:'COMMISSIONER CHAOS',title:'League Office',scene:'commish'},
 'Hall of HQ':{kicker:'HALL OF HQ',title:'The Final Tier',scene:'hall'},
@@ -9564,7 +9571,7 @@ try{
 };
 
  function fhqV836BannerScene(setName){
-   const m=FHQ_V836_BANNERS[setName]||{kicker:String(setName||'HQ SET').toUpperCase(),title:'Football HQ Collection',scene:'hq'};
+   const m=FHQ_V836_BANNERS[setName]||{kicker:String(setName||'HQ SET').toUpperCase(),title:'TURF Collection',scene:'hq'};
    const s=m.scene;
    let art='<rect width="1200" height="360" fill="#0b151d"/><path d="M0 290h1200" stroke="#28485a" stroke-width="3"/>';
    if(s==='couch'||s==='couchleague'){
@@ -9621,7 +9628,7 @@ const FHQ_COLLECTION_SET_META={
     'Football Superstitions':{slug:'rituals',label:'FOOTBALL SUPERSTITIONS',copy:'Lucky jerseys, sacred seats, rally snacks, and the rituals that obviously control the game.',rewardCoins:600,rewardTitle:'Lucky Charm'},
     'Tailgate Legends':{slug:'tailgate',label:'TAILGATE LEGENDS',copy:'Parking-lot heroes, sacred snacks, game-day traditions, and pregame personalities.',rewardCoins:600,rewardTitle:'Lot Legend'},
     'Commissioner Chaos':{slug:'commish',label:'COMMISSIONER CHAOS',copy:'Trades, vetoes, dues, schedules, group-chat fires, and the thankless job of running the league.',rewardCoins:750,rewardTitle:'The Commish'},
-    'Hall of HQ':{slug:'hall',label:'HALL OF HQ',copy:'Prestige Football HQ collectibles built for the rarest pulls and biggest completion rewards.',rewardCoins:1000,rewardTitle:'Hall of HQ'},
+    'Hall of HQ':{slug:'hall',label:'HALL OF HQ',copy:'Prestige TURF collectibles built for the rarest pulls and biggest completion rewards.',rewardCoins:1000,rewardTitle:'Hall of HQ'},
     'Sunday Heroes':{slug:'heroes',label:'SUNDAY HEROES',copy:'The recognizable people, moods, and rituals that make football Sunday feel like football Sunday.',rewardCoins:650,rewardTitle:'Sunday Hero'},
     'Film Room':{slug:'film',label:'FILM ROOM',copy:'The tape grinders, diagram obsessives, and football-brain characters who see a different game.',rewardCoins:700,rewardTitle:'Film Room General'},
     'Fantasy Rivals':{slug:'rivals',label:'FANTASY RIVALS',copy:'The personalities you know from every fantasy league, from trade sharks to scoreboard stalkers.',rewardCoins:700,rewardTitle:'League Menace'},
@@ -9634,7 +9641,7 @@ const FHQ_COLLECTION_SET_META={
     'Football Foodies':{slug:'food',label:'FOOTBALL FOODIES',copy:'The people who understand that game-day food is not a side activity. It is part of the sport.',rewardCoins:650,rewardTitle:'Game Day Chef'},
     'Couch League':{slug:'couchleague',label:'COUCH LEAGUE',copy:'A collection for everyone whose real home field has cushions, cupholders, blankets, and remotes.',rewardCoins:700,rewardTitle:'Couch League MVP'},
     'Rivalry Week':{slug:'rivalry',label:'RIVALRY WEEK',copy:'The grudges, family arguments, split households, and annual chaos that make rivalry games different.',rewardCoins:750,rewardTitle:'Rivalry Royalty'},
-    'HQ Originals':{slug:'originals',label:'HQ ORIGINALS',copy:'Football HQ-only characters designed to become the signature personalities of the collectible universe.',rewardCoins:1000,rewardTitle:'HQ Original'}
+    'HQ Originals':{slug:'originals',label:'HQ ORIGINALS',copy:'TURF-only characters designed to become the signature personalities of the collectible universe.',rewardCoins:1000,rewardTitle:'HQ Original'}
   };
   window.__FHQ_COLLECTION_SET_META=FHQ_COLLECTION_SET_META;
 
@@ -10122,7 +10129,7 @@ if(typeof window!=='undefined'){
 }
 
 function initFootballHQHome(){
-    document.title='Football HQ';
+    document.title='TURF';
     document.body.classList.add('fhq-sidebar-on');
     document.querySelectorAll('[data-locker-filter]').forEach(b=>b.onclick=function(){fhqApplyLockerFilter(this.dataset.lockerFilter)});
     document.querySelectorAll('[data-shop-filter]').forEach(b=>b.onclick=function(){fhqShopFilter=this.dataset.shopFilter;document.querySelectorAll('[data-shop-filter]').forEach(x=>x.classList.toggle('active',x===this));fhqLoadShop()});
@@ -10150,7 +10157,7 @@ function initFootballHQHome(){
     const googleChoice=document.getElementById('fhqGoogleChoice');if(googleChoice)googleChoice.onclick=function(){
       const err=document.getElementById('fhqAccountError');
       const form=document.getElementById('fhqFootballAccountForm');if(form)form.classList.add('open');
-      if(err)err.textContent='Google sign-in is the next account step; Football HQ username sign-in works now.';
+      if(err)err.textContent='Google sign-in is the next account step; TURF username sign-in works now.';
     };
     const accountModal=document.getElementById('fhqAccountModal');if(accountModal)accountModal.onclick=function(e){if(e.target===accountModal)fhqCloseAccountModal()};
 
@@ -10225,7 +10232,7 @@ function initFootballHQHome(){
 <script src="https://turftrials.com/v88-36/js/12-script-12.js?v=8836fix54"></script>
 
 
-<div id="fhqLevelUpOverlay" class="fhq-levelup-overlay" aria-hidden="true"><div class="fhq-levelup-card"><small>FOOTBALL HQ</small><h2 id="fhqLevelUpTitle">LEVEL UP</h2><p id="fhqLevelUpCopy">You reached a new level.</p><strong id="fhqLevelUpReward"></strong><button id="fhqLevelUpClose" type="button">CONTINUE</button></div></div>
+<div id="fhqLevelUpOverlay" class="fhq-levelup-overlay" aria-hidden="true"><div class="fhq-levelup-card"><small>TURF</small><h2 id="fhqLevelUpTitle">LEVEL UP</h2><p id="fhqLevelUpCopy">You reached a new level.</p><strong id="fhqLevelUpReward"></strong><button id="fhqLevelUpClose" type="button">CONTINUE</button></div></div>
 
 <script src="https://turftrials.com/v88-36/js/13-script-13.js?v=8836fix54"></script>
 
@@ -10236,7 +10243,7 @@ function initFootballHQHome(){
 
 
 
-<!-- ================= FOOTBALL HQ V82.2 COLLECTION + PASS UI HOTFIX =================
+<!-- ================= TURF V82.2 COLLECTION + PASS UI HOTFIX =================
      Presentation/navigation only. Intentionally does NOT alter account identity,
      persistence, recovery, coins, points, inventory, or server profile logic.
 =============================================================================== -->
@@ -10297,7 +10304,7 @@ function initFootballHQHome(){
 
 
 
-<!-- ================= FOOTBALL HQ V88.17 — EXACT CENTERED COLLECTION FIT =================
+<!-- ================= TURF V88.17 — EXACT CENTERED COLLECTION FIT =================
      Asset layer and HTML now agree on one 720x1040 canvas.
      The physical card is centered inside that canvas before it reaches the browser.
      Browser does not crop, translate, scale beyond the slot, or guess offsets.
@@ -10305,7 +10312,7 @@ function initFootballHQHome(){
 
 
 
-<!-- FOOTBALL HQ V88.48 — 7 PACK LINEUP + VISIBLE SAFE SKIP -->
+<!-- TURF V88.48 — 7 PACK LINEUP + VISIBLE SAFE SKIP -->
 
 <script id="fhq-v8831-audio-and-tabs" src="https://turftrials.com/v88-36/js/20-fhq-v8831-audio-and-tabs.js?v=8836fix54"></script>
 
@@ -10320,7 +10327,7 @@ function initFootballHQHome(){
 <script id="fhq-v8849-seven-pack-shop-fix" src="https://turftrials.com/v88-36/js/33-fhq-shop-seven-pack-fix-v8849.js?v=8895"></script>
 
 
-<!-- FOOTBALL HQ V88.53 — SEVEN PACK DOM ADAPTER; PRESERVES NATIVE PURCHASE CLOSURE -->
+<!-- TURF V88.53 — SEVEN PACK DOM ADAPTER; PRESERVES NATIVE PURCHASE CLOSURE -->
 <style id="fhq-v8853-pack-style">
 #fhqShopGrid article[data-fhq-v8853-pack]{overflow:hidden}
 /* V88.54: every pack uses one identical artwork viewport and one identical image box.
@@ -10385,7 +10392,7 @@ function initFootballHQHome(){
         var before=document.getElementById('fhqPurchaseBefore');
         var after=document.getElementById('fhqPurchaseAfter');
         if(title) title.textContent='Purchase '+pk.name+'?';
-        if(copy) copy.textContent='This pack costs '+pk.price+' HQ Coins and cannot be undone.';
+        if(copy) copy.textContent='This pack costs '+pk.price+' TURF Coins and cannot be undone.';
         var bal=before?Number(String(before.textContent||'').replace(/[^0-9.-]/g,'')):NaN;
         if(after&&isFinite(bal)) after.textContent=String(Math.max(0,bal-pk.price));
       }catch(e){}
@@ -10458,7 +10465,7 @@ function initFootballHQHome(){
       var head=document.querySelector('#fhqShop .fhq-shop-section-title,#fhqShopView .fhq-shop-section-title');
       var copy=document.querySelector('#fhqShop .fhq-shop-section-copy,#fhqShopView .fhq-shop-section-copy');
       if(head&&/pack/i.test(head.textContent||''))head.textContent='Featured Packs';
-      if(copy)copy.textContent='Seven Football HQ card packs currently in rotation.';
+      if(copy)copy.textContent='Seven TURF card packs currently in rotation.';
     }finally{busy=false}
     return true;
   }
@@ -10501,7 +10508,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 </script>
 
 
-<!-- FOOTBALL HQ V88.55 — SET 002: THE SIDELINE -->
+<!-- TURF V88.55 — SET 002: THE SIDELINE -->
 <script id="fhq-v8855-set002-sideline" src="https://turftrials.com/v88-36/js/34-fhq-set002-sideline-v8855.js?v=8855"></script>
 <script id="fhq-v8856-set002-runtime-fix" src="https://turftrials.com/v88-36/js/35-fhq-set002-runtime-fix-v8856.js?v=8856"></script>
 <script id="fhq-v8858-collections-artmap" src="https://turftrials.com/v88-36/js/36-fhq-v8858-collections-artmap.js?v=8895"></script>
@@ -10688,7 +10695,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,null),arr=[],n;while((n=w.nextNode()))arr.push(n);
     arr.forEach(function(node){
       var p=node.parentElement;if(!p || /^(SCRIPT|STYLE|TEXTAREA|INPUT)$/.test(p.tagName))return;
-      var v=node.nodeValue||'',nv=v.replace(/\bNFL\b/g,'Pro Football').replace(/\bFootball HQ\b/g,'TURF').replace(/\bFOOTBALL HQ\b/g,'TURF').replace(/\bHQ Coins\b/gi,'TURF Coins').replace(/\bHQ Pass\b/g,'TURF Pass');
+      var v=node.nodeValue||'',nv=v.replace(/\bNFL\b/g,'Pro Football').replace(/\bTURF\b/g,'TURF').replace(/\bTURF\b/g,'TURF').replace(/\bTURF Coins\b/gi,'TURF Coins').replace(/\bTURF Pass\b/g,'TURF Pass');
       if(nv!==v)node.nodeValue=nv;
     });
   }
@@ -15000,7 +15007,7 @@ if(document.readyState==='loading'){
       t=localStorage.getItem('turfAuthAccountTokenV1')||(p&&p.token);}catch(e){}
   document.documentElement.classList.remove('turf-auth-locked');
   document.documentElement.classList.add('turf-parent-auth');
-  var g=document.getElementById('turfAuthGate'); if(g)g.remove();
+  var g=document.getElementById('turfAuthGate'); if(g&&p&&t)g.remove();
   if(p&&t){
     window.__TURF_AUTH_PROFILE__=p; window.__TURF_AUTH_TOKEN__=t;
     window.fhqGetToken=function(){return t;};
@@ -22637,8 +22644,8 @@ window.TURF_EXACT_BRAND_V8940={"full":"data:image/png;base64,iVBORw0KGgoAAAANSUh
   }
 
   function fixShopName(){
-    qa('#fhqShopPage h1,.fhq-shop-hero h1').forEach(function(el){if(/HQ Shop|TURF Shop/i.test(text(el)))el.textContent='TURF Shop';});
-    qa('#fhqShopPage p,#fhqShopPage small,#fhqShopPage span').forEach(function(el){var t=text(el);if(/Football HQ/i.test(t))el.textContent=t.replace(/Football HQ/ig,'TURF');if(/^HQ Coins$/i.test(t))el.textContent='TURF COINS';});
+    qa('#fhqShopPage h1,.fhq-shop-hero h1').forEach(function(el){if(/TURF Shop|TURF Shop/i.test(text(el)))el.textContent='TURF Shop';});
+    qa('#fhqShopPage p,#fhqShopPage small,#fhqShopPage span').forEach(function(el){var t=text(el);if(/TURF/i.test(t))el.textContent=t.replace(/TURF/ig,'TURF');if(/^TURF Coins$/i.test(t))el.textContent='TURF COINS';});
   }
 
   function apply(){
@@ -23707,7 +23714,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   var tries=0;
   var mo=new MutationObserver(function(){
     var g=document.getElementById('turfAuthGate');
-    if(g)g.remove();
+    if(g&&window.__TURF_AUTH_MODE__!=='login')g.remove();
     if(++tries>40)mo.disconnect();
   });
   if(document.body)mo.observe(document.body,{childList:true});
@@ -23720,7 +23727,7 @@ function clean(){try{
  var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;
  while(n=w.nextNode()){var t=n.textContent;
   if(t.indexOf('Manage deployments')>=0||t.indexOf('Then Save -> Deploy')>=0){n.textContent='';continue}
-  if(/Football HQ|FOOTBALL HQ|HQ POINTS|HQ COINS|HQ Rookie|HQ Collections/.test(t))n.textContent=t.replace(/Football HQ/g,'TURF').replace(/FOOTBALL HQ/g,'TURF').replace(/HQ POINTS/g,'TURF POINTS').replace(/HQ COINS/g,'TURF COINS').replace(/HQ Rookie/g,'TURF Rookie').replace(/HQ Collections/g,'TURF Collections');
+  if(/TURF|TURF|TURF POINTS|TURF COINS|TURF Rookie|HQ Collections/.test(t))n.textContent=t.replace(/TURF/g,'TURF').replace(/TURF/g,'TURF').replace(/TURF POINTS/g,'TURF POINTS').replace(/TURF COINS/g,'TURF COINS').replace(/TURF Rookie/g,'TURF Rookie').replace(/HQ Collections/g,'TURF Collections');
   else if(t.trim()==='HQ Collections')n.textContent='TURF Collections';
  }
  var grid=document.querySelector('#fhqAlbumGrid');
@@ -23760,7 +23767,7 @@ function fix(){
   document.querySelectorAll('img[src*="pack-"][src*="v8848"]').forEach(function(im){
     if(im.closest('.turf-pack-wrap'))return;
     var key=(im.src.match(/pack-([a-z]+)-v8848/)||[])[1]||'rookie';
-    var name=(im.alt||key+' Pack').replace(/Football HQ/gi,'TURF');
+    var name=(im.alt||key+' Pack').replace(/TURF/gi,'TURF');
     var w=document.createElement('span');w.className='turf-pack-wrap';
     im.parentNode.insertBefore(w,im);w.appendChild(im);
     im.className='turf-pack-card';im.src='https://turftrials.com/'+(CARD[key]||CARD.rookie);im.alt=name;
@@ -23946,12 +23953,12 @@ function rewordHQ(root){
  var walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);var n;
  while(n=walker.nextNode()){var par=n.parentNode;if(par&&(par.tagName==='SCRIPT'||par.tagName==='STYLE'))continue;
   var v=n.nodeValue;if(!/HQ/.test(v))continue;
-  var nv=v.replace(/\bHQ Coins\b/gi,'TURF Coins').replace(/\bHQ Coin\b/gi,'TURF Coin').replace(/\bHQCoins\b/gi,'TURF Coins');
+  var nv=v.replace(/\bTURF Coins\b/gi,'TURF Coins').replace(/\bTURF Coin\b/gi,'TURF Coin').replace(/\bHQCoins\b/gi,'TURF Coins');
   if(/^\s*HQ\s*$/.test(nv))nv=nv.replace('HQ','T');
   if(nv!==v)n.nodeValue=nv;}
- root.querySelectorAll('[title*="HQ Coin"],[aria-label*="HQ Coin"],[alt*="HQ Coin"],[placeholder*="HQ Coin"]').forEach(function(el){
+ root.querySelectorAll('[title*="TURF Coin"],[aria-label*="TURF Coin"],[alt*="TURF Coin"],[placeholder*="TURF Coin"]').forEach(function(el){
   ['title','aria-label','alt','placeholder'].forEach(function(at){var v=el.getAttribute(at);
-   if(v&&/HQ Coin/i.test(v))el.setAttribute(at,v.replace(/\bHQ Coins\b/gi,'TURF Coins').replace(/\bHQ Coin\b/gi,'TURF Coin'));});});
+   if(v&&/TURF Coin/i.test(v))el.setAttribute(at,v.replace(/\bTURF Coins\b/gi,'TURF Coins').replace(/\bTURF Coin\b/gi,'TURF Coin'));});});
 }
 function fixCoins(root){rewordHQ(root)}
 var applying=false;
@@ -24100,7 +24107,7 @@ body #fhqShopGrid article .fhq-shop-preview img,body #fhqShopGrid article img.tu
  width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;
  aspect-ratio:720/1040!important;object-fit:contain!important;object-position:center top!important;
  display:block!important;position:static!important;transform:none!important;margin:0!important;clip-path:none!important}
-#turfAuthGate{display:none!important;visibility:hidden!important;pointer-events:none!important}
+html.turf-authed #turfAuthGate{display:none!important;visibility:hidden!important;pointer-events:none!important}
 </style>
 <script id="turf-shopfix5">
 (function(){'use strict';if(window.__TURF_SHOPFIX5__)return;window.__TURF_SHOPFIX5__=true;
@@ -24108,9 +24115,7 @@ var BAD=/Google linked|already-loaded page|still shows 0 coins|0 coins \/ YOU|ha
 function imp(el,prop,val){try{el.style.setProperty(prop,val,'important')}catch(e){}}
 function apply(){
  /* gate: remove whenever recreated, unlock scroll */
- document.querySelectorAll('#turfAuthGate').forEach(function(g){g.remove()});
- document.documentElement.classList.remove('turf-auth-locked');
- document.documentElement.classList.add('turf-parent-auth');
+ if(window.__TURF_AUTH_MODE__!=='login'){document.querySelectorAll('#turfAuthGate').forEach(function(g){g.remove()});document.documentElement.classList.remove('turf-auth-locked');document.documentElement.classList.add('turf-parent-auth');}
  if(document.body){imp(document.body,'overflow','auto');imp(document.body,'overflow-y','auto');}
  /* stray developer text anywhere */
  if(document.body){
@@ -24143,6 +24148,141 @@ try{new MutationObserver(schedule).observe(document.documentElement,{childList:t
 [0,150,400,1000,2500].forEach(function(ms){setTimeout(apply,ms)});
 setInterval(apply,250);
 window.__TURF_SHOPFIX5_APPLY__=apply;
+})();
+</script>
+
+<style id="turf-shopfix6-style">
+html.turf-login #turfAuthGate{position:fixed!important;inset:0!important;display:flex!important;align-items:center!important;justify-content:center!important;visibility:visible!important;pointer-events:auto!important;z-index:2147483646!important;background:radial-gradient(circle at 50% 18%,rgba(13,147,213,.18),transparent 35%),linear-gradient(145deg,#03101a,#051927 50%,#020b12)!important}
+html.turf-authed #turfAuthGate{display:none!important;visibility:hidden!important;pointer-events:none!important}
+/* Top-bar coin: gold T coin, same as pack prices, no coin-stack image */
+#turfTopbar .turf-top-wallet img,#fhqWalletBar img{display:none!important}
+#turfTopbar .turf-coin-orb,html body .turf-top-wallet .turf-coin-orb{
+ width:30px!important;height:30px!important;flex:0 0 30px!important;border-radius:50%!important;
+ display:grid!important;place-items:center!important;box-sizing:border-box!important;
+ background:radial-gradient(circle at 34% 30%,#fff3b0 0 8%,#ffd34d 9% 38%,#b8860b 39% 68%,#6b4e00 69%)!important;
+ border:2px solid #ffe27a!important;color:#fff8dc!important;font-size:15px!important;font-weight:1000!important;
+ text-shadow:0 1px 2px #000!important;box-shadow:0 2px 8px rgba(0,0,0,.45)!important}
+#turfGoogleFallback{width:100%;min-height:48px;border-radius:13px;border:1px solid rgba(121,176,207,.45);background:#fff;color:#123;font-size:14px;font-weight:900;cursor:pointer;margin-bottom:11px}
+</style>
+<script id="turf-shopfix6">
+(function(){'use strict';if(window.__TURF_SHOPFIX6__)return;window.__TURF_SHOPFIX6__=true;
+function imp(el,p,v){try{el.style.setProperty(p,v,'important')}catch(e){}}
+function brand(){
+ if(!document.body)return;
+ var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),arr=[],n;
+ while(n=w.nextNode())arr.push(n);
+ arr.forEach(function(node){var par=node.parentElement;
+  if(!par||/^(SCRIPT|STYLE|TEXTAREA|INPUT)$/.test(par.tagName))return;
+  var v=node.nodeValue||'',nv=v.replace(/FOOTBALL HQ/g,'TURF').replace(/Football HQ/g,'TURF')
+   .replace(/\bHQ COINS\b/g,'TURF COINS').replace(/\bHQ Coins?\b/g,'TURF Coins')
+   .replace(/\bHQ Shop\b/g,'TURF Shop').replace(/\bHQ Pass\b/g,'TURF Pass')
+   .replace(/\bHQ Rookie\b/g,'TURF Rookie').replace(/\bHQ POINTS\b/g,'TURF POINTS');
+  if(nv!==v)node.nodeValue=nv;});
+ document.title='TURF';
+}
+function coin(){
+ document.querySelectorAll('#turfTopbar .turf-top-wallet,#fhqWalletBar .fhq-wallet-chip').forEach(function(wal){
+  wal.querySelectorAll('img').forEach(function(i){i.remove()});
+  var orb=wal.querySelector('.turf-coin-orb,.turf-coin-icon,.fhq-coin-icon');
+  if(!orb){orb=document.createElement('span');wal.insertBefore(orb,wal.firstChild);}
+  orb.className='turf-coin-orb';orb.textContent='T';
+  orb.setAttribute('aria-label','TURF Coins');orb.title='TURF Coins';
+ });
+ /* Balance: legacy global wins when nonzero; else cached profile (151410) */
+ var prof=window.__TURF_AUTH_PROFILE__,pc=prof?Number(prof.hqCoins||prof.coins)||0:0;
+ var glob=document.getElementById('fhqGlobalCoins');
+ var gv=glob?Number(String(glob.textContent||'').replace(/[^0-9]/g,''))||0:0;
+ var val=gv>0?gv:pc;
+ document.querySelectorAll('#turfTopCoins').forEach(function(el){
+  if(String(el.textContent).replace(/[^0-9]/g,'')!==String(val))el.textContent=String(val);});
+}
+function reveal(){brand();coin();document.documentElement.classList.add('turf-ready');}
+function unlock(profile,token){
+ if(token){try{localStorage.setItem('turfAuthAccountTokenV1',token);}catch(e){}}
+ if(profile){try{localStorage.setItem('turfAuthCachedProfileV1',JSON.stringify(profile));}catch(e){}}
+ window.__TURF_AUTH_MODE__='cached';window.__TURF_AUTH_PROFILE__=profile;window.__TURF_AUTH_TOKEN__=token;
+ window.fhqGetToken=function(){return token;};
+ document.documentElement.classList.remove('turf-login','turf-auth-locked');
+ document.documentElement.classList.add('turf-authed','turf-parent-auth');
+ var g=document.getElementById('turfAuthGate');if(g)g.remove();
+ reveal();
+ try{window.dispatchEvent(new CustomEvent('turf:auth-ready',{detail:{profile:profile}}));}catch(e){}
+ setTimeout(function(){try{window.dispatchEvent(new CustomEvent('turf:auth-ready',{detail:{profile:profile}}));}catch(e){}},400);
+}
+function status(msg,err){var el=document.getElementById('turfAuthStatus');
+ if(el){el.textContent=msg||'';el.classList.toggle('error',!!err);}}
+function guestToken(){
+ var t=null;try{t=localStorage.getItem('turfStableGuestTokenV1');}catch(e){}
+ if(!t){t='guest-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12);
+  try{localStorage.setItem('turfStableGuestTokenV1',t);}catch(e){}}
+ return t;
+}
+function wireLogin(){
+ if(window.__TURF_AUTH_MODE__!=='login')return;
+ var gate=document.getElementById('turfAuthGate');if(!gate||gate.__shopfix6)return;gate.__shopfix6=true;
+ /* Guest: stable token, server profile if it answers, local fallback, never hang */
+ var gb=document.getElementById('turfGuestButton');
+ if(gb){var fresh=gb.cloneNode(true);gb.parentNode.replaceChild(fresh,gb);gb=fresh;
+  gb.addEventListener('click',function(){
+   gb.disabled=true;status('Opening your guest account…');
+   var token=guestToken(),done=false;
+   function local(){if(done)return;done=true;
+    unlock({username:'Guest',displayName:'Guest',coins:0,hqCoins:0,points:0,guest:true,token:token},token);}
+   var timer=setTimeout(local,4000);
+   try{
+    google.script.run
+     .withSuccessHandler(function(res){if(done)return;done=true;clearTimeout(timer);
+      if(res&&res.ok&&res.profile)unlock(res.profile,res.profile.token||token);else local();})
+     .withFailureHandler(function(){clearTimeout(timer);local();})
+     .turfBatch1BContinueAsGuest(token);
+   }catch(e){clearTimeout(timer);local();}
+  });}
+ /* Google fallback button if GSI button does not render */
+ var gbox=document.getElementById('turfGoogleButton');
+ if(gbox&&!document.getElementById('turfGoogleFallback')){
+  var fb=document.createElement('button');fb.id='turfGoogleFallback';fb.type='button';
+  fb.textContent='Continue with Google';
+  fb.addEventListener('click',function(){
+   status('Opening Google sign-in…');
+   try{
+    if(window.google&&google.accounts&&google.accounts.id){
+     google.accounts.id.prompt(function(note){
+      if(note&&(note.isNotDisplayed&&note.isNotDisplayed()||note.isSkippedMoment&&note.isSkippedMoment()))
+       status('Google sign-in was blocked here — Continue as Guest, or allow pop-ups and retry.',true);});
+    }else status('Google sign-in is still loading — try again in a moment, or Continue as Guest.',true);
+   }catch(e){status('Google sign-in could not open — Continue as Guest.',true);}
+  });
+  gbox.parentNode.insertBefore(fb,gbox.nextSibling);
+  /* hide fallback once real GSI button renders */
+  var iv=setInterval(function(){
+   if(gbox.querySelector('iframe,div[role="button"]')){fb.style.display='none';clearInterval(iv);}
+  },500);setTimeout(function(){clearInterval(iv)},15000);
+ }
+}
+function apply(){brand();coin();wireLogin();
+ if(window.__TURF_AUTH_MODE__==='login'){
+  document.documentElement.classList.add('turf-login');
+  document.documentElement.classList.remove('turf-parent-auth');
+  var g=document.getElementById('turfAuthGate');
+  if(!g&&document.body){
+   g=document.createElement('div');g.id='turfAuthGate';g.setAttribute('role','dialog');g.setAttribute('aria-modal','true');
+   g.innerHTML='<div class="turf-auth-shell"><div class="turf-auth-mark">T</div><h1 class="turf-auth-title">TURF</h1><div class="turf-auth-tag">COMPETE \u2022 COLLECT \u2022 CLIMB</div><p class="turf-auth-copy">Sign in to keep your cards, coins, rankings, streaks and rewards tied to one TURF account.</p><div id="turfGoogleButton"></div><div class="turf-auth-divider">OR</div><button id="turfGuestButton" class="turf-auth-btn guest" type="button">Continue as Guest</button><div id="turfAuthStatus"></div><div class="turf-auth-foot">Guest progress stays on this browser until you connect a sign-in method.</div></div>';
+   document.body.appendChild(g);wireLogin();
+  }
+  if(g){imp(g,'position','fixed');imp(g,'inset','0');imp(g,'z-index','2147483646');imp(g,'display','flex');imp(g,'visibility','visible');imp(g,'pointer-events','auto');}
+ }else{
+  var g2=document.getElementById('turfAuthGate');if(g2)g2.remove();
+ }
+}
+var q=false;function sched(){if(q)return;q=true;requestAnimationFrame(function(){q=false;apply()});}
+try{new MutationObserver(sched).observe(document.documentElement,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['style','class']});}catch(e){}
+[0,150,400,1000,2500].forEach(function(ms){setTimeout(apply,ms)});
+setInterval(apply,250);
+/* Reveal only after patches; hard fallback so splash never hangs */
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(reveal,350);});
+else setTimeout(reveal,350);
+setTimeout(reveal,2500);
+window.__TURF_SHOPFIX6_APPLY__=apply;
 })();
 </script>
 </body>
