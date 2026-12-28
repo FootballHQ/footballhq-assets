@@ -1717,7 +1717,7 @@ function selectPlayer(index) {
     if(grid&&window.MutationObserver){
       new MutationObserver(function(){if(!busy)schedule()}).observe(grid,{childList:true,subtree:false});
     }
-    setInterval(function(){var g=document.getElementById('turfAuthGate');if(g)g.remove();document.documentElement.classList.remove('turf-auth-locked')},500);document.addEventListener('click',function(e){
+    document.addEventListener('click',function(e){
       var t=e.target&&e.target.closest?e.target.closest('[data-view="shop"],#navShop,.fhq-shop-tab'):null;
       if(t)schedule();
     },true);
@@ -2384,7 +2384,7 @@ function markRewards(){
 
 /* Any normal sidebar destination closes Leaderboards first, then the site's
    existing navigation handler continues normally. */
-setInterval(function(){var g=document.getElementById('turfAuthGate');if(g)g.remove();document.documentElement.classList.remove('turf-auth-locked')},500);document.addEventListener('click',function(e){
+document.addEventListener('click',function(e){
   var nav=e.target&&e.target.closest?e.target.closest('#fhqSidebar [data-fhq-nav],#fhqSidebar button,#fhqSidebar [role="button"]'):null;
   if(!nav)return;
   var label=(nav.textContent||'').trim().toLowerCase();
@@ -2395,7 +2395,7 @@ setInterval(function(){var g=document.getElementById('turfAuthGate');if(g)g.remo
 },true);
 
 /* Trials receives the actual current account token so the 40 can show ONLY owned cards. */
-setInterval(function(){var g=document.getElementById('turfAuthGate');if(g)g.remove();document.documentElement.classList.remove('turf-auth-locked')},500);document.addEventListener('click',function(e){
+document.addEventListener('click',function(e){
   var nav=e.target&&e.target.closest?e.target.closest('#fhqSidebar [data-fhq-nav],#fhqSidebar button,#fhqSidebar [role="button"]'):null;
   if(!nav)return;
   var label=(nav.textContent||'').replace(/\s+/g,' ').trim().toLowerCase();
@@ -2590,7 +2590,7 @@ function leaderboardIsOpen(){
 
 /* Safely leave Leaderboards using its own working Back control.
    We never display:none any page/root ourselves. */
-setInterval(function(){var g=document.getElementById('turfAuthGate');if(g)g.remove();document.documentElement.classList.remove('turf-auth-locked')},500);document.addEventListener('click',function(e){
+document.addEventListener('click',function(e){
   if(replaying)return;
 
   var nav=e.target&&e.target.closest
@@ -3471,7 +3471,7 @@ function bind(){
     selectSuggestion(s.getAttribute('data-v9-id'));
   },true);
 
-  setInterval(function(){var g=document.getElementById('turfAuthGate');if(g)g.remove();document.documentElement.classList.remove('turf-auth-locked')},500);document.addEventListener('click',function(e){
+  document.addEventListener('click',function(e){
     if(!visiblePlayerPage())return;
     var diff=e.target&&e.target.closest?e.target.closest('#turfActiveDifficulty button'):null;
     if(!diff)return;
@@ -3978,7 +3978,7 @@ function activate(){
   purgeInvalidGuessesForMode();
   loadPlayers();
 }
-setInterval(function(){var g=document.getElementById('turfAuthGate');if(g)g.remove();document.documentElement.classList.remove('turf-auth-locked')},500);document.addEventListener('click',function(e){
+document.addEventListener('click',function(e){
   var card=e.target&&e.target.closest?e.target.closest('[data-game-open="players"],.fg-mode[data-fg-mode="players"]'):null;
   if(card){
     requestAnimationFrame(activate);
@@ -5160,7 +5160,7 @@ if(window.MutationObserver){
   }).observe(document.documentElement,{childList:true,subtree:true});
 }
 
-setInterval(function(){var g=document.getElementById('turfAuthGate');if(g)g.remove();document.documentElement.classList.remove('turf-auth-locked')},500);document.addEventListener('click',function(e){
+document.addEventListener('click',function(e){
   if(e.target&&e.target.closest&&e.target.closest('[data-game-open="players"],.fg-mode[data-fg-mode="players"]')){
     requestAnimationFrame(boot);
     setTimeout(boot,30);
@@ -5910,7 +5910,7 @@ if(window.MutationObserver){
   }).observe(document.documentElement,{childList:true,subtree:true});
 }
 
-setInterval(function(){var g=document.getElementById('turfAuthGate');if(g)g.remove();document.documentElement.classList.remove('turf-auth-locked')},500);document.addEventListener('click',function(e){
+document.addEventListener('click',function(e){
   if(e.target&&e.target.closest&&e.target.closest('[data-game-open="players"],.fg-mode[data-fg-mode="players"]')){
     requestAnimationFrame(boot);
     setTimeout(boot,30);
@@ -6238,7 +6238,7 @@ if(document.readyState==='loading'){
 })();
 </script>
 
-<script>(function(){var p=null,t=null;try{p=JSON.parse(localStorage.getItem('turfAuthCachedProfileV1')||'null');t=localStorage.getItem('turfAuthAccountTokenV1')||(p&&p.token)}catch(e){}document.documentElement.classList.remove('turf-auth-locked');document.documentElement.classList.add('turf-parent-auth');var g=document.getElementById('turfAuthGate');if(g)g.remove();if(p&&t){window.__TURF_AUTH_PROFILE__=p;window.__TURF_AUTH_TOKEN__=t;window.dispatchEvent(new CustomEvent('turf:auth-ready',{detail:{profile:p}}))}setInterval(function(){var g=document.getElementById('turfAuthGate');if(g)g.remove();document.documentElement.classList.remove('turf-auth-locked')},500);document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-fhq-nav]');if(b&&typeof openFootballHQSection==='function')openFootballHQSection(b.dataset.fhqNav)})})();</script></body>
+<script>(function(){var p=null,t=null;try{p=JSON.parse(localStorage.getItem('turfAuthCachedProfileV1')||'null');t=localStorage.getItem('turfAuthAccountTokenV1')||(p&&p.token)}catch(e){}document.documentElement.classList.remove('turf-auth-locked');document.documentElement.classList.add('turf-parent-auth');var g=document.getElementById('turfAuthGate');if(g)g.remove();if(p&&t){window.__TURF_AUTH_PROFILE__=p;window.__TURF_AUTH_TOKEN__=t;window.dispatchEvent(new CustomEvent('turf:auth-ready',{detail:{profile:p}}))}setInterval(function(){var g=document.getElementById('turfAuthGate');if(g)g.remove()},500);document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-fhq-nav]');if(b&&typeof openFootballHQSection==='function')openFootballHQSection(b.dataset.fhqNav)})})();</script></body>
      DO NOT REPLACE THE REST OF Index.html
      ============================================================ -->
 
@@ -7064,7 +7064,7 @@ function bind(){
     }
   });
 
-  setInterval(function(){var g=document.getElementById('turfAuthGate');if(g)g.remove();document.documentElement.classList.remove('turf-auth-locked')},500);document.addEventListener('click',function(e){
+  document.addEventListener('click',function(e){
     if(!visiblePlayerPage())return;
     var t=e.target&&e.target.closest?e.target.closest('#fgDailyBtn,#fgUnlimitedBtn,#fgGuessBtn,.fg-suggestion,#turfActiveDifficulty button'):null;
     if(!t)return;
@@ -7354,7 +7354,7 @@ function activate(){
   purgeInvalidGuessesForMode();
   loadPlayers();
 }
-setInterval(function(){var g=document.getElementById('turfAuthGate');if(g)g.remove();document.documentElement.classList.remove('turf-auth-locked')},500);document.addEventListener('click',function(e){
+document.addEventListener('click',function(e){
   var card=e.target&&e.target.closest?e.target.closest('[data-game-open="players"],.fg-mode[data-fg-mode="players"]'):null;
   if(card){
     requestAnimationFrame(activate);
@@ -8388,7 +8388,7 @@ if(window.MutationObserver){
   }).observe(document.documentElement,{childList:true,subtree:true});
 }
 
-setInterval(function(){var g=document.getElementById('turfAuthGate');if(g)g.remove();document.documentElement.classList.remove('turf-auth-locked')},500);document.addEventListener('click',function(e){
+document.addEventListener('click',function(e){
   if(e.target&&e.target.closest&&e.target.closest('[data-game-open="players"],.fg-mode[data-fg-mode="players"]')){
     requestAnimationFrame(boot);
     setTimeout(boot,30);
@@ -8944,7 +8944,7 @@ function bind(){
     }
   });
 
-  setInterval(function(){var g=document.getElementById('turfAuthGate');if(g)g.remove();document.documentElement.classList.remove('turf-auth-locked')},500);document.addEventListener('click',function(e){
+  document.addEventListener('click',function(e){
     if(!visiblePlayerPage())return;
     var t=e.target&&e.target.closest?e.target.closest('#fgDailyBtn,#fgUnlimitedBtn,#fgGuessBtn,.fg-suggestion,#turfActiveDifficulty button'):null;
     if(!t)return;
@@ -9234,7 +9234,7 @@ function activate(){
   purgeInvalidGuessesForMode();
   loadPlayers();
 }
-setInterval(function(){var g=document.getElementById('turfAuthGate');if(g)g.remove();document.documentElement.classList.remove('turf-auth-locked')},500);document.addEventListener('click',function(e){
+document.addEventListener('click',function(e){
   var card=e.target&&e.target.closest?e.target.closest('[data-game-open="players"],.fg-mode[data-fg-mode="players"]'):null;
   if(card){
     requestAnimationFrame(activate);
@@ -10268,7 +10268,7 @@ if(window.MutationObserver){
   }).observe(document.documentElement,{childList:true,subtree:true});
 }
 
-setInterval(function(){var g=document.getElementById('turfAuthGate');if(g)g.remove();document.documentElement.classList.remove('turf-auth-locked')},500);document.addEventListener('click',function(e){
+document.addEventListener('click',function(e){
   if(e.target&&e.target.closest&&e.target.closest('[data-game-open="players"],.fg-mode[data-fg-mode="players"]')){
     requestAnimationFrame(boot);
     setTimeout(boot,30);
@@ -10833,7 +10833,7 @@ function bind(){
     }
   });
 
-  setInterval(function(){var g=document.getElementById('turfAuthGate');if(g)g.remove();document.documentElement.classList.remove('turf-auth-locked')},500);document.addEventListener('click',function(e){
+  document.addEventListener('click',function(e){
     if(!visiblePlayerPage())return;
     var t=e.target&&e.target.closest?e.target.closest('#fgDailyBtn,#fgUnlimitedBtn,#fgGuessBtn,.fg-suggestion,#turfActiveDifficulty button'):null;
     if(!t)return;
@@ -11123,7 +11123,7 @@ function activate(){
   purgeInvalidGuessesForMode();
   loadPlayers();
 }
-setInterval(function(){var g=document.getElementById('turfAuthGate');if(g)g.remove();document.documentElement.classList.remove('turf-auth-locked')},500);document.addEventListener('click',function(e){
+document.addEventListener('click',function(e){
   var card=e.target&&e.target.closest?e.target.closest('[data-game-open="players"],.fg-mode[data-fg-mode="players"]'):null;
   if(card){
     requestAnimationFrame(activate);
@@ -12157,7 +12157,7 @@ if(window.MutationObserver){
   }).observe(document.documentElement,{childList:true,subtree:true});
 }
 
-setInterval(function(){var g=document.getElementById('turfAuthGate');if(g)g.remove();document.documentElement.classList.remove('turf-auth-locked')},500);document.addEventListener('click',function(e){
+document.addEventListener('click',function(e){
   if(e.target&&e.target.closest&&e.target.closest('[data-game-open="players"],.fg-mode[data-fg-mode="players"]')){
     requestAnimationFrame(boot);
     setTimeout(boot,30);
@@ -16944,7 +16944,7 @@ function findPlayer(name){var n=String(name||'').trim().toLowerCase();return (CO
 function checkOdds(){var name=q('#turfOddsPlayer')?q('#turfOddsPlayer').value:'';var pick=Math.max(1,Math.min(200,parseInt(q('#turfOddsPick')?q('#turfOddsPick').value:1,10)||1));var p=findPlayer(name);var box=q('#turfOddsResults'),line=q('#turfOddsPlayerLine'),meter=q('#turfOddsMeter');if(!box)return;if(!p){box.innerHTML='<div class="turf-odds-stat"><small>Player</small><strong>Not found</strong><span>Choose a name from the player list.</span></div>';if(line)line.textContent='';if(meter)meter.style.width='0%';return}var picks=(DATA.pickDistribution&&DATA.pickDistribution[p.player])||[];var total=Number((DATA.summary||{}).consensusLeagues)||95;var before=picks.filter(function(x){return Number(x)<pick}).length;var through=picks.filter(function(x){return Number(x)<=pick}).length;var next10=picks.filter(function(x){x=Number(x);return x>=pick&&x<pick+10}).length;var available=total-before;var availPct=available/total;var gonePct=before/total;var nextCond=available?next10/available:0;line.innerHTML='<b>'+esc(p.player)+'</b> · '+esc(p.pos)+' · '+esc(p.team)+' &nbsp;|&nbsp; Avg '+num(p.avg,1)+' · Median '+num(p.median,1)+' · Range '+esc(p.high)+'–'+esc(p.low);if(meter)meter.style.width=(availPct*100).toFixed(1)+'%';box.innerHTML=[['Available at pick '+pick,pct(availPct),'Still on the board when this pick arrived in the consensus drafts.'],['Gone before pick '+pick,pct(gonePct),before+' of '+total+' drafts selected him earlier.'],['Taken in next 10 | if available',pct(nextCond),next10+' of '+available+' available-board situations.'],['Drafted overall',pct(p.draftedPct),p.drafts+' of '+total+' consensus drafts.'],['Average pick',num(p.avg,1),'Median '+num(p.median,1)+'.'],['Most common pick',esc(p.common==null?'—':p.common),pct(p.commonPct)+' of all consensus drafts.']].map(function(x){return '<div class="turf-odds-stat"><small>'+x[0]+'</small><strong>'+x[1]+'</strong><span>'+x[2]+'</span></div>'}).join('')}
 
 var dataReady=false,oddsReady=false,searchTimer=null;
-setInterval(function(){var g=document.getElementById('turfAuthGate');if(g)g.remove();document.documentElement.classList.remove('turf-auth-locked')},500);document.addEventListener('click',function(e){var dt=e.target&&e.target.closest?e.target.closest('.turf-data-tab'):null;if(dt){showDataTab(dt.getAttribute('data-data-tab'));return}var nav=e.target&&e.target.closest?e.target.closest('#fhqSidebar [data-fhq-nav]'):null;if(nav){var d=String(nav.getAttribute('data-fhq-nav')||'').toLowerCase();if(d==='data'||d==='odds'){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();showCustom(d==='data'?'#turfDataPage':'#turfOddsPage',nav);if(d==='data'&&!dataReady){showDataTab('board');dataReady=true}if(d==='odds'){if(!oddsReady){setupOdds();oddsReady=true}setTimeout(checkOdds,0)}return}hideCustom()}var home=e.target&&e.target.closest?e.target.closest('#fhqBrandHome,#fhqMobileLogo'):null;if(home)hideCustom()},true);
+document.addEventListener('click',function(e){var dt=e.target&&e.target.closest?e.target.closest('.turf-data-tab'):null;if(dt){showDataTab(dt.getAttribute('data-data-tab'));return}var nav=e.target&&e.target.closest?e.target.closest('#fhqSidebar [data-fhq-nav]'):null;if(nav){var d=String(nav.getAttribute('data-fhq-nav')||'').toLowerCase();if(d==='data'||d==='odds'){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();showCustom(d==='data'?'#turfDataPage':'#turfOddsPage',nav);if(d==='data'&&!dataReady){showDataTab('board');dataReady=true}if(d==='odds'){if(!oddsReady){setupOdds();oddsReady=true}setTimeout(checkOdds,0)}return}hideCustom()}var home=e.target&&e.target.closest?e.target.closest('#fhqBrandHome,#fhqMobileLogo'):null;if(home)hideCustom()},true);
 var search=q('#turfDataSearch');if(search)search.addEventListener('input',function(){clearTimeout(searchTimer);searchTimer=setTimeout(function(){renderTable(search.value)},90)});var go=q('#turfOddsGo');if(go)go.addEventListener('click',checkOdds);var op=q('#turfOddsPlayer'),ok=q('#turfOddsPick');[op,ok].forEach(function(el){if(el)el.addEventListener('keydown',function(e){if(e.key==='Enter')checkOdds()})});
 renderKpis();
 renderTable('');
@@ -17278,7 +17278,7 @@ function handleEditorRowClick(e){
   }catch(err){console.error('TURF editor move/shift failed',err);}
 }
 
-setInterval(function(){var g=document.getElementById('turfAuthGate');if(g)g.remove();document.documentElement.classList.remove('turf-auth-locked')},500);document.addEventListener('click',handleEditorRowClick,true);
+document.addEventListener('click',handleEditorRowClick,true);
 
 function updateEditorInstruction(){
   try{
