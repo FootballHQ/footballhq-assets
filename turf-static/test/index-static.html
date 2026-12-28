@@ -25551,5 +25551,154 @@ document.addEventListener('click',function(){setTimeout(fix,250)},true);
 window.TURF_OPEN_ACTIVE_PLAYERS=openAP;
 })();
 </script>
+
+<style id="turf-authoritative-style">
+#turfLeaderboardPage{position:fixed;z-index:5000;overflow-y:auto;background:radial-gradient(900px 420px at 70% -80px,rgba(56,189,248,.22),transparent 60%),linear-gradient(#071a2e,#030b16);color:#e0f2fe;padding:34px 36px 48px;box-sizing:border-box}
+#turfLeaderboardPage.hidden{display:none!important}
+#turfLeaderboardPage .tlb-wrap{max-width:1080px;margin:0 auto}
+#turfLeaderboardPage .tlb-eyebrow{color:#38bdf8;font-weight:1000;letter-spacing:3px;font-size:12px}
+#turfLeaderboardPage h1{text-align:left;color:#fff;font-style:italic;font-size:46px;line-height:1.05;margin:6px 0 8px}
+#turfLeaderboardPage .tlb-sub{color:#a5c8e8;font-weight:700;margin:0 0 22px}
+#turfLeaderboardPage .tlb-tabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+#turfLeaderboardPage .tlb-tabs button{background:#0b2a44;color:#bae6fd;border:1px solid #1e4a6b;border-radius:999px;padding:11px 22px;font-weight:1000;letter-spacing:1px;cursor:pointer}
+#turfLeaderboardPage .tlb-tabs button.active{background:#0284c7;color:#fff;border-color:#38bdf8;box-shadow:0 8px 24px rgba(2,132,199,.35)}
+#turfLeaderboardPage .tlb-podium{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:16px;align-items:end;margin:8px 0 22px}
+#turfLeaderboardPage .tlb-pod{background:linear-gradient(180deg,rgba(8,47,73,.95),rgba(4,16,30,.95));border:1px solid rgba(125,211,252,.3);border-radius:20px;padding:24px 16px;text-align:center}
+#turfLeaderboardPage .tlb-pod.first{border-color:#facc15;box-shadow:0 0 34px rgba(250,204,21,.22);padding-top:36px;padding-bottom:36px}
+#turfLeaderboardPage .tlb-rank{font-size:13px;font-weight:1000;letter-spacing:2px;color:#7dd3fc}
+#turfLeaderboardPage .tlb-pod.first .tlb-rank{color:#facc15}
+#turfLeaderboardPage .tlb-name{color:#fff;font-size:24px;font-weight:1000;font-style:italic;margin:8px 0 4px;overflow-wrap:anywhere}
+#turfLeaderboardPage .tlb-pts{color:#bae6fd;font-weight:900}
+#turfLeaderboardPage .tlb-table{background:rgba(4,16,30,.72);border:1px solid rgba(125,211,252,.22);border-radius:20px;overflow:hidden}
+#turfLeaderboardPage .tlb-row{display:grid;grid-template-columns:84px 1fr 140px 140px;gap:14px;align-items:center;padding:16px 22px;border-bottom:1px solid rgba(125,211,252,.12)}
+#turfLeaderboardPage .tlb-row:last-child{border-bottom:0}
+#turfLeaderboardPage .tlb-row.head{color:#7dd3fc;font-size:12px;font-weight:1000;letter-spacing:2px;background:rgba(8,47,73,.65)}
+#turfLeaderboardPage .tlb-row.me{background:linear-gradient(90deg,rgba(2,132,199,.32),rgba(4,16,30,.4));box-shadow:inset 4px 0 0 #38bdf8}
+#turfLeaderboardPage .tlb-you{background:#0284c7;color:#fff;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:1000;margin-left:8px;vertical-align:2px}
+#turfLeaderboardPage .tlb-note{color:#7d9db8;font-weight:700;margin-top:18px}
+body.turf-lb-open #fhqLeaderboardPage,body.turf-lb-open #fhqHome,body.turf-lb-open .fhq-games-hub,body.turf-ap-open #fhqHome,body.turf-ap-open #fhqGamesHub,body.turf-ap-open .fhq-games-hub,body.turf-lb-open #fhqGamesHub{display:none!important}
+body.turf-ap-open #footballGameOverlay,body.turf-ap-open .fg-game-overlay{display:none!important}
+#turfActivePlayers{z-index:5010!important}
+@media(max-width:900px){#turfLeaderboardPage{padding:24px 18px 40px}#turfLeaderboardPage h1{font-size:34px}#turfLeaderboardPage .tlb-podium{grid-template-columns:1fr}#turfLeaderboardPage .tlb-row{grid-template-columns:56px 1fr 90px 90px;padding:14px}}
+</style>
+<script id="turf-authoritative">
+(function(){'use strict';if(window.__TURF_AUTHORITATIVE__)return;window.__TURF_AUTHORITATIVE__=true;
+var period='alltime';
+function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function frame(el){var bar=document.getElementById('turfTopbar'),side=document.getElementById('fhqSidebar');
+ var top=bar?Math.max(0,bar.getBoundingClientRect().bottom):78;
+ var left=0;if(side&&innerWidth>900){var r=side.getBoundingClientRect();if(r.width>80&&r.left<80)left=r.right}
+ el.style.top=top+'px';el.style.left=left+'px';el.style.right='0';el.style.bottom='0';}
+function profile(){try{return JSON.parse(localStorage.getItem('turfAuthCachedProfileV1')||'{}')}catch(e){return{}}}
+function boardData(){
+ var data=window.__fhqLeaderboardPeriodsCache||window.__fhqLeaderboardFull||null;
+ if(!data){try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);
+   if(k&&k.indexOf('footballHQLeaderboardSnapshotV80:')===0){var v=JSON.parse(localStorage.getItem(k)||'null');if(v&&v.data){data=v.data;break}}}}catch(e){}}
+ var block=data&&data.periods?data.periods[period]:null;
+ var people=block&&Array.isArray(block.leaderboard)?block.leaderboard.slice():[];
+ var me=block&&block.me?block.me:people.filter(function(p){return p&&p.isMe})[0];
+ var prof=profile();
+ var myName=String((me&&me.username)||prof.username||prof.displayName||'YOU');
+ var myPts=Math.max(Number(me&&me.points)||0,period==='alltime'?Number(prof.points)||0:0);
+ var myDailies=Math.max(Number(me&&me.totalDailies)||0,period==='alltime'?Number(prof.totalDailies)||0:0);
+ people=people.filter(function(p){return p&&p.username&&!p.isMe&&String(p.username).toLowerCase()!==myName.toLowerCase()});
+ people.push({username:myName,points:myPts,totalDailies:myDailies,isMe:true});
+ var seen={};people=people.filter(function(p){var k=String(p.username).toLowerCase();if(seen[k])return false;seen[k]=1;return true});
+ people.sort(function(a,b){return (Number(b.points)||0)-(Number(a.points)||0)||(Number(b.totalDailies)||0)-(Number(a.totalDailies)||0)});
+ return people;
+}
+function renderLB(){
+ var el=document.getElementById('turfLeaderboardPage');if(!el)return;
+ var people=boardData();
+ var labels={daily:'TODAY',weekly:'THIS WEEK',alltime:'ALL-TIME'};
+ var copy={daily:'Points earned since 12:00 AM Pacific today.',weekly:'Points earned during the current Monday–Sunday week.',alltime:'Lifetime TURF points. These never reset.'};
+ var podOrder=[people[1],people[0],people[2]],podRank=[2,1,3];
+ var pod=podOrder.map(function(p,i){if(!p)return '<div></div>';
+  return '<div class="tlb-pod'+(podRank[i]===1?' first':'')+'"><div class="tlb-rank">#'+podRank[i]+'</div><div class="tlb-name">'+esc(p.isMe?'YOU':p.username)+'</div><div class="tlb-pts">'+(Number(p.points)||0).toLocaleString()+' pts · '+(Number(p.totalDailies)||0)+' dailies</div></div>'}).join('');
+ var rows=people.map(function(p,i){return '<div class="tlb-row'+(p.isMe?' me':'')+'"><span>#'+(i+1)+'</span><span><strong>'+esc(p.isMe?'YOU':p.username)+'</strong>'+(p.isMe?'<span class="tlb-you">YOU</span>':'')+'</span><span>'+(Number(p.points)||0).toLocaleString()+'</span><span>'+(Number(p.totalDailies)||0)+' completed</span></div>'}).join('');
+ el.innerHTML='<div class="tlb-wrap"><div class="tlb-eyebrow">TURF · COMPETE · COLLECT · CLIMB</div><h1>Leaderboards</h1><p class="tlb-sub">'+copy[period]+'</p>'+
+  '<div class="tlb-tabs">'+Object.keys(labels).map(function(k){return '<button type="button" data-tlb-period="'+k+'" class="'+(k===period?'active':'')+'">'+labels[k]+'</button>'}).join('')+'</div>'+
+  '<div class="tlb-podium">'+pod+'</div>'+
+  '<div class="tlb-table"><div class="tlb-row head"><span>RANK</span><span>PLAYER</span><span>POINTS</span><span>DAILIES</span></div>'+rows+'</div>'+
+  '<p class="tlb-note">Complete Daily Challenges to earn points and climb the TURF leaderboard.</p></div>';
+ el.querySelectorAll('[data-tlb-period]').forEach(function(b){b.onclick=function(){period=b.dataset.tlbPeriod;renderLB()}});
+}
+function ensureLB(){var el=document.getElementById('turfLeaderboardPage');
+ if(!el){el=document.createElement('div');el.id='turfLeaderboardPage';el.className='hidden';document.body.appendChild(el)}
+ return el}
+function openLB(){closeAP();var el=ensureLB();frame(el);renderLB();el.classList.remove('hidden');
+ document.body.classList.add('turf-lb-open');hideLegacyPages();document.body.classList.remove('leaderboard-page');
+ var legacy=document.getElementById('fhqLeaderboardPage');if(legacy){legacy.classList.add('hidden');legacy.style.setProperty('display','none','important')}
+ el.scrollTop=0;markNav('leaderboard');}
+function closeLB(){var el=document.getElementById('turfLeaderboardPage');if(el)el.classList.add('hidden');document.body.classList.remove('turf-lb-open');restoreLegacyPages()}
+function openAP(){closeLB();
+ if(typeof window.TURF_OPEN_ACTIVE_PLAYERS==='function')window.TURF_OPEN_ACTIVE_PLAYERS();
+ var el=document.getElementById('turfActivePlayers');if(el){frame(el);el.classList.remove('hidden')}
+ document.body.classList.add('turf-ap-open');hideLegacyPages();hideLegacyGame();markNav('games');}
+function closeAP(){var el=document.getElementById('turfActivePlayers');if(el)el.classList.add('hidden');document.body.classList.remove('turf-ap-open');restoreLegacyPages()}
+function hideLegacyPages(){document.querySelectorAll('#fhqHome,#fhqGamesHub').forEach(function(x){if(x.style.display!=='none')x.style.setProperty('display','none','important')})}
+function restoreLegacyPages(){if(document.body.classList.contains('turf-lb-open')||document.body.classList.contains('turf-ap-open'))return;
+ document.querySelectorAll('#fhqHome,#fhqGamesHub').forEach(function(x){x.style.removeProperty('display')})}
+function hideLegacyGame(){document.querySelectorAll('#footballGameOverlay,.fg-game-overlay').forEach(function(x){if(x.style.display!=='none')x.style.setProperty('display','none','important');if(x.getAttribute('aria-hidden')!=='true')x.setAttribute('aria-hidden','true')})}
+function markNav(name){document.querySelectorAll('[data-fhq-nav]').forEach(function(b){
+ var on=b.dataset.fhqNav===name;b.classList.toggle('active',on);b.setAttribute('aria-current',on?'page':'false')})}
+window.TURF_OPEN_LEADERBOARD=openLB;window.TURF_CLOSE_LEADERBOARD=closeLB;window.TURF_OPEN_ACTIVE_PLAYERS_AUTHORITATIVE=openAP;
+
+/* Direct function overrides — re-wrapped if external scripts replace them. */
+var origGame=null,origSection=null,wrappedGame=null,wrappedSection=null;
+function wrap(){
+ if(typeof window.openFootballHQGame==='function'&&window.openFootballHQGame!==wrappedGame){
+  origGame=window.openFootballHQGame;
+  wrappedGame=function(game){if(String(game||'players')==='players'){openAP();return}closeAP();closeLB();return origGame.apply(this,arguments)};
+  window.openFootballHQGame=wrappedGame;}
+ if(typeof window.openFootballHQSection==='function'&&window.openFootballHQSection!==wrappedSection){
+  origSection=window.openFootballHQSection;
+  wrappedSection=function(section){if(String(section)==='leaderboard'){openLB();return}closeLB();closeAP();return origSection.apply(this,arguments)};
+  window.openFootballHQSection=wrappedSection;}
+}
+wrap();setInterval(wrap,1000);
+
+/* Window-capture click interception: runs before document/target legacy handlers. */
+function classify(target){
+ if(!target||!target.closest)return null;
+ if(target.closest('#turfLeaderboardPage,#turfActivePlayers'))return null;
+ var nav=target.closest('[data-fhq-nav]');
+ if(nav)return nav.dataset.fhqNav==='leaderboard'?'leaderboard':'other-nav';
+ var el=target;
+ for(var i=0;i<9&&el&&el!==document.body;i++,el=el.parentElement){
+  if(el.dataset&&(el.dataset.gameOpen==='players'||el.dataset.game==='players'||el.dataset.mode==='players'))return 'active';
+  var oc=el.getAttribute&&el.getAttribute('onclick');
+  if(oc&&/players/.test(oc)&&/open|game|play/i.test(oc))return 'active';
+  var txt=(el.textContent||'').replace(/\s+/g,' ').trim();
+  if(/(^|[^A-Za-z])Active Players/.test(txt)&&txt.length<((el.tagName==='BUTTON'||el.tagName==='A')?640:240))return 'active';
+  if(txt==='Leaderboard')return 'leaderboard';
+ }
+ return null;
+}
+window.addEventListener('click',function(e){
+ var kind=classify(e.target);if(!kind)return;
+ if(kind==='other-nav'){closeLB();closeAP();return}
+ e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+ if(kind==='leaderboard')openLB();else openAP();
+},true);
+window.addEventListener('resize',function(){
+ var lb=document.getElementById('turfLeaderboardPage');if(lb&&!lb.classList.contains('hidden'))frame(lb);
+ var ap=document.getElementById('turfActivePlayers');if(ap&&!ap.classList.contains('hidden'))frame(ap);});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeLB();closeAP()}},true);
+
+/* Guard: legacy re-injection cannot resurrect legacy pages over ours. */
+function guard(){
+ if(document.body.classList.contains('turf-lb-open')){
+  document.body.classList.remove('leaderboard-page');
+  var legacy=document.getElementById('fhqLeaderboardPage');
+  if(legacy){legacy.classList.add('hidden');if(legacy.style.display!=='none')legacy.style.setProperty('display','none','important')}
+  var el=ensureLB();if(el.classList.contains('hidden')){frame(el);renderLB();el.classList.remove('hidden')}}
+ if(document.body.classList.contains('turf-ap-open')||document.body.classList.contains('turf-lb-open'))hideLegacyPages();
+ if(document.body.classList.contains('turf-ap-open'))hideLegacyGame();
+}
+new MutationObserver(function(){guard()}).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style']});
+setInterval(guard,700);
+})();
+</script>
 </body>
 </html>
