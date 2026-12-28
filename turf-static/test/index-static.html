@@ -328,6 +328,138 @@ window.addEventListener('load',run);
 run();
 })();
 </script>
+<style id="turf-audit6-early">
+html body #fhqSidebar#fhqSidebar .fhq-nav button[data-fhq-nav="pass"]:not(.active){
+ border:1px solid transparent!important;background:transparent!important;
+ background-image:none!important;box-shadow:none!important;outline:none!important}
+#footballGameOverlay .turf-audit6-guesses{color:#9fc7e8;font:700 13px/1.4 system-ui;
+ letter-spacing:.08em;text-transform:uppercase;margin-top:4px}
+</style>
+<script id="turf-audit6-guard">
+(function(){'use strict';
+var stats={passCopied:0,deduped:0,seasonFixed:0,guessesFixed:0,restored:0,runs:0,errors:[]};
+window.__TURF_AUDIT6__=stats;
+function q(sel,root){return (root||document).querySelector(sel)}
+function qa(sel,root){return Array.prototype.slice.call((root||document).querySelectorAll(sel))}
+function txt(el){return el?(el.textContent||'').replace(/\s+/g,' ').trim():''}
+function setImp(el,prop,val){
+ if(!el||!el.style)return 0;
+ if(el.style.getPropertyValue(prop)===val&&
+    el.style.getPropertyPriority(prop)==='important')return 0;
+ el.style.setProperty(prop,val,'important');return 1}
+/* Pass inactive := Shop computed, copied live (not hardcoded). */
+var PROPS=['border-top-width','border-top-style','border-top-color',
+ 'border-right-width','border-right-style','border-right-color',
+ 'border-bottom-width','border-bottom-style','border-bottom-color',
+ 'border-left-width','border-left-style','border-left-color',
+ 'background-color','background-image','box-shadow',
+ 'outline-style','outline-width','outline-color','outline-offset'];
+function passGuard(){
+ var pass=q('#fhqSidebar [data-fhq-nav="pass"]'),
+     shop=q('#fhqSidebar [data-fhq-nav="shop"]');
+ if(!pass||!shop)return;
+ if(pass.classList.contains('active')){
+  if(pass.dataset.audit6Pass==='1'){PROPS.forEach(function(k){
+   pass.style.removeProperty(k)});delete pass.dataset.audit6Pass}
+  return}
+ var hover=false;try{hover=pass.matches(':hover')}catch(e){}
+ var cs=getComputedStyle(shop);
+ pass.dataset.audit6Pass='1';
+ PROPS.forEach(function(k){
+  var v=cs.getPropertyValue(k);
+  if(k==='background-image')v='none';
+  if(k==='box-shadow'||k==='outline-style')v='none';
+  if(hover&&k==='background-color')v='rgb(29, 37, 43)';
+  if(hover&&/border-.*-color/.test(k))v='rgb(53, 65, 74)';
+  stats.passCopied+=setImp(pass,k,v)});
+}
+function modeOf(o){
+ var m=q('.fg-mode.active',o);if(m&&m.dataset.fgMode)return m.dataset.fgMode;
+ var t=txt(q('.fg-title',o)).toUpperCase();
+ if(/STAT/.test(t))return 'statline';if(/LEGEND/.test(t))return 'legends';return ''}
+var CANON={statline:'Identify the player from his 2024 stat line.',
+ legends:'Guess the retired NFL legend in 8 guesses.'};
+function isInstruction(t,mode){
+ if(!t||t.length>140)return false;
+ if(mode==='legends')return /guess the retired (nfl )?legend/i.test(t)||
+   /^guess the legend/i.test(t);
+ return /identify the (current )?(nfl |pro football )?player from (his|the) 20\d\d stat line/i.test(t)||
+  /^guess the (current )?(pro football |nfl )?(fantasy )?player\.?$/i.test(t)||
+  /guess the player from the stat line/i.test(t)||
+  /identify the player from his stat line/i.test(t)}
+function dedupeGuard(o){
+ var mode=modeOf(o);if(!CANON[mode])return;
+ var subs=qa('.fg-sub',o),sub=subs[0]||null;
+ if(sub&&txt(sub)!==CANON[mode]&&isInstruction(txt(sub),mode)||
+    sub&&mode==='statline'&&/stat line/i.test(txt(sub))&&txt(sub)!==CANON[mode])
+  sub.textContent=CANON[mode];
+ /* season 2024 everywhere in overlay copy */
+ qa('*',o).forEach(function(el){
+  if(el.children.length)return;
+  var t=el.textContent||'';
+  if(/(stat line|season)/i.test(t)&&/20(25|26)/.test(t)){
+   el.textContent=t.replace(/20(25|26)/g,'2024');stats.seasonFixed++}});
+ /* hide ALL instruction duplicates except canonical first .fg-sub */
+ qa('*',o).forEach(function(el){
+  if(el===sub||el.classList.contains('turf-audit6-guesses'))return;
+  if(el.closest&&el.closest('.turf-audit-statline')&&mode==='statline'&&
+     !isInstruction(txt(el),mode))return;
+  var own=txt(el);
+  var leaf=!el.children.length;
+  var dupe=(leaf||/fg-(help|instructions|sub)/.test(el.className||''))&&
+    isInstruction(own,mode)&&
+    !(el.contains(sub));
+  /* extra .fg-sub clones are duplicates even if text drifted */
+  if(subs.indexOf(el)>0)dupe=true;
+  if(dupe){el.dataset.audit6Deduped='1';
+   stats.deduped+=setImp(el,'display','none')+setImp(el,'visibility','hidden')}
+  else if(el.dataset.audit6Deduped==='1'&&!isInstruction(own,mode)){
+   delete el.dataset.audit6Deduped;
+   if(el.style.getPropertyValue('display')==='none')el.style.removeProperty('display');
+   if(el.style.getPropertyValue('visibility')==='hidden')el.style.removeProperty('visibility');
+   stats.restored++}});
+ /* guesses counter 0/8 (count visible guess-history rows if any) */
+ if(sub&&sub.parentNode){
+  var g=q('.turf-audit6-guesses',o);
+  if(!g){g=document.createElement('div');g.className='turf-audit6-guesses';
+   sub.parentNode.insertBefore(g,sub.nextSibling)}
+  var rows=qa('.fg-history-row,.fg-guess-row',o).filter(function(r){
+   return r.getBoundingClientRect().height>0&&txt(r)}).length;
+  var want='Guesses '+Math.min(rows,8)+'/8';
+  if(g.textContent!==want){g.textContent=want;stats.guessesFixed++}
+  setImp(g,'display','block');setImp(g,'visibility','visible')}
+}
+function styleGuard(){
+ if(document.getElementById('turf-audit6-early'))return;
+ var st=document.createElement('style');st.id='turf-audit6-early';
+ st.textContent='html body #fhqSidebar#fhqSidebar .fhq-nav button[data-fhq-nav="pass"]:not(.active){border:1px solid transparent!important;background:transparent!important;background-image:none!important;box-shadow:none!important;outline:none!important}';
+ (document.head||document.documentElement).appendChild(st)}
+var queued=false,lastRun=0;
+function run(){
+ if(queued)return;queued=true;
+ var wait=Math.max(0,50-(Date.now()-lastRun));
+ setTimeout(function(){queued=false;lastRun=Date.now();stats.runs++;
+  [['pass',passGuard],['style',styleGuard]].forEach(function(pair){
+   try{pair[1]()}catch(e){stats.errors.push(pair[0]+':'+(e&&e.message))}});
+  var o=document.getElementById('footballGameOverlay'),open=false;
+  if(o){try{open=o.classList.contains('open')||o.classList.contains('turf-audit-open')||
+   (getComputedStyle(o).display!=='none'&&o.getBoundingClientRect().width>200)}
+   catch(e){open=true}}
+  if(o&&open)try{dedupeGuard(o)}catch(e){stats.errors.push('dedupe:'+(e&&e.message))}
+  if(stats.errors.length>20)stats.errors=stats.errors.slice(-20);
+ },wait)}
+window.__TURF_AUDIT6_RUN__=run;
+try{new MutationObserver(run).observe(document.documentElement,
+ {childList:true,subtree:true,characterData:true,attributes:true,
+  attributeFilter:['style','class']})}catch(e){stats.errors.push('observer:'+(e&&e.message))}
+document.addEventListener('mouseover',function(e){
+ if(e.target&&e.target.closest&&e.target.closest('[data-fhq-nav="pass"]'))run()},true);
+document.addEventListener('mouseout',function(e){
+ if(e.target&&e.target.closest&&e.target.closest('[data-fhq-nav="pass"]'))run()},true);
+document.addEventListener('DOMContentLoaded',run);
+window.addEventListener('load',run);run();
+})();
+</script>
 <script id="turf-early-intercept">
 /* EARLIEST capture intercept (first in head, before all external/legacy
    scripts): window-capture listeners run in registration order, so the
@@ -28168,6 +28300,15 @@ run();
 /* Reasserted LAST (end of body, after external/legacy scripts). */
 (function(){'use strict';
  function go(){try{if(window.__TURF_AUDIT5_RUN__)window.__TURF_AUDIT5_RUN__()}catch(e){}}
+ go();setInterval(go,300);
+ document.addEventListener('click',function(){setTimeout(go,60);setTimeout(go,350)},true);
+})();
+</script>
+
+
+<script id="turf-audit6-last">
+(function(){'use strict';
+ function go(){try{if(window.__TURF_AUDIT6_RUN__)window.__TURF_AUDIT6_RUN__()}catch(e){}}
  go();setInterval(go,300);
  document.addEventListener('click',function(){setTimeout(go,60);setTimeout(go,350)},true);
 })();
