@@ -48,9 +48,12 @@ var stats={sceneRemoved:0,statHidden:0,headFixed:0,modesFixed:0,passFixed:0,
 window.__TURF_AUDIT4__=stats;
 function qa(s,r){return r?[].slice.call(r.querySelectorAll(s)):[]}
 function txt(el){return ((el&&el.textContent)||'').replace(/\s+/g,' ').trim()}
+var __EQ4={'#35414a':'rgb(53, 65, 74)','#1d252b':'rgb(29, 37, 43)',
+ '#1e3a52 #071521':'rgb(30, 58, 82) rgb(7, 21, 33)'};
 function setImp(el,prop,val){
  if(!el||!el.style)return 0;
- if(el.style.getPropertyValue(prop)===val&&
+ var cur=el.style.getPropertyValue(prop);
+ if((cur===val||cur===__EQ4[val])&&
     el.style.getPropertyPriority(prop)==='important')return 0;
  el.style.setProperty(prop,val,'important');return 1}
 function hideImp(el){return setImp(el,'display','none')+setImp(el,'visibility','hidden')}
@@ -103,7 +106,7 @@ function passGuard(){
  var pass=document.querySelector('#fhqSidebar [data-fhq-nav="pass"]');
  if(!pass)return;
  if(!pass.classList.contains('active')){
-  stats.passFixed+=setImp(pass,'outline','none')+setImp(pass,'box-shadow','none');
+  stats.passFixed+=setImp(pass,'outline','none')+setImp(pass,'box-shadow','none')+setImp(pass,'border-color',pass.matches(':hover')?'#35414a':'transparent')+setImp(pass,'background-color',pass.matches(':hover')?'#1d252b':'transparent')+setImp(pass,'background-image','none');
  }else{ /* active: clear our suppression so active styling can show */
   if(pass.style.getPropertyValue('outline')==='none')pass.style.removeProperty('outline');
   if(pass.style.getPropertyValue('box-shadow')==='none')pass.style.removeProperty('box-shadow');
@@ -148,6 +151,183 @@ run();
 })();
 </script>
 
+<style id="turf-audit5-early">
+/* Inactive TURF Pass == every other inactive nav item.
+   External V72 CSS gives Pass a permanent gradient + #355a71 border;
+   audit3/4 only cleared outline/box-shadow, so the box persisted. */
+html body #fhqSidebar#fhqSidebar .fhq-nav button[data-fhq-nav="pass"]:not(.active){
+ border:1px solid transparent!important;border-color:transparent!important;
+ background:transparent!important;background-color:transparent!important;
+ background-image:none!important;box-shadow:none!important;outline:none!important}
+html body #fhqSidebar#fhqSidebar .fhq-nav button[data-fhq-nav="pass"]:not(.active):hover{
+ border:1px solid #35414a!important;border-color:#35414a!important;
+ background:#1d252b!important;background-color:#1d252b!important;
+ background-image:none!important;box-shadow:none!important;outline:none!important}
+/* Dark scrollbars everywhere the game/sidebar/page can scroll */
+html{color-scheme:dark}
+html,html body,html body #fhqSidebar,html body #footballGameOverlay,
+html body #footballGameOverlay .football-game-shell,
+html body #footballGameOverlay .fg-modes,
+html body #footballGameOverlay .fg-body{
+ scrollbar-width:thin!important;scrollbar-color:#1e3a52 #071521!important}
+html::-webkit-scrollbar,body::-webkit-scrollbar,
+#fhqSidebar::-webkit-scrollbar,#footballGameOverlay::-webkit-scrollbar,
+#footballGameOverlay .football-game-shell::-webkit-scrollbar,
+#footballGameOverlay .fg-modes::-webkit-scrollbar,
+#footballGameOverlay .fg-body::-webkit-scrollbar{height:8px;width:8px}
+html::-webkit-scrollbar-track,body::-webkit-scrollbar-track,
+#fhqSidebar::-webkit-scrollbar-track,#footballGameOverlay::-webkit-scrollbar-track,
+#footballGameOverlay .football-game-shell::-webkit-scrollbar-track,
+#footballGameOverlay .fg-modes::-webkit-scrollbar-track,
+#footballGameOverlay .fg-body::-webkit-scrollbar-track{background:#071521}
+html::-webkit-scrollbar-thumb,body::-webkit-scrollbar-thumb,
+#fhqSidebar::-webkit-scrollbar-thumb,#footballGameOverlay::-webkit-scrollbar-thumb,
+#footballGameOverlay .football-game-shell::-webkit-scrollbar-thumb,
+#footballGameOverlay .fg-modes::-webkit-scrollbar-thumb,
+#footballGameOverlay .fg-body::-webkit-scrollbar-thumb{background:#1e3a52;border-radius:8px}
+</style>
+<script id="turf-audit5-first">
+/* Head guard (before external scripts): reasserts on every external write,
+   writing only when a value is actually wrong (no self-loop). */
+(function(){'use strict';if(window.__TURF_AUDIT5__)return;
+window.__TURF_AUDIT5_CSS__="\n/* Inactive TURF Pass == every other inactive nav item.\n   External V72 CSS gives Pass a permanent gradient + #355a71 border;\n   audit3/4 only cleared outline/box-shadow, so the box persisted. */\nhtml body #fhqSidebar#fhqSidebar .fhq-nav button[data-fhq-nav=\"pass\"]:not(.active){\n border:1px solid transparent!important;border-color:transparent!important;\n background:transparent!important;background-color:transparent!important;\n background-image:none!important;box-shadow:none!important;outline:none!important}\nhtml body #fhqSidebar#fhqSidebar .fhq-nav button[data-fhq-nav=\"pass\"]:not(.active):hover{\n border:1px solid #35414a!important;border-color:#35414a!important;\n background:#1d252b!important;background-color:#1d252b!important;\n background-image:none!important;box-shadow:none!important;outline:none!important}\n/* Dark scrollbars everywhere the game/sidebar/page can scroll */\nhtml{color-scheme:dark}\nhtml,html body,html body #fhqSidebar,html body #footballGameOverlay,\nhtml body #footballGameOverlay .football-game-shell,\nhtml body #footballGameOverlay .fg-modes,\nhtml body #footballGameOverlay .fg-body{\n scrollbar-width:thin!important;scrollbar-color:#1e3a52 #071521!important}\nhtml::-webkit-scrollbar,body::-webkit-scrollbar,\n#fhqSidebar::-webkit-scrollbar,#footballGameOverlay::-webkit-scrollbar,\n#footballGameOverlay .football-game-shell::-webkit-scrollbar,\n#footballGameOverlay .fg-modes::-webkit-scrollbar,\n#footballGameOverlay .fg-body::-webkit-scrollbar{height:8px;width:8px}\nhtml::-webkit-scrollbar-track,body::-webkit-scrollbar-track,\n#fhqSidebar::-webkit-scrollbar-track,#footballGameOverlay::-webkit-scrollbar-track,\n#footballGameOverlay .football-game-shell::-webkit-scrollbar-track,\n#footballGameOverlay .fg-modes::-webkit-scrollbar-track,\n#footballGameOverlay .fg-body::-webkit-scrollbar-track{background:#071521}\nhtml::-webkit-scrollbar-thumb,body::-webkit-scrollbar-thumb,\n#fhqSidebar::-webkit-scrollbar-thumb,#footballGameOverlay::-webkit-scrollbar-thumb,\n#footballGameOverlay .football-game-shell::-webkit-scrollbar-thumb,\n#footballGameOverlay .fg-modes::-webkit-scrollbar-thumb,\n#footballGameOverlay .fg-body::-webkit-scrollbar-thumb{background:#1e3a52;border-radius:8px}\n";
+var stats={passFixed:0,passCleared:0,deduped:0,restored:0,seasonFixed:0,
+ scrollbarFixed:0,styleRestored:0,runs:0,errors:[]};
+window.__TURF_AUDIT5__=stats;
+function q(s,r){return (r||document).querySelector(s)}
+function qa(s,r){return [].slice.call((r||document).querySelectorAll(s))}
+function txt(el){return ((el&&el.textContent)||'').replace(/\s+/g,' ').trim()}
+var EQ={'#35414a':'rgb(53, 65, 74)','#1d252b':'rgb(29, 37, 43)',
+ '#1e3a52 #071521':'rgb(30, 58, 82) rgb(7, 21, 33)'};
+function setImp(el,prop,val){
+ if(!el||!el.style)return 0;
+ var cur=el.style.getPropertyValue(prop);
+ if((cur===val||cur===EQ[val])&&
+    el.style.getPropertyPriority(prop)==='important')return 0;
+ el.style.setProperty(prop,val,'important');return 1}
+
+/* ---- Pass: inactive == other nav; active suppression cleared ---- */
+var PASS_PROPS=['border-width','border-style','border-color','background-color',
+ 'background-image','box-shadow','outline'];
+function passGuard(){
+ var pass=q('#fhqSidebar [data-fhq-nav="pass"]');if(!pass)return;
+ if(pass.classList.contains('active')){
+  PASS_PROPS.forEach(function(prop){
+   var v=pass.style.getPropertyValue(prop);
+   if(v&&pass.dataset.audit5Pass==='1'){pass.style.removeProperty(prop);stats.passCleared++}});
+  delete pass.dataset.audit5Pass;return;
+ }
+ var hover=false;try{hover=pass.matches(':hover')}catch(e){}
+ pass.dataset.audit5Pass='1';
+ stats.passFixed+=
+  setImp(pass,'border-width','1px')+setImp(pass,'border-style','solid')+
+  setImp(pass,'border-color',hover?'#35414a':'transparent')+
+  setImp(pass,'background-color',hover?'#1d252b':'transparent')+
+  setImp(pass,'background-image','none')+
+  setImp(pass,'box-shadow','none')+setImp(pass,'outline','none');
+}
+
+/* ---- Dark scrollbars ---- */
+function scrollbarGuard(){
+ var els=[document.documentElement,document.body,
+  document.getElementById('fhqSidebar'),
+  document.getElementById('footballGameOverlay')];
+ var o=els[3];
+ if(o)els=els.concat(qa('.football-game-shell,.fg-modes,.fg-body',o));
+ els.forEach(function(el){
+  if(!el)return;
+  stats.scrollbarFixed+=setImp(el,'scrollbar-color','#1e3a52 #071521')+
+   setImp(el,'scrollbar-width','thin');});
+}
+
+/* ---- Stat / Legends: one instruction line, Stat season 2024 ---- */
+function modeOf(o){
+ var m=q('.fg-mode.active',o);if(m&&m.dataset.fgMode)return m.dataset.fgMode;
+ var t=txt(q('.fg-title',o)).toUpperCase();
+ if(/STAT/.test(t))return 'statline';if(/LEGEND/.test(t))return 'legends';return '';
+}
+function hideDupe(el){
+ if(!el)return;
+ el.dataset.audit5Deduped='1';
+ stats.deduped+=setImp(el,'display','none')+setImp(el,'visibility','hidden');
+}
+function restoreLine(el){
+ if(!el||el.dataset.audit5Deduped!=='1')return;
+ delete el.dataset.audit5Deduped;
+ if(el.style.getPropertyValue('display')==='none')el.style.removeProperty('display');
+ if(el.style.getPropertyValue('visibility')==='hidden')el.style.removeProperty('visibility');
+ stats.restored++;
+}
+function seasonGuard(o){
+ qa('.fg-sub,#fgPrompt,#fgHelp,.fg-help,#fgMessage,.turf-audit-statline p',o)
+ .forEach(function(el){
+  var t=el.textContent||'';
+  if(/(stat line|season)/i.test(t)&&/20(25|26)/.test(t)){
+   el.textContent=t.replace(/20(25|26)/g,'2024');stats.seasonFixed++;}});
+}
+function dedupeGuard(o){
+ var mode=modeOf(o);
+ if(mode!=='statline'&&mode!=='legends')return;
+ var sub=q('.fg-sub',o),prompt=q('#fgPrompt',o),help=q('#fgHelp',o)||q('.fg-help',o);
+ if(mode==='legends'&&sub&&/guess the retired/i.test(txt(sub))&&
+    txt(sub)!=='Guess the retired NFL legend in 8 guesses.')
+  sub.textContent='Guess the retired NFL legend in 8 guesses.';
+ if(mode==='statline'&&sub&&/identify the .*stat line/i.test(txt(sub))&&
+    txt(sub)!=='Identify the player from his 2024 stat line.')
+  sub.textContent='Identify the player from his 2024 stat line.';
+ seasonGuard(o);
+ var subTxt=txt(sub).toLowerCase();
+ [prompt,help].forEach(function(el){
+  if(!el)return;
+  var t=txt(el),low=t.toLowerCase(),dupe=false;
+  if(t&&low===subTxt)dupe=true;                       /* exact duplicate */
+  if(mode==='legends'&&
+     /^guess the retired (nfl )?legend( in 8 guesses)?\.?$/i.test(t))dupe=true;
+  if(mode==='statline'&&(
+     /identify the (current )?(nfl |pro football )?player from (his|the) 20\d\d stat line/i.test(t)||
+     /^guess the (current )?(pro football |nfl )?(fantasy )?player\.?$/i.test(t)||
+     /guess the player from the stat line/i.test(t)))dupe=true;
+  if(dupe)hideDupe(el);else restoreLine(el);
+ });
+}
+
+function styleGuard(){
+ if(document.getElementById('turf-audit5-early'))return;
+ var st=document.createElement('style');st.id='turf-audit5-early';
+ st.textContent=window.__TURF_AUDIT5_CSS__||'';
+ (document.head||document.documentElement).appendChild(st);stats.styleRestored++;
+}
+var queued=false,lastRun=0;
+function run(){
+ if(queued)return;queued=true;
+ var wait=Math.max(0,50-(Date.now()-lastRun));
+ setTimeout(function(){queued=false;lastRun=Date.now();stats.runs++;
+  [['pass',passGuard],['scrollbar',scrollbarGuard],['style',styleGuard]]
+  .forEach(function(pair){
+   try{pair[1]()}catch(e){stats.errors.push(pair[0]+':'+(e&&e.message))}});
+  var o=document.getElementById('footballGameOverlay'),open=false;
+  if(o){try{open=o.classList.contains('open')||o.classList.contains('turf-audit-open')||
+   (getComputedStyle(o).display!=='none'&&o.getBoundingClientRect().width>200)}
+   catch(e){open=true}}
+  if(o&&open)try{dedupeGuard(o)}catch(e){stats.errors.push('dedupe:'+(e&&e.message))}
+  if(stats.errors.length>20)stats.errors=stats.errors.slice(-20);
+ },wait);
+}
+window.__TURF_AUDIT5_RUN__=run;
+try{
+ new MutationObserver(run).observe(document.documentElement,
+  {childList:true,subtree:true,characterData:true,attributes:true,
+   attributeFilter:['style','class']});
+}catch(e){stats.errors.push('observer:'+(e&&e.message))}
+document.addEventListener('mouseover',function(e){
+ if(e.target&&e.target.closest&&e.target.closest('[data-fhq-nav="pass"]'))run()},true);
+document.addEventListener('mouseout',function(e){
+ if(e.target&&e.target.closest&&e.target.closest('[data-fhq-nav="pass"]'))run()},true);
+document.addEventListener('DOMContentLoaded',run);
+window.addEventListener('load',run);
+run();
+})();
+</script>
 <script id="turf-early-intercept">
 /* EARLIEST capture intercept (first in head, before all external/legacy
    scripts): window-capture listeners run in registration order, so the
@@ -27978,6 +28158,16 @@ run();
 /* Reasserted LAST (end of body, after external/legacy scripts). */
 (function(){'use strict';
  function go(){try{if(window.__TURF_AUDIT4_RUN__)window.__TURF_AUDIT4_RUN__()}catch(e){}}
+ go();setInterval(go,300);
+ document.addEventListener('click',function(){setTimeout(go,60);setTimeout(go,350)},true);
+})();
+</script>
+
+
+<script id="turf-audit5-last">
+/* Reasserted LAST (end of body, after external/legacy scripts). */
+(function(){'use strict';
+ function go(){try{if(window.__TURF_AUDIT5_RUN__)window.__TURF_AUDIT5_RUN__()}catch(e){}}
  go();setInterval(go,300);
  document.addEventListener('click',function(){setTimeout(go,60);setTimeout(go,350)},true);
 })();
