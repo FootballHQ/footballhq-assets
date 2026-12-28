@@ -3,6 +3,68 @@
 <!-- TURF V88.30 - INTERACTIVE MADDEN-STYLE PACKS + SHOP POLISH -->
 <html lang="en">
 <head>
+<script id="turf-early-intercept">
+/* EARLIEST capture intercept (first in head, before all external/legacy
+   scripts): window-capture listeners run in registration order, so the
+   end-of-body authoritative handler loses to legacy handlers registered
+   earlier. This one is registered first and wins. It queues the intent;
+   the authoritative overlay opens once DOM + opener functions exist. */
+(function(){'use strict';if(window.__TURF_EARLY_INTERCEPT__)return;window.__TURF_EARLY_INTERCEPT__=true;
+var pending=null,timer=null,tries=0;
+function classify(target){
+ if(!target||!target.closest)return null;
+ if(target.closest('#turfLeaderboardPage,#turfActivePlayers'))return null;
+ var nav=target.closest('[data-fhq-nav]');
+ if(nav)return nav.dataset.fhqNav==='leaderboard'?'leaderboard':'other-nav';
+ var el=target;
+ for(var i=0;i<9&&el&&el!==document.body;i++,el=el.parentElement){
+  if(el.dataset&&(el.dataset.gameOpen==='players'||el.dataset.game==='players'||el.dataset.mode==='players'))return 'active';
+  var oc=el.getAttribute&&el.getAttribute('onclick');
+  if(oc&&/players/.test(oc)&&/open|game|play/i.test(oc))return 'active';
+  var txt=(el.textContent||'').replace(/\s+/g,' ').trim();
+  if(/(^|[^A-Za-z])Active Players/.test(txt)&&txt.length<((el.tagName==='BUTTON'||el.tagName==='A')?640:240))return 'active';
+  if(txt==='Leaderboard'||txt==='★ Leaderboard')return 'leaderboard';
+ }
+ return null;
+}
+function closeOverlays(){
+ var lb=document.getElementById('turfLeaderboardPage');if(lb)lb.classList.add('hidden');
+ var ap=document.getElementById('turfActivePlayers');if(ap)ap.classList.add('hidden');
+ if(document.body)document.body.classList.remove('turf-lb-open','turf-ap-open');
+}
+function flush(){
+ if(!pending)return true;
+ var fn=pending==='leaderboard'?window.TURF_OPEN_LEADERBOARD:window.TURF_OPEN_ACTIVE_PLAYERS_AUTHORITATIVE;
+ if(typeof fn!=='function')return false;
+ var kind=pending;pending=null;
+ try{fn();window.__TURF_EARLY_LAST_OPENED__=kind;}catch(e){window.__TURF_EARLY_ERROR__=String(e&&e.message||e);}
+ return true;
+}
+function queue(kind){
+ pending=kind;tries=0;
+ if(flush())return;
+ if(timer)clearInterval(timer);
+ timer=setInterval(function(){tries++;if(flush()||tries>300){clearInterval(timer);timer=null;}},50);
+}
+window.__TURF_EARLY_QUEUE__=queue;
+window.__TURF_EARLY_PENDING__=function(){return pending;};
+/* Block legacy pointerdown/mousedown openers for our targets without
+   preventing the click that follows (no preventDefault here). */
+function preBlock(e){
+ var kind=classify(e.target);
+ if(kind==='leaderboard'||kind==='active'){e.stopPropagation();e.stopImmediatePropagation();}
+}
+window.addEventListener('pointerdown',preBlock,true);
+window.addEventListener('mousedown',preBlock,true);
+window.addEventListener('click',function(e){
+ var kind=classify(e.target);if(!kind)return;
+ if(kind==='other-nav'){closeOverlays();return;}
+ e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+ queue(kind);
+},true);
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',flush);
+})();
+</script>
 <style id="turf-shopfix7-head-css">
 /* No legacy flash: saved-account toast stays hidden until TURF patches
    are applied; identity overlay never says Football HQ. */
