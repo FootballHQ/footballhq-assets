@@ -143,6 +143,35 @@ window.TurfRpc={call:function(m){var a=Array.prototype.slice.call(arguments,1);r
   }
 })();
 </script>
+<script id="turf-shopfix5-early-auth">
+/* Static/Safari: never hang on Opening TURF. Cached profile wins; else stable guest. */
+(function(){'use strict';if(window.__TURF_SHOPFIX5_EARLY__)return;window.__TURF_SHOPFIX5_EARLY__=true;
+ var prof=null,token=null;
+ try{prof=JSON.parse(localStorage.getItem('turfAuthCachedProfileV1')||'null');
+     token=localStorage.getItem('turfAuthAccountTokenV1')||(prof&&prof.token);}catch(e){}
+ if(!prof||!token){
+   try{token=localStorage.getItem('turfStableGuestTokenV1');}catch(e){}
+   if(!token)token='guest-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12);
+   prof={username:'Guest',displayName:'Guest',coins:0,hqCoins:0,points:0,guest:true,token:token};
+   try{localStorage.setItem('turfStableGuestTokenV1',token);
+       localStorage.setItem('turfAuthAccountTokenV1',token);
+       localStorage.setItem('turfAuthCachedProfileV1',JSON.stringify(prof));}catch(e){}
+ }
+ window.__TURF_AUTH_PROFILE__=prof;window.__TURF_AUTH_TOKEN__=token;
+ window.fhqGetToken=function(){return token;};
+ if(typeof window.fhqCachedCoins!=='function')window.fhqCachedCoins=function(){return Number(prof.hqCoins||prof.coins)||0;};
+ if(typeof window.fhqGetUsername!=='function')window.fhqGetUsername=function(){return prof.username||'Guest';};
+ if(typeof window.getAccountProfile!=='function'){
+   window.getAccountProfile=function(){return Object.assign({points:0,totalDailies:0,history:[],streakDays:0,lastDailyDate:'',hqCoins:Number(prof.hqCoins||prof.coins)||0},prof);};
+ }
+ try{document.documentElement.classList.remove('turf-auth-locked');
+     document.documentElement.classList.add('turf-parent-auth');}catch(e){}
+ function ready(){try{window.dispatchEvent(new CustomEvent('turf:auth-ready',{detail:{profile:prof}}));}catch(e){}}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ready);
+ [0,300,1200].forEach(function(ms){setTimeout(ready,ms)});
+})();
+</script>
+<style id="turf-shopfix5-gate-css">#turfAuthGate{display:none!important;visibility:hidden!important;pointer-events:none!important}html.turf-auth-locked,html.turf-auth-locked body{overflow:auto!important}</style>
 </head>
 <body class="rankings-page rankings-loading">
 
@@ -23897,13 +23926,13 @@ function hide(a){a.classList.add('turf-legacy-hidden');a.setAttribute('aria-hidd
  imp(a,'display','none');imp(a,'visibility','hidden');imp(a,'position','absolute');imp(a,'width','0');imp(a,'height','0');imp(a,'overflow','hidden');imp(a,'pointer-events','none');}
 function forceArt(a,pk){
  var prev=a.querySelector('.fhq-shop-preview');
- if(prev){imp(prev,'padding','0');imp(prev,'overflow','hidden');imp(prev,'min-height','0');imp(prev,'max-height','none');imp(prev,'height','auto');imp(prev,'aspect-ratio','720/1040');imp(prev,'display','block');}
+ if(prev){imp(prev,'padding','0');imp(prev,'overflow','visible');imp(prev,'min-height','0');imp(prev,'max-height','none');imp(prev,'height','auto');imp(prev,'aspect-ratio','720/1040');imp(prev,'display','block');}
  a.querySelectorAll('.fhq-v8853-art-bg,.fhq-v8853-art-shade').forEach(function(n){imp(n,'display','none')});
  a.querySelectorAll('.fhq-v8853-art,.fhq-v8849-pack-art,.turf-pack-wrap').forEach(function(n){
   imp(n,'width','100%');imp(n,'height','100%');imp(n,'min-width','0');imp(n,'min-height','0');imp(n,'max-width','none');imp(n,'max-height','none');imp(n,'display','block');imp(n,'overflow','hidden');});
  var img=a.querySelector('.fhq-v8853-art img,.fhq-v8849-pack-art img,.fhq-shop-preview img');
  if(img){if((img.getAttribute('src')||'').indexOf(pk.art)===-1)img.src=pk.art;img.alt=pk.name;img.classList.add('turf-pack-art-img');
-  imp(img,'width','100%');imp(img,'height','100%');imp(img,'min-width','0');imp(img,'min-height','0');imp(img,'max-width','none');imp(img,'max-height','none');imp(img,'object-fit','cover');imp(img,'object-position','center');imp(img,'display','block');imp(img,'filter','none');}
+  imp(img,'width','100%');imp(img,'height','100%');imp(img,'min-width','0');imp(img,'min-height','0');imp(img,'max-width','none');imp(img,'max-height','none');imp(img,'object-fit','contain');imp(img,'object-position','center top');imp(img,'height','auto');imp(img,'aspect-ratio','720/1040');imp(img,'display','block');imp(img,'filter','none');}
 }
 function rewordHQ(root){
  root.querySelectorAll('.fhq-coin-icon').forEach(function(c){
@@ -23999,7 +24028,7 @@ function apply(){
  cleanStray();
  document.querySelectorAll('#fhqShopPage .fhq-shop-wallet').forEach(function(w){imp(w,'display','none');imp(w,'visibility','hidden');w.setAttribute('aria-hidden','true');});
  document.querySelectorAll('#fhqShopGrid article .fhq-shop-preview').forEach(function(prev){
-  imp(prev,'aspect-ratio','720/1040');imp(prev,'height','auto');imp(prev,'min-height','0');imp(prev,'max-height','none');imp(prev,'padding','0');imp(prev,'overflow','hidden');
+  imp(prev,'aspect-ratio','720/1040');imp(prev,'height','auto');imp(prev,'min-height','0');imp(prev,'max-height','none');imp(prev,'padding','0');imp(prev,'overflow','visible');
   prev.querySelectorAll('img').forEach(function(img){imp(img,'width','100%');imp(img,'height','100%');imp(img,'object-fit','contain');imp(img,'object-position','center top');imp(img,'display','block');});
  });
 }
@@ -24059,6 +24088,61 @@ new MutationObserver(schedule).observe(document.documentElement,{childList:true,
 [0,200,600,1500,3000].forEach(function(ms){setTimeout(apply,ms)});
 setInterval(apply,500);
 window.__TURF_SHOPFIX4_APPLY__=apply;
+})();
+</script>
+<style id="turf-shopfix5-style">
+/* Packs: full art, top never clipped, any width/zoom */
+body #fhqShopGrid article,body #fhqShopGrid article .fhq-shop-preview,
+body #fhqShopGrid article .fhq-v8853-art,body #fhqShopGrid article .fhq-v8849-pack-art,
+body #fhqShopGrid article .turf-pack-wrap{overflow:visible!important;max-height:none!important}
+body #fhqShopGrid article .fhq-shop-preview{height:auto!important;min-height:0!important;aspect-ratio:720/1040!important;padding:0!important;display:block!important}
+body #fhqShopGrid article .fhq-shop-preview img,body #fhqShopGrid article img.turf-pack-art-img{
+ width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;
+ aspect-ratio:720/1040!important;object-fit:contain!important;object-position:center top!important;
+ display:block!important;position:static!important;transform:none!important;margin:0!important;clip-path:none!important}
+#turfAuthGate{display:none!important;visibility:hidden!important;pointer-events:none!important}
+</style>
+<script id="turf-shopfix5">
+(function(){'use strict';if(window.__TURF_SHOPFIX5__)return;window.__TURF_SHOPFIX5__=true;
+var BAD=/Google linked|already-loaded page|still shows 0 coins|0 coins \/ YOU|handshake fix|AFTER the handshake|DO NOT REPLACE THE REST|AFTER the Batch 1B/i;
+function imp(el,prop,val){try{el.style.setProperty(prop,val,'important')}catch(e){}}
+function apply(){
+ /* gate: remove whenever recreated, unlock scroll */
+ document.querySelectorAll('#turfAuthGate').forEach(function(g){g.remove()});
+ document.documentElement.classList.remove('turf-auth-locked');
+ document.documentElement.classList.add('turf-parent-auth');
+ if(document.body){imp(document.body,'overflow','auto');imp(document.body,'overflow-y','auto');}
+ /* stray developer text anywhere */
+ if(document.body){
+  var walker=document.createTreeWalker(document.documentElement,NodeFilter.SHOW_TEXT),nodes=[],n;
+  while(n=walker.nextNode()){var par=n.parentNode;
+   if(!par||par.tagName==='SCRIPT'||par.tagName==='STYLE')continue;
+   var v=n.nodeValue||'';
+   if(BAD.test(v)||(v.length>40&&v.indexOf('-->')>=0))nodes.push(n);}
+  nodes.forEach(function(node){node.nodeValue='';
+   var el=node.parentElement;
+   if(el&&el!==document.body&&!el.querySelector('article,nav,#fhqShopGrid,#fhqSidebar')&&!(el.textContent||'').trim())el.remove();});
+ }
+ /* packs uncropped */
+ document.querySelectorAll('#fhqShopGrid article').forEach(function(a){
+  imp(a,'overflow','visible');imp(a,'max-height','none');
+  a.querySelectorAll('.fhq-shop-preview,.fhq-v8853-art,.fhq-v8849-pack-art,.turf-pack-wrap').forEach(function(el){
+   imp(el,'overflow','visible');imp(el,'max-height','none');imp(el,'min-height','0');});
+  var prev=a.querySelector('.fhq-shop-preview');
+  if(prev){imp(prev,'height','auto');imp(prev,'aspect-ratio','720/1040');imp(prev,'padding','0');imp(prev,'display','block');}
+  a.querySelectorAll('.fhq-shop-preview img,img.turf-pack-art-img').forEach(function(img){
+   imp(img,'width','100%');imp(img,'height','auto');imp(img,'min-height','0');imp(img,'max-height','none');
+   imp(img,'aspect-ratio','720/1040');imp(img,'object-fit','contain');imp(img,'object-position','center top');
+   imp(img,'display','block');imp(img,'position','static');imp(img,'transform','none');
+   imp(img,'margin','0');imp(img,'clip-path','none');});
+ });
+}
+var queued=false;function schedule(){if(queued)return;queued=true;
+ (window.requestAnimationFrame||setTimeout)(function(){queued=false;apply()});}
+try{new MutationObserver(schedule).observe(document.documentElement,{childList:true,subtree:true,characterData:true});}catch(e){}
+[0,150,400,1000,2500].forEach(function(ms){setTimeout(apply,ms)});
+setInterval(apply,250);
+window.__TURF_SHOPFIX5_APPLY__=apply;
 })();
 </script>
 </body>
