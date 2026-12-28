@@ -23718,5 +23718,55 @@ function clean(){try{
 document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('[data-fhq-nav]')) [600,1500,3000,5000].forEach(function(ms){setTimeout(clean,ms)})},true);
 var _i=0,_t=setInterval(function(){clean();if(++_i>15)clearInterval(_t)},2000);
 })();
-</script></body>
+</script>
+<style id="turf-pack-cards-style">
+.turf-pack-wrap{position:relative;display:block;overflow:hidden;border-radius:16px;aspect-ratio:3/4;background:linear-gradient(165deg,#0b2a44,#04101e 60%,#02070d);border:1px solid rgba(90,200,255,.45);box-shadow:0 0 24px rgba(30,160,255,.25),inset 0 0 40px rgba(0,120,255,.18)}
+.turf-pack-wrap>img.turf-pack-card{position:absolute;left:50%;top:52%;width:62%;transform:translate(-50%,-50%) rotate(-4deg);border-radius:10px;filter:drop-shadow(0 14px 22px rgba(0,0,0,.65))}
+.turf-pack-wrap:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,transparent 0 26px,rgba(110,210,255,.07) 26px 28px),radial-gradient(circle at 50% 42%,rgba(60,190,255,.35),transparent 62%)}
+.turf-pack-badge{position:absolute;left:0;right:0;top:4%;display:flex;flex-direction:column;align-items:center;gap:1px;pointer-events:none;z-index:3}
+.turf-pack-badge img{width:17%;max-width:52px;border-radius:22%;box-shadow:0 0 16px rgba(60,190,255,.8)}
+.turf-pack-badge b{color:#eaf6ff;font:1000 clamp(12px,1.7vw,21px) system-ui;letter-spacing:.34em;text-indent:.34em;text-shadow:0 0 12px #39b6ff}
+.turf-pack-name{position:absolute;left:4%;right:4%;bottom:5%;z-index:3;text-align:center;color:#fff;font:1000 clamp(13px,1.9vw,24px) system-ui;letter-spacing:.06em;text-transform:uppercase;text-shadow:0 2px 10px #000,0 0 18px rgba(60,190,255,.75)}
+.turf-pack-name small{display:block;color:#9bddff;font-size:.52em;letter-spacing:.3em;margin-top:2px}
+#fhqCinematicReveal img{animation:turfCardFlip .9s cubic-bezier(.2,.8,.25,1) both;transform-origin:center}
+@keyframes turfCardFlip{0%{transform:perspective(900px) rotateY(90deg) scale(.82);filter:brightness(2.2)}55%{transform:perspective(900px) rotateY(-14deg) scale(1.04)}100%{transform:perspective(900px) rotateY(0) scale(1);filter:brightness(1)}}
+.turf-sideline-cover{cursor:pointer}
+.turf-sideline-cover img{width:100%;display:block;border-radius:14px}
+</style>
+<script id="turf-pack-cards">
+(function(){'use strict';if(window.__TURF_PACK_CARDS__)return;window.__TURF_PACK_CARDS__=true;
+var ICON='https://turftrials.com/v88-36/brand/turf-app-icon-v8953.png';
+var CARD={'rookie':'v88-36/cards/001/tg001.png','scrimmage':'v88-36/cards/002/ts002-005.png','gametime':'v88-36/cards/001/tg010.png','redzone':'v88-36/cards/002/ts002-019.png','fourthquarter':'v88-36/cards/001/tg020.png','hailmary':'v88-36/cards/002/ts002-040.png','primetime':'v88-36/cards/023-blacklight-obsidian-exact.png'};
+function fix(){
+ try{
+  document.querySelectorAll('img[src*="footballhq.github.io"]').forEach(function(im){im.src=im.src.replace('https://footballhq.github.io/footballhq-assets/','https://turftrials.com/')});
+  document.querySelectorAll('img[src*="pack-"][src*="v8848"]').forEach(function(im){
+    if(im.closest('.turf-pack-wrap'))return;
+    var key=(im.src.match(/pack-([a-z]+)-v8848/)||[])[1]||'rookie';
+    var name=(im.alt||key+' Pack').replace(/Football HQ/gi,'TURF');
+    var w=document.createElement('span');w.className='turf-pack-wrap';
+    im.parentNode.insertBefore(w,im);w.appendChild(im);
+    im.className='turf-pack-card';im.src='https://turftrials.com/'+(CARD[key]||CARD.rookie);im.alt=name;
+    var b=document.createElement('span');b.className='turf-pack-badge';
+    b.innerHTML='<img src="'+ICON+'" alt=""><b>TURF</b>';w.appendChild(b);
+    var n=document.createElement('span');n.className='turf-pack-name';
+    n.innerHTML=name.replace(/</g,'')+'<small>COMPETE • COLLECT • CLIMB</small>';w.appendChild(n);
+  });
+  var grid=document.querySelector('#fhqAlbumGrid')||document.querySelector('#fhqAlbumPage');
+  if(grid&&!document.getElementById('turfSidelineCover2')){
+    var c=document.createElement('div');c.id='turfSidelineCover2';c.className='turf-sideline-cover';
+    c.setAttribute('data-open-set','The Sideline');
+    c.innerHTML='<img src="https://turftrials.com/v88-36/cards/002/ts002-001.png" alt="002 The Sideline"><div><strong>002</strong> THE SIDELINE</div><div>40 cards</div>';
+    c.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();if(window.fhqOpenModernCollection)window.fhqOpenModernCollection('The Sideline');},true);
+    grid.appendChild(c);
+  }
+  document.querySelectorAll('a[href="/trials/"],a[href="https://turftrials.com/trials/"]').forEach(function(a){a.href='/trials/?from=turf-static';});
+ }catch(e){}
+}
+document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('[data-fhq-nav]'))[400,1200,2500,4500].forEach(function(ms){setTimeout(fix,ms)})},true);
+var i=0,t=setInterval(function(){fix();if(++i>60)clearInterval(t)},2000);fix();
+window.__TURF_PACK_CARDS_FIX__=fix;
+})();
+</script>
+</body>
 </html>
