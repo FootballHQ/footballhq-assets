@@ -23768,5 +23768,42 @@ var i=0,t=setInterval(function(){fix();if(++i>60)clearInterval(t)},2000);fix();
 window.__TURF_PACK_CARDS_FIX__=fix;
 })();
 </script>
+
+<style id="turf-six-packs-style">.turf-six-hidden{display:none!important}.turf-pack-art-img{width:100%!important;height:100%!important;object-fit:cover!important;border-radius:14px}</style>
+<script id="turf-six-packs">
+(function(){'use strict';if(window.__TURF_SIX_PACKS__)return;window.__TURF_SIX_PACKS__=true;
+var PACKS=[
+{id:'rookie',name:'Rookie Pack',price:75,cards:2,rarity:'Common+',odds:'70% Common / 25% Rare / 5% Epic',art:'pack-art/pack-rookie.webp'},
+{id:'gridiron',name:'Gridiron Pack',price:225,cards:3,rarity:'Rare+',odds:'60% Rare / 30% Epic / 10% Legendary',art:'pack-art/pack-gridiron.webp'},
+{id:'sideline',name:'Sideline Pack',price:350,cards:3,rarity:'Rare+ · Set 002',odds:'50% Rare / 35% Epic / 15% Legendary',art:'pack-art/pack-sideline.webp'},
+{id:'touchdown',name:'Touchdown Pack',price:525,cards:4,rarity:'Epic+',odds:'70% Epic / 25% Legendary / 5% Mythic',art:'pack-art/pack-touchdown.webp'},
+{id:'hailmary',name:'Hail Mary Pack',price:700,cards:4,rarity:'Legendary Chance',odds:'50% Epic / 40% Legendary / 10% Mythic',art:'pack-art/pack-hailmary.webp'},
+{id:'primetime',name:'Primetime Pack',price:1000,cards:5,rarity:'Legendary+',odds:'80% Legendary / 20% Mythic',art:'pack-art/pack-primetime.webp'}];
+window.TURF_PACKS=PACKS;
+function fix(){try{
+ var grid=document.getElementById('fhqShopGrid');if(!grid)return;
+ var arts=[].slice.call(grid.querySelectorAll('article')).filter(function(a){return a.querySelector('img[src*="pack-"],.turf-pack-wrap,[data-pack-buy]')||/Pack/i.test(a.textContent)});
+ if(!arts.length)return;
+ arts.forEach(function(a,i){
+   if(i>=PACKS.length){a.classList.add('turf-six-hidden');return}
+   var pk=PACKS[i];a.classList.remove('turf-six-hidden');a.setAttribute('data-turf-pack',pk.id);
+   var img=a.querySelector('img');if(img){var w=img.closest('.turf-pack-wrap');if(w){w.parentNode.insertBefore(img,w);w.remove()}img.src=pk.art;img.alt=pk.name;img.className='turf-pack-art-img'}
+   var h=a.querySelector('h3,h2');if(h)h.textContent=pk.name;
+   var desc=a.querySelector('p');if(desc)desc.textContent=pk.cards+' cards · '+pk.rarity+' · '+pk.odds;
+   a.querySelectorAll('button,[data-pack-buy]').forEach(function(b){if(/coin|buy|open|\d/i.test(b.textContent))b.textContent='Open · '+pk.price.toLocaleString()+' TURF Coins';b.setAttribute('data-turf-price',pk.price)});
+   var priceEl=a.querySelector('.fhq-shop-price,[class*="price"]');if(priceEl)priceEl.textContent=pk.price.toLocaleString()+' TURF Coins';
+   var bg=a.querySelector('.fhq-v8853-art-bg');if(bg)bg.style.backgroundImage='url('+pk.art+')';
+   var buy=a.querySelector('.fhq-shop-buy>span');if(buy){[].slice.call(buy.childNodes).forEach(function(n){if(n.nodeType===3&&/\d/.test(n.textContent))n.textContent=' '+pk.price.toLocaleString()+' '})}
+   var odds=a.querySelector('[data-pack-odds]');if(odds)odds.title=pk.odds;
+   a.querySelectorAll('*').forEach(function(el){if(el.children.length)return;var t=el.textContent.trim();
+     if(/COMMON\+|UNCOMMON\+|RARE\+|EPIC\+|BOOSTED/i.test(t)&&!/cards ·/.test(t))el.textContent=pk.cards+' '+pk.rarity.toUpperCase()+' CARDS';
+     else if(/^\d[\d,]*$/.test(t))el.textContent=pk.price.toLocaleString();});
+ });
+ var head=document.querySelector('#fhqShopPage .fhq-shop-section-copy,#fhqShop .fhq-shop-section-copy');if(head)head.textContent='Six current card packs in rotation.';
+}catch(e){}}
+document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('[data-fhq-nav]'))[500,1500,3000,5000].forEach(function(ms){setTimeout(fix,ms)})},true);
+var i=0,t=setInterval(function(){fix();if(++i>60)clearInterval(t)},2000);fix();window.__TURF_SIX_PACKS_FIX__=fix;
+})();
+</script>
 </body>
 </html>
