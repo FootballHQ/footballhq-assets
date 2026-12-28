@@ -45,6 +45,7 @@ html.fhq-identity-recovering::after,html .fhq-identity-recovering::after{content
   var par=n.parentElement;
   if(!par||/^(SCRIPT|STYLE|TEXTAREA|INPUT)$/.test(par.tagName))return;
   var v=n.nodeValue||'';
+  if(/Google linked|already-loaded page|still shows 0 coins|AFTER the handshake|handshake fix|DO NOT REPLACE THE REST|AFTER the Batch 1B|^\s*-->\s*$/.test(v)){n.nodeValue='';return;}
   if(BAD.test(v)){var nv=fix(v);if(nv!==v)n.nodeValue=nv;}
  }
  function fixAttrs(el){
@@ -93,7 +94,6 @@ html.fhq-identity-recovering::after,html .fhq-identity-recovering::after{content
  if(document.readyState==='loading')
   document.addEventListener('DOMContentLoaded',function(){scanNode(document.body);apply();});
  [0,150,400,1000,2500].forEach(function(ms){setTimeout(apply,ms);});
- setInterval(apply,200);
  window.__TURF_SHOPFIX7_APPLY__=apply;
  window.__TURF_SHOPFIX7_SCAN__=scanNode;
 })();
@@ -23836,7 +23836,7 @@ function clean(){try{
  }
 }catch(e){}}
 document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('[data-fhq-nav]')) [600,1500,3000,5000].forEach(function(ms){setTimeout(clean,ms)})},true);
-var _i=0,_t=setInterval(function(){clean();if(++_i>15)clearInterval(_t)},2000);
+var _i=0,_t=setInterval(function(){clean();if(++_i>6)clearInterval(_t)},2000);
 })();
 </script>
 <style id="turf-pack-cards-style">
@@ -23884,7 +23884,7 @@ function fix(){
  }catch(e){}
 }
 document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('[data-fhq-nav]'))[400,1200,2500,4500].forEach(function(ms){setTimeout(fix,ms)})},true);
-var i=0,t=setInterval(function(){fix();if(++i>60)clearInterval(t)},2000);fix();
+var i=0,t=setInterval(function(){fix();if(++i>6)clearInterval(t)},2000);fix();
 window.__TURF_PACK_CARDS_FIX__=fix;
 })();
 </script>
@@ -23922,7 +23922,7 @@ function fix(){try{
  var head=document.querySelector('#fhqShopPage .fhq-shop-section-copy,#fhqShop .fhq-shop-section-copy');if(head)head.textContent='Six current card packs in rotation.';
 }catch(e){}}
 document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('[data-fhq-nav]'))[500,1500,3000,5000].forEach(function(ms){setTimeout(fix,ms)})},true);
-var i=0,t=setInterval(function(){fix();if(++i>60)clearInterval(t)},2000);fix();window.__TURF_SIX_PACKS_FIX__=fix;
+var i=0,t=setInterval(function(){fix();if(++i>6)clearInterval(t)},2000);fix();window.__TURF_SIX_PACKS_FIX__=fix;
 })();
 </script>
 
@@ -23960,7 +23960,11 @@ var PACKS=[
 var applying=false,queued=false;
 function modal(){var m=document.getElementById('turfOddsModal');if(m)return m;m=document.createElement('div');m.id='turfOddsModal';m.innerHTML='<div class="turf-odds-card" role="dialog" aria-modal="true"><h3></h3><p></p><button type="button">Close</button></div>';document.body.appendChild(m);m.addEventListener('click',function(e){if(e.target===m||e.target.tagName==='BUTTON')m.classList.remove('open')});return m}
 function showOdds(pk){var m=modal();m.querySelector('h3').textContent=pk.name+' Odds';m.querySelector('p').innerHTML='<b>'+pk.price.toLocaleString()+' TURF Coins</b> · '+pk.cards+' cards<br>'+pk.odds.replace(/ \/ /g,'<br>');m.classList.add('open')}
-function apply(){if(applying)return;var grid=document.getElementById('fhqShopGrid');if(!grid)return;applying=true;try{
+function gridDone(grid){var arts=[].slice.call(grid.querySelectorAll('article[data-turf-pack]')).filter(function(a){return a.offsetWidth||a.offsetHeight});
+ if(arts.length!==6||!grid.querySelector('[data-turf-shopfix-sentinel]'))return false;
+ return arts.every(function(a,i){var pk=PACKS[i];var img=a.querySelector('img');var h=a.querySelector('h3,h2');
+  return a.getAttribute('data-turf-pack')===pk.id&&h&&h.textContent===pk.name&&img&&(img.getAttribute('src')||'').indexOf(pk.art)>=0;});}
+function apply(){if(applying)return;var grid=document.getElementById('fhqShopGrid');if(!grid||gridDone(grid))return;applying=true;try{
  var arts=[].slice.call(grid.querySelectorAll('article[data-shop-pack-card]')).filter(function(a){var id=a.getAttribute('data-shop-pack-card');return id!=='primetime_pack'&&id!=='overtime_pack'&&id!=='avatar_pack'});
  arts.slice(6).forEach(function(a){a.remove()});
  arts.slice(0,6).forEach(function(a,i){var pk=PACKS[i];a.style.display='';a.classList.remove('turf-six-hidden');a.setAttribute('data-turf-pack',pk.id);a.setAttribute('data-fhq-v8853-pack',pk.id);
@@ -23981,7 +23985,7 @@ function schedule(){if(queued)return;queued=true;requestAnimationFrame(function(
 document.addEventListener('click',function(e){var info=e.target.closest&&e.target.closest('#fhqShopGrid [data-pack-odds]');if(info){var pk=PACKS.filter(function(x){return x.id===info.getAttribute('data-turf-odds')})[0];if(pk){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();showOdds(pk);return}}
  if(e.target.closest&&e.target.closest('[data-fhq-nav="shop"],[data-shop-filter]'))[80,300,800,1800].forEach(function(ms){setTimeout(apply,ms)})},true);
 function watch(){var grid=document.getElementById('fhqShopGrid');if(grid&&!grid.__turfShopfixWatched){grid.__turfShopfixWatched=true;new MutationObserver(function(){if(!applying)schedule()}).observe(grid,{childList:true,subtree:false})}apply()}
-[0,300,1000,2500,5000].forEach(function(ms){setTimeout(watch,ms)});setInterval(watch,500);
+[0,300,1000,2500,5000].forEach(function(ms){setTimeout(watch,ms)});
 window.__TURF_SHOPFIX_APPLY__=apply;window.TURF_PACKS=PACKS;
 })();
 </script>
@@ -24058,7 +24062,11 @@ function rewordHQ(root){
 }
 function fixCoins(root){rewordHQ(root)}
 var applying=false;
-function apply(){if(applying)return;try{rewordHQ(document.body)}catch(e){}var grid=document.getElementById('fhqShopGrid');if(!grid)return;applying=true;try{
+function gridDone2(grid){var arts=[].slice.call(grid.querySelectorAll('article[data-turf-pack]')).filter(function(a){return a.offsetWidth||a.offsetHeight});
+ if(arts.length!==6||!grid.querySelector('[data-turf-shopfix-sentinel]'))return false;
+ return arts.every(function(a,i){var pk=PACKS[i];var img=a.querySelector('img');var h=a.querySelector('h3,h2');
+  return a.getAttribute('data-turf-pack')===pk.id&&h&&h.textContent===pk.name&&img&&(img.getAttribute('src')||'').indexOf(pk.art)>=0;});}
+function apply(){if(applying)return;var grid=document.getElementById('fhqShopGrid');if(!grid||gridDone2(grid))return;try{rewordHQ(grid);var tb=document.getElementById('turfTopbar');if(tb)rewordHQ(tb);}catch(e){}applying=true;try{
  var arts=[].slice.call(grid.querySelectorAll('article'));
  var keep=[];
  arts.forEach(function(a){if(a.hasAttribute('data-turf-shopfix-sentinel')){hide(a);return}
@@ -24087,7 +24095,6 @@ function watch(){var grid=document.getElementById('fhqShopGrid');
  apply();}
 document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('[data-fhq-nav="shop"],[data-shop-filter]'))[50,200,500,1200,2500].forEach(function(ms){setTimeout(apply,ms)})},true);
 [0,200,600,1500,3000].forEach(function(ms){setTimeout(watch,ms)});
-setInterval(watch,300);
 window.__TURF_SHOPFIX2_APPLY__=apply;
 })();
 </script>
@@ -24135,10 +24142,8 @@ function apply(){
   prev.querySelectorAll('img').forEach(function(img){imp(img,'width','100%');imp(img,'height','100%');imp(img,'object-fit','contain');imp(img,'object-position','center top');imp(img,'display','block');});
  });
 }
-var queued=false;function schedule(){if(queued)return;queued=true;requestAnimationFrame(function(){queued=false;apply()})}
-new MutationObserver(function(){schedule()}).observe(document.documentElement,{childList:true,subtree:true,characterData:true});
+document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('[data-fhq-nav]'))[300,1200].forEach(function(ms){setTimeout(apply,ms)})},true);
 [0,200,600,1500,3000].forEach(function(ms){setTimeout(apply,ms)});
-setInterval(apply,400);
 window.__TURF_SHOPFIX3_APPLY__=apply;
 })();
 </script>
@@ -24186,10 +24191,8 @@ function apply(){
   if(BAD.test(el.textContent||'')&&!(el.closest&&el.closest('#fhqShopGrid,article,nav'))){imp(el,'display','none');imp(el,'visibility','hidden');}
  });
 }
-var queued=false;function schedule(){if(queued)return;queued=true;requestAnimationFrame(function(){queued=false;apply()})}
-new MutationObserver(schedule).observe(document.documentElement,{childList:true,subtree:true,characterData:true});
+document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('[data-fhq-nav]'))[300,1200].forEach(function(ms){setTimeout(apply,ms)})},true);
 [0,200,600,1500,3000].forEach(function(ms){setTimeout(apply,ms)});
-setInterval(apply,500);
 window.__TURF_SHOPFIX4_APPLY__=apply;
 })();
 </script>
@@ -24238,11 +24241,8 @@ function apply(){
    imp(img,'margin','0');imp(img,'clip-path','none');});
  });
 }
-var queued=false;function schedule(){if(queued)return;queued=true;
- (window.requestAnimationFrame||setTimeout)(function(){queued=false;apply()});}
-try{new MutationObserver(schedule).observe(document.documentElement,{childList:true,subtree:true,characterData:true});}catch(e){}
+document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('[data-fhq-nav]'))[300,1200].forEach(function(ms){setTimeout(apply,ms)})},true);
 [0,150,400,1000,2500].forEach(function(ms){setTimeout(apply,ms)});
-setInterval(apply,250);
 window.__TURF_SHOPFIX5_APPLY__=apply;
 })();
 </script>
@@ -24264,17 +24264,8 @@ html.turf-authed #turfAuthGate{display:none!important;visibility:hidden!importan
 (function(){'use strict';if(window.__TURF_SHOPFIX6__)return;window.__TURF_SHOPFIX6__=true;
 function imp(el,p,v){try{el.style.setProperty(p,v,'important')}catch(e){}}
 function brand(){
- if(!document.body)return;
- var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),arr=[],n;
- while(n=w.nextNode())arr.push(n);
- arr.forEach(function(node){var par=node.parentElement;
-  if(!par||/^(SCRIPT|STYLE|TEXTAREA|INPUT)$/.test(par.tagName))return;
-  var v=node.nodeValue||'',nv=v.replace(/FOOTBALL HQ/g,'TURF').replace(/Football HQ/g,'TURF')
-   .replace(/\bHQ COINS\b/g,'TURF COINS').replace(/\bHQ Coins?\b/g,'TURF Coins')
-   .replace(/\bHQ Shop\b/g,'TURF Shop').replace(/\bHQ Pass\b/g,'TURF Pass')
-   .replace(/\bHQ Rookie\b/g,'TURF Rookie').replace(/\bHQ POINTS\b/g,'TURF POINTS');
-  if(nv!==v)node.nodeValue=nv;});
- document.title='TURF';
+ if(window.__TURF_SHOPFIX7_APPLY__)window.__TURF_SHOPFIX7_APPLY__();
+ try{document.title='TURF';}catch(e){}
 }
 function coin(){
  document.querySelectorAll('#turfTopbar .turf-top-wallet,#fhqWalletBar .fhq-wallet-chip').forEach(function(wal){
@@ -24370,10 +24361,11 @@ function apply(){brand();coin();wireLogin();
   var g2=document.getElementById('turfAuthGate');if(g2)g2.remove();
  }
 }
-var q=false;function sched(){if(q)return;q=true;requestAnimationFrame(function(){q=false;apply()});}
-try{new MutationObserver(sched).observe(document.documentElement,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['style','class']});}catch(e){}
+var q=false;function sched(){if(q)return;q=true;setTimeout(function(){q=false;apply()},120);}
+try{new MutationObserver(sched).observe(document.body,{childList:true});}catch(e){}
+document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('[data-fhq-nav]'))[300,1200].forEach(function(ms){setTimeout(apply,ms)})},true);
+window.addEventListener('turf:auth-ready',function(){setTimeout(apply,50);setTimeout(apply,600);});
 [0,150,400,1000,2500].forEach(function(ms){setTimeout(apply,ms)});
-setInterval(apply,250);
 /* Reveal only after patches; hard fallback so splash never hangs */
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(reveal,350);});
 else setTimeout(reveal,350);
@@ -24388,7 +24380,207 @@ window.__TURF_SHOPFIX6_APPLY__=apply;
 (function(){'use strict';
  function apply(){if(window.__TURF_SHOPFIX7_APPLY__)window.__TURF_SHOPFIX7_APPLY__();
   try{if(document.title!=='TURF')document.title='TURF';}catch(e){}}
- apply();setInterval(apply,250);
+ apply();
+})();
+</script>
+
+<style id="turf-packopen-style">
+#turfPackReveal{position:fixed;inset:0;z-index:2147483640;display:none;place-items:center;background:rgba(2,8,16,.88);padding:18px;overflow:auto}
+#turfPackReveal.open{display:grid}
+#turfPackReveal .tpr-card{max-width:980px;width:100%;background:linear-gradient(180deg,#0b1e33,#04101e);border:1px solid #2b6f96;border-radius:20px;padding:22px;color:#eef7ff;text-align:center;box-shadow:0 24px 70px #000}
+#turfPackReveal h2{margin:4px 0 2px;font-size:30px}
+#turfPackReveal .tpr-sub{color:#9fc6de;margin-bottom:16px}
+#turfPackReveal .tpr-grid{display:flex;flex-wrap:wrap;gap:16px;justify-content:center}
+#turfPackReveal .tpr-pull{width:160px;animation:tprFlip .8s cubic-bezier(.2,.8,.25,1) both}
+#turfPackReveal .tpr-pull img{width:160px;height:231px;object-fit:cover;border-radius:12px;background:#071626;display:block}
+#turfPackReveal .tpr-pull b{display:block;margin-top:8px;font-size:15px}
+#turfPackReveal .tpr-rarity{display:inline-block;margin-top:4px;padding:2px 10px;border-radius:999px;font-size:11px;font-weight:1000;letter-spacing:.08em;background:#1c3a52;color:#bfe3ff}
+#turfPackReveal .rarity-epic .tpr-rarity{background:#4b1d8f;color:#e6ccff}
+#turfPackReveal .rarity-legendary .tpr-rarity{background:#8a5a00;color:#ffe9a8}
+#turfPackReveal .rarity-mythic .tpr-rarity{background:#7a1030;color:#ffc4d6}
+#turfPackReveal .rarity-rare .tpr-rarity{background:#0d4d8a;color:#c4e6ff}
+#turfPackReveal .tpr-new{color:#5eead4;font-weight:900;font-size:12px}
+#turfPackReveal .tpr-dup{color:#fbbf24;font-weight:900;font-size:12px}
+#turfPackReveal .tpr-actions{margin-top:20px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+#turfPackReveal .tpr-actions button{padding:12px 22px;border-radius:12px;border:0;background:#1f76a5;color:#fff;font-weight:900;cursor:pointer;font-size:15px}
+#turfPackReveal .tpr-actions button.secondary{background:#16324a}
+@keyframes tprFlip{0%{transform:perspective(900px) rotateY(90deg) scale(.8);opacity:0}60%{transform:perspective(900px) rotateY(-12deg) scale(1.04);opacity:1}100%{transform:perspective(900px) rotateY(0) scale(1);opacity:1}}
+#turfPackToast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:2147483641;background:#3b0d16;border:1px solid #e11d48;color:#ffe4e6;padding:13px 20px;border-radius:12px;font-weight:900;display:none;box-shadow:0 14px 40px #000}
+#turfPackToast.show{display:block}
+#turfLockerCards{grid-column:1/-1}
+#turfLockerCards .tlc-grid{display:flex;flex-wrap:wrap;gap:14px}
+#turfLockerCards .tlc-card{width:132px;text-align:center}
+#turfLockerCards .tlc-card img{width:132px;height:191px;object-fit:cover;border-radius:10px;background:#071626;display:block}
+#turfLockerCards .tlc-card b{display:block;font-size:13px;margin-top:6px}
+#turfLockerCards .tlc-card span{font-size:11px;color:#9fc6de;text-transform:uppercase;font-weight:800}
+</style>
+<script id="turf-packopen">
+/* TURF pack purchase (static): six packs, exact prices/odds, coins deducted
+   from the local profile, cards granted + persisted to Locker/Collections.
+   Mythic = obsidian/signature tier in the existing catalogs. */
+(function(){'use strict';if(window.__TURF_PACKOPEN__)return;window.__TURF_PACKOPEN__=true;
+var PACKS={
+ rookie:{name:'Rookie Pack',price:75,cards:2,odds:[['common',70],['rare',25],['epic',5]]},
+ gridiron:{name:'Gridiron Pack',price:225,cards:3,odds:[['rare',60],['epic',30],['legendary',10]]},
+ sideline:{name:'Sideline Pack',price:350,cards:3,set:'The Sideline',odds:[['rare',50],['epic',35],['legendary',15]]},
+ touchdown:{name:'Touchdown Pack',price:525,cards:4,odds:[['epic',70],['legendary',25],['mythic',5]]},
+ hailmary:{name:'Hail Mary Pack',price:700,cards:4,odds:[['epic',50],['legendary',40],['mythic',10]]},
+ primetime:{name:'Primetime Pack',price:1000,cards:5,odds:[['legendary',80],['mythic',20]]}};
+var CATALOG=[{"id":"tg001","name":"Conjuke","set":"The Gridiron","rarity":"common","art":"https://turftrials.com/v88-36/cards/001/tg001.png"},{"id":"tg002","name":"Turfling","set":"The Gridiron","rarity":"common","art":"https://turftrials.com/v88-36/cards/001/tg002.png"},{"id":"tg003","name":"Teezy","set":"The Gridiron","rarity":"common","art":"https://turftrials.com/v88-36/cards/001/tg003.png"},{"id":"tg004","name":"Towelow","set":"The Gridiron","rarity":"common","art":"https://turftrials.com/v88-36/cards/001/tg004.png"},{"id":"tg005","name":"Hashling","set":"The Gridiron","rarity":"common","art":"https://turftrials.com/v88-36/cards/001/tg005.png"},{"id":"tg006","name":"Cleatle","set":"The Gridiron","rarity":"uncommon","art":"https://turftrials.com/v88-36/cards/001/tg006.png"},{"id":"tg007","name":"Flagoon","set":"The Gridiron","rarity":"uncommon","art":"https://turftrials.com/v88-36/cards/001/tg007.png"},{"id":"tg008","name":"Downster","set":"The Gridiron","rarity":"uncommon","art":"https://turftrials.com/v88-36/cards/001/tg008.png"},{"id":"tg009","name":"Chaynk","set":"The Gridiron","rarity":"uncommon","art":"https://turftrials.com/v88-36/cards/001/tg009.png"},{"id":"tg010","name":"Glovolt","set":"The Gridiron","rarity":"uncommon","art":"https://turftrials.com/v88-36/cards/001/tg010.png"},{"id":"tg011","name":"Footsu","set":"The Gridiron","rarity":"rare","art":"https://turftrials.com/v88-36/cards/001/tg011.png"},{"id":"tg012","name":"Pylonix","set":"The Gridiron","rarity":"rare","art":"https://turftrials.com/v88-36/cards/001/tg012.png"},{"id":"tg013","name":"Visorcore","set":"The Gridiron","rarity":"rare","art":"https://turftrials.com/v88-36/cards/001/tg013.png"},{"id":"tg014","name":"Snapjaw","set":"The Gridiron","rarity":"rare","art":"https://turftrials.com/v88-36/cards/001/tg014.png"},{"id":"tg015","name":"Endzonian","set":"The Gridiron","rarity":"rare","art":"https://turftrials.com/v88-36/cards/001/tg015.png"},{"id":"tg016","name":"Goalem","set":"The Gridiron","rarity":"epic","art":"https://turftrials.com/v88-36/cards/001/tg016.png"},{"id":"tg017","name":"Helmutt","set":"The Gridiron","rarity":"epic","art":"https://turftrials.com/v88-36/cards/001/tg017.png"},{"id":"tg018","name":"Turfquake","set":"The Gridiron","rarity":"epic","art":"https://turftrials.com/v88-36/cards/001/tg018.png"},{"id":"tg019","name":"Stadion","set":"The Gridiron","rarity":"legendary","art":"https://turftrials.com/v88-36/cards/001/tg019.png"},{"id":"tg020","name":"The Gridiron","set":"The Gridiron","rarity":"obsidian","art":"https://turftrials.com/v88-36/cards/001/tg020.png"},{"id":"tg021","name":"Pylonix \\u2014 Goal Line Inferno","set":"The Gridiron","rarity":"signature","art":"https://turftrials.com/v88-36/cards/021-pylonix-signature-exact.png"},{"id":"tg022","name":"Visorcore \\u2014 Lights Out","set":"The Gridiron","rarity":"signature","art":"https://turftrials.com/v88-36/cards/022-visorcore-signature-exact.png"},{"id":"tg023","name":"Stadion \\u2014 Sunday Awakening","set":"The Gridiron","rarity":"signature","art":"https://turftrials.com/v88-36/cards/023-stadion-signature-exact.png"},{"id":"tg024","name":"Footsu \\u2014 Perfect Spiral","set":"The Gridiron","rarity":"signature","art":"https://turftrials.com/v88-36/cards/024-footsu-signature-exact.png"},{"id":"ts002-001","name":"Conehead Cal","set":"The Sideline","rarity":"common","art":"https://turftrials.com/v88-36/cards/002/ts002-001.png"},{"id":"ts002-002","name":"Whistle Wit","set":"The Sideline","rarity":"common","art":"https://turftrials.com/v88-36/cards/002/ts002-002.png"},{"id":"ts002-003","name":"Towel Snap","set":"The Sideline","rarity":"common","art":"https://turftrials.com/v88-36/cards/002/ts002-003.png"},{"id":"ts002-004","name":"Clip Kip","set":"The Sideline","rarity":"common","art":"https://turftrials.com/v88-36/cards/002/ts002-004.png"},{"id":"ts002-005","name":"Bench Bro","set":"The Sideline","rarity":"common","art":"https://turftrials.com/v88-36/cards/002/ts002-005.png"},{"id":"ts002-006","name":"Cup Stack Jack","set":"The Sideline","rarity":"common","art":"https://turftrials.com/v88-36/cards/002/ts002-006.png"},{"id":"ts002-007","name":"Tape Roll Tony","set":"The Sideline","rarity":"common","art":"https://turftrials.com/v88-36/cards/002/ts002-007.png"},{"id":"ts002-008","name":"Lace Ace","set":"The Sideline","rarity":"common","art":"https://turftrials.com/v88-36/cards/002/ts002-008.png"},{"id":"ts002-009","name":"Ball Pump Paul","set":"The Sideline","rarity":"common","art":"https://turftrials.com/v88-36/cards/002/ts002-009.png"},{"id":"ts002-010","name":"Waterboy Wally","set":"The Sideline","rarity":"common","art":"https://turftrials.com/v88-36/cards/002/ts002-010.png"},{"id":"ts002-011","name":"Glove Guy","set":"The Sideline","rarity":"common","art":"https://turftrials.com/v88-36/cards/002/ts002-011.png"},{"id":"ts002-012","name":"Gator Gulp","set":"The Sideline","rarity":"common","art":"https://turftrials.com/v88-36/cards/002/ts002-012.png"},{"id":"ts002-013","name":"Chalk Chuck","set":"The Sideline","rarity":"common","art":"https://turftrials.com/v88-36/cards/002/ts002-013.png"},{"id":"ts002-014","name":"Sticky Stan","set":"The Sideline","rarity":"common","art":"https://turftrials.com/v88-36/cards/002/ts002-014.png"},{"id":"ts002-015","name":"Headset Hank","set":"The Sideline","rarity":"uncommon","art":"https://turftrials.com/v88-36/cards/002/ts002-015.png"},{"id":"ts002-016","name":"Net Ripper","set":"The Sideline","rarity":"uncommon","art":"https://turftrials.com/v88-36/cards/002/ts002-016.png"},{"id":"ts002-017","name":"Strapzap","set":"The Sideline","rarity":"uncommon","art":"https://turftrials.com/v88-36/cards/002/ts002-017.png"},{"id":"ts002-018","name":"Chilly Willy","set":"The Sideline","rarity":"uncommon","art":"https://turftrials.com/v88-36/cards/002/ts002-018.png"},{"id":"ts002-019","name":"Megaphone Moe","set":"The Sideline","rarity":"uncommon","art":"https://turftrials.com/v88-36/cards/002/ts002-019.png"},{"id":"ts002-020","name":"Marker Mike","set":"The Sideline","rarity":"uncommon","art":"https://turftrials.com/v88-36/cards/002/ts002-020.png"},{"id":"ts002-021","name":"Downs Dash","set":"The Sideline","rarity":"uncommon","art":"https://turftrials.com/v88-36/cards/002/ts002-021.png"},{"id":"ts002-022","name":"Cable Carl","set":"The Sideline","rarity":"uncommon","art":"https://turftrials.com/v88-36/cards/002/ts002-022.png"},{"id":"ts002-023","name":"Playcard Pete","set":"The Sideline","rarity":"uncommon","art":"https://turftrials.com/v88-36/cards/002/ts002-023.png"},{"id":"ts002-024","name":"Chain Gang Chief","set":"The Sideline","rarity":"rare","art":"https://turftrials.com/v88-36/cards/002/ts002-024.png"},{"id":"ts002-025","name":"Flagger Flash","set":"The Sideline","rarity":"rare","art":"https://turftrials.com/v88-36/cards/002/ts002-025.png"},{"id":"ts002-026","name":"Cooler Crusher","set":"The Sideline","rarity":"rare","art":"https://turftrials.com/v88-36/cards/002/ts002-026.png"},{"id":"ts002-027","name":"Tablet Titan","set":"The Sideline","rarity":"rare","art":"https://turftrials.com/v88-36/cards/002/ts002-027.png"},{"id":"ts002-028","name":"Equip Master","set":"The Sideline","rarity":"rare","art":"https://turftrials.com/v88-36/cards/002/ts002-028.png"},{"id":"ts002-029","name":"Clock Commander","set":"The Sideline","rarity":"rare","art":"https://turftrials.com/v88-36/cards/002/ts002-029.png"},{"id":"ts002-030","name":"Coach Circuit","set":"The Sideline","rarity":"epic","art":"https://turftrials.com/v88-36/cards/002/ts002-030.png"},{"id":"ts002-031","name":"Cartwheel","set":"The Sideline","rarity":"epic","art":"https://turftrials.com/v88-36/cards/002/ts002-031.png"},{"id":"ts002-032","name":"Playcall Phantom","set":"The Sideline","rarity":"epic","art":"https://turftrials.com/v88-36/cards/002/ts002-032.png"},{"id":"ts002-033","name":"Signal Boost","set":"The Sideline","rarity":"epic","art":"https://turftrials.com/v88-36/cards/002/ts002-033.png"},{"id":"ts002-034","name":"Hydration Hero","set":"The Sideline","rarity":"epic","art":"https://turftrials.com/v88-36/cards/002/ts002-034.png"},{"id":"ts002-035","name":"Signal Storm","set":"The Sideline","rarity":"legendary","art":"https://turftrials.com/v88-36/cards/002/ts002-035.png"},{"id":"ts002-036","name":"First Down King","set":"The Sideline","rarity":"legendary","art":"https://turftrials.com/v88-36/cards/002/ts002-036.png"},{"id":"ts002-037","name":"Sideline Supreme","set":"The Sideline","rarity":"legendary","art":"https://turftrials.com/v88-36/cards/002/ts002-037.png"},{"id":"ts002-038","name":"Momentum Meter","set":"The Sideline","rarity":"legendary","art":"https://turftrials.com/v88-36/cards/002/ts002-038.png"},{"id":"ts002-039","name":"The Command Center","set":"The Sideline","rarity":"obsidian","art":"https://turftrials.com/v88-36/cards/002/ts002-039.png"},{"id":"ts002-040","name":"Coach Circuit \u2014 Signature","set":"The Sideline","rarity":"signature","art":"https://turftrials.com/v88-36/cards/002/ts002-040.png"}];
+var byId={};CATALOG.forEach(function(c){byId[c.id]=c});
+function esc(v){return String(v==null?'':v).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function token(){return window.__TURF_AUTH_TOKEN__||localStorage.getItem('turfAuthAccountTokenV1')||'guest'}
+function profile(){try{return JSON.parse(localStorage.getItem('turfAuthCachedProfileV1')||'null')||window.__TURF_AUTH_PROFILE__||{}}catch(e){return window.__TURF_AUTH_PROFILE__||{}}}
+function balance(){
+ var n=0;
+ try{n=Math.max(n,Number(localStorage.getItem('footballHQCoinDisplayV2'))||0)}catch(e){}
+ var p=profile();n=Math.max(n,Number(p.hqCoins||p.coins)||0);
+ try{n=Math.max(n,Number(window.__fhqCosmetics&&window.__fhqCosmetics.coins)||0)}catch(e){}
+ return n;
+}
+function ownedState(){
+ var p=profile(),counts=(p&&p.turfCardCounts)||{};
+ try{var saved=JSON.parse(localStorage.getItem('turfPackCollectionV1:'+token())||'null');
+  if(saved&&saved.counts)Object.keys(saved.counts).forEach(function(k){counts[k]=Math.max(Number(counts[k])||0,Number(saved.counts[k])||0)});}catch(e){}
+ var coll=[];
+ try{coll=(window.__fhqCosmetics&&Array.isArray(window.__fhqCosmetics.collection))?window.__fhqCosmetics.collection.slice():[]}catch(e){}
+ if(Array.isArray(p.collection))p.collection.forEach(function(id){if(coll.indexOf(id)<0)coll.push(id)});
+ coll.forEach(function(id){if(byId[id]&&!counts[id])counts[id]=1});
+ return {counts:counts,collection:Object.keys(counts).filter(function(id){return byId[id]})};
+}
+function persist(coins,state){
+ var p=profile();
+ p.coins=coins;p.hqCoins=coins;p.collection=state.collection;p.turfCardCounts=state.counts;
+ window.__TURF_AUTH_PROFILE__=p;
+ try{localStorage.setItem('turfAuthCachedProfileV1',JSON.stringify(p))}catch(e){}
+ try{localStorage.setItem('footballHQCoinDisplayV2',String(coins))}catch(e){}
+ try{localStorage.setItem('turfPackCollectionV1:'+token(),JSON.stringify({counts:state.counts,collection:state.collection}))}catch(e){}
+ window.__fhqCosmetics=window.__fhqCosmetics||{inventory:[]};
+ window.__fhqCosmetics.coins=coins;window.__fhqCosmetics.collection=state.collection.slice();
+ /* Collections cache: merge owned ids so album counts include pack pulls */
+ try{var key='footballHQCollectionsV77:'+token();
+  var cache=JSON.parse(localStorage.getItem(key)||'null')||{};
+  var owned=Array.isArray(cache.owned)?cache.owned.slice():[];
+  state.collection.forEach(function(id){if(owned.indexOf(id)<0)owned.push(id)});
+  cache.owned=owned;localStorage.setItem(key,JSON.stringify(cache));}catch(e){}
+ /* every coin counter on screen */
+ ['turfTopCoins','fhqGlobalCoins','fhqShopCoins','fhqPassCoins','fhqLockerCoins'].forEach(function(id){
+  var el=document.getElementById(id);if(el)el.textContent=String(coins);});
+}
+function toast(msg){
+ var t=document.getElementById('turfPackToast');
+ if(!t){t=document.createElement('div');t.id='turfPackToast';t.setAttribute('role','alert');document.body.appendChild(t)}
+ t.textContent=msg;t.classList.add('show');
+ clearTimeout(t.__timer);t.__timer=setTimeout(function(){t.classList.remove('show')},3200);
+ var pop=document.getElementById('fhqBalancePop');
+ if(pop){pop.className='fhq-balance-pop bad';pop.textContent=msg;}
+}
+function rollRarity(odds){
+ var r=Math.random()*100,acc=0;
+ for(var i=0;i<odds.length;i++){acc+=odds[i][1];if(r<acc)return odds[i][0]}
+ return odds[odds.length-1][0];
+}
+function poolFor(pack,rarity){
+ return CATALOG.filter(function(c){
+  if(pack.set&&c.set!==pack.set)return false;
+  if(rarity==='mythic')return c.rarity==='obsidian'||c.rarity==='signature';
+  return c.rarity===rarity;
+ });
+}
+function reveal(pack,pulls,coins){
+ var o=document.getElementById('turfPackReveal');
+ if(!o){o=document.createElement('div');o.id='turfPackReveal';document.body.appendChild(o)}
+ var cards=pulls.map(function(x,i){
+  return '<div class="tpr-pull rarity-'+esc(x.label)+'" style="animation-delay:'+(i*180)+'ms">'+
+   '<img src="'+esc(x.card.art)+'" alt="'+esc(x.card.name)+'" onerror="this.style.opacity=.25">'+
+   '<b>'+esc(x.card.name)+'</b>'+
+   '<span class="tpr-rarity">'+esc(x.label.toUpperCase())+'</span><br>'+
+   (x.isNew?'<span class="tpr-new">NEW</span>':'<span class="tpr-dup">DUPLICATE ×'+x.count+'</span>')+
+   '</div>';
+ }).join('');
+ o.innerHTML='<div class="tpr-card" role="dialog" aria-modal="true" aria-label="'+esc(pack.name)+' results">'+
+  '<h2>'+esc(pack.name)+'</h2><div class="tpr-sub">'+pulls.length+' cards · Balance: '+coins.toLocaleString()+' TURF Coins</div>'+
+  '<div class="tpr-grid">'+cards+'</div>'+
+  '<div class="tpr-actions"><button type="button" data-tpr="again">OPEN ANOTHER · '+pack.price.toLocaleString()+'</button>'+
+  '<button type="button" class="secondary" data-tpr="locker">VIEW LOCKER</button>'+
+  '<button type="button" class="secondary" data-tpr="done">DONE</button></div></div>';
+ o.classList.add('open');
+ o.querySelector('[data-tpr="done"]').onclick=function(){o.classList.remove('open')};
+ o.querySelector('[data-tpr="again"]').onclick=function(){o.classList.remove('open');buy(pack.id)};
+ o.querySelector('[data-tpr="locker"]').onclick=function(){o.classList.remove('open');
+  var b=document.querySelector('[data-fhq-nav="locker"]');if(b)b.click();setTimeout(renderLockerCards,400);};
+ o.onclick=function(e){if(e.target===o)o.classList.remove('open')};
+}
+function buy(id){
+ var pack=PACKS[id];if(!pack)return false;
+ pack.id=id;
+ var bal=balance();
+ if(bal<pack.price){
+  toast('INSUFFICIENT BALANCE · Need '+(pack.price-bal).toLocaleString()+' more TURF Coins for '+pack.name);
+  return false;
+ }
+ var state=ownedState(),pulls=[];
+ for(var i=0;i<pack.cards;i++){
+  var rarity=rollRarity(pack.odds),pool=poolFor(pack,rarity);
+  if(!pool.length)pool=CATALOG;
+  var card=pool[Math.floor(Math.random()*pool.length)];
+  var isNew=!state.counts[card.id];
+  state.counts[card.id]=(Number(state.counts[card.id])||0)+1;
+  if(state.collection.indexOf(card.id)<0)state.collection.push(card.id);
+  pulls.push({card:card,label:rarity,isNew:isNew,count:state.counts[card.id]});
+ }
+ var coins=bal-pack.price;
+ persist(coins,state);
+ reveal(pack,pulls,coins);
+ return true;
+}
+window.TURF_BUY_PACK=buy;
+/* Purchase buttons: capture before legacy handlers (legacy = server no-op) */
+document.addEventListener('click',function(e){
+ var b=e.target.closest&&e.target.closest('#fhqShopGrid [data-pack-buy]');
+ if(!b)return;
+ var art=b.closest('article'),id=art&&art.getAttribute('data-turf-pack');
+ if(!id||!PACKS[id]){
+  var arts=[].slice.call(document.querySelectorAll('#fhqShopGrid article[data-turf-pack]'));
+  id=arts.indexOf(art)>=0?arts[arts.indexOf(art)].getAttribute('data-turf-pack'):null;
+ }
+ if(!id||!PACKS[id])return;
+ e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+ buy(id);
+},true);
+/* Locker: owned pack cards section (legacy locker only lists cosmetics) */
+function renderLockerCards(){
+ var grid=document.getElementById('fhqLockerGrid');if(!grid)return;
+ var state=ownedState();
+ var old=document.getElementById('turfLockerCards');if(old)old.remove();
+ if(!state.collection.length)return;
+ var sec=document.createElement('div');sec.id='turfLockerCards';
+ var cards=state.collection.map(function(id){return byId[id]}).filter(Boolean)
+  .sort(function(a,b){return a.set.localeCompare(b.set)||a.id.localeCompare(b.id)})
+  .map(function(c){
+   return '<div class="tlc-card" data-turf-card="'+esc(c.id)+'"><img src="'+esc(c.art)+'" alt="'+esc(c.name)+'" loading="lazy" onerror="this.style.opacity=.25">'+
+    '<b>'+esc(c.name)+'</b><span>'+esc(c.rarity)+(state.counts[c.id]>1?' · ×'+state.counts[c.id]:'')+'</span></div>';
+  }).join('');
+ sec.innerHTML='<h3 class="fhq-locker-group-title">Cards · '+state.collection.length+' owned</h3><div class="tlc-grid">'+cards+'</div>';
+ grid.appendChild(sec);
+}
+window.TURF_RENDER_LOCKER_CARDS=renderLockerCards;
+/* Restore owned cards into cosmetics/collections on load + nav (event-only) */
+function restore(){
+ var state=ownedState();
+ if(!state.collection.length)return;
+ window.__fhqCosmetics=window.__fhqCosmetics||{inventory:[]};
+ var cur=Array.isArray(window.__fhqCosmetics.collection)?window.__fhqCosmetics.collection:[];
+ state.collection.forEach(function(id){if(cur.indexOf(id)<0)cur.push(id)});
+ window.__fhqCosmetics.collection=cur;
+}
+document.addEventListener('click',function(e){
+ var nav=e.target.closest&&e.target.closest('[data-fhq-nav]');
+ if(!nav)return;
+ restore();
+ if(nav.getAttribute('data-fhq-nav')==='locker')[350,900].forEach(function(ms){setTimeout(renderLockerCards,ms)});
+},true);
+[0,600,1800].forEach(function(ms){setTimeout(restore,ms)});
 })();
 </script>
 </body>
