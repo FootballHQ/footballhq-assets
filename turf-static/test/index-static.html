@@ -26190,7 +26190,7 @@ function revampPage(page){
   if(t!==o)n.nodeValue=t});
  /* reward/avatar cards: mark + swap old HQ icon art for TURF emblem */
  page.querySelectorAll('img,svg').forEach(function(ic){
-  if(ic.closest('.turf-emblem')||ic.classList.contains('turf-exact-logo'))return;
+  if(ic.closest('.turf-emblem,.turf-unique-icon,.turf-cards-section,.turf-cards-block')||ic.classList.contains('turf-exact-logo'))return;
   var card=ic.closest('div');var hops=0;
   while(card&&hops<5&&!(/EQUIP|UNEQUIP|UNLOCKED|XP|TURF Coins|Starter|Rookie|Scholar|Scout|Helmet|Headset/.test(card.textContent||''))){
    card=card.parentElement;hops++}
@@ -26521,15 +26521,12 @@ function modalValid(){
  m.dataset.version='3';
  m.style.setProperty('position','fixed','important');
  m.style.setProperty('inset','0','important');
- m.style.setProperty('z-index','999990','important');
+ m.style.setProperty('z-index','2147483000','important');
  if(!document.getElementById('tapX'))return false;
  var bf=getComputedStyle(m).backdropFilter||
         getComputedStyle(m).webkitBackdropFilter||'';
- if(bf.indexOf('blur')<0){
-  m.style.setProperty('backdrop-filter','blur(14px) saturate(1.2)','important');
-  m.style.setProperty('-webkit-backdrop-filter','blur(14px) saturate(1.2)','important');
-  bf=getComputedStyle(m).backdropFilter||''}
- if(bf.indexOf('blur')<0)return false;
+ m.style.setProperty('backdrop-filter','none','important');
+ m.style.setProperty('-webkit-backdrop-filter','none','important');
  var heads=m.querySelectorAll('#tapRows .tap-row .tap-cell small');
  if(heads.length){
   var want=['PLAYER','DIVISION','TEAM','POSITION','AGE','JERSEY'];
@@ -26622,9 +26619,8 @@ html body #turfTopbar#turfTopbar .turf-major-logo svg{display:none!important}
 var DEFS=[
  {root:'fhqSidebar',slot:'turfLogoSlotSidebar',w:'238px',h:'82px',
   margin:'10px 12px 4px'},
- {root:'turfTopbar',slot:'turfLogoSlotTopbar',w:'min(196px,17vw)',
-  minW:'104px',maxW:'196px',flex:'0 1 auto',fit:'contain',h:'62px',
-  margin:'0 auto 0 0'}];
+ {root:'fhqHome',slot:'turfLogoSlotHome',w:'320px',h:'112px',
+  margin:'0 0 6px',home:true}];
 var MASK='radial-gradient(ellipse 72% 88% at 50% 50%,#000 62%,transparent 98%)';
 function src(){var A=window.TURF_EXACT_BRAND_V8940;
  return (A&&A.full)||'https://turftrials.com/v88-36/brand/turf-wordmark.svg?v=8936'}
@@ -26664,8 +26660,10 @@ function ensure(d){
   slot.setAttribute('aria-label','TURF — Compete, Collect, Climb');
   slot.addEventListener('click',function(){
    var n=document.querySelector('[data-fhq-nav="home"]');if(n)n.click()})}
- if(slot.parentNode!==root||root.firstElementChild!==slot)
-  root.insertBefore(slot,root.firstChild);
+ var host=d.home?(root.querySelector('.turf-major-hero')||
+   root.querySelector('.fhq-hero')||root):root;
+ if(slot.parentNode!==host||host.firstElementChild!==slot)
+  host.insertBefore(slot,host.firstChild);
  styleSlot(slot,d);
  var imgs=root.querySelectorAll('img.turf-exact-logo');
  var im=slot.querySelector('img.turf-exact-logo')||imgs[0];
@@ -26692,7 +26690,15 @@ var obs=null,applying=false,queued=false;
 function apply(){
  if(applying)return;applying=true;
  if(obs)obs.disconnect();
- try{DEFS.forEach(ensure)}catch(e){}
+ try{DEFS.forEach(ensure);
+  var home=document.getElementById('fhqHome');
+  if(home)[].slice.call(home.querySelectorAll(':scope .fhq-home-inner>*,:scope>*'))
+   .forEach(function(c){if(c.querySelector('.turf-major-hero')||
+     c.classList.contains('turf-major-hero'))return;
+    if((c.textContent||'').trim()===''&&!c.querySelector('img')&&
+       c.getBoundingClientRect().height>120)
+     c.style.setProperty('display','none','important')});
+ }catch(e){}
  applying=false;bind();
 }
 function schedule(){
@@ -26710,6 +26716,194 @@ window.__TURF_LOGO_GUARD__={apply:apply,version:1};
 apply();
 if(document.readyState==='loading')
  document.addEventListener('DOMContentLoaded',apply);
+})();
+</script>
+
+
+<style id="turf-final-style">
+/* ===== AP: solid backdrop, nothing flickers behind ===== */
+html body #turfAPModal{z-index:2147483000!important;background:radial-gradient(1000px 520px at 50% -120px,#0a2c4e,#04101e 58%,#02070f)!important;
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+body.turf-ap-open #fhqGamesHub,body.turf-ap-open #fhqHome,
+body:has(>#turfAPModal:not(.hidden)) #fhqGamesHub,
+body:has(>#turfAPModal:not(.hidden)) #fhqHome{visibility:hidden!important}
+body.turf-ap-open #fhqGamesHub *,body.turf-ap-open .fhq-game-tile *{animation-play-state:paused!important}
+#fhqHome:has(.turf-major-hero) .fhq-hero{display:none!important}
+/* ===== Topbar redesign: no logo, clean wallet + icons right ===== */
+html body #turfLogoSlotTopbar,html body #turfTopbar .turf-major-logo,
+html body #turfTopbar .turf-top-green,html body #turfTopbar .turf-top-future{display:none!important}
+html body #turfTopbar#turfTopbar{justify-content:flex-end!important;gap:10px!important;
+ padding:0 18px!important;background:linear-gradient(180deg,#05182b,#030d18)!important;
+ border-bottom:1px solid rgba(56,189,248,.35)!important}
+html body #turfTopbar .turf-top-wallet{display:flex!important;align-items:center!important;gap:10px!important;
+ height:46px!important;padding:4px 18px 4px 8px!important;border-radius:999px!important;
+ background:linear-gradient(160deg,#0d2c47,#06182c)!important;
+ border:1px solid rgba(250,204,21,.45)!important;box-shadow:0 6px 22px rgba(0,0,0,.4)!important}
+html body #turfTopbar .turf-top-wallet small{color:#8fc7f2!important;letter-spacing:1.6px!important;font-weight:900!important}
+html body #turfTopbar .turf-top-wallet strong{color:#fff!important;font-size:19px!important}
+html body #turfTopbar>button{width:46px!important;height:46px!important;border-radius:50%!important;
+ display:grid!important;place-items:center!important;font-size:19px!important;
+ background:linear-gradient(160deg,#0d2c47,#06182c)!important;
+ border:1px solid rgba(125,211,252,.4)!important;color:#e0f2fe!important;cursor:pointer!important}
+html body #turfTopbar>button:hover{border-color:#facc15!important;transform:translateY(-1px)}
+/* ===== Home logo slot (guard-owned) ===== */
+html body #turfLogoSlotHome{position:relative!important;overflow:hidden!important;
+ width:320px!important;min-width:320px!important;max-width:320px!important;
+ height:112px!important;min-height:112px!important;max-height:112px!important;
+ margin:0 0 6px!important;background:transparent!important;border:0!important;
+ animation:none!important;transition:none!important;transform:none!important}
+html body #turfLogoSlotHome>img.turf-exact-logo{display:block!important;visibility:visible!important;
+ opacity:1!important;width:100%!important;height:100%!important;object-fit:contain!important;
+ object-position:left center!important;mix-blend-mode:screen!important;
+ -webkit-mask-image:radial-gradient(ellipse 74% 90% at 42% 50%,#000 64%,transparent 98%)!important;
+ mask-image:radial-gradient(ellipse 74% 90% at 42% 50%,#000 64%,transparent 98%)!important;
+ animation:none!important;transition:none!important;transform:none!important;pointer-events:none!important}
+@media(max-width:700px){html body #turfLogoSlotHome{width:240px!important;min-width:240px!important;
+ max-width:240px!important;height:84px!important;min-height:84px!important;max-height:84px!important}}
+/* ===== Locker unique icons + cards tab only ===== */
+.turf-unique-icon{display:flex;align-items:center;justify-content:center;margin:6px auto;min-height:84px}
+.turf-unique-icon svg{width:82px;height:82px;filter:drop-shadow(0 5px 16px rgba(0,0,0,.55))}
+.turf-unique-icon img{width:74px;height:104px;object-fit:contain;border-radius:8px}
+body:not(.turf-locker-cards) #fhqLockerPage .turf-cards-block,
+body:not(.turf-locker-cards) #fhqLockerPage [data-item-type="card"]{display:none!important}
+body.turf-locker-cards #fhqLockerPage .fhq-locker-section:not(.turf-cards-section),
+body.turf-locker-cards #fhqLockerPage article[data-item-type]:not([data-item-type="card"]){display:none!important}
+</style>
+<script id="turf-final">
+(function(){'use strict';if(window.__TURF_FINAL__)return;window.__TURF_FINAL__=true;
+/* ---------- AP close always lands on visible Games ---------- */
+function showGames(){
+ var hub=document.getElementById('fhqGamesHub');
+ var nav=document.querySelector('[data-fhq-nav="games"]');
+ if(nav)nav.click();
+ setTimeout(function(){hub=document.getElementById('fhqGamesHub');
+  if(hub){hub.classList.remove('hidden');
+   hub.style.setProperty('display','block','important');
+   hub.style.setProperty('visibility','visible','important')}
+  document.body.classList.remove('turf-ap-open');
+  document.body.style.overflow=''},60);
+}
+document.addEventListener('click',function(e){
+ if(e.target.closest&&e.target.closest('#tapX,#tapCloseEnd'))
+  setTimeout(showGames,30);
+ else if(e.target.id==='turfAPModal')setTimeout(showGames,30);
+},true);
+document.addEventListener('keydown',function(e){
+ if(e.key==='Escape'){var m=document.getElementById('turfAPModal');
+  if(m&&!m.classList.contains('hidden'))setTimeout(showGames,30)}},true);
+window.__TURF_SHOW_GAMES__=showGames;
+/* ---------- Unique Locker/Pass icons ---------- */
+function hash(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h}
+var GLYPHS={
+ headset:'<path d="M18 58v-8a32 32 0 0 1 64 0v8" fill="none" stroke="C" stroke-width="7"/><rect x="10" y="52" width="18" height="28" rx="8" fill="C"/><rect x="72" y="52" width="18" height="28" rx="8" fill="C"/><path d="M82 80v4a10 10 0 0 1-10 10H56" fill="none" stroke="C" stroke-width="6"/><circle cx="50" cy="94" r="6" fill="C"/>',
+ helmet:'<path d="M14 62a36 34 0 0 1 72 0v6H14z" fill="C"/><rect x="44" y="24" width="12" height="44" fill="rgba(255,255,255,.55)"/><path d="M14 68h72M62 68v16H38" stroke="C" stroke-width="7" fill="none"/><path d="M38 84h-8" stroke="C" stroke-width="7"/>',
+ cap:'<path d="M22 58a28 24 0 0 1 56 0z" fill="C"/><path d="M14 60h66l14 10H14z" fill="C" opacity=".75"/><circle cx="50" cy="32" r="6" fill="#fff"/>',
+ whistle:'<path d="M20 44h44l14 14a20 20 0 1 1-34-18z" fill="C"/><circle cx="58" cy="64" r="9" fill="#04101e"/><rect x="12" y="38" width="16" height="12" rx="4" fill="C"/>',
+ trophy:'<path d="M30 14h40v26a20 20 0 0 1-40 0z" fill="C"/><path d="M30 22H14a16 16 0 0 0 18 18M70 22h16a16 16 0 0 1-18 18" fill="none" stroke="C" stroke-width="7"/><rect x="45" y="58" width="10" height="16" fill="C"/><rect x="32" y="74" width="36" height="10" rx="3" fill="C"/>',
+ crown:'<path d="M14 76l-4-42 24 18L50 24l16 28 24-18-4 42z" fill="C"/><rect x="14" y="76" width="72" height="10" rx="4" fill="C" opacity=".8"/><circle cx="50" cy="60" r="7" fill="#04101e"/>',
+ bolt:'<path d="M56 6L22 56h24l-8 38 40-54H52z" fill="C"/>',
+ ball:'<ellipse cx="50" cy="50" rx="42" ry="27" transform="rotate(-32 50 50)" fill="C"/><path d="M38 62l24-24M44 66l6-6M52 58l6-6M60 50l6-6" stroke="#fff" stroke-width="5" stroke-linecap="round"/>',
+ star:'<path d="M50 8l13 27 30 4-22 21 6 30-27-15-27 15 6-30L7 39l30-4z" fill="C"/>',
+ book:'<path d="M24 14h44a8 8 0 0 1 8 8v64H32a8 8 0 0 1-8-8z" fill="C"/><path d="M24 78a8 8 0 0 1 8-8h44" fill="none" stroke="#04101e" stroke-width="5"/><path d="M38 34h26M38 48h26" stroke="#fff" stroke-width="6" stroke-linecap="round"/>',
+ flame:'<path d="M50 6c4 20 26 28 26 52a26 26 0 0 1-52 0c0-12 6-20 12-28 2 8 6 12 10 14-2-14 0-28 4-38z" fill="C"/>',
+ gem:'<path d="M28 18h44l16 22-38 48L12 40z" fill="C"/><path d="M12 40h76M28 18l22 70 22-70M28 18l-8 22M72 18l8 22" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="4"/>',
+ flag:'<path d="M24 92V10" stroke="C" stroke-width="7" stroke-linecap="round"/><path d="M24 14c16-8 30 8 52 0v34c-22 8-36-8-52 0z" fill="C"/>',
+ mountain:'<path d="M6 84L38 34l16 24 12-16 28 42z" fill="C"/><circle cx="76" cy="22" r="11" fill="C" opacity=".8"/>',
+ wave:'<path d="M4 38c14-16 28-16 42 0s28 16 42 0v18c-14 16-28 16-42 0s-28-16-42 0z" fill="C"/><path d="M4 70c14-16 28-16 42 0s28 16 42 0v14H4z" fill="C" opacity=".6"/>',
+ sun:'<circle cx="50" cy="50" r="20" fill="C"/><path d="M50 8v14M50 78v14M8 50h14M78 50h14M20 20l10 10M70 70l10 10M80 20L70 30M30 70L20 80" stroke="C" stroke-width="7" stroke-linecap="round"/>',
+ shield2:'<path d="M50 6l36 12v30c0 24-15 38-36 46C29 86 14 72 14 48V18z" fill="C"/><path d="M34 50l11 11 22-24" fill="none" stroke="#04101e" stroke-width="8" stroke-linecap="round"/>',
+ target:'<circle cx="50" cy="50" r="42" fill="C"/><circle cx="50" cy="50" r="27" fill="#04101e"/><circle cx="50" cy="50" r="14" fill="C"/><circle cx="50" cy="50" r="5" fill="#fff"/>',
+ rocket:'<path d="M50 6c16 12 22 34 18 56l-18 14-18-14C28 40 34 18 50 6z" fill="C"/><circle cx="50" cy="40" r="10" fill="#04101e"/><path d="M32 62L16 84l18-4M68 62l16 22-18-4" fill="C" opacity=".75"/>',
+ dice:'<rect x="14" y="14" width="72" height="72" rx="16" fill="C"/><circle cx="34" cy="34" r="8" fill="#04101e"/><circle cx="66" cy="34" r="8" fill="#04101e"/><circle cx="50" cy="50" r="8" fill="#04101e"/><circle cx="34" cy="66" r="8" fill="#04101e"/><circle cx="66" cy="66" r="8" fill="#04101e"/>'
+};
+var KEYS=[[/headset|coach/i,'headset'],[/helmet/i,'helmet'],[/cap|rookie|starter/i,'cap'],
+ [/whistle/i,'whistle'],[/trophy|champ|legend|royal/i,'crown'],[/scholar|book|iq|brain/i,'book'],
+ [/scout|target|eye/i,'target'],[/flame|hot|fire/i,'flame'],[/gem|diamond|crystal/i,'gem'],
+ [/bolt|electric|storm/i,'bolt'],[/star/i,'star'],[/rocket/i,'rocket'],[/dice|gamble/i,'dice'],
+ [/shield|guard|defen/i,'shield2'],[/sun|day/i,'sun'],[/wave|ocean|surf/i,'wave'],
+ [/mountain|peak/i,'mountain'],[/flag|banner/i,'flag'],[/ball|football/i,'ball']];
+function pickGlyph(name,type,h){
+ for(var i=0;i<KEYS.length;i++)if(KEYS[i][0].test(name))return KEYS[i][1];
+ var pool=type==='banner'?['flag','mountain','wave','sun','bolt','ball','star','flame']:
+  type==='ring'?['gem','star','crown','target']:
+  ['ball','bolt','star','flame','trophy','rocket','dice','target','shield2','cap'];
+ return pool[h%pool.length];
+}
+function iconSVG(name,type){
+ var h=hash(name+type),hue=h%360;
+ var c='hsl('+hue+',85%,60%)',c2='hsl('+((hue+50)%360)+',85%,45%)';
+ if(type==='ring'){
+  var gem=['<path d="M50 8l20 18-20 26L30 26z" fill="'+c+'"/>',
+   '<circle cx="50" cy="28" r="19" fill="'+c+'"/>',
+   '<path d="M50 6l7 15 16 2-12 11 3 16-14-8-14 8 3-16L27 23l16-2z" fill="'+c+'"/>',
+   '<rect x="33" y="10" width="34" height="34" rx="8" transform="rotate(45 50 27)" fill="'+c+'"/>'][h%4];
+  return '<svg viewBox="0 0 100 100">'+gem+
+   '<circle cx="50" cy="66" r="25" fill="none" stroke="#f5c542" stroke-width="9"/>'+
+   '<circle cx="50" cy="66" r="25" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="3"/></svg>';
+ }
+ var g=GLYPHS[pickGlyph(name,type,h)].split('C').join(c);
+ var bg=type==='banner'
+  ?'<rect x="4" y="18" width="92" height="64" rx="12" fill="'+c2+'" opacity=".35"/>'+
+   '<path d="M4 66c24-14 44 8 92-6v10a12 12 0 0 1-12 12H16A12 12 0 0 1 4 70z" fill="'+c2+'" opacity=".55"/>'
+  :'<circle cx="50" cy="50" r="46" fill="'+c2+'" opacity=".28"/>';
+ return '<svg viewBox="0 0 100 100">'+bg+'<g transform="translate(14 14) scale(.72)">'+g+'</g></svg>';
+}
+function cardArt(name){
+ var cat=window.__fhqCardCatalog||[];
+ for(var i=0;i<cat.length;i++){var c=cat[i];
+  if(c&&(c.name===name||c.title===name)&&(c.art||c.image||c.img))
+   return c.art||c.image||c.img}
+ return null;
+}
+function itemInfo(el){
+ var card=el.closest('article,.turf-reward-card,[class*="item"]')||el.parentElement.parentElement;
+ var name='',type='';
+ var art=el.closest('article[data-item-type]');
+ if(art)type=art.dataset.itemType;
+ if(card){var st=card.querySelector('strong,h3,h4');
+  if(st)name=(st.textContent||'').trim()}
+ if(!name&&card)name=(card.textContent||'').trim().split('\n')[0].slice(0,40);
+ if(!type){var sec=el.closest('[data-locker-section]');
+  if(sec)type=sec.dataset.lockerSection;
+  else if(el.closest('.turf-cards-block,.turf-cards-section'))type='card';
+  else type='avatar'}
+ return {name:name||'TURF',type:type};
+}
+function uniqueIcons(){
+ document.querySelectorAll('#fhqLockerPage .turf-emblem,#fhqPassPage .turf-emblem')
+ .forEach(function(em){
+  var info=itemInfo(em),holder=document.createElement('div');
+  holder.className='turf-unique-icon';holder.dataset.iconFor=info.name;
+  var art=info.type==='card'?cardArt(info.name):null;
+  if(art)holder.innerHTML='<img alt="" src="'+art+'">';
+  else if(info.type==='card'){
+   var ini=info.name.split(/\s+/).map(function(w){return w[0]}).join('').slice(0,2).toUpperCase();
+   holder.innerHTML='<svg viewBox="0 0 100 100"><rect x="22" y="8" width="56" height="84" rx="10" fill="hsl('+(hash(info.name)%360)+',70%,32%)" stroke="#7dd3fc" stroke-width="3"/><text x="50" y="58" text-anchor="middle" font-size="26" font-weight="900" fill="#fff" font-family="system-ui">'+ini+'</text></svg>';
+  }else holder.innerHTML=iconSVG(info.name,info.type);
+  em.replaceWith(holder);
+ });
+}
+/* ---------- Cards only on Cards tab ---------- */
+function tagCards(){
+ var grid=document.getElementById('fhqLockerGrid');if(!grid)return;
+ var seen=false;
+ [].slice.call(grid.children).forEach(function(c){
+  var t=(c.textContent||'').trim();
+  if(/^CARDS\s*·/i.test(t)||(/^Cards$/.test(t)&&c.tagName==='H3'))seen=true;
+  if(seen)c.classList.add('turf-cards-block');
+  if(c.dataset&&c.dataset.itemType==='card')c.classList.add('turf-cards-block');
+ });
+}
+function applyAll(){uniqueIcons();tagCards();
+ var slot=document.getElementById('turfLogoSlotTopbar');if(slot)slot.remove();}
+applyAll();
+setInterval(function(){applyAll();
+ var m=document.getElementById('turfAPModal');
+ if(m&&!m.classList.contains('hidden')){
+  document.body.classList.add('turf-ap-open');
+  document.body.style.overflow='hidden'}},400);
+document.addEventListener('click',function(){setTimeout(applyAll,250)},true);
+window.__TURF_FINAL_APPLY__=applyAll;
 })();
 </script>
 
