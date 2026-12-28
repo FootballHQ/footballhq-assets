@@ -2,9 +2,7 @@
 <!DOCTYPE html>
 <!-- FOOTBALL HQ V88.30 - INTERACTIVE MADDEN-STYLE PACKS + SHOP POLISH -->
 <html lang="en">
-<head>
-<script>
-/* TURF static shim: google.script.run -> Worker RPC. Load BEFORE app scripts. */
+<head><script>/* TURF static shim: google.script.run -> Worker RPC. Load BEFORE app scripts. */
 (function(){
 'use strict';
 var RPC='https://turftest-api.turftrials.workers.dev/rpc';
@@ -31,7 +29,6 @@ window.google.script=window.google.script||{};
 window.google.script.run=runner(null,null);
 window.TurfRpc={call:function(m){var a=Array.prototype.slice.call(arguments,1);return new Promise(function(res,rej){call(m,a,res,rej)})}};
 })();
-
 </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -144,9 +141,9 @@ try {
 
 <script id="turfV19PreloadedRosterData">
 window.__TURF_PRELOADED_ACTIVE_PLAYERS__ =
-  [] /* TODO RPC getActiveNFLPlayers2026 */;
+  ;
 window.__TURF_PRELOADED_ACTIVE_PLAYERS_ERROR__ =
-  '';
+  ;
 </script>
 
 
@@ -268,7 +265,8 @@ window.__TURF_PRELOADED_ACTIVE_PLAYERS_ERROR__ =
 
     if(d.type==='turf-auth-resume'){
       try{e.stopImmediatePropagation();e.stopPropagation()}catch(_){}
-      topPost({type:'turf-auth-resume-invalid',reason:'choice-required',version:'early-bridge-8962'});
+      if(d.profile&&d.profile.token){unlock(d.profile);return;}
+      if(d.token){unlock({token:String(d.token)});return;}
       return;
     }
 
@@ -302,8 +300,8 @@ window.__TURF_PRELOADED_ACTIVE_PLAYERS_ERROR__ =
 
 <script id="fhq-v852-card-store-init" src="https://footballhq.github.io/footballhq-assets/v88-36/js/01-fhq-v852-card-store-init.js?v=8836fix54"></script>
 <script id="fhq-v88-rarity-variant-bootstrap" src="https://footballhq.github.io/footballhq-assets/v88-36/js/02-fhq-v88-rarity-variant-bootstrap.js?v=8836fix54"></script>
-<script id="fhq-cardassets-external">/* TODO inline CardAssetsExternal */</script>
-<script id="fhq-audioassets">/* TODO inline AudioAssets */</script>
+<script id="fhq-cardassets-external"></script>
+<script id="fhq-audioassets"></script>
 <script id="fhq-packrevealassets-inline" src="https://footballhq.github.io/footballhq-assets/v88-36/js/05-fhq-packrevealassets-inline.js?v=8836fix54"></script>
 <script id="fhq-v85-image-only-pipeline" src="https://footballhq.github.io/footballhq-assets/v88-36/js/06-fhq-v85-image-only-pipeline.js?v=8836fix54"></script>
 
@@ -1354,7 +1352,7 @@ window.__TURF_PRELOADED_ACTIVE_PLAYERS_ERROR__ =
     </div>
   </div>
 
-<script>window.FHQ_EDITOR_KEY = '' /* editor key removed: server-side only */;</script>
+<script>window.FHQ_EDITOR_KEY = ;</script>
 <script src="https://footballhq.github.io/footballhq-assets/v88-36/js/10-script-10.js?v=8836fix54"></script>
 <script id="turf-editor-selectplayer-source-override">
 /*
@@ -6242,7 +6240,7 @@ if(document.readyState==='loading'){
 })();
 </script>
 
-<script id="turf-static-unlock">(function(){function unlock(){try{document.documentElement.classList.remove('turf-auth-locked');document.body.style.pointerEvents='auto';document.querySelectorAll('#turfAuthGate,.turf-auth-gate,[id*=authGate],[class*=auth-gate]').forEach(function(g){g.style.display='none';g.style.pointerEvents='none';g.remove()});var prof=JSON.parse(localStorage.getItem('turfAuthCachedProfileV1')||'null');var tok=localStorage.getItem('turfAuthAccountTokenV1')||(prof&&prof.token);if(prof&&tok){window.__TURF_AUTH_PROFILE__=prof;window.__TURF_AUTH_TOKEN__=tok;prof.token=tok;window.postMessage({type:'turf-auth-resume',token:tok,profile:prof},'*');window.dispatchEvent(new CustomEvent('turf:auth-ready',{detail:{profile:prof}}))}}catch(e){}}setInterval(unlock,500);window.addEventListener('load',unlock)})();</script></body>
+<script>(function(){function u(){document.documentElement.classList.remove('turf-auth-locked');document.documentElement.classList.add('turf-parent-auth');var p=JSON.parse(localStorage.getItem('turfAuthCachedProfileV1')||'null');var t=localStorage.getItem('turfAuthAccountTokenV1')||(p&&p.token);if(p&&t){window.__TURF_AUTH_PROFILE__=p;window.postMessage({type:'turf-auth-resume',token:t,profile:p},'*')}}setInterval(u,1000)})();</script></body>
      DO NOT REPLACE THE REST OF Index.html
      ============================================================ -->
 
@@ -6604,9 +6602,9 @@ if(document.readyState==='loading'){
       }catch(_){}
 
       topPost({
-        type:'turf-auth-resume-invalid',
-        reason:'choice-required',
-        version:'choice-first-1'
+        type:'turf-auth-resume-ignored',
+        reason:'one-doorman-patch',
+        version:'choice-first-disabled'
       });
     }
   },true);
