@@ -3,6 +3,81 @@
 <!-- TURF V88.30 - INTERACTIVE MADDEN-STYLE PACKS + SHOP POLISH -->
 <html lang="en">
 <head>
+<style id="turf-audit9-early">
+/* Hub scroller (#fhqGamesHub, fixed right edge) scrollbar: dark thin.
+   Repeated-ID specificity so no ID-level external !important rule wins. */
+html body #fhqGamesHub#fhqGamesHub#fhqGamesHub#fhqGamesHub#fhqGamesHub{
+ scrollbar-width:thin!important;scrollbar-color:#1e3a52 #071521!important}
+html body #fhqGamesHub#fhqGamesHub#fhqGamesHub#fhqGamesHub#fhqGamesHub::-webkit-scrollbar{width:8px!important;height:8px!important}
+html body #fhqGamesHub#fhqGamesHub#fhqGamesHub#fhqGamesHub#fhqGamesHub::-webkit-scrollbar-track{background:#071521!important}
+html body #fhqGamesHub#fhqGamesHub#fhqGamesHub#fhqGamesHub#fhqGamesHub::-webkit-scrollbar-thumb{
+ background:#1e3a52!important;background-color:#1e3a52!important;
+ border-radius:8px!important;border:none!important}
+html body #fhqGamesHub#fhqGamesHub#fhqGamesHub#fhqGamesHub#fhqGamesHub::-webkit-scrollbar-thumb:hover{background:#2a4d6e!important}
+html body #fhqGamesHub#fhqGamesHub#fhqGamesHub#fhqGamesHub#fhqGamesHub::-webkit-scrollbar-corner{background:#071521!important}
+</style>
+<script id="turf-audit9-guard">
+(function(){'use strict';
+var stats={scrollFixed:0,styleRestored:0,runs:0,errors:[]};
+window.__TURF_AUDIT9__=stats;
+function qa(sel,root){return Array.prototype.slice.call((root||document).querySelectorAll(sel))}
+function setImp(el,prop,val){
+ if(!el||!el.style)return 0;
+ var cur=el.style.getPropertyValue(prop);
+ if(prop==='scrollbar-color'&&
+    cur.replace(/\s+/g,' ')==='rgb(30, 58, 82) rgb(7, 21, 33)')cur=val;
+ if(cur===val&&el.style.getPropertyPriority(prop)==='important')return 0;
+ el.style.setProperty(prop,val,'important');return 1}
+function hiddenBar(el){
+ return el.classList&&(el.classList.contains('fhq-nav')||
+  el.classList.contains('best-fit-recommendations')||
+  el.classList.contains('recent-picks-inline')||
+  (el.classList.contains('fhq-daily-scroll')&&document.body&&
+   document.body.classList.contains('fhq-mobile-device')))}
+function scrollGuard(){
+ var seen=[],targets=[document.documentElement,document.body];
+ /* every hub node (duplicates/clones included), not just first by id */
+ qa('#fhqGamesHub').forEach(function(el){targets.push(el)});
+ /* every element that actually scrolls right now */
+ if(document.body)qa('body *').forEach(function(el){
+  try{var cs=getComputedStyle(el);
+   if(el.getBoundingClientRect().width>0&&
+      ((/(auto|scroll)/.test(cs.overflowY)&&el.scrollHeight>el.clientHeight+2)||
+       (/(auto|scroll)/.test(cs.overflowX)&&el.scrollWidth>el.clientWidth+2)))
+    targets.push(el)}catch(e){}});
+ qa('[style*="scrollbar"]').forEach(function(el){targets.push(el)});
+ targets.forEach(function(el){
+  if(!el||seen.indexOf(el)>-1)return;seen.push(el);
+  if(hiddenBar(el)){
+   stats.scrollFixed+=setImp(el,'scrollbar-width','none');return}
+  stats.scrollFixed+=setImp(el,'scrollbar-color','#1e3a52 #071521');
+  stats.scrollFixed+=setImp(el,'scrollbar-width','thin')})}
+function styleGuard(){
+ var st=document.getElementById('turf-audit9-early');
+ if(!st){st=document.createElement('style');st.id='turf-audit9-early';
+  st.textContent="\n/* Hub scroller (#fhqGamesHub, fixed right edge) scrollbar: dark thin.\n   Repeated-ID specificity so no ID-level external !important rule wins. */\nhtml body #fhqGamesHub#fhqGamesHub#fhqGamesHub#fhqGamesHub#fhqGamesHub{\n scrollbar-width:thin!important;scrollbar-color:#1e3a52 #071521!important}\nhtml body #fhqGamesHub#fhqGamesHub#fhqGamesHub#fhqGamesHub#fhqGamesHub::-webkit-scrollbar{width:8px!important;height:8px!important}\nhtml body #fhqGamesHub#fhqGamesHub#fhqGamesHub#fhqGamesHub#fhqGamesHub::-webkit-scrollbar-track{background:#071521!important}\nhtml body #fhqGamesHub#fhqGamesHub#fhqGamesHub#fhqGamesHub#fhqGamesHub::-webkit-scrollbar-thumb{\n background:#1e3a52!important;background-color:#1e3a52!important;\n border-radius:8px!important;border:none!important}\nhtml body #fhqGamesHub#fhqGamesHub#fhqGamesHub#fhqGamesHub#fhqGamesHub::-webkit-scrollbar-thumb:hover{background:#2a4d6e!important}\nhtml body #fhqGamesHub#fhqGamesHub#fhqGamesHub#fhqGamesHub#fhqGamesHub::-webkit-scrollbar-corner{background:#071521!important}\n";stats.styleRestored++}
+ /* keep ours the LAST style in head so order also favors it over any
+    external/injected sheet added later */
+ var head=document.head||document.documentElement;
+ if(st.parentNode!==head||head.lastElementChild!==st)head.appendChild(st)}
+var queued=false,lastRun=0;
+function run(){
+ if(queued)return;queued=true;
+ var wait=Math.max(0,60-(Date.now()-lastRun));
+ setTimeout(function(){queued=false;lastRun=Date.now();stats.runs++;
+  try{styleGuard()}catch(e){stats.errors.push('style:'+(e&&e.message))}
+  try{scrollGuard()}catch(e){stats.errors.push('scroll:'+(e&&e.message))}
+  if(stats.errors.length>20)stats.errors=stats.errors.slice(-20);
+ },wait)}
+window.__TURF_AUDIT9_RUN__=run;
+try{new MutationObserver(run).observe(document.documentElement,
+ {childList:true,subtree:true,attributes:true,
+  attributeFilter:['style','class']})}
+catch(e){stats.errors.push('observer:'+(e&&e.message))}
+document.addEventListener('DOMContentLoaded',run);
+window.addEventListener('load',run);run();
+})();
+</script>
 <style id="turf-audit8-early">
 /* Global dark thin scrollbars (main page scroller is #fhqGamesHub, an
    inner div -- html/body rules alone never reached it) */
@@ -28560,6 +28635,15 @@ run();
 <script id="turf-audit8-last">
 (function(){'use strict';
  function go(){try{if(window.__TURF_AUDIT8_RUN__)window.__TURF_AUDIT8_RUN__()}catch(e){}}
+ go();setInterval(go,400);
+ document.addEventListener('click',function(){setTimeout(go,60);setTimeout(go,350)},true);
+})();
+</script>
+
+
+<script id="turf-audit9-last">
+(function(){'use strict';
+ function go(){try{if(window.__TURF_AUDIT9_RUN__)window.__TURF_AUDIT9_RUN__()}catch(e){}}
  go();setInterval(go,400);
  document.addEventListener('click',function(){setTimeout(go,60);setTimeout(go,350)},true);
 })();
