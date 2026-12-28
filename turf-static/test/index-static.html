@@ -23697,5 +23697,26 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   setTimeout(function(){mo.disconnect();},20000);
 })();
 </script>
-</body>
+<script id="turf-updated-content">
+(function(){'use strict';if(window.__TURF_UPDATED_CONTENT__)return;window.__TURF_UPDATED_CONTENT__=true;
+function clean(){try{
+ var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;
+ while(n=w.nextNode()){var t=n.textContent;
+  if(t.indexOf('Manage deployments')>=0||t.indexOf('Then Save -> Deploy')>=0){n.textContent='';continue}
+  if(t.indexOf('Football HQ')>=0||t.indexOf('FOOTBALL HQ')>=0)n.textContent=t.replace(/Football HQ/g,'TURF').replace(/FOOTBALL HQ/g,'TURF');
+  else if(t.trim()==='HQ Collections')n.textContent='TURF Collections';
+ }
+ var grid=document.querySelector('#fhqAlbumGrid');
+ if(grid&&!document.getElementById('turfSidelineCover')){
+   var first=grid.querySelector('[data-open-set]');
+   if(first){var c=first.cloneNode(true);c.setAttribute('data-open-set','The Sideline');
+     c.innerHTML=c.innerHTML.replace(/001/g,'002').replace(/THE GRIDIRON/g,'THE SIDELINE').replace(/The Gridiron/g,'The Sideline');
+     c.addEventListener('click',function(e){e.preventDefault();if(window.fhqOpenModernCollection)window.fhqOpenModernCollection('002');});
+     c.id='turfSidelineCover';grid.after(c);}
+ }
+}catch(e){}}
+document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('[data-fhq-nav]')) [600,1500,3000,5000].forEach(function(ms){setTimeout(clean,ms)})},true);
+var _i=0,_t=setInterval(function(){clean();if(++_i>15)clearInterval(_t)},2000);
+})();
+</script></body>
 </html>
