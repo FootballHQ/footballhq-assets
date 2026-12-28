@@ -6238,7 +6238,7 @@ if(document.readyState==='loading'){
 })();
 </script>
 
-<script>(function(){function u(){document.documentElement.classList.remove('turf-auth-locked');document.documentElement.classList.add('turf-parent-auth');var p=JSON.parse(localStorage.getItem('turfAuthCachedProfileV1')||'null');var t=localStorage.getItem('turfAuthAccountTokenV1')||(p&&p.token);if(p&&t){window.__TURF_AUTH_PROFILE__=p;window.postMessage({type:'turf-auth-resume',token:t,profile:p},'*')}}setInterval(u,1000)})();</script></body>
+<script>(function(){function u(){document.documentElement.classList.remove('turf-auth-locked');document.documentElement.classList.add('turf-parent-auth');var p=JSON.parse(localStorage.getItem('turfAuthCachedProfileV1')||'null');var t=localStorage.getItem('turfAuthAccountTokenV1')||(p&&p.token);if(p&&t){window.__TURF_AUTH_PROFILE__=p;window.postMessage({type:'turf-auth-resume',token:t,profile:p},'*');window.dispatchEvent(new CustomEvent('turf:auth-ready',{detail:{profile:p}}));var g=document.getElementById('turfAuthGate');if(g)g.remove();document.body.style.pointerEvents='auto'}}setInterval(u,1000)})();</script></body>
      DO NOT REPLACE THE REST OF Index.html
      ============================================================ -->
 
