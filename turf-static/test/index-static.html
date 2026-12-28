@@ -3,6 +3,133 @@
 <!-- TURF V88.30 - INTERACTIVE MADDEN-STYLE PACKS + SHOP POLISH -->
 <html lang="en">
 <head>
+<style id="turf-v67-early">
+/* v67: sidebar nav never overflows right edge; badges (LIVE/PASS) stay inside */
+html body #fhqSidebar#fhqSidebar{box-sizing:border-box!important;overflow-x:hidden!important}
+html body #fhqSidebar#fhqSidebar .fhq-nav{box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-width:0!important;overflow-x:hidden!important}
+html body #fhqSidebar#fhqSidebar .fhq-nav>*{box-sizing:border-box!important;max-width:100%!important;min-width:0!important;transform:none!important}
+html body #fhqSidebar#fhqSidebar .fhq-nav>button,html body #fhqSidebar#fhqSidebar .fhq-nav>a,html body #fhqSidebar#fhqSidebar .fhq-nav .turf-comp-nav,html body #fhqSidebar#fhqSidebar .fhq-nav .turf-fantasy-extra-nav>button{box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-width:0!important;margin-left:0!important;margin-right:0!important;transform:none!important;overflow:hidden!important}
+html body #fhqSidebar#fhqSidebar .fhq-nav>#turfTrialsCompetitiveLinks{box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-width:0!important;margin-left:0!important;margin-right:0!important}
+html body #fhqSidebar#fhqSidebar .turf-v66-cat{box-sizing:border-box!important;width:calc(100% - 20px)!important;max-width:calc(100% - 20px)!important}
+html body #fhqSidebar#fhqSidebar a.turf-v66-trials{box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-height:50px!important}
+html body #fhqSidebar#fhqSidebar .turf-v66-live,html body #fhqSidebar#fhqSidebar .turf-v65-live,html body #fhqSidebar#fhqSidebar [class*="badge"]{flex:0 0 auto!important;margin-left:auto!important;white-space:nowrap!important;max-width:none!important}
+html body #fhqSidebar#fhqSidebar [data-fhq-nav="pass"]::after{flex:0 0 auto!important;margin-left:auto!important;white-space:nowrap!important}
+html body #fhqSidebar#fhqSidebar .turf-v65-cat,html body #fhqSidebar#fhqSidebar a.turf-v65-trials{display:none!important;visibility:hidden!important;pointer-events:none!important}
+</style>
+<script>window.__TURF_V67_CSS__='\n/* v67: sidebar nav never overflows right edge; badges (LIVE/PASS) stay inside */\nhtml body #fhqSidebar#fhqSidebar{box-sizing:border-box!important;overflow-x:hidden!important}\nhtml body #fhqSidebar#fhqSidebar .fhq-nav{box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-width:0!important;overflow-x:hidden!important}\nhtml body #fhqSidebar#fhqSidebar .fhq-nav>*{box-sizing:border-box!important;max-width:100%!important;min-width:0!important;transform:none!important}\nhtml body #fhqSidebar#fhqSidebar .fhq-nav>button,html body #fhqSidebar#fhqSidebar .fhq-nav>a,html body #fhqSidebar#fhqSidebar .fhq-nav .turf-comp-nav,html body #fhqSidebar#fhqSidebar .fhq-nav .turf-fantasy-extra-nav>button{box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-width:0!important;margin-left:0!important;margin-right:0!important;transform:none!important;overflow:hidden!important}\nhtml body #fhqSidebar#fhqSidebar .fhq-nav>#turfTrialsCompetitiveLinks{box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-width:0!important;margin-left:0!important;margin-right:0!important}\nhtml body #fhqSidebar#fhqSidebar .turf-v66-cat{box-sizing:border-box!important;width:calc(100% - 20px)!important;max-width:calc(100% - 20px)!important}\nhtml body #fhqSidebar#fhqSidebar a.turf-v66-trials{box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-height:50px!important}\nhtml body #fhqSidebar#fhqSidebar .turf-v66-live,html body #fhqSidebar#fhqSidebar .turf-v65-live,html body #fhqSidebar#fhqSidebar [class*="badge"]{flex:0 0 auto!important;margin-left:auto!important;white-space:nowrap!important;max-width:none!important}\nhtml body #fhqSidebar#fhqSidebar [data-fhq-nav="pass"]::after{flex:0 0 auto!important;margin-left:auto!important;white-space:nowrap!important}\nhtml body #fhqSidebar#fhqSidebar .turf-v65-cat,html body #fhqSidebar#fhqSidebar a.turf-v65-trials{display:none!important;visibility:hidden!important;pointer-events:none!important}\n';</script>
+<script id="turf-v67-guard">
+(function(){'use strict';
+var stats={runs:0,fixed:0,esc:0,suppressed:0,errors:[]};
+window.__TURF_V67__=stats;
+function qa(s,r){try{return Array.prototype.slice.call((r||document).querySelectorAll(s))}catch(e){return[]}}
+function imp(e,p,v){try{if(e&&e.style&&(e.style.getPropertyValue(p)!==v||e.style.getPropertyPriority(p)!=='important')){e.style.setProperty(p,v,'important');stats.fixed++}}catch(e){}}
+function visible(e){if(!e)return false;try{var c=getComputedStyle(e);if(c.display==='none'||c.visibility==='hidden'||+c.opacity===0)return false;var r=e.getBoundingClientRect();return r.width>0&&r.height>0}catch(e){return false}}
+/* ---------- sidebar containment ---------- */
+function sidebar(){
+ var sb=document.getElementById('fhqSidebar');if(!sb)return;
+ imp(sb,'box-sizing','border-box');imp(sb,'overflow-x','hidden');
+ var nav=sb.querySelector('.fhq-nav');if(!nav)return;
+ imp(nav,'box-sizing','border-box');imp(nav,'width','100%');imp(nav,'max-width','100%');
+ imp(nav,'min-width','0');imp(nav,'overflow-x','hidden');
+ qa(':scope > *',nav).forEach(function(e){
+  imp(e,'box-sizing','border-box');imp(e,'max-width','100%');imp(e,'min-width','0');imp(e,'transform','none');
+  if(e.classList&&e.classList.contains('turf-v66-cat')){imp(e,'width','calc(100% - 20px)');imp(e,'max-width','calc(100% - 20px)')}
+ });
+ qa('button,a',nav).forEach(function(e){
+  imp(e,'box-sizing','border-box');imp(e,'width','100%');imp(e,'max-width','100%');imp(e,'min-width','0');
+  imp(e,'margin-left','0');imp(e,'margin-right','0');imp(e,'transform','none');imp(e,'overflow','hidden');
+  if(e.classList&&e.classList.contains('turf-v66-trials'))imp(e,'min-height','50px');
+ });
+ var wrap=document.getElementById('turfTrialsCompetitiveLinks');
+ if(wrap){imp(wrap,'display','flex');imp(wrap,'flex-direction','column');
+  imp(wrap,'box-sizing','border-box');imp(wrap,'width','100%');imp(wrap,'max-width','100%');
+  imp(wrap,'min-width','0');imp(wrap,'margin-left','0');imp(wrap,'margin-right','0')}
+ qa('.turf-v66-live,.turf-v65-live,[class*="badge"]',sb).forEach(function(e){
+  imp(e,'flex','0 0 auto');imp(e,'margin-left','auto');imp(e,'white-space','nowrap')});
+ qa('.turf-v65-cat,a.turf-v65-trials',sb).forEach(function(e){
+  imp(e,'display','none');imp(e,'visibility','hidden');imp(e,'pointer-events','none')});
+}
+/* ---------- Profile Escape: close even if aria-hidden stale / guard race; suppress reopen ---------- */
+var suppressUntil=0;
+function profileModal(){return document.getElementById('fhqProfileModal')}
+function profileLooksOpen(m){
+ if(!m)return false;
+ return visible(m)||m.classList.contains('open')||m.classList.contains('show')||
+        m.classList.contains('active')||m.classList.contains('turf-v66-open')}
+function forceCloseProfile(){
+ var m=profileModal();if(!m)return false;
+ m.classList.remove('open','show','active','turf-v66-open');
+ m.setAttribute('aria-hidden','true');
+ imp(m,'display','none');imp(m,'visibility','hidden');imp(m,'pointer-events','none');
+ if(document.body)document.body.classList.remove('turf-profile-open');
+ return true}
+function onEscape(ev){
+ if(ev.key!=='Escape'&&ev.key!=='Esc'&&ev.keyCode!==27)return;
+ var m=profileModal();
+ if(m&&profileLooksOpen(m)){
+  ev.preventDefault();ev.stopPropagation();if(ev.stopImmediatePropagation)ev.stopImmediatePropagation();
+  suppressUntil=Date.now()+2500;forceCloseProfile();stats.esc++;
+  /* let v66 resync the page underneath */
+  try{if(window.__TURF_V66_CLOSE_PROFILE__)window.__TURF_V66_CLOSE_PROFILE__('esc')}catch(e){}
+  forceCloseProfile();
+ }}
+window.addEventListener('keydown',onEscape,true);
+document.addEventListener('keydown',onEscape,true);
+window.addEventListener('keyup',function(ev){
+ /* keyup only as backstop if keydown was swallowed before us */
+ if((ev.key==='Escape'||ev.keyCode===27)&&Date.now()>suppressUntil)onEscape(ev);
+},true);
+document.addEventListener('click',function(ev){
+ var t=ev.target;if(!t||!t.closest)return;
+ if(t.closest('#fhqProfileButton,#turfProfileBtn,[data-profile-open],#turfAchievementsBtn')){
+  suppressUntil=0;
+  var m=profileModal();
+  if(m){try{m.style.removeProperty('visibility');m.style.removeProperty('pointer-events')}catch(e){}}
+ }
+},true);
+function profileGuard(){
+ var m=profileModal();if(!m)return;
+ if(Date.now()<suppressUntil){
+  if(profileLooksOpen(m)){forceCloseProfile();stats.suppressed++}
+ }else if(m.classList.contains('open')||m.classList.contains('turf-v66-open')){
+  /* legit reopen after suppression: undo our force-hide leftovers */
+  try{if(m.style.getPropertyValue('visibility')==='hidden')m.style.removeProperty('visibility');
+      if(m.style.getPropertyValue('pointer-events')==='none')m.style.removeProperty('pointer-events')}catch(e){}
+ }
+}
+/* ---------- run ---------- */
+var running=false,obs=null;
+function run(){if(running)return;running=true;
+ if(obs)try{obs.disconnect()}catch(e){}
+ try{
+  var st=document.getElementById('turf-v67-early');
+  if(!st&&document.head){st=document.createElement('style');st.id='turf-v67-early';
+   st.textContent=window.__TURF_V67_CSS__||'';document.head.insertBefore(st,document.head.firstChild)}
+  sidebar();profileGuard();stats.runs++;
+ }catch(e){stats.errors.push(e&&e.message)}
+ running=false;
+ if(obs)try{obs.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style','aria-hidden']})}catch(e){}}
+window.__TURF_V67_RUN__=run;
+var lastRun=0,pending=null;
+try{obs=new MutationObserver(function(recs){
+  for(var i=0;i<recs.length;i++){var t=recs[i].target;
+   if(t&&t.closest&&(t.closest('#fhqSidebar')||t.closest('#fhqProfileModal')||t.id==='turf-v67-early')){
+    var now=Date.now();
+    if(now-lastRun>=30){lastRun=now;run()}
+    else if(!pending)pending=setTimeout(function(){pending=null;lastRun=Date.now();run()},35);
+    return}}
+ });
+ obs.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style','aria-hidden']})}catch(e){}
+document.addEventListener('DOMContentLoaded',run);
+window.addEventListener('load',run);
+run();setInterval(run,80);setInterval(profileGuard,30);
+})();
+</script>
+
+
+
+
+
 <style id="turf-v66-early">
 /* sidebar categories + Trials (DOM-positioned, forced visible) */
 #fhqSidebar .fhq-nav{display:flex!important;flex-direction:column!important;gap:4px!important}
