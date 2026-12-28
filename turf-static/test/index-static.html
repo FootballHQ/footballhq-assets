@@ -3,6 +3,264 @@
 <!-- TURF V88.30 - INTERACTIVE MADDEN-STYLE PACKS + SHOP POLISH -->
 <html lang="en">
 <head>
+<style id="turf-v63-early">
+html body.turf-custom-page-open #fhqGamesHub,html body.turf-custom-page-open #turfLeaderboardPage,html body.turf-custom-page-open #turfCollectionsPage{display:none!important;visibility:hidden!important;pointer-events:none!important}
+#turfOddsPage .turf-data-shell,#turfDataPage .turf-data-shell{position:relative!important}
+.turf-v63-x{position:absolute!important;top:14px!important;right:14px!important;width:40px!important;height:40px!important;margin:0!important;padding:0!important;border-radius:50%!important;border:1px solid #2b6f96!important;background:#071a2e!important;color:#dff4ff!important;font-size:22px!important;line-height:1!important;font-weight:900!important;cursor:pointer!important;display:grid!important;place-items:center!important;z-index:6!important}
+.turf-v63-x:hover{background:#123a52!important}
+</style>
+<script>window.__TURF_V63_CSS__='\nhtml body.turf-custom-page-open #fhqGamesHub,html body.turf-custom-page-open #turfLeaderboardPage,html body.turf-custom-page-open #turfCollectionsPage{display:none!important;visibility:hidden!important;pointer-events:none!important}\n#turfOddsPage .turf-data-shell,#turfDataPage .turf-data-shell{position:relative!important}\n.turf-v63-x{position:absolute!important;top:14px!important;right:14px!important;width:40px!important;height:40px!important;margin:0!important;padding:0!important;border-radius:50%!important;border:1px solid #2b6f96!important;background:#071a2e!important;color:#dff4ff!important;font-size:22px!important;line-height:1!important;font-weight:900!important;cursor:pointer!important;display:grid!important;place-items:center!important;z-index:6!important}\n.turf-v63-x:hover{background:#123a52!important}\n';</script>
+<script id="turf-v63-guard">
+(function(){'use strict';
+var stats={runs:0,xInjected:0,xClosed:0,escClosed:0,hubHidden:0,prevNav:null,quietFlushes:0,errors:[]};
+/* reveal quiet mode: layout-free predicate; cosmetic guards gate on it.
+   Purchase persists coins/cards BEFORE reveal opens, so pausing reasserters
+   during the overlay cannot lose state; catch-up flush runs on close. */
+window.__TURF_REVEAL_QUIET__=function(){
+ var a=document.getElementById('fhqPackOverlay');
+ if(a&&a.classList.contains('open'))return true;
+ var b=document.getElementById('turfPackReveal');
+ return !!(b&&b.classList.contains('open'))};
+var wasQuiet=false,quietSince=0;
+function quietTick(){
+ var q=false;try{q=window.__TURF_REVEAL_QUIET__()}catch(e){}
+ if(q&&!wasQuiet){wasQuiet=true;quietSince=Date.now()}
+ if(wasQuiet&&(!q||Date.now()-quietSince>120000)){
+  wasQuiet=false;stats.quietFlushes++;
+  ['__TURF_AUDIT12_RUN__','__TURF_AUDIT14_RUN__','__TURF_AUDIT15_RUN__',
+   '__TURF_AUDIT11_RUN__','__TURF_AUDIT10_RUN__','__TURF_POLISH_PAGES_RUN__',
+   '__TURF_AUDIT9_RUN__','__TURF_AUDIT8_RUN__','__TURF_AUDIT7_RUN__',
+   '__TURF_AUDIT6_RUN__','__TURF_AUDIT5_RUN__','__TURF_AUDIT4_RUN__',
+   '__TURF_AUDIT2_RUN__','__TURF_AUDIT3_RUN__'].forEach(function(k,i){
+    setTimeout(function(){try{if(typeof window[k]==='function')window[k]()}catch(e){}},i*40)});
+  try{window.dispatchEvent(new Event('resize'))}catch(e){}
+ }}
+setInterval(quietTick,250);
+window.__TURF_V63__=stats;
+function qa(sel,r){try{return Array.prototype.slice.call((r||document).querySelectorAll(sel))}catch(e){return[]}}
+function imp(e,p,v){try{if(e&&e.style&&(e.style.getPropertyValue(p)!==v||e.style.getPropertyPriority(p)!=='important'))e.style.setProperty(p,v,'important')}catch(e){}}
+function customOpen(){return document.body&&document.body.classList.contains('turf-custom-page-open')}
+function activeNav(){var b=document.querySelector('#fhqSidebar [data-fhq-nav].active');return b?b.getAttribute('data-fhq-nav'):null}
+/* remember where the user was before Data/Odds so X/Escape returns there */
+document.addEventListener('click',function(ev){
+ try{var nav=ev.target&&ev.target.closest?ev.target.closest('#fhqSidebar [data-fhq-nav]'):null;if(!nav)return;
+  var d=String(nav.getAttribute('data-fhq-nav')||'').toLowerCase();
+  if(d==='data'||d==='odds'){var cur=activeNav();if(cur&&cur!=='data'&&cur!=='odds')stats.prevNav=cur}
+ }catch(e){}
+},true);
+function closeCustom(how){
+ if(!customOpen())return false;
+ var target=stats.prevNav||'games';
+ if(target==='data'||target==='odds')target='games';
+ var btn=document.querySelector('#fhqSidebar [data-fhq-nav="'+target+'"]')
+        ||document.querySelector('#fhqSidebar [data-fhq-nav="games"]')
+        ||document.querySelector('#fhqSidebar [data-fhq-nav="home"]');
+ /* legacy nav handler calls hideCustom(); click through it */
+ if(btn)btn.click();
+ /* belt: if still open, hide directly */
+ if(customOpen()){
+  document.body.classList.remove('turf-custom-page-open');
+  ['turfDataPage','turfOddsPage'].forEach(function(id){var p=document.getElementById(id);
+   if(p){p.classList.add('hidden');p.setAttribute('aria-hidden','true')}});
+  qa('#fhqSidebar [data-fhq-nav="data"],#fhqSidebar [data-fhq-nav="odds"]').forEach(function(b){b.classList.remove('active')});
+ }
+ restoreHub();
+ if(how==='x')stats.xClosed++;else if(how==='esc')stats.escClosed++;
+ return true;
+}
+window.__TURF_V63_CLOSE_CUSTOM__=closeCustom;
+function injectX(){
+ [['#turfOddsPage .turf-data-shell','Close What Are the Odds'],['#turfDataPage .turf-data-shell','Close Data']].forEach(function(pair){
+  var shell=document.querySelector(pair[0]);if(!shell)return;
+  if(shell.querySelector(':scope > .turf-v63-x'))return;
+  var b=document.createElement('button');b.type='button';b.className='turf-v63-x';
+  b.textContent='\u00D7';b.setAttribute('aria-label',pair[1]);b.title='Close';
+  b.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation();closeCustom('x')},true);
+  shell.appendChild(b);stats.xInjected++})}
+var hubWeHid=false;
+function enforceHub(){
+ var hub=document.getElementById('fhqGamesHub');if(!hub)return;
+ if(customOpen()){
+  if(hub.style.getPropertyValue('display')!=='none'){stats.hubHidden++}
+  imp(hub,'display','none');imp(hub,'visibility','hidden');imp(hub,'pointer-events','none');
+  hubWeHid=true;
+ }else restoreHub();
+}
+function restoreHub(){
+ if(!hubWeHid)return;hubWeHid=false;
+ var hub=document.getElementById('fhqGamesHub');if(!hub)return;
+ ['display','visibility','pointer-events'].forEach(function(p){
+  if(hub.style.getPropertyPriority(p)==='important')hub.style.removeProperty(p)});
+}
+document.addEventListener('keydown',function(ev){
+ if(ev.key==='Escape'||ev.key==='Esc'||ev.keyCode===27){
+  /* pack-odds modal (audit15) takes precedence if open */
+  var m=document.getElementById('turfOddsModal'),o=document.getElementById('fhqOddsOverlay');
+  if((m&&m.classList.contains('open'))||(o&&o.classList.contains('open')))return;
+  if(closeCustom('esc')){ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation()}
+ }},true);
+
+/* ---- v63 game/award fixes ---- */
+function todayKey(){return new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles',
+ year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function lsJSON(k){try{return JSON.parse(lsGet(k)||'null')}catch(e){return null}}
+/* Credit coins to EVERY balance store (readers take max(); mirror guards
+   revert DOM/caches to AuthProfile, so partial writes get undone).
+   Idempotency key is written BEFORE crediting. */
+window.TURF_CREDIT_COINS=function(amount,idemKey){
+ amount=Math.floor(Number(amount)||0);if(amount<=0)return 0;
+ if(idemKey){if(lsGet(idemKey))return 0;lsSet(idemKey,'1')}
+ var stores=['turfAuthCachedProfileV1','turfAuthenticatedProfileV8921','footballHQAccountProfileV2'];
+ var bal=Number(lsGet('footballHQCoinDisplayV2'))||0;
+ stores.forEach(function(k){var pr=lsJSON(k);if(pr)bal=Math.max(bal,Number(pr.coins)||0,Number(pr.hqCoins)||0)});
+ var top=document.getElementById('turfTopCoins');
+ if(top)bal=Math.max(bal,Number(String(top.textContent).replace(/[^0-9]/g,''))||0);
+ if(window.__fhqCosmetics)bal=Math.max(bal,Number(window.__fhqCosmetics.coins)||0);
+ bal+=amount;
+ stores.forEach(function(k){var pr=lsJSON(k);if(pr&&typeof pr==='object'){
+   pr.coins=bal;pr.hqCoins=bal;lsSet(k,JSON.stringify(pr))}});
+ lsSet('footballHQCoinDisplayV2',String(bal));
+ if(window.__TURF_AUTH_PROFILE__){window.__TURF_AUTH_PROFILE__.coins=bal;window.__TURF_AUTH_PROFILE__.hqCoins=bal}
+ if(window.__fhqCosmetics)window.__fhqCosmetics.coins=bal;
+ ['turfTopCoins','fhqGlobalCoins','fhqShopCoins','fhqPassCoins','fhqLockerCoins'].forEach(function(id){
+  var e=document.getElementById(id);if(e)e.textContent=bal.toLocaleString()});
+ stats.coinsCredited=(stats.coinsCredited||0)+amount;
+ return amount};
+/* Ledger merge: auth/server points (cached profile) max-merge into local
+   daily ledger V3 keys so Home lifetime/streak survive offline/reload.
+   Also pin shared username early so V3 suffix is stable. */
+var merged=false;
+function mergeLedger(){
+ if(merged)return;merged=true;
+ try{
+  var cached=lsJSON('turfAuthCachedProfileV1');if(!cached)return;
+  if(cached.username&&!lsGet('footballHQSharedUsernameV1'))
+   lsSet('footballHQSharedUsernameV1',String(cached.username));
+  var pts=Number(cached.points)||0;if(pts<=0)return;
+  for(var i=0;i<localStorage.length;i++){
+   var k=localStorage.key(i)||'';
+   if(k.indexOf('footballHQAccountProfileV3:')!==0)continue;
+   var v=lsJSON(k);if(!v)continue;var changed=false;
+   if(pts>(Number(v.points)||0)){v.points=pts;changed=true}
+   var td=Number(cached.totalDailies)||0;
+   if(td>(Number(v.totalDailies)||0)){v.totalDailies=td;changed=true}
+   var sd=Number(cached.streakDays)||0;
+   if(sd>(Number(v.streakDays)||0)){v.streakDays=sd;changed=true;
+    if(cached.lastDailyDate)v.lastDailyDate=String(cached.lastDailyDate);
+    else if(!v.lastDailyDate){var yd=new Date();yd.setDate(yd.getDate()-1);
+     v.lastDailyDate=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles',
+      year:'numeric',month:'2-digit',day:'2-digit'}).format(yd)}}
+   if(changed){lsSet(k,JSON.stringify(v));stats.ledgerMerged=(stats.ledgerMerged||0)+1}
+  }
+ }catch(e){stats.errors.push('merge:'+(e&&e.message))}}
+/* Career Path: first team tile must not leak via logo img/alt/src */
+function careerLogo(){
+ qa('.fg-career-team').forEach(function(tile,idx){
+  if(idx!==0)return;
+  qa('.team-logo-fallback,.turf-polish-logo-badge',tile).forEach(function(badge){
+   if(badge.dataset.v63Hidden)return;badge.dataset.v63Hidden='1';
+   badge.textContent='?';badge.setAttribute('aria-hidden','true');
+   stats.careerLogosHidden=(stats.careerLogosHidden||0)+1});
+  qa('img',tile).forEach(function(img){
+   if(img.dataset.v63Hidden)return;img.dataset.v63Hidden='1';
+   img.dataset.polishLogo='1';img.alt='';img.removeAttribute('title');
+   img.setAttribute('aria-hidden','true');
+   img.style.setProperty('display','none','important');
+   img.removeAttribute('src');stats.careerLogosHidden=(stats.careerLogosHidden||0)+1})})}
+/* Two Face: clear labels, lock inputs after result, name spelling, img retry */
+function twoFace(){
+ var root=document.getElementById('turf8922Root');if(!root)return;
+ var imgs=qa('.two img',root);
+ imgs.forEach(function(img,i){
+  img.alt=(i===0?'Left':'Right')+' mystery player';
+  if(!img.dataset.v63Retry){img.dataset.v63Retry='1';
+   img.addEventListener('error',function(){
+    if(img.dataset.v63Retried)return;img.dataset.v63Retried='1';
+    var src=img.getAttribute('src');if(src)img.src=src+(src.indexOf('?')<0?'?':'&')+'retry=1'})}});
+ var inputs=qa('input',root);
+ inputs.forEach(function(inp,i){
+  if(/Player [12]/.test(inp.placeholder||''))
+   inp.placeholder=(i===0?'Left player':'Right player');
+  inp.setAttribute('aria-label',(i===0?'Left':'Right')+' player guess')});
+ var res=root.querySelector('.result');
+ if(res){inputs.forEach(function(inp){inp.disabled=true});
+  qa('*',res).forEach(function(e){
+   if(e.children.length===0&&/JaMarr/.test(e.textContent))
+    e.textContent=e.textContent.replace(/JaMarr/g,"Ja'Marr")})}}
+/* Casual daily (Chameleon/Two Face) real win -> points via core award API.
+   Conservative: points only (6, per DAILY_POINT_VALUES), once/day via
+   existing footballDailyAward key inside TURF_AWARD_DAILY. */
+function casualAward(){
+ var root=document.getElementById('turf8922Root');if(!root)return;
+ var res=root.querySelector('.result');if(!res)return;
+ var dailyTab=root.querySelector('.tab.on');
+ var isDaily=dailyTab&&/DAILY/i.test(dailyTab.textContent);
+ if(!isDaily)return;
+ var title=(root.querySelector('h2')||{}).textContent||'';
+ var game=/CHAMELEON/i.test(title)?'chameleon':(/TWO FACE/i.test(title)?'twoface':null);
+ if(!game)return;
+ var won=res.classList.contains('good');
+ /* write true result (casualMirror hard-codes gameWon:false) */
+ var key='footballDailyV9:'+todayKey()+':'+game;
+ var cur=lsJSON(key);
+ if(!cur||cur.gameWon!==won){
+  lsSet(key,JSON.stringify({mode:game,finished:true,gameWon:won,
+   dailyAttempted:true,guesses:[],specialState:(cur&&cur.specialState)||{}}))}
+ if(won&&typeof window.TURF_AWARD_DAILY==='function'){
+  window.TURF_AWARD_DAILY(game,true);
+  stats.casualAwarded=(stats.casualAwarded||0)+1}}
+/* Active Players awards (conservative, documented):
+   Daily finish once/day: win = 6 pts + streak (core API) + 25 coins;
+   loss = 5 coins participation. Unlimited win = 5 coins, max 3/day. */
+var apLastSig=null;
+function apAward(){
+ var end=document.getElementById('tapEnd');if(!end)return;
+ var modeBtn=document.querySelector('#turfAPModal [data-tap-mode].on');
+ var mode=modeBtn?modeBtn.getAttribute('data-tap-mode'):null;if(!mode)return;
+ var h2=(end.querySelector('h2')||{}).textContent||'';
+ var won=/You got it/i.test(h2);
+ var ans=(end.querySelector('p b')||{}).textContent||'';
+ var sig=mode+'|'+todayKey()+'|'+ans+'|'+h2;
+ if(sig===apLastSig)return;apLastSig=sig;
+ if(mode==='daily'){
+  if(won&&typeof window.TURF_AWARD_DAILY==='function')
+   window.TURF_AWARD_DAILY('players',true);
+  window.TURF_CREDIT_COINS(won?25:5,'turfAPAward:daily:'+todayKey());
+  stats.apDailyAwarded=(stats.apDailyAwarded||0)+1;
+ }else if(won){
+  var ck='turfAPAward:unlimited:'+todayKey();
+  var n=Number(lsGet(ck))||0;
+  if(n<3){lsSet(ck,String(n+1));
+   window.TURF_CREDIT_COINS(5,null);
+   stats.apUnlimitedAwarded=(stats.apUnlimitedAwarded||0)+1}
+ }}
+/* Higher/Lower result scrub: never show literal undefined */
+function hlScrub(){
+ qa('#fgResultSub,#fgAnswerCard,.fg-answer-name').forEach(function(e){
+  if(/undefined|NaN/.test(e.textContent))
+   e.textContent=e.textContent.replace(/undefined|NaN/g,'0')})}
+
+function run(){if(window.__TURF_REVEAL_QUIET__&&window.__TURF_REVEAL_QUIET__())return;stats.runs++;try{
+ if(!document.body)return;
+ var st=document.getElementById('turf-v63-early');
+ if(!st){st=document.createElement('style');st.id='turf-v63-early';st.textContent=window.__TURF_V63_CSS__;document.head.appendChild(st)}
+ injectX();enforceHub();mergeLedger();careerLogo();twoFace();casualAward();apAward();hlScrub();
+}catch(e){stats.errors.push(e&&e.message)}}
+window.__TURF_V63_RUN__=run;
+var timer=null;
+try{new MutationObserver(function(){if(timer)return;timer=setTimeout(function(){timer=null;run()},60)})
+ .observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class']})}catch(e){}
+document.addEventListener('DOMContentLoaded',run);window.addEventListener('load',run);
+run();setInterval(run,500);
+})();
+</script>
+
+
+
+
+
 <style id="turf-audit15-early">
 html body:has(#turfAvatarStandalone .taf-card) #turf8933AvatarSurface{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}
 html body .turf-avatar-fallback,html body .turf-avatar-fallback-card{display:none!important;visibility:hidden!important;pointer-events:none!important}
@@ -53,7 +311,7 @@ function injectX(){
 document.addEventListener('keydown',function(ev){
  if(ev.key==='Escape'||ev.key==='Esc'||ev.keyCode===27){
   if(closeOdds()){stats.escClosed++;ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation()}}},true);
-function run(){stats.runs++;try{
+function run(){if(window.__TURF_REVEAL_QUIET__&&window.__TURF_REVEAL_QUIET__())return;stats.runs++;try{
  if(!document.body)return;
  var st=document.getElementById('turf-audit15-early');
  if(!st){st=document.createElement('style');st.id='turf-audit15-early';st.textContent=window.__TURF_AUDIT15_CSS__;document.head.appendChild(st)}
@@ -64,7 +322,7 @@ var timer=null;
 try{new MutationObserver(function(){if(timer)return;timer=setTimeout(function(){timer=null;run()},30)})
  .observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style']})}catch(e){}
 document.addEventListener('DOMContentLoaded',run);window.addEventListener('load',run);
-run();setInterval(run,100);
+run();setInterval(run,350);
 })();
 </script>
 
@@ -120,7 +378,7 @@ function surface(){
  var grid=document.getElementById('fhqShopGrid');
  if(grid&&grid.parentNode)grid.parentNode.insertBefore(surf,grid.nextSibling);else inner.appendChild(surf);
  return surf}
-function run(){stats.runs++;try{
+function run(){if(window.__TURF_REVEAL_QUIET__&&window.__TURF_REVEAL_QUIET__())return;stats.runs++;try{
  if(!document.body||!shopPresent())return;
  var st=document.getElementById('turf-audit14-early');
  if(!st){st=document.createElement('style');st.id='turf-audit14-early';st.textContent=window.__TURF_AUDIT14_CSS__;document.head.appendChild(st)}
@@ -151,7 +409,7 @@ window.__TURF_AUDIT14_RUN__=run;
 try{new MutationObserver(function(){if(timer)return;timer=setTimeout(function(){timer=null;run()},30)})
  .observe(document.documentElement,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class','style']})}catch(e){}
 document.addEventListener('DOMContentLoaded',schedule);window.addEventListener('load',schedule);
-run();setInterval(run,100);
+run();setInterval(run,350);
 })();
 </script>
 
@@ -264,7 +522,7 @@ function styleGuard(){var st=document.getElementById('turf-audit12-early');
  if(!st){st=document.createElement('style');st.id='turf-audit12-early';st.textContent=window.__TURF_AUDIT12_CSS__}
  if(document.head&&document.head.lastElementChild!==st)document.head.appendChild(st)}
 var queued=false;
-function run(){if(queued)return;queued=true;setTimeout(function(){queued=false;stats.runs++;
+function run(){if(window.__TURF_REVEAL_QUIET__&&window.__TURF_REVEAL_QUIET__())return;if(queued)return;queued=true;setTimeout(function(){queued=false;stats.runs++;
  try{if(!document.body)return;styleGuard();layout();six();avatars();purchase()}catch(e){stats.errors.push(e&&e.message)}},10)}
 window.__TURF_AUDIT12_RUN__=function(){stats.runs++;
  try{if(!document.body)return;styleGuard();layout();six();avatars();purchase()}catch(e){stats.errors.push(e&&e.message)}};
@@ -273,7 +531,7 @@ document.addEventListener('click',function(ev){var t=ev.target;if(!t.closest)ret
   document.body.classList.toggle('turf-drawer-open');stats.drawer++;run();return}
  if(t.closest('#fhqSidebar [data-fhq-nav]')){document.body.classList.remove('turf-drawer-open');run()}},true);
 try{new MutationObserver(run).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['style','class','disabled']})}catch(e){}
-document.addEventListener('DOMContentLoaded',run);window.addEventListener('load',run);window.addEventListener('resize',run);run();setInterval(run,60);
+document.addEventListener('DOMContentLoaded',run);window.addEventListener('load',run);window.addEventListener('resize',run);run();setInterval(run,250);
 })();
 </script>
 
@@ -456,7 +714,7 @@ function styleGuard(){var st=document.getElementById('turf-audit11-early');
   st.textContent=window.__TURF_AUDIT11_CSS__;
   (document.head||document.documentElement).appendChild(st)}}
 var queued=false;
-function run(){if(queued)return;queued=true;setTimeout(function(){queued=false;stats.runs++;
+function run(){if(window.__TURF_REVEAL_QUIET__&&window.__TURF_REVEAL_QUIET__())return;if(queued)return;queued=true;setTimeout(function(){queued=false;stats.runs++;
  try{styleGuard();
   if(window.innerWidth>1024)document.body.classList.remove('turf-drawer-open','turf-sidebar-collapsed');
   fixLayout();fixToasts();renderRewards();fixAvatars();fixShop()}catch(e){stats.errors.push(e&&e.message)}},60)}
@@ -536,7 +794,7 @@ function mobileFix(){var ov=document.getElementById('footballGameOverlay');
  imp(w,'margin-left','52px');imp(w,'overflow','visible');
  var orb=document.querySelector('#turfTopbar .turf-coin-orb');
  imp(orb,'position','relative');imp(orb,'left','10px');imp(orb,'margin-left','0px');imp(orb,'transform','none')}
-function run(){if(queued)return;queued=true;setTimeout(function(){queued=false;stats.runs++;
+function run(){if(window.__TURF_REVEAL_QUIET__&&window.__TURF_REVEAL_QUIET__())return;if(queued)return;queued=true;setTimeout(function(){queued=false;stats.runs++;
  try{styleGuard();backdrop();six();mobileFix()}catch(e){stats.errors.push(e&&e.message)}},60)}
 window.__TURF_AUDIT10_RUN__=run;
 document.addEventListener('click',function(ev){
@@ -669,7 +927,7 @@ function styleGuard(){
  var head=document.head||document.documentElement;
  if(st.parentNode!==head||head.lastElementChild!==st)head.appendChild(st)}
 var queued=false,lastRun=0;
-function run(){
+function run(){if(window.__TURF_REVEAL_QUIET__&&window.__TURF_REVEAL_QUIET__())return;
  if(queued)return;queued=true;
  var wait=Math.max(0,80-(Date.now()-lastRun));
  setTimeout(function(){queued=false;lastRun=Date.now();stats.runs++;
@@ -746,7 +1004,7 @@ function styleGuard(){
  var head=document.head||document.documentElement;
  if(st.parentNode!==head||head.lastElementChild!==st)head.appendChild(st)}
 var queued=false,lastRun=0;
-function run(){
+function run(){if(window.__TURF_REVEAL_QUIET__&&window.__TURF_REVEAL_QUIET__())return;
  if(queued)return;queued=true;
  var wait=Math.max(0,60-(Date.now()-lastRun));
  setTimeout(function(){queued=false;lastRun=Date.now();stats.runs++;
@@ -860,7 +1118,7 @@ function styleGuard(){
  (document.head||document.documentElement).appendChild(st);
  stats.styleRestored++}
 var queued=false,lastRun=0;
-function run(){
+function run(){if(window.__TURF_REVEAL_QUIET__&&window.__TURF_REVEAL_QUIET__())return;
  if(queued)return;queued=true;
  var wait=Math.max(0,60-(Date.now()-lastRun));
  setTimeout(function(){queued=false;lastRun=Date.now();stats.runs++;
@@ -994,7 +1252,7 @@ function styleGuard(){
  (document.head||document.documentElement).appendChild(st);stats.styleRestored++;
 }
 var queued=false,lastRun=0;
-function run(){
+function run(){if(window.__TURF_REVEAL_QUIET__&&window.__TURF_REVEAL_QUIET__())return;
  if(queued)return;queued=true;
  var wait=Math.max(0,50-(Date.now()-lastRun));
  setTimeout(function(){queued=false;lastRun=Date.now();stats.runs++;
@@ -1173,7 +1431,7 @@ function styleGuard(){
  (document.head||document.documentElement).appendChild(st);stats.styleRestored++;
 }
 var queued=false,lastRun=0;
-function run(){
+function run(){if(window.__TURF_REVEAL_QUIET__&&window.__TURF_REVEAL_QUIET__())return;
  if(queued)return;queued=true;
  var wait=Math.max(0,50-(Date.now()-lastRun));
  setTimeout(function(){queued=false;lastRun=Date.now();stats.runs++;
@@ -1297,7 +1555,7 @@ function styleGuard(){
  st.textContent="\n/* Dark scrollbars everywhere in the game modal (kill bright blue/default) */\nhtml body #footballGameOverlay#footballGameOverlay#footballGameOverlay,\nhtml body #footballGameOverlay#footballGameOverlay#footballGameOverlay *{\n scrollbar-width:thin!important;scrollbar-color:#1e3a52 #071521!important}\nhtml body #footballGameOverlay#footballGameOverlay#footballGameOverlay::-webkit-scrollbar,\nhtml body #footballGameOverlay#footballGameOverlay#footballGameOverlay *::-webkit-scrollbar{\n width:8px!important;height:8px!important}\nhtml body #footballGameOverlay#footballGameOverlay#footballGameOverlay::-webkit-scrollbar-track,\nhtml body #footballGameOverlay#footballGameOverlay#footballGameOverlay *::-webkit-scrollbar-track{\n background:#071521!important}\nhtml body #footballGameOverlay#footballGameOverlay#footballGameOverlay::-webkit-scrollbar-thumb,\nhtml body #footballGameOverlay#footballGameOverlay#footballGameOverlay *::-webkit-scrollbar-thumb{\n background:#1e3a52!important;border-radius:8px!important;border:none!important}\nhtml body #footballGameOverlay#footballGameOverlay#footballGameOverlay::-webkit-scrollbar-thumb:hover,\nhtml body #footballGameOverlay#footballGameOverlay#footballGameOverlay *::-webkit-scrollbar-thumb:hover{\n background:#2a4d6e!important}\nhtml body #footballGameOverlay#footballGameOverlay#footballGameOverlay::-webkit-scrollbar-corner,\nhtml body #footballGameOverlay#footballGameOverlay#footballGameOverlay *::-webkit-scrollbar-corner{\n background:#071521!important}\n/* Guess input: sticky inside the shell so it never scrolls out of view */\nhtml body #footballGameOverlay#footballGameOverlay#footballGameOverlay #fgSearchArea{\n position:sticky!important;top:0!important;z-index:30!important;\n background:#081a2c!important;padding:8px 0!important}\nhtml body #footballGameOverlay#footballGameOverlay#footballGameOverlay .fg-search-row{\n display:flex!important;gap:8px!important;width:100%!important}\nhtml body #footballGameOverlay#footballGameOverlay#footballGameOverlay #fgInput{\n flex:1 1 auto!important;min-width:0!important}\n/* Short viewport: compact head/modes so input starts inside the modal */\n@media (max-height:760px){\n html body #footballGameOverlay#footballGameOverlay#footballGameOverlay .football-game-shell{\n  max-height:calc(100dvh - 108px)!important;padding:14px 18px!important}\n html body #footballGameOverlay#footballGameOverlay#footballGameOverlay .fg-title{\n  font-size:30px!important;line-height:1.05!important}\n html body #footballGameOverlay#footballGameOverlay#footballGameOverlay .fg-modes{\n  flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;\n  justify-content:flex-start!important;padding-bottom:6px!important;margin:8px 0!important}\n html body #footballGameOverlay#footballGameOverlay#footballGameOverlay .fg-mode{\n  flex:0 0 auto!important;padding:8px 12px!important;font-size:13px!important}\n html body #footballGameOverlay#footballGameOverlay#footballGameOverlay .fg-playtype{\n  padding:8px 14px!important}\n}\n";
  (document.head||document.documentElement).appendChild(st)}
 var queued=false,lastRun=0;
-function run(){
+function run(){if(window.__TURF_REVEAL_QUIET__&&window.__TURF_REVEAL_QUIET__())return;
  if(queued)return;queued=true;
  var wait=Math.max(0,50-(Date.now()-lastRun));
  setTimeout(function(){queued=false;lastRun=Date.now();stats.runs++;
@@ -1431,7 +1689,7 @@ function styleGuard(){
  st.textContent='html body #fhqSidebar#fhqSidebar .fhq-nav button[data-fhq-nav="pass"]:not(.active){border:1px solid transparent!important;background:transparent!important;background-image:none!important;box-shadow:none!important;outline:none!important}';
  (document.head||document.documentElement).appendChild(st)}
 var queued=false,lastRun=0;
-function run(){
+function run(){if(window.__TURF_REVEAL_QUIET__&&window.__TURF_REVEAL_QUIET__())return;
  if(queued)return;queued=true;
  var wait=Math.max(0,50-(Date.now()-lastRun));
  setTimeout(function(){queued=false;lastRun=Date.now();stats.runs++;
@@ -5156,6 +5414,12 @@ try{
     }catch(e){}
   }
 
+  window.TURF_AWARD_DAILY=function(m,won){
+    if(!won)return;
+    var _f=finished,_w=gameWon,_p=playType;
+    finished=true;gameWon=true;playType='daily';
+    try{awardDailyPoints(m)}finally{finished=_f;gameWon=_w;playType=_p}
+  };
   function dailyStorageKey(m){return 'footballDailyV9:'+dailyDateKey()+':'+m}
   function reconcileSavedDailyAwards(){
     try{
@@ -5174,6 +5438,12 @@ try{
         profile.points=(Number(profile.points)||0)+pts;
         profile.totalDailies=(Number(profile.totalDailies)||0)+1;
         profile.history.push({date:date,game:game,points:pts});
+        if(date===dailyDateKey()&&profile.lastDailyDate!==date){
+          const _prev=new Date(date+'T12:00:00');_prev.setDate(_prev.getDate()-1);
+          profile.streakDays=profile.lastDailyDate===_prev.toISOString().slice(0,10)
+            ?(Number(profile.streakDays)||0)+1:1;
+          profile.lastDailyDate=date;
+        }
         localStorage.setItem(awardKey,'1');changed=true;
         fhqSubmitSharedDaily(game,pts,date);
       }
@@ -7767,7 +8037,7 @@ try{
     }
     if(mode==='higherlower'){
       const lc=specialState.lastComparison;
-      return '<div class="fg-answer-copy" style="text-align:center"><div class="fg-answer-name">🔥 STREAK '+specialState.bestStreak+'</div>'+
+      return '<div class="fg-answer-copy" style="text-align:center"><div class="fg-answer-name">🔥 STREAK '+(Number(specialState.bestStreak)||0)+'</div>'+
         '<div class="fg-answer-meta">'+(lc?esc(lc.a+' '+lc.av+' '+lc.noun+' vs '+lc.b+' '+lc.bv+' '+lc.noun):('You got '+specialState.score+' correct before the miss.'))+'</div></div>';
     }
     if(mode==='imposter'){
@@ -7883,7 +8153,7 @@ try{
       const lc=specialState.lastComparison;
       sub=lc
         ?('GAME OVER — '+lc.a+' '+lc.av+' '+lc.noun+' vs '+lc.b+' '+lc.bv+' '+lc.noun+'.')
-        :('Streak ended at '+specialState.bestStreak+'.');
+        :('Streak ended at '+(Number(specialState.bestStreak)||0)+'.');
     }
     else if(mode==='imposter'){
       const impName=specialState.correctAnswerName||(specialState.items&&specialState.items[specialState.oddIndex]&&specialState.items[specialState.oddIndex].name)||'the imposter';
@@ -7907,7 +8177,7 @@ try{
     if(shareBtn)shareBtn.textContent=['higherlower','imposter','connections','statline','draftclass','moggle','guessteam','depthchart'].includes(mode)?'SHARE WITH FRIENDS':'SHARE RESULT';
     document.getElementById('fgAnswerCard').innerHTML=answerCardHTML();
     const stat=mode==='grid'?Object.keys(gridAnswers).length+'/9':
-      (mode==='higherlower'?'🔥 '+specialState.bestStreak:
+      (mode==='higherlower'?'🔥 '+(Number(specialState.bestStreak)||0):
       (mode==='imposter'?'🔥 '+specialState.bestStreak:
       (mode==='connections'?specialState.solved.length+'/4':
       (mode==='statline'?'🔥 '+specialState.bestStreak:
@@ -27342,7 +27612,7 @@ window.addEventListener('resize',function(){
 document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeLB();closeAP()}},true);
 
 /* Guard: legacy re-injection cannot resurrect legacy pages over ours. */
-function guard(){
+function guard(){if(window.__TURF_REVEAL_QUIET__&&window.__TURF_REVEAL_QUIET__())return;
  if(document.body.classList.contains('turf-lb-open')){
   document.body.classList.remove('leaderboard-page');
   var legacy=document.getElementById('fhqLeaderboardPage');
@@ -27781,7 +28051,7 @@ function revampPage(page){
 }
 function fixLogo(){/* no-op: #turf-logo-guard is sole logo authority */
 }
-function revampPassLocker(){
+function revampPassLocker(){if(window.__TURF_REVEAL_QUIET__&&window.__TURF_REVEAL_QUIET__())return;
  fixLogo();
  revampPage(document.getElementById('fhqPassPage'));
  revampPage(document.getElementById('fhqLockerPage'));
@@ -28112,7 +28382,7 @@ function modalValid(){
    if(heads[i].textContent.trim()!==want[i%6])return false}
  return true}
 var busy=false;
-function enforce(){
+function enforce(){if(window.__TURF_REVEAL_QUIET__&&window.__TURF_REVEAL_QUIET__())return;
  if(busy||!document.body)return;busy=true;
  try{
   /* Reassert the v3 opener if legacy/external code overwrote it. */
@@ -28471,7 +28741,7 @@ function tagCards(){
   if(c.dataset&&c.dataset.itemType==='card')c.classList.add('turf-cards-block');
  });
 }
-function applyAll(){uniqueIcons();tagCards();
+function applyAll(){if(window.__TURF_REVEAL_QUIET__&&window.__TURF_REVEAL_QUIET__())return;uniqueIcons();tagCards();
  var slot=document.getElementById('turfLogoSlotTopbar');if(slot)slot.remove();}
 applyAll();
 setInterval(function(){applyAll();
@@ -28562,7 +28832,7 @@ function purgeTopbar(){
  }finally{applying=false}
 }
 var topObs=null,bodyObs=null,boundTop=null;
-function bindTopbar(){
+function bindTopbar(){if(window.__TURF_REVEAL_QUIET__&&window.__TURF_REVEAL_QUIET__())return;
  var top=document.getElementById('turfTopbar');
  if(top&&top!==boundTop){
   if(topObs)topObs.disconnect();
@@ -29277,7 +29547,7 @@ function passGuard(){
 
 /* ---- Run continuously vs external re-adds ---- */
 var queued=false;
-function run(){
+function run(){if(window.__TURF_REVEAL_QUIET__&&window.__TURF_REVEAL_QUIET__())return;
  if(queued)return;queued=true;
  requestAnimationFrame(function(){queued=false;
   try{hideAdmin()}catch(e){}
@@ -29390,7 +29660,7 @@ function passGuard(){
  }
 }
 var queued=false;
-function run(){
+function run(){if(window.__TURF_REVEAL_QUIET__&&window.__TURF_REVEAL_QUIET__())return;
  if(queued)return;queued=true;
  requestAnimationFrame(function(){queued=false;
   try{gamesGuard()}catch(e){}
