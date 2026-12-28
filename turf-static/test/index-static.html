@@ -3,6 +3,131 @@
 <!-- TURF V88.30 - INTERACTIVE MADDEN-STYLE PACKS + SHOP POLISH -->
 <html lang="en">
 <head>
+<style id="turf-audit16-early">
+html body.turf-custom-standalone-open #fhqGamesHub,html body.turf-custom-standalone-open #turfLeaderboardPage,html body.turf-custom-standalone-open #turfCollectionsPage,html body.turf-custom-standalone-open #fhqHome,html body.turf-custom-standalone-open #fhqCorePage,html body.turf-custom-standalone-open #fhqShopPage,html body.turf-custom-standalone-open #fhqLockerPage,html body.turf-custom-standalone-open #fhqAlbumPage,html body.turf-custom-standalone-open #fhqPassPage,html body.turf-custom-standalone-open #fhqLeaderboardPage,html body.turf-custom-standalone-open #fhqAdminPage{display:none!important;visibility:hidden!important;pointer-events:none!important}
+#turfOddsPage .turf-data-shell,#turfDataPage .turf-data-shell{position:relative!important}
+#turfOddsPage .turf-v63-x,#turfDataPage .turf-v63-x{display:none!important}
+.turf-custom-x{position:absolute!important;top:14px!important;right:14px!important;width:42px!important;height:42px!important;margin:0!important;padding:0!important;border-radius:50%!important;border:1px solid #2b6f96!important;background:#071a2e!important;color:#dff4ff!important;font-size:24px!important;line-height:1!important;font-weight:900!important;cursor:pointer!important;display:grid!important;place-items:center!important;z-index:50!important;pointer-events:auto!important}
+.turf-custom-x:hover{background:#123a52!important}
+</style>
+<script>window.__TURF_AUDIT16_CSS__='\nhtml body.turf-custom-standalone-open #fhqGamesHub,html body.turf-custom-standalone-open #turfLeaderboardPage,html body.turf-custom-standalone-open #turfCollectionsPage,html body.turf-custom-standalone-open #fhqHome,html body.turf-custom-standalone-open #fhqCorePage,html body.turf-custom-standalone-open #fhqShopPage,html body.turf-custom-standalone-open #fhqLockerPage,html body.turf-custom-standalone-open #fhqAlbumPage,html body.turf-custom-standalone-open #fhqPassPage,html body.turf-custom-standalone-open #fhqLeaderboardPage,html body.turf-custom-standalone-open #fhqAdminPage{display:none!important;visibility:hidden!important;pointer-events:none!important}\n#turfOddsPage .turf-data-shell,#turfDataPage .turf-data-shell{position:relative!important}\n#turfOddsPage .turf-v63-x,#turfDataPage .turf-v63-x{display:none!important}\n.turf-custom-x{position:absolute!important;top:14px!important;right:14px!important;width:42px!important;height:42px!important;margin:0!important;padding:0!important;border-radius:50%!important;border:1px solid #2b6f96!important;background:#071a2e!important;color:#dff4ff!important;font-size:24px!important;line-height:1!important;font-weight:900!important;cursor:pointer!important;display:grid!important;place-items:center!important;z-index:50!important;pointer-events:auto!important}\n.turf-custom-x:hover{background:#123a52!important}\n';</script>
+<script id="turf-audit16-standalone">
+(function(){'use strict';
+var stats={runs:0,xInjected:0,xClosed:0,escClosed:0,hubHidden:0,restored:0,errors:[]};
+window.__TURF_AUDIT16__=stats;
+var intent=null,closingUntil=0,weHid={},running=false;
+var HIDE=['fhqGamesHub','turfLeaderboardPage','turfCollectionsPage','fhqHome','fhqCorePage','fhqShopPage','fhqLockerPage','fhqAlbumPage','fhqPassPage','fhqLeaderboardPage','fhqAdminPage'];
+function imp(e,p,v){try{if(e&&e.style&&(e.style.getPropertyValue(p)!==v||e.style.getPropertyPriority(p)!=='important'))e.style.setProperty(p,v,'important')}catch(e){}}
+function unimp(e,p){try{if(e&&e.style&&e.style.getPropertyPriority(p)==='important')e.style.removeProperty(p)}catch(e){}}
+function page(id){return document.getElementById(id)}
+function pageVisible(p){
+ if(!p)return false;
+ try{var cs=getComputedStyle(p);if(cs.display==='none'||cs.visibility==='hidden'||Number(cs.opacity)===0)return false;
+  var r=p.getBoundingClientRect();return r.width>0&&r.height>0}catch(e){return false}}
+function openPage(){
+ if(Date.now()<closingUntil)return null;
+ if(intent){var p=page(intent==='odds'?'turfOddsPage':'turfDataPage');if(p)return p}
+ var o=page('turfOddsPage'),d=page('turfDataPage');
+ if(pageVisible(o))return o;
+ if(pageVisible(d))return d;
+ return null}
+function navKind(el){
+ if(!el||!el.closest)return null;
+ var nav=el.closest('[data-fhq-nav]');
+ if(nav)return String(nav.getAttribute('data-fhq-nav')||'').toLowerCase();
+ var btn=el.closest('button,a,[role="button"]');
+ if(!btn)return null;
+ if(!btn.closest('#fhqSidebar,.fhq-sidebar,.fhq-nav,nav,[class*="drawer"],[class*="sidebar"]'))return null;
+ var t=String(btn.textContent||'').replace(/\s+/g,' ').trim().toLowerCase();
+ if(t.indexOf('what are the odds')>-1)return 'odds';
+ if(t==='data'||t.endsWith(' data'))return 'data';
+ if(t==='games'||t.endsWith(' games'))return 'games';
+ return t||null}
+document.addEventListener('click',function(ev){
+ try{if(ev.target&&ev.target.closest&&ev.target.closest('.turf-custom-x'))return;
+  var k=navKind(ev.target);if(!k)return;
+  if(k==='odds'||k==='data'){intent=k;setTimeout(run,0);setTimeout(run,80);setTimeout(run,300)}
+  else{intent=null;closingUntil=Date.now()+1200;
+   ['turfOddsPage','turfDataPage'].forEach(function(id){var q=page(id);
+    if(q&&pageVisible(q)){q.classList.add('hidden');q.setAttribute('aria-hidden','true');imp(q,'display','none')}});
+   if(document.body){document.body.classList.remove('turf-custom-standalone-open');document.body.classList.remove('turf-custom-page-open')}
+   setTimeout(run,0)}
+ }catch(e){}},true);
+function restoreHidden(){
+ Object.keys(weHid).forEach(function(id){var e=page(id);if(e){unimp(e,'display');unimp(e,'visibility');unimp(e,'pointer-events');stats.restored++}});
+ weHid={}}
+function closeCustom(how){
+ var p=openPage();if(!p&&!intent)return false;
+ intent=null;closingUntil=Date.now()+1200;
+ ['turfOddsPage','turfDataPage'].forEach(function(id){var q=page(id);
+  if(q){q.classList.add('hidden');q.setAttribute('aria-hidden','true');imp(q,'display','none')}});
+ if(document.body){document.body.classList.remove('turf-custom-standalone-open');document.body.classList.remove('turf-custom-page-open')}
+ restoreHidden();
+ var btn=document.querySelector('#fhqSidebar [data-fhq-nav="games"]')||document.querySelector('[data-fhq-nav="games"]');
+ if(btn)btn.click();
+ /* force clean Games regardless of legacy nav result */
+ var hub=page('fhqGamesHub');
+ if(hub){hub.classList.remove('hidden');hub.removeAttribute('aria-hidden');
+  unimp(hub,'display');unimp(hub,'visibility');unimp(hub,'pointer-events');
+  if(!pageVisible(hub))imp(hub,'display','block')}
+ ['turfOddsPage','turfDataPage'].forEach(function(id){var q=page(id);
+  if(q){q.classList.add('hidden');q.setAttribute('aria-hidden','true');imp(q,'display','none')}});
+ document.querySelectorAll('[data-fhq-nav="odds"],[data-fhq-nav="data"]').forEach(function(b){b.classList.remove('active')});
+ document.querySelectorAll('[data-fhq-nav="games"]').forEach(function(b){b.classList.add('active')});
+ if(how==='x')stats.xClosed++;else if(how==='esc')stats.escClosed++;
+ return true}
+window.__TURF_AUDIT16_CLOSE__=closeCustom;
+document.addEventListener('keydown',function(ev){
+ if(ev.key==='Escape'||ev.key==='Esc'||ev.keyCode===27){
+  var m=page('turfOddsModal'),o=page('fhqOddsOverlay');
+  if((m&&m.classList.contains('open'))||(o&&o.classList.contains('open')))return;
+  if(closeCustom('esc')){ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation()}
+ }},true);
+function ensureStyle(){
+ if(document.getElementById('turf-audit16-early'))return;
+ var st=document.createElement('style');st.id='turf-audit16-early';
+ st.textContent=window.__TURF_AUDIT16_CSS__||'';
+ (document.head||document.documentElement).appendChild(st)}
+function injectX(p){
+ var shell=p.querySelector('.turf-data-shell')||p;
+ try{imp(shell,'position','relative')}catch(e){}
+ var xs=shell.querySelectorAll(':scope > .turf-custom-x');
+ for(var i=1;i<xs.length;i++)xs[i].remove();
+ if(xs.length){imp(xs[0],'display','grid');return}
+ var b=document.createElement('button');b.type='button';b.className='turf-custom-x';
+ b.textContent='\u00D7';b.setAttribute('aria-label',p.id==='turfOddsPage'?'Close What Are the Odds':'Close Data');b.title='Close';
+ b.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation();closeCustom('x')},true);
+ shell.appendChild(b);stats.xInjected++}
+function run(){
+ if(running)return;running=true;
+ try{stats.runs++;ensureStyle();
+  var p=openPage();
+  if(!p){
+   if(document.body&&document.body.classList.contains('turf-custom-standalone-open'))
+    document.body.classList.remove('turf-custom-standalone-open');
+   if(Object.keys(weHid).length)restoreHidden();
+   return}
+  intent=p.id==='turfOddsPage'?'odds':'data';
+  /* other custom page off, this one on (even if hostile hid it) */
+  ['turfOddsPage','turfDataPage'].forEach(function(id){var q=page(id);if(!q)return;
+   if(q===p){q.classList.remove('hidden');q.setAttribute('aria-hidden','false');imp(q,'display','block');imp(q,'visibility','visible')}
+   else{q.classList.add('hidden');q.setAttribute('aria-hidden','true');imp(q,'display','none')}});
+  if(document.body){document.body.classList.add('turf-custom-standalone-open');document.body.classList.add('turf-custom-page-open')}
+  HIDE.forEach(function(id){var e=page(id);if(!e)return;
+   if(id==='fhqGamesHub'&&e.style.getPropertyValue('display')!=='none')stats.hubHidden++;
+   imp(e,'display','none');imp(e,'visibility','hidden');imp(e,'pointer-events','none');weHid[id]=1});
+  injectX(p);
+ }catch(e){stats.errors.push(e&&e.message)}finally{running=false}}
+window.__TURF_AUDIT16_RUN__=run;
+var timer=null;
+try{new MutationObserver(function(){if(timer)return;timer=setTimeout(function(){timer=null;run()},30)})
+ .observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style','aria-hidden']})}catch(e){}
+document.addEventListener('DOMContentLoaded',run);window.addEventListener('load',run);
+run();setInterval(run,50);
+})();
+</script>
+
+
 <style id="turf-v63-early">
 html body.turf-custom-page-open #fhqGamesHub,html body.turf-custom-page-open #turfLeaderboardPage,html body.turf-custom-page-open #turfCollectionsPage{display:none!important;visibility:hidden!important;pointer-events:none!important}
 #turfOddsPage .turf-data-shell,#turfDataPage .turf-data-shell{position:relative!important}
