@@ -26907,5 +26907,244 @@ window.__TURF_FINAL_APPLY__=applyAll;
 })();
 </script>
 
+
+
+
+
+
+<style id="turf-final2-style">
+/* Topbar has NO logo, ever: hide any logo-ish node external scripts add.
+   Wallet coin (.turf-v8909-coin-img) and profile button img are not matched. */
+html body #turfTopbar #turfLogoSlotTopbar,
+html body #turfTopbar .turf-logo-slot,
+html body #turfTopbar .turf-major-logo,
+html body #turfTopbar .turf-brand-svg,
+html body #turfTopbar .fhq-brand,
+html body #turfTopbar img.turf-exact-logo,
+html body #turfTopbar img.turf-home-lockup-8936,
+html body #turfTopbar [class*="logo" i],
+html body #turfTopbar [id*="logo" i]{display:none!important;visibility:hidden!important;
+ opacity:0!important;width:0!important;height:0!important;min-width:0!important;
+ min-height:0!important;margin:0!important;padding:0!important;pointer-events:none!important}
+</style>
+<script id="turf-final2">
+(function(){'use strict';if(window.__TURF_FINAL2__)return;
+var stats={logoRemoved:0,restores:0,tilesRerendered:0,rebinds:0};
+window.__TURF_FINAL2__=stats;
+
+/* ================= Topbar logo guard (scoped to #turfTopbar) ================= */
+function isLogoNode(el){
+ if(!el||el.nodeType!==1)return false;
+ var id=(el.id||'').toLowerCase(),cls=(' '+(el.className&&el.className.baseVal!==undefined?el.className.baseVal:el.className||'')+' ').toLowerCase();
+ if(id.indexOf('logo')>-1||cls.indexOf('logo')>-1)return true;
+ if(cls.indexOf('turf-exact-logo')>-1||cls.indexOf('turf-home-lockup')>-1||
+    cls.indexOf('turf-brand-svg')>-1||cls.indexOf('fhq-brand')>-1)return true;
+ if(el.tagName==='IMG'){
+  if(cls.indexOf('coin')>-1||el.closest('#turfProfileBtn,.turf-top-wallet'))return false;
+  var src=(el.getAttribute('src')||'').toLowerCase();
+  var alt=((el.alt||'')+' '+(el.getAttribute('aria-label')||'')).toLowerCase();
+  var exact=window.TURF_EXACT_BRAND_V8940&&window.TURF_EXACT_BRAND_V8940.full;
+  if(exact&&el.getAttribute('src')===exact)return true;
+  if(/wordmark|turf-logo|\/brand\/|logo/.test(src))return true;
+  if(/turf/.test(alt)&&/logo|compete/.test(alt))return true;
+ }
+ return false;
+}
+var applying=false;
+function purgeTopbar(){
+ var top=document.getElementById('turfTopbar');if(!top||applying)return;
+ applying=true;
+ try{
+  var nodes=top.querySelectorAll('*'),kill=[];
+  for(var i=0;i<nodes.length;i++){
+   var el=nodes[i];
+   /* No blanket wallet/profile exemption: external scripts hide a logo
+      img inside the profile button (#turfV8940ProfileLogo). Coin and
+      non-logo profile imgs are protected inside isLogoNode itself. */
+   if(el.id==='turfV8940ProfileLogo'){
+    /* Hide-only: the brand pass re-adds this favicon img on every removal
+       (observer war / churn). CSS + inline !important keep it invisible. */
+    if(el.style.getPropertyValue('display')!=='none'||
+       el.style.getPropertyPriority('display')!=='important')
+     el.style.setProperty('display','none','important');
+    continue;
+   }
+   if(isLogoNode(el)){
+    /* remove the outermost logo wrapper inside the topbar */
+    var out=el;
+    while(out.parentElement&&out.parentElement!==top&&
+          !out.parentElement.closest('.turf-top-wallet')&&
+          out.parentElement.id!=='turfProfileBtn'&&
+          (isLogoNode(out.parentElement)||
+           out.parentElement.children.length===1))
+     out=out.parentElement;
+    if(kill.indexOf(out)<0)kill.push(out);
+   }
+  }
+  kill.forEach(function(el){if(el.parentNode){el.remove();stats.logoRemoved++}});
+ }finally{applying=false}
+}
+var topObs=null,bodyObs=null,boundTop=null;
+function bindTopbar(){
+ var top=document.getElementById('turfTopbar');
+ if(top&&top!==boundTop){
+  if(topObs)topObs.disconnect();
+  boundTop=top;stats.rebinds++;
+  topObs=new MutationObserver(function(){purgeTopbar()});
+  topObs.observe(top,{childList:true,subtree:true,attributes:true,
+   attributeFilter:['class','id','src','style','alt']});
+ }
+ purgeTopbar();
+}
+if(document.body){
+ bodyObs=new MutationObserver(function(){
+  if(document.getElementById('turfTopbar')!==boundTop)bindTopbar();
+  else purgeTopbar();
+ });
+ bodyObs.observe(document.body,{childList:true});
+}
+bindTopbar();
+setInterval(bindTopbar,250);
+document.addEventListener('DOMContentLoaded',bindTopbar);
+window.__TURF_PURGE_TOPBAR_LOGO__=purgeTopbar;
+
+/* ================= Games hub snapshot ================= */
+var FALLBACK=[['players','Active Players','Weddle-style guessing using current NFL players only.'],
+ ['legends','Legends','Guess an iconic retired NFL player.'],
+ ['grid','Grid','Fill every square using players who match both clues.'],
+ ['whoami','Who Am I?','Reveal progressively easier clues and name the player.'],
+ ['career','Career Path','Identify the NFL player from the teams in his career.'],
+ ['higherlower','Higher / Lower','Compare players across age, stats, experience, and more.'],
+ ['imposter','Imposter','Find the one player who does not share the hidden connection.'],
+ ['connections','Connections','Sort sixteen football names into four connected groups.'],
+ ['statline','Stat Line','Identify the player from his season statistics and hints.'],
+ ['draftclass','Draft Class','Guess which NFL Draft class a player belongs to.'],
+ ['moggle','Mogger','Recognize football players from a face challenge.'],
+ ['timeline','Timeline','Put NFL moments in chronological order.'],
+ ['guessteam','Franchise Finder','Reveal clues and identify the NFL franchise before you miss.'],
+ ['depthchart','Depth Chart','Arrange a current position room from starter to deeper backup.']];
+function fallbackTiles(){
+ return FALLBACK.map(function(g){
+  return '<button class="fhq-game-tile" data-game-open="'+g[0]+'">'+
+   '<div class="fhq-game-copy"><strong>'+g[1]+'</strong><span>'+g[2]+'</span></div></button>';
+ }).join('');
+}
+var tileSnapshot=null;
+function snapshotTiles(){
+ var hub=document.getElementById('fhqGamesHub');if(!hub)return;
+ var lib=hub.querySelector('.fhq-game-library');
+ if(lib&&lib.querySelectorAll('.fhq-game-tile').length>=10)
+  tileSnapshot=lib.innerHTML;
+}
+snapshotTiles();
+setTimeout(snapshotTiles,1500);
+
+/* ================= Authoritative Games restore ================= */
+var restoreSeq=0;
+function unhide(el){
+ /* Clear inline hiding (incl. !important) rather than adding our own
+    inline !important, which would block later normal navigation. */
+ if(!el||el.nodeType!==1)return;
+ el.classList.remove('hidden');
+ el.removeAttribute('hidden');
+ if(el.getAttribute('aria-hidden')==='true')el.setAttribute('aria-hidden','false');
+ ['display','visibility','opacity','pointer-events'].forEach(function(p){
+  el.style.removeProperty(p)});
+}
+function ensureHub(){
+ var hub=document.getElementById('fhqGamesHub');
+ if(!hub){
+  hub=document.createElement('div');hub.id='fhqGamesHub';hub.className='fhq-games-hub';
+  document.body.appendChild(hub);
+ }
+ if(!hub.querySelector('.fhq-games-inner')){
+  hub.innerHTML='<div class="fhq-games-inner"><div class="fhq-games-hero"><div>'+
+   '<h1>Games</h1></div></div><div class="fhq-game-library"></div></div>';
+ }
+ var inner=hub.querySelector('.fhq-games-inner');
+ var lib=hub.querySelector('.fhq-game-library');
+ if(!lib){lib=document.createElement('div');lib.className='fhq-game-library';inner.appendChild(lib)}
+ var visibleTiles=[].slice.call(lib.querySelectorAll('.fhq-game-tile'))
+  .filter(function(t){return (t.textContent||'').trim().length>0});
+ if(visibleTiles.length<5){
+  lib.innerHTML=tileSnapshot||fallbackTiles();
+  stats.tilesRerendered++;
+ }
+ return {hub:hub,inner:inner,lib:lib};
+}
+function restoreGames(){
+ stats.restores++;
+ var m=document.getElementById('turfAPModal');
+ if(m){m.classList.add('hidden');m.style.removeProperty('display')}
+ var stale=document.getElementById('turfActivePlayers');if(stale)stale.remove();
+ document.body.classList.remove('turf-ap-open');
+ document.body.style.overflow='';
+ /* Let the app's own section logic run first, then force the end state. */
+ try{
+  if(typeof window.openFootballHQSection==='function')
+   window.openFootballHQSection('games');
+ }catch(e){}
+ var parts=ensureHub(),hub=parts.hub;
+ /* Hide sibling pages so nothing overlaps the hub. */
+ ['fhqHome','fhqShopPage','fhqLockerPage','fhqPassPage','fhqAlbumPage',
+  'fhqLeaderboardPage','fhqCorePage','turfCollectionsPage','turfLeaderboardPage']
+ .forEach(function(id){var p=document.getElementById(id);
+  if(p&&p!==hub){p.classList.add('hidden');
+   p.style.removeProperty('display')}});
+ document.body.classList.remove('home-page','rankings-page','draft-page',
+  'leaderboard-page','pass-page','shop-page','locker-page','album-page','admin-page');
+ document.body.classList.add('games-page');
+ document.querySelectorAll('[data-fhq-nav]').forEach(function(b){
+  b.classList.toggle('active',b.dataset.fhqNav==='games')});
+ /* Unhide hub and EVERY ancestor up to <html>. */
+ var chain=[],el=hub;
+ while(el&&el.nodeType===1){chain.push(el);el=el.parentElement}
+ chain.forEach(unhide);
+ unhide(parts.inner);unhide(parts.lib);
+ parts.lib.querySelectorAll('.fhq-game-tile').forEach(unhide);
+ purgeTopbar();
+}
+function scheduleRestore(){
+ var seq=++restoreSeq;
+ [0,60,250,700].forEach(function(ms){
+  setTimeout(function(){
+   if(seq!==restoreSeq)return;               /* user navigated elsewhere */
+   var m=document.getElementById('turfAPModal');
+   if(m&&!m.classList.contains('hidden')&&
+      getComputedStyle(m).display!=='none')return; /* AP reopened */
+   restoreGames();
+  },ms);
+ });
+}
+/* Any deliberate nav to another section cancels pending restores. */
+document.addEventListener('click',function(e){
+ var nav=e.target.closest&&e.target.closest('[data-fhq-nav]');
+ if(nav&&nav.dataset.fhqNav!=='games')restoreSeq++;
+ var tile=e.target.closest&&e.target.closest('[data-game-open]');
+ if(tile)restoreSeq++;
+},true);
+/* Close paths: X, end-screen close, backdrop click, Escape. */
+document.addEventListener('click',function(e){
+ if(e.target.closest&&e.target.closest('#tapX,#tapCloseEnd'))scheduleRestore();
+ else if(e.target.id==='turfAPModal')scheduleRestore();
+},true);
+document.addEventListener('keydown',function(e){
+ if(e.key!=='Escape')return;
+ var m=document.getElementById('turfAPModal');
+ if(m&&!m.classList.contains('hidden'))scheduleRestore();
+},true);
+/* Programmatic close: modal transitions open -> hidden. */
+var wasOpen=false;
+setInterval(function(){
+ var m=document.getElementById('turfAPModal');
+ var open=!!m&&!m.classList.contains('hidden')&&getComputedStyle(m).display!=='none';
+ if(wasOpen&&!open)scheduleRestore();
+ wasOpen=open;
+},200);
+window.__TURF_RESTORE_GAMES__=restoreGames;
+window.__TURF_SCHEDULE_RESTORE_GAMES__=scheduleRestore;
+})();
+</script>
+
 </body>
 </html>
