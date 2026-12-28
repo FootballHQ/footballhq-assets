@@ -3,6 +3,121 @@
 <!-- TURF V88.30 - INTERACTIVE MADDEN-STYLE PACKS + SHOP POLISH -->
 <html lang="en">
 <head>
+<style id="turf-audit8-early">
+/* Global dark thin scrollbars (main page scroller is #fhqGamesHub, an
+   inner div -- html/body rules alone never reached it) */
+html{color-scheme:dark}
+html,html body,html body *{
+ scrollbar-width:thin!important;scrollbar-color:#1e3a52 #071521!important}
+html::-webkit-scrollbar,body::-webkit-scrollbar,body *::-webkit-scrollbar{
+ width:8px!important;height:8px!important}
+html::-webkit-scrollbar-track,body::-webkit-scrollbar-track,
+body *::-webkit-scrollbar-track{background:#071521!important}
+html::-webkit-scrollbar-thumb,body::-webkit-scrollbar-thumb,
+body *::-webkit-scrollbar-thumb{
+ background:#1e3a52!important;border-radius:8px!important;border:none!important}
+html::-webkit-scrollbar-thumb:hover,body::-webkit-scrollbar-thumb:hover,
+body *::-webkit-scrollbar-thumb:hover{background:#2a4d6e!important}
+html::-webkit-scrollbar-corner,body::-webkit-scrollbar-corner,
+body *::-webkit-scrollbar-corner{background:#071521!important}
+/* Intentionally hidden scrollbars stay hidden */
+html body .fhq-nav,html body .best-fit-recommendations,
+html body .recent-picks-inline,
+html body.fhq-mobile-device .fhq-daily-scroll{
+ scrollbar-width:none!important}
+html body .fhq-nav::-webkit-scrollbar,
+html body .best-fit-recommendations::-webkit-scrollbar,
+html body .recent-picks-inline::-webkit-scrollbar,
+html body.fhq-mobile-device .fhq-daily-scroll::-webkit-scrollbar{
+ display:none!important;width:0!important;height:0!important}
+</style>
+<script id="turf-audit8-guard">
+(function(){'use strict';
+var stats={scrollFixed:0,copyFixed:0,styleRestored:0,runs:0,errors:[]};
+window.__TURF_AUDIT8__=stats;
+var WANT='Guess the retired pro football legend in 8 guesses.';
+function q(sel,root){return (root||document).querySelector(sel)}
+function qa(sel,root){return Array.prototype.slice.call((root||document).querySelectorAll(sel))}
+function txt(el){return el?(el.textContent||'').replace(/\s+/g,' ').trim():''}
+function setImp(el,prop,val){
+ if(!el||!el.style)return 0;
+ var cur=el.style.getPropertyValue(prop);
+ /* browsers serialize #1e3a52 #071521 back as rgb(...) rgb(...);
+    treat as equal or the guard rewrites (and re-triggers) every run */
+ if(prop==='scrollbar-color'&&
+    cur.replace(/\s+/g,' ')==='rgb(30, 58, 82) rgb(7, 21, 33)')cur=val;
+ if(cur===val&&el.style.getPropertyPriority(prop)==='important')return 0;
+ el.style.setProperty(prop,val,'important');return 1}
+function hiddenBar(el){
+ return el.classList&&(el.classList.contains('fhq-nav')||
+  el.classList.contains('best-fit-recommendations')||
+  el.classList.contains('recent-picks-inline')||
+  (el.classList.contains('fhq-daily-scroll')&&document.body&&
+   document.body.classList.contains('fhq-mobile-device')))}
+function scrollGuard(){
+ var seen=[],targets=[document.documentElement,document.body,
+  document.getElementById('fhqGamesHub'),document.getElementById('fhqSidebar'),
+  document.getElementById('footballGameOverlay')];
+ /* plus anything external code gave an inline scrollbar style */
+ qa('[style*="scrollbar"]').forEach(function(el){targets.push(el)});
+ targets.forEach(function(el){
+  if(!el||seen.indexOf(el)>-1)return;seen.push(el);
+  if(hiddenBar(el)){
+   stats.scrollFixed+=setImp(el,'scrollbar-width','none');return}
+  stats.scrollFixed+=setImp(el,'scrollbar-color','#1e3a52 #071521');
+  stats.scrollFixed+=setImp(el,'scrollbar-width','thin')})}
+function copyGuard(){
+ /* Legends tile copy on the hub */
+ qa('[data-game-open="legends"] *,[data-game="legends"] *').forEach(function(el){
+  if(el.children.length)return;
+  var t=el.textContent||'';
+  if(/retired NFL (player|legend)/i.test(t)){
+   el.textContent=t.replace(/retired NFL (player|legend)/gi,
+    'retired pro football legend');stats.copyFixed++}});
+ var o=document.getElementById('footballGameOverlay');if(!o)return;
+ var open=false;
+ try{open=o.classList.contains('open')||o.classList.contains('turf-audit-open')||
+  (getComputedStyle(o).display!=='none'&&o.getBoundingClientRect().width>200)}
+ catch(e){open=true}
+ if(!open)return;
+ var m=q('.fg-mode.active',o);
+ var legends=(m&&m.dataset.fgMode)?m.dataset.fgMode==='legends'
+  :/LEGEND/.test(txt(q('.fg-title',o)).toUpperCase());
+ if(!legends)return;
+ [q('.fg-sub',o),q('.fg-game-sub',o)].forEach(function(el){
+  if(el&&/guess the retired/i.test(txt(el))&&txt(el)!==WANT){
+   el.textContent=WANT;stats.copyFixed++}});
+ qa('*',o).forEach(function(el){
+  if(el.children.length)return;
+  var t=el.textContent||'';
+  if(/guess the retired NFL (player|legend)/i.test(t)&&txt(el)!==WANT){
+   el.textContent=t.replace(/guess the retired NFL (player|legend)/gi,
+    'Guess the retired pro football legend');stats.copyFixed++}})}
+function styleGuard(){
+ if(document.getElementById('turf-audit8-early'))return;
+ var st=document.createElement('style');st.id='turf-audit8-early';
+ st.textContent="\n/* Global dark thin scrollbars (main page scroller is #fhqGamesHub, an\n   inner div -- html/body rules alone never reached it) */\nhtml{color-scheme:dark}\nhtml,html body,html body *{\n scrollbar-width:thin!important;scrollbar-color:#1e3a52 #071521!important}\nhtml::-webkit-scrollbar,body::-webkit-scrollbar,body *::-webkit-scrollbar{\n width:8px!important;height:8px!important}\nhtml::-webkit-scrollbar-track,body::-webkit-scrollbar-track,\nbody *::-webkit-scrollbar-track{background:#071521!important}\nhtml::-webkit-scrollbar-thumb,body::-webkit-scrollbar-thumb,\nbody *::-webkit-scrollbar-thumb{\n background:#1e3a52!important;border-radius:8px!important;border:none!important}\nhtml::-webkit-scrollbar-thumb:hover,body::-webkit-scrollbar-thumb:hover,\nbody *::-webkit-scrollbar-thumb:hover{background:#2a4d6e!important}\nhtml::-webkit-scrollbar-corner,body::-webkit-scrollbar-corner,\nbody *::-webkit-scrollbar-corner{background:#071521!important}\n/* Intentionally hidden scrollbars stay hidden */\nhtml body .fhq-nav,html body .best-fit-recommendations,\nhtml body .recent-picks-inline,\nhtml body.fhq-mobile-device .fhq-daily-scroll{\n scrollbar-width:none!important}\nhtml body .fhq-nav::-webkit-scrollbar,\nhtml body .best-fit-recommendations::-webkit-scrollbar,\nhtml body .recent-picks-inline::-webkit-scrollbar,\nhtml body.fhq-mobile-device .fhq-daily-scroll::-webkit-scrollbar{\n display:none!important;width:0!important;height:0!important}\n";
+ (document.head||document.documentElement).appendChild(st);
+ stats.styleRestored++}
+var queued=false,lastRun=0;
+function run(){
+ if(queued)return;queued=true;
+ var wait=Math.max(0,60-(Date.now()-lastRun));
+ setTimeout(function(){queued=false;lastRun=Date.now();stats.runs++;
+  try{styleGuard()}catch(e){stats.errors.push('style:'+(e&&e.message))}
+  try{scrollGuard()}catch(e){stats.errors.push('scroll:'+(e&&e.message))}
+  try{copyGuard()}catch(e){stats.errors.push('copy:'+(e&&e.message))}
+  if(stats.errors.length>20)stats.errors=stats.errors.slice(-20);
+ },wait)}
+window.__TURF_AUDIT8_RUN__=run;
+try{new MutationObserver(run).observe(document.documentElement,
+ {childList:true,subtree:true,characterData:true,attributes:true,
+  attributeFilter:['style','class']})}
+catch(e){stats.errors.push('observer:'+(e&&e.message))}
+document.addEventListener('DOMContentLoaded',run);
+window.addEventListener('load',run);run();
+})();
+</script>
 <style id="turf-audit4-early">
 /* Games hub: field graphic / Hidden TURF T block never on hub */
 html body #fhqGamesHub#fhqGamesHub .turf-cham-scene,
@@ -270,8 +385,8 @@ function dedupeGuard(o){
  if(mode!=='statline'&&mode!=='legends')return;
  var sub=q('.fg-sub',o),prompt=q('#fgPrompt',o),help=q('#fgHelp',o)||q('.fg-help',o);
  if(mode==='legends'&&sub&&/guess the retired/i.test(txt(sub))&&
-    txt(sub)!=='Guess the retired NFL legend in 8 guesses.')
-  sub.textContent='Guess the retired NFL legend in 8 guesses.';
+    txt(sub)!=='Guess the retired pro football legend in 8 guesses.')
+  sub.textContent='Guess the retired pro football legend in 8 guesses.';
  if(mode==='statline'&&sub&&/identify the .*stat line/i.test(txt(sub))&&
     txt(sub)!=='Identify the player from his 2024 stat line.')
   sub.textContent='Identify the player from his 2024 stat line.';
@@ -282,7 +397,7 @@ function dedupeGuard(o){
   var t=txt(el),low=t.toLowerCase(),dupe=false;
   if(t&&low===subTxt)dupe=true;                       /* exact duplicate */
   if(mode==='legends'&&
-     /^guess the retired (nfl )?legend( in 8 guesses)?\.?$/i.test(t))dupe=true;
+     /^guess the retired (nfl |pro football )?legend( in 8 guesses)?\.?$/i.test(t))dupe=true;
   if(mode==='statline'&&(
      /identify the (current )?(nfl |pro football )?player from (his|the) 20\d\d stat line/i.test(t)||
      /^guess the (current )?(pro football |nfl )?(fantasy )?player\.?$/i.test(t)||
@@ -495,10 +610,10 @@ function modeOf(o){
  var t=txt(q('.fg-title',o)).toUpperCase();
  if(/STAT/.test(t))return 'statline';if(/LEGEND/.test(t))return 'legends';return ''}
 var CANON={statline:'Identify the player from his 2024 stat line.',
- legends:'Guess the retired NFL legend in 8 guesses.'};
+ legends:'Guess the retired pro football legend in 8 guesses.'};
 function isInstruction(t,mode){
  if(!t||t.length>140)return false;
- if(mode==='legends')return /guess the retired (nfl )?legend/i.test(t)||
+ if(mode==='legends')return /guess the retired (nfl |pro football )?legend/i.test(t)||
    /^guess the legend/i.test(t);
  return /identify the (current )?(nfl |pro football )?player from (his|the) 20\d\d stat line/i.test(t)||
   /^guess the (current )?(pro football |nfl )?(fantasy )?player\.?$/i.test(t)||
@@ -1272,7 +1387,7 @@ window.__TURF_PRELOADED_ACTIVE_PLAYERS_ERROR__ = '';
       <div class="fhq-card-grid">
         <div class="fhq-card" data-game-open="players"><h3>Active Players</h3><p>Current-NFL-only Weddle-style guessing.</p><span class="tag">Daily</span></div>
         <div class="fhq-card" data-game-open="grid"><h3>Grid</h3><p>Fill a 3×3 NFL grid from Easy through Brutal.</p><span class="tag">Daily</span></div>
-        <div class="fhq-card" data-game-open="legends"><h3>Legends</h3><p>Guess a well-known retired NFL legend.</p><span class="tag">Daily</span></div>
+        <div class="fhq-card" data-game-open="legends"><h3>Legends</h3><p>Guess a well-known retired pro football legend.</p><span class="tag">Daily</span></div>
         <div class="fhq-card" data-game-open="whoami"><h3>Who Am I?</h3><p>Unlock clues and identify the NFL player.</p><span class="tag">Daily</span></div>
         <div class="fhq-card" data-game-open="career"><h3>Career Path</h3><p>Identify a player from the teams he played for.</p><span class="tag">Daily</span></div>
         <div class="fhq-card" data-game-open="connections"><h3>Connections</h3><p>Find four groups of four before four mistakes.</p><span class="tag">Daily</span></div>
@@ -1641,7 +1756,7 @@ window.__TURF_PRELOADED_ACTIVE_PLAYERS_ERROR__ = '';
       <button class="fhq-game-tile" data-game-open="legends">
         <span class="fhq-game-tag">LEGEND MATCH</span>
         <div class="fhq-game-art fhq-art-legends"><span class="fhq-game-cover" aria-hidden="true"><svg viewBox="0 0 72 72"><path class="gold" d="M24 14h24v12c0 10-5 17-12 20-7-3-12-10-12-20V14Z"/><path class="s" d="M24 20H15c0 10 5 15 12 16M48 20h9c0 10-5 15-12 16M36 46v9M27 59h18"/></svg></span></div>
-        <div class="fhq-game-copy"><strong>Legends</strong><span>Guess an iconic retired NFL player.</span></div>
+        <div class="fhq-game-copy"><strong>Legends</strong><span>Guess an iconic retired pro football legend.</span></div>
       <div class="fhq-game-competitive" data-game-stats="legends"><span><small>Max Streak</small><strong data-stat="streak">0</strong></span><span><small>PERSONAL • Fewest Guesses</small><strong data-stat="personal">—</strong></span><span><small>WORLD • Fewest Guesses</small><strong data-stat="world">—</strong></span></div></button>
 
       <button class="fhq-game-tile" data-game-open="grid">
@@ -6674,7 +6789,7 @@ try{
       html+='<div class="fg-row" style="grid-template-columns:repeat('+h.length+',1fr)">'+values(g).map(function(v,i){return cellHTML(g,i,v)}).join('')+'</div>';
     });
     grid.innerHTML=html;
-    document.getElementById('fgPrompt').textContent=mode==='players'?'Guess the current NFL fantasy player.':'Guess the retired NFL legend.';
+    document.getElementById('fgPrompt').textContent=mode==='players'?'Guess the current NFL fantasy player.':'Guess the retired pro football legend.';
     document.getElementById('fgShareBtn').style.display=finished?'inline-block':'none';
   }
 
@@ -6847,7 +6962,7 @@ try{
     return {
       players:'Guess the current NFL player in eight guesses.',
       grid:'Fill the NFL grid using players who match both clues.',
-      legends:'Guess the retired NFL legend.',
+      legends:'Guess the retired pro football legend.',
       whoami:'Reveal clues and identify the NFL player.',
       career:'Identify the player from his NFL career path.',
       higherlower:'Build the longest correct Higher / Lower streak.',
@@ -21846,7 +21961,7 @@ window.TURF_EXACT_BRAND_V8940={"full":"data:image/png;base64,iVBORw0KGgoAAAANSUh
 
   /* Keep the whole app leaning into the same blue-electric palette. */
   body *{
-    scrollbar-color:#1c95dd #071521;
+    scrollbar-color:#1e3a52 #071521;
   }
 
   #fhqHome,
@@ -27592,7 +27707,7 @@ window.__TURF_PURGE_TOPBAR_LOGO__=purgeTopbar;
 
 /* ================= Games hub snapshot ================= */
 var FALLBACK=[['players','Active Players','Weddle-style guessing using current NFL players only.'],
- ['legends','Legends','Guess an iconic retired NFL player.'],
+ ['legends','Legends','Guess an iconic retired pro football legend.'],
  ['grid','Grid','Fill every square using players who match both clues.'],
  ['whoami','Who Am I?','Reveal progressively easier clues and name the player.'],
  ['career','Career Path','Identify the NFL player from the teams in his career.'],
@@ -28357,9 +28472,9 @@ function statGuard(o){
  }
 }
 function legendsGuard(o){
- var want='Guess the retired NFL legend in 8 guesses.';
+ var want='Guess the retired pro football legend in 8 guesses.';
  [q('.fg-sub',o),q('#fgPrompt',o)].forEach(function(el){
-  if(el&&/^Guess the retired (NFL )?legend\.?$/i.test(txt(el))){
+  if(el&&/^Guess the retired (NFL |pro football )?legend\.?$/i.test(txt(el))){
    el.textContent=want;stats.legendsCopy++;}});
 }
 function headerGuard(o){
@@ -28437,6 +28552,15 @@ run();
 (function(){'use strict';
  function go(){try{if(window.__TURF_AUDIT7_RUN__)window.__TURF_AUDIT7_RUN__()}catch(e){}}
  go();setInterval(go,300);
+ document.addEventListener('click',function(){setTimeout(go,60);setTimeout(go,350)},true);
+})();
+</script>
+
+
+<script id="turf-audit8-last">
+(function(){'use strict';
+ function go(){try{if(window.__TURF_AUDIT8_RUN__)window.__TURF_AUDIT8_RUN__()}catch(e){}}
+ go();setInterval(go,400);
  document.addEventListener('click',function(){setTimeout(go,60);setTimeout(go,350)},true);
 })();
 </script>
