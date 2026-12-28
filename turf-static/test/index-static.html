@@ -96,9 +96,9 @@ function headModesGuard(o){
   qa('.fg-kicker,.fg-title,.fg-sub',h).forEach(function(c){
    stats.headFixed+=setImp(c,'margin','0');});});
  qa('.fg-modes',o).forEach(function(m){
-  stats.modesFixed+=setImp(m,'display','flex')+setImp(m,'flex-wrap','wrap')+
-   setImp(m,'overflow','visible')+setImp(m,'overflow-x','visible')+
-   setImp(m,'justify-content','center')+
+  var _sh=window.innerHeight<=760;stats.modesFixed+=setImp(m,'display','flex')+setImp(m,'flex-wrap',_sh?'nowrap':'wrap')+
+   setImp(m,'overflow',_sh?'hidden':'visible')+setImp(m,'overflow-x',_sh?'auto':'visible')+
+   setImp(m,'justify-content',_sh?'flex-start':'center')+
    setImp(m,'scrollbar-color','#1e3a52 #071521')+
    setImp(m,'scrollbar-width','thin');});
 }
@@ -328,6 +328,123 @@ window.addEventListener('load',run);
 run();
 })();
 </script>
+<style id="turf-audit7-early">
+/* Dark scrollbars everywhere in the game modal (kill bright blue/default) */
+html body #footballGameOverlay#footballGameOverlay#footballGameOverlay,
+html body #footballGameOverlay#footballGameOverlay#footballGameOverlay *{
+ scrollbar-width:thin!important;scrollbar-color:#1e3a52 #071521!important}
+html body #footballGameOverlay#footballGameOverlay#footballGameOverlay::-webkit-scrollbar,
+html body #footballGameOverlay#footballGameOverlay#footballGameOverlay *::-webkit-scrollbar{
+ width:8px!important;height:8px!important}
+html body #footballGameOverlay#footballGameOverlay#footballGameOverlay::-webkit-scrollbar-track,
+html body #footballGameOverlay#footballGameOverlay#footballGameOverlay *::-webkit-scrollbar-track{
+ background:#071521!important}
+html body #footballGameOverlay#footballGameOverlay#footballGameOverlay::-webkit-scrollbar-thumb,
+html body #footballGameOverlay#footballGameOverlay#footballGameOverlay *::-webkit-scrollbar-thumb{
+ background:#1e3a52!important;border-radius:8px!important;border:none!important}
+html body #footballGameOverlay#footballGameOverlay#footballGameOverlay::-webkit-scrollbar-thumb:hover,
+html body #footballGameOverlay#footballGameOverlay#footballGameOverlay *::-webkit-scrollbar-thumb:hover{
+ background:#2a4d6e!important}
+html body #footballGameOverlay#footballGameOverlay#footballGameOverlay::-webkit-scrollbar-corner,
+html body #footballGameOverlay#footballGameOverlay#footballGameOverlay *::-webkit-scrollbar-corner{
+ background:#071521!important}
+/* Guess input: sticky inside the shell so it never scrolls out of view */
+html body #footballGameOverlay#footballGameOverlay#footballGameOverlay #fgSearchArea{
+ position:sticky!important;top:0!important;z-index:30!important;
+ background:#081a2c!important;padding:8px 0!important}
+html body #footballGameOverlay#footballGameOverlay#footballGameOverlay .fg-search-row{
+ display:flex!important;gap:8px!important;width:100%!important}
+html body #footballGameOverlay#footballGameOverlay#footballGameOverlay #fgInput{
+ flex:1 1 auto!important;min-width:0!important}
+/* Short viewport: compact head/modes so input starts inside the modal */
+@media (max-height:760px){
+ html body #footballGameOverlay#footballGameOverlay#footballGameOverlay .football-game-shell{
+  max-height:calc(100dvh - 108px)!important;padding:14px 18px!important}
+ html body #footballGameOverlay#footballGameOverlay#footballGameOverlay .fg-title{
+  font-size:30px!important;line-height:1.05!important}
+ html body #footballGameOverlay#footballGameOverlay#footballGameOverlay .fg-modes{
+  flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;
+  justify-content:flex-start!important;padding-bottom:6px!important;margin:8px 0!important}
+ html body #footballGameOverlay#footballGameOverlay#footballGameOverlay .fg-mode{
+  flex:0 0 auto!important;padding:8px 12px!important;font-size:13px!important}
+ html body #footballGameOverlay#footballGameOverlay#footballGameOverlay .fg-playtype{
+  padding:8px 14px!important}
+}
+</style>
+<script id="turf-audit7-guard">
+(function(){'use strict';
+var stats={counterFixed:0,threeFixed:0,scrollFixed:0,runs:0,errors:[]};
+window.__TURF_AUDIT7__=stats;
+function q(sel,root){return (root||document).querySelector(sel)}
+function qa(sel,root){return Array.prototype.slice.call((root||document).querySelectorAll(sel))}
+function txt(el){return el?(el.textContent||'').replace(/\s+/g,' ').trim():''}
+function setImp(el,prop,val){
+ if(!el||!el.style)return 0;
+ if(el.style.getPropertyValue(prop)===val&&
+    el.style.getPropertyPriority(prop)==='important')return 0;
+ el.style.setProperty(prop,val,'important');return 1}
+function isLegends(o){
+ var m=q('.fg-mode.active',o);
+ if(m&&m.dataset.fgMode)return m.dataset.fgMode==='legends';
+ return /LEGEND/.test(txt(q('.fg-title',o)).toUpperCase())}
+function counterGuard(o){
+ if(!isLegends(o))return;
+ /* legacy/hostile 'Guesses N/3' anywhere in Legends reads /8 */
+ qa('*',o).forEach(function(el){
+  if(el.children.length)return;
+  var t=el.textContent||'';
+  if(/guess/i.test(t)&&/\d+\s*\/\s*3(?!\d)/.test(t)){
+   el.textContent=t.replace(/(\d+\s*\/\s*)3(?!\d)/g,'$18');
+   stats.threeFixed++}});
+ /* canonical counter counts the real guess rows */
+ var g=q('.turf-audit6-guesses',o)||q('.turf-audit7-guesses',o);
+ if(!g)return;
+ var rows=qa('#fgGrid .fg-row:not(.fg-header),.fg-history-row,.fg-guess-row',o)
+  .filter(function(r){return r.getBoundingClientRect().height>0&&txt(r)}).length;
+ var want='Guesses '+Math.min(rows,8)+'/8';
+ if(g.textContent!==want){g.textContent=want;stats.counterFixed++}
+ setImp(g,'display','block');setImp(g,'visibility','visible')}
+function modesGuard(o){
+ var short=window.innerHeight<=760;
+ qa('.fg-modes',o).forEach(function(m){
+  setImp(m,'flex-wrap',short?'nowrap':'wrap');
+  setImp(m,'overflow-x',short?'auto':'visible');
+  setImp(m,'overflow-y',short?'hidden':'visible');
+  setImp(m,'justify-content',short?'flex-start':'center')})}
+function scrollGuard(o){
+ qa('.football-game-shell,#fgWeddleWrap,.fg-modes,.fg-grid-wrap',o)
+ .concat([o]).forEach(function(el){
+  stats.scrollFixed+=setImp(el,'scrollbar-color','#1e3a52 #071521');
+  stats.scrollFixed+=setImp(el,'scrollbar-width','thin')})}
+function styleGuard(){
+ if(document.getElementById('turf-audit7-early'))return;
+ var st=document.createElement('style');st.id='turf-audit7-early';
+ st.textContent="\n/* Dark scrollbars everywhere in the game modal (kill bright blue/default) */\nhtml body #footballGameOverlay#footballGameOverlay#footballGameOverlay,\nhtml body #footballGameOverlay#footballGameOverlay#footballGameOverlay *{\n scrollbar-width:thin!important;scrollbar-color:#1e3a52 #071521!important}\nhtml body #footballGameOverlay#footballGameOverlay#footballGameOverlay::-webkit-scrollbar,\nhtml body #footballGameOverlay#footballGameOverlay#footballGameOverlay *::-webkit-scrollbar{\n width:8px!important;height:8px!important}\nhtml body #footballGameOverlay#footballGameOverlay#footballGameOverlay::-webkit-scrollbar-track,\nhtml body #footballGameOverlay#footballGameOverlay#footballGameOverlay *::-webkit-scrollbar-track{\n background:#071521!important}\nhtml body #footballGameOverlay#footballGameOverlay#footballGameOverlay::-webkit-scrollbar-thumb,\nhtml body #footballGameOverlay#footballGameOverlay#footballGameOverlay *::-webkit-scrollbar-thumb{\n background:#1e3a52!important;border-radius:8px!important;border:none!important}\nhtml body #footballGameOverlay#footballGameOverlay#footballGameOverlay::-webkit-scrollbar-thumb:hover,\nhtml body #footballGameOverlay#footballGameOverlay#footballGameOverlay *::-webkit-scrollbar-thumb:hover{\n background:#2a4d6e!important}\nhtml body #footballGameOverlay#footballGameOverlay#footballGameOverlay::-webkit-scrollbar-corner,\nhtml body #footballGameOverlay#footballGameOverlay#footballGameOverlay *::-webkit-scrollbar-corner{\n background:#071521!important}\n/* Guess input: sticky inside the shell so it never scrolls out of view */\nhtml body #footballGameOverlay#footballGameOverlay#footballGameOverlay #fgSearchArea{\n position:sticky!important;top:0!important;z-index:30!important;\n background:#081a2c!important;padding:8px 0!important}\nhtml body #footballGameOverlay#footballGameOverlay#footballGameOverlay .fg-search-row{\n display:flex!important;gap:8px!important;width:100%!important}\nhtml body #footballGameOverlay#footballGameOverlay#footballGameOverlay #fgInput{\n flex:1 1 auto!important;min-width:0!important}\n/* Short viewport: compact head/modes so input starts inside the modal */\n@media (max-height:760px){\n html body #footballGameOverlay#footballGameOverlay#footballGameOverlay .football-game-shell{\n  max-height:calc(100dvh - 108px)!important;padding:14px 18px!important}\n html body #footballGameOverlay#footballGameOverlay#footballGameOverlay .fg-title{\n  font-size:30px!important;line-height:1.05!important}\n html body #footballGameOverlay#footballGameOverlay#footballGameOverlay .fg-modes{\n  flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;\n  justify-content:flex-start!important;padding-bottom:6px!important;margin:8px 0!important}\n html body #footballGameOverlay#footballGameOverlay#footballGameOverlay .fg-mode{\n  flex:0 0 auto!important;padding:8px 12px!important;font-size:13px!important}\n html body #footballGameOverlay#footballGameOverlay#footballGameOverlay .fg-playtype{\n  padding:8px 14px!important}\n}\n";
+ (document.head||document.documentElement).appendChild(st)}
+var queued=false,lastRun=0;
+function run(){
+ if(queued)return;queued=true;
+ var wait=Math.max(0,50-(Date.now()-lastRun));
+ setTimeout(function(){queued=false;lastRun=Date.now();stats.runs++;
+  try{styleGuard()}catch(e){stats.errors.push('style:'+(e&&e.message))}
+  var o=document.getElementById('footballGameOverlay'),open=false;
+  if(o){try{open=o.classList.contains('open')||
+   o.classList.contains('turf-audit-open')||
+   (getComputedStyle(o).display!=='none'&&o.getBoundingClientRect().width>200)}
+   catch(e){open=true}}
+  if(o&&open){
+   try{counterGuard(o)}catch(e){stats.errors.push('counter:'+(e&&e.message))}
+   try{scrollGuard(o);modesGuard(o)}catch(e){stats.errors.push('scroll:'+(e&&e.message))}}
+  if(stats.errors.length>20)stats.errors=stats.errors.slice(-20);
+ },wait)}
+window.__TURF_AUDIT7_RUN__=run;
+try{new MutationObserver(run).observe(document.documentElement,
+ {childList:true,subtree:true,characterData:true,attributes:true,
+  attributeFilter:['style','class']})}catch(e){stats.errors.push('observer:'+(e&&e.message))}
+document.addEventListener('DOMContentLoaded',run);
+window.addEventListener('load',run);run();
+})();
+</script>
 <style id="turf-audit6-early">
 html body #fhqSidebar#fhqSidebar .fhq-nav button[data-fhq-nav="pass"]:not(.active){
  border:1px solid transparent!important;background:transparent!important;
@@ -423,7 +540,7 @@ function dedupeGuard(o){
   var g=q('.turf-audit6-guesses',o);
   if(!g){g=document.createElement('div');g.className='turf-audit6-guesses';
    sub.parentNode.insertBefore(g,sub.nextSibling)}
-  var rows=qa('.fg-history-row,.fg-guess-row',o).filter(function(r){
+  var rows=qa('#fgGrid .fg-row:not(.fg-header),.fg-history-row,.fg-guess-row',o).filter(function(r){
    return r.getBoundingClientRect().height>0&&txt(r)}).length;
   var want='Guesses '+Math.min(rows,8)+'/8';
   if(g.textContent!==want){g.textContent=want;stats.guessesFixed++}
@@ -28108,8 +28225,8 @@ function headerGuard(){
  var o=document.getElementById('footballGameOverlay');
  if(!o||!o.classList.contains('open'))return;
  var modes=q('.fg-modes',o);if(!modes)return;
- modes.style.setProperty('overflow-x','visible','important');
- modes.style.setProperty('flex-wrap','wrap','important');
+ var _sh2=window.innerHeight<=760;modes.style.setProperty('overflow-x',_sh2?'auto':'visible','important');
+ modes.style.setProperty('flex-wrap',_sh2?'nowrap':'wrap','important');
  var active=q('.fg-mode.active',modes);
  if(active&&modes.scrollWidth>modes.clientWidth){
   var target=active.offsetLeft-(modes.clientWidth-active.offsetWidth)/2;
@@ -28247,9 +28364,10 @@ function legendsGuard(o){
 }
 function headerGuard(o){
  var modes=q('.fg-modes',o);if(!modes)return;
- if(modes.style.flexWrap!=='wrap'||modes.style.overflowX!=='visible'){
-  modes.style.setProperty('flex-wrap','wrap','important');
-  modes.style.setProperty('overflow','visible','important');
+ var _sh3=window.innerHeight<=760;if(modes.style.flexWrap!==(_sh3?'nowrap':'wrap')||modes.style.overflowX!==(_sh3?'auto':'visible')){
+  modes.style.setProperty('flex-wrap',_sh3?'nowrap':'wrap','important');
+  modes.style.setProperty('overflow',_sh3?'hidden':'visible','important');
+  modes.style.setProperty('overflow-x',_sh3?'auto':'visible','important');
   modes.style.setProperty('scrollbar-color','#1e3a52 #071521','important');
   stats.modesFixed++;}
 }
@@ -28309,6 +28427,15 @@ run();
 <script id="turf-audit6-last">
 (function(){'use strict';
  function go(){try{if(window.__TURF_AUDIT6_RUN__)window.__TURF_AUDIT6_RUN__()}catch(e){}}
+ go();setInterval(go,300);
+ document.addEventListener('click',function(){setTimeout(go,60);setTimeout(go,350)},true);
+})();
+</script>
+
+
+<script id="turf-audit7-last">
+(function(){'use strict';
+ function go(){try{if(window.__TURF_AUDIT7_RUN__)window.__TURF_AUDIT7_RUN__()}catch(e){}}
  go();setInterval(go,300);
  document.addEventListener('click',function(){setTimeout(go,60);setTimeout(go,350)},true);
 })();
