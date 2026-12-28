@@ -13,7 +13,7 @@
 var pending=null,timer=null,tries=0;
 function classify(target){
  if(!target||!target.closest)return null;
- if(target.closest('#turfLeaderboardPage,#turfActivePlayers'))return null;
+ if(target.closest('#turfLeaderboardPage,#turfActivePlayers,#turfAPModal'))return null;
  var og=target.closest('[data-game-open],[data-game]');if(og){var gv=og.dataset.gameOpen||og.dataset.game;if(gv&&gv!=='players')return 'game:'+gv;}
  var nav=target.closest('[data-fhq-nav]');
  if(nav)return nav.dataset.fhqNav==='leaderboard'?'leaderboard':'other-nav';
@@ -31,6 +31,7 @@ function classify(target){
 function closeOverlays(){
  var lb=document.getElementById('turfLeaderboardPage');if(lb)lb.classList.add('hidden');
  var ap=document.getElementById('turfActivePlayers');if(ap)ap.classList.add('hidden');
+ var apm=document.getElementById('turfAPModal');if(apm)apm.classList.add('hidden');
  if(document.body)document.body.classList.remove('turf-lb-open','turf-ap-open');
 }
 function flush(){
@@ -25742,7 +25743,7 @@ wrap();setInterval(wrap,1000);
 /* Window-capture click interception: runs before document/target legacy handlers. */
 function classify(target){
  if(!target||!target.closest)return null;
- if(target.closest('#turfLeaderboardPage,#turfActivePlayers'))return null;
+ if(target.closest('#turfLeaderboardPage,#turfActivePlayers,#turfAPModal'))return null;
  var og=target.closest('[data-game-open],[data-game]');if(og){var gv=og.dataset.gameOpen||og.dataset.game;if(gv&&gv!=='players')return null;}
  var nav=target.closest('[data-fhq-nav]');
  if(nav)return nav.dataset.fhqNav==='leaderboard'?'leaderboard':'other-nav';
@@ -26570,7 +26571,7 @@ function wire(){
 function openAP(){
  var old=document.getElementById('turfActivePlayers');if(old)old.remove();
  var m=document.getElementById('turfAPModal');
- if(!m){m=document.createElement('div');m.id='turfAPModal';document.body.appendChild(m);
+ if(!m){m=document.createElement('div');m.id='turfAPModal';m.dataset.version='3';document.body.appendChild(m);
   m.addEventListener('click',function(e){if(e.target===m)closeAP()})}
  loadSleeper();loadState();render();m.classList.remove('hidden');
  document.body.classList.add('turf-ap-open');
@@ -26595,6 +26596,83 @@ setInterval(function(){
  revampPassLocker();
 },1600);
 loadSleeper();
+})();
+</script>
+
+
+<script id="turf-ap3-guard">
+/* ===== Active Players v3 modal guard =====
+   The only valid AP surface is #turfAPModal[data-version="3"].
+   Any #turfActivePlayers without data-version="3" is the stale inline
+   UI (old HEIGHT/COLLEGE columns) and is removed on sight; if it was
+   visible, the v3 modal is rendered in its place. */
+(function(){'use strict';if(window.__TURF_AP3_GUARD__)return;
+var stats={removed:0,rerendered:0,openerRestored:0};
+window.__TURF_AP3_GUARD__=stats;
+/* Capture the revamp (v3) opener now that turf-revamp has run. */
+var v3open=window.TURF_OPEN_ACTIVE_PLAYERS_AUTHORITATIVE;
+function modal(){return document.getElementById('turfAPModal')}
+function modalOpen(){var m=modal();
+ return !!m&&!m.classList.contains('hidden')&&
+  getComputedStyle(m).display!=='none'}
+function visible(el){if(!el||el.classList.contains('hidden'))return false;
+ var s=getComputedStyle(el);
+ return s.display!=='none'&&s.visibility!=='hidden'&&
+  el.getBoundingClientRect().width>50}
+function openV3(){
+ if(typeof v3open==='function'){try{v3open()}catch(e){}}
+ var m=modal();if(m)m.dataset.version='3';
+ return modalOpen()}
+function modalValid(){
+ var m=modal();if(!m)return false;
+ m.dataset.version='3';
+ m.style.setProperty('position','fixed','important');
+ m.style.setProperty('inset','0','important');
+ m.style.setProperty('z-index','999990','important');
+ if(!document.getElementById('tapX'))return false;
+ var bf=getComputedStyle(m).backdropFilter||
+        getComputedStyle(m).webkitBackdropFilter||'';
+ if(bf.indexOf('blur')<0){
+  m.style.setProperty('backdrop-filter','blur(14px) saturate(1.2)','important');
+  m.style.setProperty('-webkit-backdrop-filter','blur(14px) saturate(1.2)','important');
+  bf=getComputedStyle(m).backdropFilter||''}
+ if(bf.indexOf('blur')<0)return false;
+ var heads=m.querySelectorAll('#tapRows .tap-row .tap-cell small');
+ if(heads.length){
+  var want=['PLAYER','DIVISION','TEAM','POSITION','AGE','JERSEY'];
+  if(heads.length%6!==0)return false;
+  for(var i=0;i<heads.length;i++)
+   if(heads[i].textContent.trim()!==want[i%6])return false}
+ return true}
+var busy=false;
+function enforce(){
+ if(busy||!document.body)return;busy=true;
+ try{
+  /* Reassert the v3 opener if legacy/external code overwrote it. */
+  if(typeof v3open==='function'&&
+     (window.TURF_OPEN_ACTIVE_PLAYERS_AUTHORITATIVE!==v3open||
+      window.TURF_OPEN_ACTIVE_PLAYERS!==v3open)){
+   window.TURF_OPEN_ACTIVE_PLAYERS_AUTHORITATIVE=v3open;
+   window.TURF_OPEN_ACTIVE_PLAYERS=v3open;stats.openerRestored++}
+  var stale=document.querySelectorAll('#turfActivePlayers');
+  var wasVisible=false;
+  for(var i=0;i<stale.length;i++){
+   if(stale[i].dataset.version==='3')continue;
+   if(visible(stale[i]))wasVisible=true;
+   stale[i].remove();stats.removed++}
+  if(wasVisible&&!modalOpen()){
+   if(openV3())stats.rerendered++;
+  }else if(modalOpen()&&!modalValid()){
+   if(openV3())stats.rerendered++}
+  if(modalOpen()){document.body.classList.add('turf-ap-open');
+   document.body.style.overflow='hidden'}
+ }finally{busy=false}}
+/* Stale overlays are appended to <body> by every known opener. */
+new MutationObserver(function(){enforce()})
+ .observe(document.body,{childList:true});
+setInterval(enforce,350);
+enforce();
+window.__TURF_AP3_ENFORCE__=enforce;
 })();
 </script>
 
