@@ -27179,7 +27179,7 @@ html body #footballGameOverlay .fg-head{position:relative!important;padding:20px
 html body #footballGameOverlay .fg-title{white-space:normal!important;overflow:visible!important;
  text-overflow:clip!important;line-height:1.05!important;max-width:100%!important}
 html body #footballGameOverlay .fg-sub{white-space:normal!important;overflow:visible!important}
-html body #footballGameOverlay .fg-modes{display:flex!important;flex-wrap:nowrap!important;
+html body #footballGameOverlay .fg-modes{display:flex!important;flex-wrap:wrap!important;
  overflow-x:auto!important;overflow-y:hidden!important;padding:8px 12px!important;
  scrollbar-width:thin;max-width:100%!important;box-sizing:border-box!important}
 html body #footballGameOverlay .fg-mode{flex:0 0 auto!important;white-space:nowrap!important}
@@ -27511,8 +27511,8 @@ html body #footballGameOverlay .fg-head{overflow:visible!important;max-width:100
 html body #footballGameOverlay .fg-title,html body #footballGameOverlay .fg-sub,
 html body #footballGameOverlay .fg-kicker{white-space:normal!important;overflow:visible!important;
  text-overflow:clip!important;overflow-wrap:anywhere!important;max-width:100%!important}
-html body #footballGameOverlay .fg-modes{display:flex!important;flex-wrap:nowrap!important;
- overflow-x:auto!important;overflow-y:hidden!important;max-width:100%!important;
+html body #footballGameOverlay .fg-modes{display:flex!important;flex-wrap:wrap!important;
+ overflow-x:hidden!important;overflow-y:visible!important;max-width:100%!important;
  box-sizing:border-box!important;padding:8px 14px 10px!important;scrollbar-width:thin;
  -webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
 html body #footballGameOverlay .fg-mode{flex:0 0 auto!important;white-space:nowrap!important;
@@ -27651,8 +27651,8 @@ function headerGuard(){
  var o=document.getElementById('footballGameOverlay');
  if(!o||!o.classList.contains('open'))return;
  var modes=q('.fg-modes',o);if(!modes)return;
- modes.style.setProperty('overflow-x','auto','important');
- modes.style.setProperty('flex-wrap','nowrap','important');
+ modes.style.setProperty('overflow-x','visible','important');
+ modes.style.setProperty('flex-wrap','wrap','important');
  var active=q('.fg-mode.active',modes);
  if(active&&modes.scrollWidth>modes.clientWidth){
   var target=active.offsetLeft-(modes.clientWidth-active.offsetWidth)/2;
@@ -27710,6 +27710,120 @@ new MutationObserver(run).observe(document.documentElement,
  {childList:true,subtree:true,characterData:true,attributes:true,
   attributeFilter:['class','style','aria-hidden']});
 setInterval(run,300);
+run();
+})();
+</script>
+
+
+<style id="turf-audit3-style">
+/* Games: chameleon field scene never on hub; shrink hero gap */
+html body #fhqGamesHub .turf-cham-scene{display:none!important}
+html body #fhqGamesHub .fhq-games-hero{margin-bottom:6px!important;padding-bottom:6px!important;min-height:0!important}
+html body #fhqGamesHub .fhq-game-library{margin-top:6px!important;padding-top:6px!important}
+/* Game head spacing: kicker / title / sub never jammed */
+html body #footballGameOverlay .fg-head{display:flex!important;align-items:baseline!important;
+ flex-wrap:wrap!important;gap:6px 16px!important}
+html body #footballGameOverlay .fg-kicker,html body #footballGameOverlay .fg-title,
+html body #footballGameOverlay .fg-sub{margin:0!important}
+html body #footballGameOverlay .fg-title{letter-spacing:.5px!important;line-height:1.1!important}
+/* Category row: wraps, nothing clipped; dark scrollbar if it ever scrolls */
+html body #footballGameOverlay .fg-modes{display:flex!important;flex-wrap:wrap!important;
+ overflow:visible!important;justify-content:center!important;gap:8px!important;
+ scrollbar-width:thin;scrollbar-color:#1e3a52 #071521}
+html body #footballGameOverlay .fg-modes::-webkit-scrollbar{height:8px;width:8px}
+html body #footballGameOverlay .fg-modes::-webkit-scrollbar-track{background:#071521}
+html body #footballGameOverlay .fg-modes::-webkit-scrollbar-thumb{background:#1e3a52;border-radius:8px}
+html body #footballGameOverlay .fg-mode{flex:0 1 auto!important}
+/* Pass nav outline only when active */
+html body #fhqSidebar [data-fhq-nav="pass"]:not(.active),
+html body #fhqSidebar [data-fhq-nav="pass"]:not(.active):focus,
+html body #fhqSidebar [data-fhq-nav="pass"]:not(.active):focus-visible{
+ outline:none!important;box-shadow:none!important}
+</style>
+<script id="turf-audit3">
+(function(){'use strict';if(window.__TURF_AUDIT3__)return;
+var stats={sceneRemoved:0,statCleaned:0,seasonFixed:0,legendsCopy:0,passOutline:0,modesFixed:0};
+window.__TURF_AUDIT3__=stats;
+function q(s,r){return (r||document).querySelector(s)}
+function qa(s,r){return [].slice.call((r||document).querySelectorAll(s))}
+function txt(el){return ((el&&el.textContent)||'').replace(/\s+/g,' ').trim()}
+function hide(el){if(el&&el.style.display!=='none'){el.style.setProperty('display','none','important');return 1}return 0}
+
+function gamesGuard(){
+ qa('#fhqGamesHub .turf-cham-scene').forEach(function(el){el.remove();stats.sceneRemoved++});
+}
+function modeOf(o){
+ var m=q('.fg-mode.active',o);if(m&&m.dataset.fgMode)return m.dataset.fgMode;
+ var t=txt(q('.fg-title',o)).toUpperCase();
+ if(/STAT/.test(t))return 'statline';if(/LEGEND/.test(t))return 'legends';return '';
+}
+function statGuard(o){
+ /* season copy consistent: fallback stats are 2024 */
+ qa('.fg-sub,.fg-prompt,.fg-help,#fgMessage',o).forEach(function(el){
+  if(/2025/.test(el.textContent)){el.textContent=el.textContent.replace(/2025/g,'2024');stats.seasonFixed++}});
+ /* Higher/Lower remnants: streak/lives copy + score strip */
+ qa('*',o).forEach(function(el){
+  if(el.closest&&el.closest('.turf-audit-statline'))return;
+  if(el.children.length===0&&/Three lives|longest streak|ROUND \d|🔥|HIGH \d/i.test(el.textContent||''))
+   stats.statCleaned+=hide(el);});
+ qa('.fg-score-strip',o).forEach(function(el){
+  if(!el.closest('.turf-audit-statline'))stats.statCleaned+=hide(el);});
+ /* legacy guess strip + empty dashed box when fallback is the game */
+ if(q('.turf-audit-statline',o)){
+  stats.statCleaned+=hide(q('#fgSearchArea',o));
+  var msg=q('#fgMessage',o);
+  if(msg&&/Three lives|streak/i.test(msg.textContent))stats.statCleaned+=hide(msg);
+  qa('#fgWeddleWrap,#fgGrid,#fgGridGame',o).forEach(function(el){
+   if(!txt(el))stats.statCleaned+=hide(el);});
+  qa('*',o).forEach(function(el){
+   if(el.children.length||txt(el))return;
+   var cs=getComputedStyle(el),r=el.getBoundingClientRect();
+   if(/dashed/.test(cs.borderTopStyle)&&r.height>24&&r.width>200)
+    stats.statCleaned+=hide(el);});
+ }
+}
+function legendsGuard(o){
+ var want='Guess the retired NFL legend in 8 guesses.';
+ [q('.fg-sub',o),q('#fgPrompt',o)].forEach(function(el){
+  if(el&&/^Guess the retired (NFL )?legend\.?$/i.test(txt(el))){
+   el.textContent=want;stats.legendsCopy++;}});
+}
+function headerGuard(o){
+ var modes=q('.fg-modes',o);if(!modes)return;
+ if(modes.style.flexWrap!=='wrap'||modes.style.overflowX!=='visible'){
+  modes.style.setProperty('flex-wrap','wrap','important');
+  modes.style.setProperty('overflow','visible','important');
+  modes.style.setProperty('scrollbar-color','#1e3a52 #071521','important');
+  stats.modesFixed++;}
+}
+function passGuard(){
+ var pass=q('#fhqSidebar [data-fhq-nav="pass"]');if(!pass)return;
+ if(!pass.classList.contains('active')){
+  if(pass.style.outline&&pass.style.outline!=='none'){
+   pass.style.setProperty('outline','none','important');stats.passOutline++;}
+  if(pass.style.boxShadow&&pass.style.boxShadow!=='none'){
+   pass.style.setProperty('box-shadow','none','important');stats.passOutline++;}
+ }
+}
+var queued=false;
+function run(){
+ if(queued)return;queued=true;
+ requestAnimationFrame(function(){queued=false;
+  try{gamesGuard()}catch(e){}
+  try{passGuard()}catch(e){}
+  var o=document.getElementById('footballGameOverlay');
+  if(o&&o.classList.contains('open')){
+   try{headerGuard(o)}catch(e){}
+   var m=modeOf(o);
+   if(m==='statline')try{statGuard(o)}catch(e){}
+   if(m==='legends')try{legendsGuard(o)}catch(e){}
+  }});
+}
+window.__TURF_AUDIT3_RUN__=run;
+new MutationObserver(run).observe(document.documentElement,
+ {childList:true,subtree:true,characterData:true,attributes:true,
+  attributeFilter:['class','style']});
+setInterval(run,400);
 run();
 })();
 </script>
