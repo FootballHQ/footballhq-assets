@@ -6238,7 +6238,7 @@ if(document.readyState==='loading'){
 })();
 </script>
 
-<script>(function(){function u(){document.documentElement.classList.remove('turf-auth-locked');document.documentElement.classList.add('turf-parent-auth');var p=JSON.parse(localStorage.getItem('turfAuthCachedProfileV1')||'null');var t=localStorage.getItem('turfAuthAccountTokenV1')||(p&&p.token);if(p&&t){window.__TURF_AUTH_PROFILE__=p;window.postMessage({type:'turf-auth-resume',token:t,profile:p},'*');window.dispatchEvent(new CustomEvent('turf:auth-ready',{detail:{profile:p}}));var g=document.getElementById('turfAuthGate');if(g)g.remove();document.body.style.pointerEvents='auto'}}setInterval(u,1000)})();</script></body>
+<script>(function(){var p=null,t=null;try{p=JSON.parse(localStorage.getItem('turfAuthCachedProfileV1')||'null');t=localStorage.getItem('turfAuthAccountTokenV1')||(p&&p.token)}catch(e){}document.documentElement.classList.remove('turf-auth-locked');document.documentElement.classList.add('turf-parent-auth');var g=document.getElementById('turfAuthGate');if(g)g.remove();if(p&&t){window.__TURF_AUTH_PROFILE__=p;window.__TURF_AUTH_TOKEN__=t;window.dispatchEvent(new CustomEvent('turf:auth-ready',{detail:{profile:p}}))}document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-fhq-nav]');if(b&&typeof openFootballHQSection==='function')openFootballHQSection(b.dataset.fhqNav)})})();</script></body>
      DO NOT REPLACE THE REST OF Index.html
      ============================================================ -->
 
