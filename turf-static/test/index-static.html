@@ -2,7 +2,103 @@
 <!DOCTYPE html>
 <!-- TURF V88.30 - INTERACTIVE MADDEN-STYLE PACKS + SHOP POLISH -->
 <html lang="en">
-<head><script>/* TURF static shim: google.script.run -> Worker RPC. Load BEFORE app scripts. */
+<head>
+<style id="turf-shopfix7-head-css">
+/* No legacy flash: saved-account toast stays hidden until TURF patches
+   are applied; identity overlay never says Football HQ. */
+html:not(.turf-ready) #fhqBalancePop{display:none!important;visibility:hidden!important}
+html.fhq-identity-recovering::after,html .fhq-identity-recovering::after{content:"Recovering your TURF account\2026"!important}
+</style>
+<script id="turf-shopfix7-early">
+/* First-paint brand guard: installed before any body/app script runs.
+   - document.title is always TURF (setter trapped, so 'HQ Shop |
+     Football HQ' can never paint, even for one frame).
+   - MutationObserver callbacks run as microtasks before paint, so an
+     injected 'Saved Football HQ account...' notice or 'HQ Shop'
+     heading is renamed to TURF before it is ever visible.
+   - Targeted interval backstop in case a legacy script disconnects
+     observers. Rename only; notices keep their information. */
+(function(){'use strict';if(window.__TURF_SHOPFIX7__)return;window.__TURF_SHOPFIX7__=true;
+ function fix(v){return String(v)
+  .replace(/FOOTBALL HQ/g,'TURF').replace(/Football HQ/g,'TURF')
+  .replace(/\bHQ Shop\b/g,'TURF Shop').replace(/\bHQ Pass\b/g,'TURF Pass')
+  .replace(/\bHQ COINS\b/g,'TURF COINS').replace(/\bHQ Coins?\b/g,'TURF Coins')
+  .replace(/\bHQ Rookie\b/g,'TURF Rookie').replace(/\bHQ POINTS\b/g,'TURF POINTS');}
+ var BAD=/Football HQ|FOOTBALL HQ|\bHQ (Shop|Pass|COINS|Coins?|Rookie|POINTS)\b/;
+ /* Title: trap the setter so legacy section titles never stick. */
+ try{
+  var desc=Object.getOwnPropertyDescriptor(Document.prototype,'title');
+  if(desc&&desc.set&&desc.get){
+   Object.defineProperty(document,'title',{
+    configurable:true,enumerable:true,
+    get:function(){return 'TURF';},
+    set:function(){try{desc.set.call(document,'TURF');}catch(e){}}
+   });
+  }
+ }catch(e){}
+ function forceTitle(){
+  try{if(document.title!=='TURF')document.title='TURF';}catch(e){}
+  var t=document.querySelector('title');
+  if(t&&t.textContent!=='TURF')t.textContent='TURF';
+ }
+ function fixTextNode(n){
+  var par=n.parentElement;
+  if(!par||/^(SCRIPT|STYLE|TEXTAREA|INPUT)$/.test(par.tagName))return;
+  var v=n.nodeValue||'';
+  if(BAD.test(v)){var nv=fix(v);if(nv!==v)n.nodeValue=nv;}
+ }
+ function fixAttrs(el){
+  if(!el||el.nodeType!==1||!el.getAttribute)return;
+  ['title','aria-label','alt','placeholder'].forEach(function(a){
+   var v=el.getAttribute(a);
+   if(v&&BAD.test(v))el.setAttribute(a,fix(v));
+  });
+ }
+ function scanNode(root){
+  if(!root)return;
+  if(root.nodeType===3){fixTextNode(root);return;}
+  if(root.nodeType!==1&&root.nodeType!==9&&root.nodeType!==11)return;
+  fixAttrs(root);
+  if(root.querySelectorAll){
+   root.querySelectorAll('[title],[aria-label],[alt],[placeholder]').forEach(fixAttrs);
+  }
+  var doc=root.ownerDocument||document;
+  try{
+   var w=doc.createTreeWalker(root,NodeFilter.SHOW_TEXT),arr=[],n;
+   while(n=w.nextNode())arr.push(n);
+   arr.forEach(fixTextNode);
+  }catch(e){}
+ }
+ function apply(){
+  forceTitle();
+  var pop=document.getElementById('fhqBalancePop');if(pop)scanNode(pop);
+  document.querySelectorAll('#fhqShopPage h1,.fhq-shop-hero h1').forEach(scanNode);
+ }
+ /* Observe from the very start of parsing: every node the parser or a
+    legacy/external script adds is renamed in the same microtask,
+    before the browser paints it. */
+ try{
+  new MutationObserver(function(records){
+   forceTitle();
+   records.forEach(function(r){
+    if(r.type==='characterData')fixTextNode(r.target);
+    else if(r.type==='attributes')fixAttrs(r.target);
+    else if(r.addedNodes)r.addedNodes.forEach(scanNode);
+   });
+  }).observe(document.documentElement,{
+   childList:true,subtree:true,characterData:true,
+   attributes:true,attributeFilter:['title','aria-label','alt','placeholder']
+  });
+ }catch(e){}
+ if(document.readyState==='loading')
+  document.addEventListener('DOMContentLoaded',function(){scanNode(document.body);apply();});
+ [0,150,400,1000,2500].forEach(function(ms){setTimeout(apply,ms);});
+ setInterval(apply,200);
+ window.__TURF_SHOPFIX7_APPLY__=apply;
+ window.__TURF_SHOPFIX7_SCAN__=scanNode;
+})();
+</script>
+<script>/* TURF static shim: google.script.run -> Worker RPC. Load BEFORE app scripts. */
 (function(){
 'use strict';
 var RPC='https://turftest-api.turftrials.workers.dev/rpc';
@@ -24283,6 +24379,16 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 else setTimeout(reveal,350);
 setTimeout(reveal,2500);
 window.__TURF_SHOPFIX6_APPLY__=apply;
+})();
+</script>
+
+<script id="turf-shopfix7">
+/* Backstop only: the head guard does the first-paint work. Re-assert
+   title/notice/shop-heading on the same cadence as shopfix6. */
+(function(){'use strict';
+ function apply(){if(window.__TURF_SHOPFIX7_APPLY__)window.__TURF_SHOPFIX7_APPLY__();
+  try{if(document.title!=='TURF')document.title='TURF';}catch(e){}}
+ apply();setInterval(apply,250);
 })();
 </script>
 </body>
