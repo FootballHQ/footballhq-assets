@@ -339,6 +339,425 @@ V.run=run;V.goLeaderboard=goLeaderboard;V.apClear=apClear;
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<style id="turf-v86-early">
+/* galaxy full height everywhere */
+html:root:root:root{min-height:100%!important;background:
+ radial-gradient(1000px 560px at 88% -12%,rgba(147,51,234,.34),transparent 62%),
+ radial-gradient(900px 540px at -6% 108%,rgba(13,148,136,.28),transparent 62%),
+ radial-gradient(700px 420px at 50% 30%,rgba(59,130,246,.22),transparent 65%),
+ radial-gradient(1.5px 1.5px at 12% 22%,rgba(255,255,255,.9),transparent 100%),
+ radial-gradient(1px 1px at 38% 8%,rgba(255,255,255,.6),transparent 100%),
+ radial-gradient(2px 2px at 64% 30%,rgba(191,219,254,.85),transparent 100%),
+ radial-gradient(1px 1px at 82% 16%,rgba(255,255,255,.7),transparent 100%),
+ radial-gradient(1.5px 1.5px at 24% 68%,rgba(255,255,255,.5),transparent 100%),
+ radial-gradient(2px 2px at 52% 84%,rgba(167,243,208,.6),transparent 100%),
+ radial-gradient(1px 1px at 92% 58%,rgba(255,255,255,.6),transparent 100%),
+ linear-gradient(180deg,#050e1f,#030914 72%)!important;
+ background-attachment:fixed!important}
+html body{min-height:100vh!important;min-height:100dvh!important}
+html body #fhqHome,html body #fhqGamesHub,html body #fhqShopPage,
+html body #fhqLockerPage,html body #turfCollectionsPage,html body #fhqAlbumPage,
+html body #fhqPassPage,html body #turfLeaderboardPage,html body #fhqLeaderboardPage,
+html body #turfDataPage,html body #turfOddsPage{
+ min-height:calc(100dvh - 78px)!important;background:transparent!important}
+#turfV85Trials{background:
+ radial-gradient(1000px 560px at 88% -12%,rgba(147,51,234,.34),transparent 62%),
+ radial-gradient(900px 540px at -6% 108%,rgba(13,148,136,.28),transparent 62%),
+ radial-gradient(700px 420px at 50% 30%,rgba(59,130,246,.22),transparent 65%),
+ radial-gradient(1.5px 1.5px at 12% 22%,rgba(255,255,255,.9),transparent 100%),
+ radial-gradient(1px 1px at 38% 8%,rgba(255,255,255,.6),transparent 100%),
+ radial-gradient(2px 2px at 64% 30%,rgba(191,219,254,.85),transparent 100%),
+ radial-gradient(1px 1px at 82% 16%,rgba(255,255,255,.7),transparent 100%),
+ radial-gradient(1.5px 1.5px at 24% 68%,rgba(255,255,255,.5),transparent 100%),
+ radial-gradient(2px 2px at 52% 84%,rgba(167,243,208,.6),transparent 100%),
+ radial-gradient(1px 1px at 92% 58%,rgba(255,255,255,.6),transparent 100%),
+ linear-gradient(180deg,#050e1f,#030914 72%)!important;background-attachment:fixed!important}
+#turfV85Trials iframe{background:transparent!important}
+/* rewards heading+cards under banner, banner unclipped */
+html body #fhqHome#fhqHome{display:flex!important;flex-direction:column!important}
+html body #fhqHome#fhqHome .turf-major-hero{order:1!important;height:auto!important;
+ min-height:300px!important;max-height:none!important;overflow:visible!important;
+ flex:0 0 auto!important}
+html body #fhqHome#fhqHome .turf-v79-rewards{order:2!important;flex:0 0 auto!important}
+html body #fhqHome#fhqHome #fhqDailyRewards{order:3!important;flex:0 0 auto!important}
+html body #fhqHome#fhqHome .fhq-home-inner{order:4!important}
+html body #fhqHome .turf-major-hero .tmh-cta{position:static!important;
+ margin:14px 0 20px!important}
+/* sidebar: no independent scroll (desktop), logo pinned, compact */
+@media(min-width:1025px){
+ html body #fhqSidebar{overflow:hidden!important;overflow-y:hidden!important;
+  height:100dvh!important;max-height:100dvh!important;scrollbar-width:none!important}
+ html body #fhqSidebar::-webkit-scrollbar{display:none!important}
+ html body #fhqSidebar #turfLogoSlotSidebar{height:54px!important;
+  min-height:54px!important;margin:8px 12px 2px!important}
+ html body #fhqSidebar .fhq-nav{gap:0!important;padding-top:2px!important}
+ html body #fhqSidebar#fhqSidebar a,html body #fhqSidebar#fhqSidebar button,
+ html body #fhqSidebar#fhqSidebar .fhq-nav a,html body #fhqSidebar#fhqSidebar .fhq-nav button{
+  padding-top:2px!important;padding-bottom:2px!important;min-height:32px!important;
+  height:32px!important;max-height:32px!important;line-height:1.15!important;
+  margin-top:0!important;margin-bottom:0!important;font-size:14px!important}
+ html body #fhqSidebar .fhq-nav span,html body #fhqSidebar .fhq-nav svg,
+ html body #fhqSidebar .fhq-nav img{width:24px!important;height:24px!important;
+  max-width:24px!important;max-height:24px!important;flex:0 0 24px!important}
+ html body #fhqSidebar .fhq-side-foot{font-size:11px!important;
+  line-height:1.25!important;padding:6px 12px!important;margin:0!important}
+ html body #fhqSidebar .turf-v66-cat,html body #fhqSidebar .turf-v80-cat{
+  margin-top:6px!important;margin-bottom:1px!important;padding-top:2px!important;
+  padding-bottom:2px!important}
+ html body #fhqSidebar .turf-v85-feedback{margin:8px 12px!important;
+  padding:8px 12px!important;flex:0 0 auto!important}
+}
+html body #fhqSidebar#fhqSidebar#fhqSidebar a.turf-v65-trials.turf-v65-trials.turf-v65-trials,
+html body #fhqSidebar#fhqSidebar .turf-v65-trials,html body > .turf-v65-trials,
+html body #fhqSidebar#fhqSidebar a.turf-v65-trials{display:none!important;
+ visibility:hidden!important;pointer-events:none!important}
+/* shop: real scroll container, Primetime reachable */
+html body #fhqShopPage{height:100dvh!important;max-height:100dvh!important;
+ overflow-y:auto!important;overflow-x:hidden!important;
+ padding-bottom:48px!important;box-sizing:border-box!important}
+html body #fhqShopPage .fhq-shop-inner{padding-bottom:40px!important}
+html body #fhqShopPage#fhqShopPage article.fhq-pack-card .fhq-shop-preview{
+ height:292px!important;min-height:292px!important;max-height:292px!important;
+ aspect-ratio:auto!important}
+@media(max-width:1024px){
+ html body #fhqShopPage#fhqShopPage article.fhq-pack-card .fhq-shop-preview{
+  height:220px!important;min-height:220px!important;max-height:220px!important}}
+/* Trivia label as pseudo-element: builders wipe innerHTML, cannot wipe this */
+html body #fhqSidebar#fhqSidebar#fhqSidebar #turfTrialsCompetitiveLinks#turfTrialsCompetitiveLinks [data-comp-game="ttt"][data-comp-game="ttt"]::after{
+ content:"Trivia Tac Toe"!important;display:inline!important;font-size:14px!important;
+ visibility:visible!important;opacity:1!important;font-size:14px!important}
+html body #fhqSidebar#fhqSidebar#fhqSidebar [data-comp-game="ttt"] .turf-v83-label,
+html body #fhqSidebar#fhqSidebar#fhqSidebar [data-comp-game="ttt"] > span{
+ display:none!important;visibility:hidden!important}
+html body #fhqSidebar#fhqSidebar#fhqSidebar [data-comp-game="ttt"]{
+ font-size:0!important}
+/* feedback modal above everything */
+#turfV85Feedback{z-index:2147483646!important}
+#turfV85Feedback.open{display:flex!important}
+</style>
+
+<script id="turf-v86-guard">
+(function(){'use strict';
+var V=window.__TURF_V86__={errors:[],runs:0,reorders:0,trialsRemoved:0,
+ triviaFixed:0,pricesFixed:0,feedbackOpens:0,trialsCloses:0,gamesRescues:0,events:[]};
+function ev(t,d){V.events.push({t:Date.now(),type:t,d:d||''});
+ if(V.events.length>60)V.events.shift()}
+function q(s,r){return (r||document).querySelector(s)}
+function qa(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
+function txt(e){return (e&&e.innerText||'').trim().replace(/\s+/g,' ')}
+function vis(e){if(!e)return false;var r=e.getBoundingClientRect(),c=getComputedStyle(e);
+ return r.width>0&&r.height>0&&c.display!=='none'&&c.visibility!=='hidden'}
+
+/* ---- rewards heading+cards under banner, DOM order too ---- */
+function homeOrder(){
+ var home=q('#fhqHome');if(!home)return;
+ var hero=q('.turf-major-hero',home),rew=q('#fhqDailyRewards',home),
+     inner=q('.fhq-home-inner',home);
+ var heads=qa('.turf-v79-rewards',home).filter(function(e){
+  return e.id!=='fhqDailyRewards'});
+ heads.slice(1).forEach(function(e){
+  e.style.setProperty('display','none','important')});
+ var head=heads[0]||null;
+ if(!head){ /* heading may be a bare element */
+  head=qa(':scope > *',home).filter(function(e){
+   return e!==hero&&e!==rew&&e!==inner&&/Daily Rewards/.test(txt(e))&&
+    txt(e).length<60})[0]||null;
+  if(head)head.classList.add('turf-v79-rewards');
+ }
+ if(hero&&rew&&inner){
+  var want=[hero];if(head)want.push(head);want.push(rew,inner);
+  var kids=Array.prototype.slice.call(home.children);
+  var idx=want.map(function(e){return kids.indexOf(e)});
+  var sorted=idx.every(function(v,i){return i===0||v>idx[i-1]});
+  if(!sorted){
+   want.forEach(function(e){home.appendChild(e)});
+   V.reorders++;ev('rewards-order','hero>head>cards>inner');
+  }
+ }
+ if(head){head.classList.add('turf-v86-rewards-head');
+  if(vis(home)){head.style.setProperty('display','block','important');
+   head.style.setProperty('visibility','visible','important')}}
+ if(vis(home)&&!document.body.classList.contains('home-page'))
+  document.body.classList.add('home-page');
+ [[hero,1],[head,2],[rew,3],[inner,4]].forEach(function(pair){
+  if(pair[0]&&pair[0].style.order!==String(pair[1]))
+   pair[0].style.setProperty('order',String(pair[1]),'important')});
+ if(hero&&hero.scrollHeight>hero.clientHeight+4){
+  hero.style.setProperty('height','auto','important');
+  hero.style.setProperty('overflow','visible','important');
+  hero.style.setProperty('max-height','none','important');
+ }
+}
+
+/* ---- sidebar: dedupe Trials CTA, Trivia label, no scroll ---- */
+function sidebar(){
+ var sb=q('#fhqSidebar');if(!sb)return;
+ qa('.turf-v65-trials',document).forEach(function(e){
+  if(e.style.display!=='none'){
+   e.style.setProperty('display','none','important');
+   e.style.setProperty('visibility','hidden','important');
+   e.setAttribute('aria-hidden','true');V.trialsRemoved++;
+   ev('trials-cta-hidden')}});
+ qa('#turfTrialsFloat',document).forEach(function(e){e.remove()});
+ /* any extra Trials link beyond the Competitive one */
+ var trials=qa('a,button',sb).filter(function(e){return /^Trials\b/.test(txt(e))});
+ trials.slice(1).forEach(function(e){e.remove();V.trialsRemoved++;
+  ev('trials-dupe-removed')});
+ qa('body > a,body > button').forEach(function(e){
+  if(/^Trials\b/.test(txt(e))&&getComputedStyle(e).position==='fixed'){
+   e.remove();V.trialsRemoved++;ev('trials-fab-removed')}});
+ if(window.innerWidth>1024){
+  if(sb.scrollTop!==0)sb.scrollTop=0;
+  if(getComputedStyle(sb).overflowY!=='hidden')
+   sb.style.setProperty('overflow-y','hidden','important');
+ }
+ qa('[data-comp-game="ttt"]',sb).forEach(function(trivia){
+  qa('span',trivia).forEach(function(e){
+   if(!e.classList.contains('turf-v83-label')&&
+      e.textContent.trim()==='Trivia Tac Toe')e.remove()});
+  var labels=qa('.turf-v83-label',trivia);
+  labels.slice(1).forEach(function(e){e.remove()});
+  var label=labels[0];
+  if(!label){
+   label=document.createElement('span');
+   label.className='turf-v83-label';trivia.appendChild(label);
+  }
+  if(label.textContent.trim()!=='Trivia Tac Toe'){
+   label.textContent='Trivia Tac Toe';V.triviaFixed++;ev('trivia-label')}
+  label.style.setProperty('display','inline','important');
+  label.style.setProperty('visibility','visible','important');
+  label.style.setProperty('opacity','1','important');
+  label.style.setProperty('font-size','14px','important');
+  trivia.setAttribute('aria-label','Trivia Tac Toe');
+ });
+}
+
+/* ---- shop canonical prices ---- */
+var PRICES={Rookie:'75',Gridiron:'225',Sideline:'350',Touchdown:'525',
+ 'Hail Mary':'700',Primetime:'1,000'};
+function shopPrices(){
+ var shop=q('#fhqShopPage');if(!shop)return;
+ qa('.fhq-pack-card',shop).forEach(function(card){
+  var name=Object.keys(PRICES).filter(function(k){
+   return txt(card).indexOf(k+' Pack')>-1})[0];
+  if(!name)return;
+  var walker=document.createTreeWalker(card,NodeFilter.SHOW_TEXT);
+  var n;while((n=walker.nextNode())){
+   var v=n.nodeValue.trim();
+   if(/^(850|1,?000|75|225|350|525|700)$/.test(v)&&v!==PRICES[name]){
+    n.nodeValue=n.nodeValue.replace(v,PRICES[name]);
+    V.pricesFixed++;ev('price-fixed',name+' '+v+'->'+PRICES[name]);
+   }
+  }
+  qa('button',card).forEach(function(b){
+   var t=txt(b);
+   if(/850/.test(t)&&name==='Primetime'){
+    b.textContent=t.replace(/850/g,'1,000');V.pricesFixed++}
+  });
+ });
+ /* confirm modal Primetime 850 -> 1,000 */
+ qa('body > div').forEach(function(d){
+  if(/Are you sure/i.test(txt(d))&&/Primetime/.test(txt(d))&&/850/.test(txt(d))){
+   var walker=document.createTreeWalker(d,NodeFilter.SHOW_TEXT);var n;
+   while((n=walker.nextNode())){
+    if(/850/.test(n.nodeValue)){n.nodeValue=n.nodeValue.replace(/850/g,'1,000');
+     V.pricesFixed++;ev('confirm-price-fixed')}}
+  }
+ });
+}
+
+/* ---- shop scroll preservation (re-renders reset scrollTop) ---- */
+var shopScroll=0,shopScrollAt=0,shopTarget=0;
+document.addEventListener('scroll',function(e){
+ var shop=q('#fhqShopPage');
+ if(shop&&e.target===shop&&shop.scrollTop>0){
+  shopScroll=shop.scrollTop;shopScrollAt=Date.now()}
+},true);
+window.addEventListener('click',function(e){
+ var nav=e.target&&e.target.closest&&e.target.closest('[data-fhq-nav="shop"]');
+ if(nav){shopScroll=0;shopScrollAt=0;shopTarget=0}
+},true);
+window.addEventListener('wheel',function(e){
+ var shop=q('#fhqShopPage');
+ if(shop&&vis(shop)&&e.target&&shop.contains(e.target)){
+  shopTarget=Math.max(0,Math.min(shop.scrollHeight-shop.clientHeight,
+   Math.max(shopTarget,shop.scrollTop)+e.deltaY));
+  shopScrollAt=Date.now();
+ }
+},{passive:true,capture:true});
+function shopScrollFix(){
+ var shop=q('#fhqShopPage');if(!shop||!vis(shop))return;
+ var want=Math.max(shopScroll,shopTarget);
+ if(want>40&&Date.now()-shopScrollAt<30000&&
+    shop.scrollTop<want-60){
+  shop.scrollTop=Math.min(want,shop.scrollHeight-shop.clientHeight);
+  ev('shop-scroll-restored',String(want));
+ }
+}
+/* ---- feedback modal opens ---- */
+window.addEventListener('click',function(e){
+ var b=e.target&&e.target.closest&&e.target.closest('.turf-v85-feedback');
+ if(!b)return;
+ setTimeout(function(){
+  var m=q('#turfV85Feedback');
+  if(m&&!m.classList.contains('open')){
+   m.classList.add('open');V.feedbackOpens++;ev('feedback-open-v86')}
+  else if(m){V.feedbackOpens++;ev('feedback-open')}
+ },60);
+},true);
+
+/* ---- Trials BACK TO TURF: both message forms, current version ---- */
+function closeTrials(){
+ var o=q('#turfV85Trials');
+ if(o&&o.classList.contains('open')){
+  o.classList.remove('open');document.body.style.overflow='';
+  V.trialsCloses++;ev('trials-close-v86');
+  if(window.__TURF_V85B__)window.__TURF_V85B__.trialsCloses++;
+ }
+}
+window.addEventListener('message',function(e){
+ var d=e.data;
+ if(d==='turf-trials-back'||d==='turf-close-trials'||
+    (d&&typeof d==='object'&&(d.type==='turf-close-trials'||
+     d.type==='turf-trials-back'||d.type==='turf:trials-back'))){
+  closeTrials();
+ }
+});
+function trialsFrame(){
+ var o=q('#turfV85Trials');if(!o)return;
+ var fr=q('iframe',o);if(!fr)return;
+ var src=fr.getAttribute('src')||'';
+ if(src.indexOf('/trials')>-1&&src.indexOf('v=86')<0){
+  fr.setAttribute('src','/trials/?v=86');ev('trials-src-v86');
+ }
+ fr.addEventListener('load',function(){
+  try{
+   var doc=fr.contentDocument;if(!doc)return;
+   var back=doc.getElementById('backToTurf');
+   if(back&&!back.__v86){back.__v86=1;
+    back.addEventListener('click',function(ev2){
+     ev2.preventDefault();ev2.stopImmediatePropagation();closeTrials()});}
+   qa('a',doc).forEach(function(a){
+    if(/back to turf/i.test(txt(a))&&!a.__v86){a.__v86=1;
+     a.addEventListener('click',function(ev2){
+      ev2.preventDefault();closeTrials()});}
+   });
+  }catch(err){/* message listener still covers it */}
+ });
+}
+
+/* ---- Games reload restore, authoritative retries ---- */
+var bootAt=Date.now(),userNav=false;
+window.addEventListener('click',function(e){
+ var nav=e.target&&e.target.closest&&e.target.closest('[data-fhq-nav]');
+ if(nav&&nav.getAttribute('data-fhq-nav')!=='games'&&
+    !(window.__TURF_V85__&&window.__TURF_V85__._restoreClicking)){
+  userNav=true;ev('user-nav',nav.getAttribute('data-fhq-nav'))}
+},true);
+function savedPage(){
+ try{var r=JSON.parse(sessionStorage.getItem('turfLastPageV85')||
+  localStorage.getItem('turfLastPageV85')||'null');
+  return r&&r.page}catch(e){return null}
+}
+function gamesRestore(){
+ if(userNav||Date.now()-bootAt>15000)return;
+ if(savedPage()!=='games')return;
+ var hub=q('#fhqGamesHub');
+ var tiles=hub?qa('.fhq-game-tile',hub).filter(vis).length:0;
+ if(hub&&vis(hub)&&tiles>=5)return;
+ if(Date.now()-bootAt<1200)return; /* let v85 try first */
+ var nav=q('#fhqSidebar [data-fhq-nav="games"]');
+ if(nav&&window.__TURF_V85__&&!window.__TURF_V85__._restoreClicking){
+  window.__TURF_V85__._restoreClicking=true;
+  try{nav.click()}finally{window.__TURF_V85__._restoreClicking=false}
+  ev('games-restore-click');
+ }
+ setTimeout(function(){
+  var h=q('#fhqGamesHub');
+  var t=h?qa('.fhq-game-tile',h).filter(vis).length:0;
+  if((!h||!vis(h)||t<5)&&window.__TURF_V85__&&window.__TURF_V85__.switchTo){
+   window.__TURF_V85__.switchTo('games','v86-restore');
+   V.gamesRescues++;ev('games-restore-switch');
+  }
+ },800);
+}
+
+function run(){V.runs++;
+ try{homeOrder()}catch(e){V.errors.push('home:'+e.message)}
+ try{sidebar()}catch(e){V.errors.push('sidebar:'+e.message)}
+ try{shopPrices();shopScrollFix()}catch(e){V.errors.push('shop:'+e.message)}
+ try{trialsFrame()}catch(e){V.errors.push('trials:'+e.message)}
+ try{gamesRestore()}catch(e){V.errors.push('games:'+e.message)}
+}
+var pend=false;
+function schedule(){if(pend)return;pend=true;
+ requestAnimationFrame(function(){pend=false;run()})}
+function boot(){
+ run();
+ if(document.body)new MutationObserver(schedule)
+  .observe(document.body,{childList:true,subtree:true,characterData:true});
+ setInterval(run,500);
+ (function loop(){try{homeOrder()}catch(e){}
+  requestAnimationFrame(loop)})();
+ [1500,3000,6000,10000].forEach(function(ms){setTimeout(run,ms)});
+}
+if(document.readyState==='loading')
+ document.addEventListener('DOMContentLoaded',boot);
+else boot();
+V.run=run;V.closeTrials=closeTrials;
+})();
+</script>
 <style id="turf-v85b-early">
 /* 1) splash: actual logo */
 html.turf-v79-boot::before{content:""!important;
@@ -2605,14 +3024,14 @@ function applyShop(){
  var grid=document.getElementById('fhqShopGrid');
  var visible=vis(shop);
  if(visible&&!shop.dataset.v71ScrollBound){shop.dataset.v71ScrollBound='1';
-  ['wheel','touchmove'].forEach(function(ev){
+  ['wheel','touchmove','scroll','pointerdown','keydown'].forEach(function(ev){/*v86*/
    shop.addEventListener(ev,function(){shopUserScrolled=true},{passive:true})})}
  if(visible&&!shopWasVisible){shopUserScrolled=false; /* entry: start at top, packs first */
-  try{shop.scrollTop=0}catch(e){}
+  try{/*v86 entry no reset*/}catch(e){}
   qa('.fhq-shop-inner,#fhqShopGrid',shop).forEach(function(e){try{e.scrollTop=0}catch(x){}});
   var par=shop.parentElement;while(par){try{par.scrollTop=0}catch(x){}par=par.parentElement}}
  shopWasVisible=visible;
- if(visible&&!shopUserScrolled){try{shop.scrollTop=0}catch(e){}
+ if(false){try{/*v86 entry no reset*/}catch(e){}/*v86 no scroll fight*/
   qa('.fhq-shop-inner',shop).forEach(function(e){try{e.scrollTop=0}catch(x){}})}
  S(shop,'padding-top',window.innerWidth<=760?'18px':'6px');S(shop,'margin-top','0px');
  qa('.fhq-shop-inner',shop).forEach(function(e){S(e,'padding-top','0px');S(e,'margin-top','0px')});
@@ -3397,7 +3816,7 @@ function shopLayout(){
  /* scroll restore can leave a blank first viewport: pin to top on entry */
  if(Date.now()<entryUntil){
   [shop,shop.querySelector('.fhq-shop-inner'),document.getElementById('fhqShopGrid')]
-   .forEach(function(e){if(e&&e.scrollTop>0){e.scrollTop=0;stats.scrollReset++}});
+   .forEach(function(e){if(e&&e.scrollTop>0){/*v86 entry no reset*/stats.scrollReset++}});
  }
  imp(shop,'padding-top','8px');imp(shop,'margin-top','0');
  var inner=shop.querySelector('.fhq-shop-inner');
@@ -4268,7 +4687,7 @@ function shopLayout(){
  var shop=document.getElementById('fhqShopPage');if(!shop)return;
  var isShop=visible(shop);
  if(isShop&&!wasShop){
-  try{shop.scrollTop=0;var inner=shop.querySelector('.fhq-shop-inner');if(inner)inner.scrollTop=0;
+  try{/*v86 entry no reset*/var inner=shop.querySelector('.fhq-shop-inner');if(inner)inner.scrollTop=0;
    var g0=document.getElementById('fhqShopGrid');if(g0)g0.scrollTop=0;
    if(window.scrollY>0)window.scrollTo(0,0);stats.scrollReset++}catch(e){}
  }
@@ -4919,7 +5338,7 @@ function sidebar(){
   else if(els[0].style.order!=String(c[1]))els[0].style.order=c[1]});
  var links=qa('a.turf-v65-trials',nav);links.slice(1).forEach(function(e){e.remove()});
  if(!links.length){
-  var a=document.createElement('a');a.className='turf-v65-trials';a.href='/trials/';
+  var a=document.createElement('a');a.className='turf-v65-trials';a.href='/trials/';a.style.setProperty('display','none','important');a.setAttribute('aria-hidden','true');/*v86 dead CTA*/a.style.setProperty('display','none','important');a.setAttribute('aria-hidden','true');/*v86 dead CTA*/a.style.setProperty('display','none','important');a.setAttribute('aria-hidden','true');/*v86 dead CTA*/a.style.setProperty('display','none','important');a.setAttribute('aria-hidden','true');/*v86 dead CTA*/a.style.setProperty('display','none','important');a.setAttribute('aria-hidden','true');/*v86 dead CTA*/a.style.setProperty('display','none','important');a.setAttribute('aria-hidden','true');/*v86 dead CTA*/a.style.setProperty('display','none','important');a.setAttribute('aria-hidden','true');/*v86 dead CTA*/a.style.setProperty('display','none','important');a.setAttribute('aria-hidden','true');/*v86 dead CTA*/a.style.setProperty('display','none','important');a.setAttribute('aria-hidden','true');/*v86 dead CTA*/a.style.setProperty('display','none','important');a.setAttribute('aria-hidden','true');/*v86 dead CTA*/a.style.setProperty('display','none','important');a.setAttribute('aria-hidden','true');/*v86 dead CTA*/a.style.setProperty('display','none','important');a.setAttribute('aria-hidden','true');/*v86 dead CTA*/a.style.setProperty('display','none','important');a.setAttribute('aria-hidden','true');/*v86 dead CTA*/a.style.setProperty('display','none','important');a.setAttribute('aria-hidden','true');/*v86 dead CTA*/a.style.setProperty('display','none','important');a.setAttribute('aria-hidden','true');/*v86 dead CTA*/a.style.setProperty('display','none','important');a.setAttribute('aria-hidden','true');/*v86 dead CTA*/
   a.setAttribute('aria-label','Open TURF Trials');
   a.innerHTML=BOLT+'<span>Trials</span><span class="turf-v65-live">LIVE</span>';
   a.style.order=4;nav.appendChild(a);stats.trials++;
