@@ -8884,12 +8884,15 @@ function openDetail(idx){const [name,total,prefix,blurb]=SETS[idx]||SETS[0];cons
  d.addEventListener('click',e=>{if(e.target===d||e.target.closest('.v100back'))d.remove()});
  document.body.appendChild(d);d.querySelector('.v100back').focus()}
 document.addEventListener('click',e=>{
- const open=e.target.closest&&e.target.closest('#fhqAlbumPage .turf-col-open,#v95Open003,#v95Set003Card');
- if(!open)return;e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
- let idx=0;const grid=$('#fhqAlbumPage .turf-col-grid');const card=open.closest('#v95Set003Card')||open.closest('.turf-col-cover')||open.parentElement;
- if(open.id==='v95Open003'||card?.id==='v95Set003Card')idx=2;
- else if(grid&&card){const kids=[...grid.children];const i=kids.indexOf(card);if(i>=0)idx=Math.min(i,2);
-  else{const t=(card.textContent||'');idx=/Sideline/.test(t)?1:/Neon/.test(t)?2:0}}
+ const open=e.target.closest&&e.target.closest('#fhqAlbumPage .turf-col-grid > *,#v95Set003Card');
+ if(!open||open.closest('#v101Detail,#v100Detail'))return;e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+ let idx=0;const grid=$('#fhqAlbumPage .turf-col-grid');const card=open;
+ const tag=(card.getAttribute&&card.getAttribute('data-turf-set'))||card.dataset?.v99set||'';
+ if(open.id==='v95Open003'||card.id==='v95Set003Card'||/Neon/.test(tag))idx=2;
+ else if(/Sideline/.test(tag))idx=1;
+ else if(/Gridiron/.test(tag))idx=0;
+ else if(grid){const kids=[...grid.children];const i=kids.indexOf(card);
+  if(i>=0)idx=Math.min(i,2);else{const t=(card.textContent||'');idx=/Sideline/.test(t)?1:/Neon/.test(t)?2:0}}
  (window.__V101_OPEN__||openDetail)(idx)},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#v100Detail')?.remove()});
 /* synchronous sweeps: internal copy + Neon dup count + Trivia inline lock */
@@ -8905,6 +8908,23 @@ function sweep(){
 new MutationObserver(()=>sweep()).observe(document.documentElement,{childList:true,subtree:true});
 setInterval(sweep,700);sweep();document.addEventListener('DOMContentLoaded',sweep);
 window.__TURF_V100__={openDetail,sweep};
+/* v111 reward explanations (premium + free track) */
+document.addEventListener('click',e=>{
+ const prem=e.target.closest&&e.target.closest('[data-v111-premium]');
+ if(prem){e.preventDefault();e.stopPropagation();
+  const name=prem.dataset.v111Premium,lvl=prem.dataset.v111Level;
+  document.getElementById('v111RewardModal')?.remove();
+  const m=document.createElement('div');m.id='v111RewardModal';m.setAttribute('role','dialog');m.setAttribute('aria-label','Premium reward');
+  m.innerHTML='<div class="v111box"><div class="v111lock">👑</div><h2>'+name+'</h2><p>This is the <b>Level '+lvl+' Premium Pass</b> reward.</p><p>Premium is not on sale yet — no charges, and TURF Coins stay free. When Premium launches, reaching Pass Level '+lvl+' with Premium active unlocks this reward.</p><button type="button" class="v111ok">Got it</button></div>';
+  m.addEventListener('click',ev=>{if(ev.target===m||ev.target.closest('.v111ok'))m.remove()});
+  m.addEventListener('keydown',ev=>{if(ev.key==='Escape')m.remove()});
+  document.body.appendChild(m);m.querySelector('.v111ok').focus();return}
+ const node=e.target.closest&&e.target.closest('#fhqPassPage .fhq-pass-reward.locked');
+ if(node&&window.__V111_LOCKED__){const lvl=node.dataset.passLevel||'';
+  const nm=(node.querySelector('strong')||{}).textContent||'Pass reward';
+  let pts=0;try{const p=JSON.parse(localStorage.getItem('turfAuthCachedProfileV1')||'null');pts=(p&&(p.points||p.lifetimePoints))||0}catch(err){}
+  window.__V111_LOCKED__(nm,lvl,pts,'reward')}
+},true);
 })();
 </script>
 
@@ -8964,6 +8984,33 @@ html body .turf-v88-comp-modal.v101modal>.card{margin:0!important;transform:tran
  #v101Detail h2{font-size:27px!important}
  html body #fhqPassPage .fhq-pass-track{flex-wrap:nowrap!important}
  html body #fhqPassPage .fhq-pass-node{flex:0 0 128px!important;min-width:128px!important;max-width:128px!important}}
+/* v111 card flip + whole-tile affordance */
+#fhqAlbumPage .turf-col-grid>*{cursor:pointer!important}
+#v101Detail .v111card{padding:0!important;color:#fff!important;font:inherit!important;cursor:pointer!important;perspective:900px!important;background:transparent!important;border:0!important;min-height:352px!important}
+#v101Detail .v111inner{display:block!important;position:relative!important;width:100%!important;height:100%!important;min-height:352px!important;transform-style:preserve-3d!important;transition:transform .55s cubic-bezier(.2,.7,.3,1)!important}
+#v101Detail .v111card.v111flipped .v111inner{transform:rotateY(180deg)!important}
+#v101Detail .v111face{display:block!important;position:absolute!important;inset:0!important;backface-visibility:hidden!important;-webkit-backface-visibility:hidden!important;border-radius:16px!important;overflow:hidden!important;background:#0a213d!important;border:1px solid #2b6ea3!important;text-align:left!important;box-sizing:border-box!important}
+#v101Detail .v111back{transform:rotateY(180deg)!important;padding:16px 14px!important;background:linear-gradient(160deg,#0b2a4a,#2a1060)!important}
+#v101Detail .v111front .v101art{display:flex!important}
+#v101Detail .v111front .v101meta{display:block!important}
+#v101Detail .v111front .v101stats{display:block!important}
+#v101Detail .v111hint{display:block!important;margin-top:8px!important;font-size:10px!important;font-weight:900!important;letter-spacing:.02em!important;white-space:nowrap!important;color:#7dd3fc!important;text-transform:uppercase!important}
+#v101Detail .v111backT{display:grid!important;place-items:center!important;width:52px!important;height:52px!important;border-radius:50%!important;margin:0 auto 10px!important;background:radial-gradient(circle at 34% 30%,#fff3b0,#f5c542 55%,#b8860b)!important;color:#04101e!important;font-size:30px!important;font-weight:1000!important;font-style:italic!important;border:2px solid #ffe08a!important}
+#v101Detail .v111backName{display:block!important;font-size:19px!important;line-height:1.15!important;margin:4px 0 12px!important}
+#v101Detail .v111bars{display:block!important}
+#v101Detail .v111bar{display:flex!important;align-items:center!important;gap:8px!important;margin:5px 0!important;font-size:11px!important}
+#v101Detail .v111bar i{flex:0 0 34px!important;font-style:normal!important;font-weight:1000!important;color:#7dd3fc!important}
+#v101Detail .v111bar u{flex:1!important;height:8px!important;border-radius:99px!important;background:rgba(255,255,255,.14)!important;overflow:hidden!important;text-decoration:none!important}
+#v101Detail .v111bar em{display:block!important;height:100%!important;border-radius:99px!important;background:linear-gradient(90deg,#38bdf8,#a78bfa,#f472b6)!important}
+#v101Detail .v111bar b{flex:0 0 26px!important;text-align:right!important}
+#v111RewardModal{position:fixed!important;inset:0!important;z-index:2147483600!important;display:flex!important;align-items:center!important;justify-content:center!important;background:rgba(1,4,14,.78)!important;padding:18px!important;box-sizing:border-box!important}
+#v111RewardModal .v111box{width:min(440px,94vw)!important;border-radius:22px!important;background:linear-gradient(155deg,#0a213d,#1b0b3d)!important;border:1px solid #38bdf8!important;color:#fff!important;padding:26px!important;box-shadow:0 30px 80px rgba(0,0,0,.7)!important;text-align:center!important;box-sizing:border-box!important}
+#v111RewardModal h2{margin:6px 0 10px!important;font-style:italic!important}
+#v111RewardModal p{line-height:1.55!important;color:#dbeafe!important}
+#v111RewardModal .v111lock{font-size:42px!important}
+#v111RewardModal button{cursor:pointer!important;border-radius:99px!important;padding:11px 22px!important;font-weight:1000!important;border:0!important;background:linear-gradient(90deg,#0ea5e9,#8b5cf6)!important;color:#fff!important}
+.fhq-reward-item.locked{cursor:pointer!important}
+.v105premCard{cursor:pointer!important;color:inherit!important;font:inherit!important;text-align:left!important;width:100%!important}
 </style>
 <script id="turf-v101-js">
 (()=>{const $=(q,r=document)=>r.querySelector(q),$$=(q,r=document)=>[...r.querySelectorAll(q)];
@@ -9001,13 +9048,17 @@ function openDetail(idx){idx=Math.max(0,Math.min(2,idx|0));const [name,total,pre
  const d=document.createElement('div');d.id='v101Detail';d.setAttribute('role','dialog');d.setAttribute('aria-label',name);
  const grid=cards.map((c,i)=>{const has=ids.has(c.id)||(!ownedCount&&i<n);
   const initials=c.name.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
-  return '<div class="v101card'+(has?'':' miss')+'"><div class="v101art">'+(c.img?'<img loading="lazy" src="'+esc(c.img)+'" alt="'+esc(c.name)+'" onerror="this.outerHTML=\'<span class=&quot;v109initials&quot; aria-hidden=&quot;true&quot;>'+esc(initials)+'</span>\'">':esc(initials))+'</div>'+
-  '<div class="v101meta"><span class="v101rar">'+esc(c.id)+' · '+esc(c.rarity)+'</span><b>'+esc(c.name)+'</b>'+
-  '<div class="v101stats">'+esc(c.stats)+'</div><span class="v101own">'+(has?'IN LOCKER':'MISSING')+'</span></div></div>'}).join('');
+  const bars=c.stats.split(' · ').map(x=>{const m=x.match(/^(\w+) (\d+)$/);return m?'<span class="v111bar"><i>'+m[1]+'</i><u><em style="width:'+m[2]+'%"></em></u><b>'+m[2]+'</b></span>':''}).join('');
+  return '<button type="button" class="v101card v111card'+(has?'':' miss')+'" data-v111-card="'+esc(c.id)+'" aria-pressed="false" aria-label="'+esc(c.name)+' — tap to flip for stat back"><span class="v111inner"><span class="v111face v111front"><span class="v101art">'+(c.img?'<img loading="lazy" draggable="false" src="'+esc(c.img)+'" alt="'+esc(c.name)+'" onerror="this.outerHTML=\'<span class=&quot;v109initials&quot; aria-hidden=&quot;true&quot;>'+esc(initials)+'</span>\'">':esc(initials))+'</span>'+
+  '<span class="v101meta"><span class="v101rar">'+esc(c.id)+' · '+esc(c.rarity)+'</span><b>'+esc(c.name)+'</b>'+
+  '<span class="v101stats">'+esc(c.stats)+'</span><span class="v101own">'+(has?'IN LOCKER':'MISSING')+'</span><span class="v111hint">Tap card for stat back ↻</span></span></span>'+
+  '<span class="v111face v111back"><span class="v111backT">T</span><span class="v101rar">'+esc(c.id)+' · '+esc(c.rarity)+'</span><b class="v111backName">'+esc(c.name)+'</b><span class="v111bars">'+bars+'</span><span class="v101own">'+(has?'IN LOCKER':'MISSING — drops from Shop packs')+'</span><span class="v111hint">Tap to flip back ↻</span></span></span></button>'}).join('');
  d.innerHTML='<div class="v101box"><div class="v101head"><button type="button" class="v101back" style="float:right">← BACK</button><h2>'+name+'</h2><p style="margin:0">'+blurb+' <b>'+n+' / '+total+' collected</b> · 8 Trials stats on every card.</p></div><div class="v101grid">'+grid+'</div><p style="opacity:.85;margin-top:16px">Missing cards drop from packs in the Shop.</p></div>';
  const close=()=>{d.remove();document.documentElement.style.overflow='';document.body.style.overflow='';
   if(savedScroll!==null){window.scrollTo(0,savedScroll);savedScroll=null}};
- d.addEventListener('click',e=>{if(e.target===d||e.target.closest('.v101back'))close()});
+ d.addEventListener('click',e=>{const card=e.target.closest('[data-v111-card]');
+  if(card){const on=card.classList.toggle('v111flipped');card.setAttribute('aria-pressed',on?'true':'false');return}
+  if(e.target===d||e.target.closest('.v101back'))close()});
  d.__close=close;document.body.appendChild(d);
  const box=d.querySelector('.v101box');box.scrollTop=0;
  d.querySelector('.v101back').focus({preventScroll:true});
@@ -10893,6 +10944,18 @@ try{
     return [{level:level,type:'coins',value:amount,name:amount+' TURF Coins',rarity:'currency'}];
   }
   function fhqRewardUnlocked(r,points){return fhqLevelInfo(points).level>=Number(r.level||999)}
+  function fhqV111LockedReward(name,level,points,kind){
+    level=Math.max(1,Number(level)||1);points=Math.max(0,Number(points)||0);
+    const need=Math.max(0,fhqPointsForLevel(level)-points),cur=fhqLevelInfo(points).level;
+    document.getElementById('v111RewardModal')?.remove();
+    const m=document.createElement('div');m.id='v111RewardModal';m.setAttribute('role','dialog');m.setAttribute('aria-label','Locked reward');
+    m.innerHTML='<div class="v111box"><div class="v111lock">🔒</div><h2>'+esc(name)+'</h2><p>This '+(kind||'reward')+' unlocks at <b>TURF Pass Level '+level+'</b>.</p><p>You are Level '+cur+' — earn <b>'+need.toLocaleString()+' more XP</b> by playing daily games and keeping your streak alive. Once unlocked, tap it here to equip it.</p><button type="button" class="v111ok">Got it</button></div>';
+    const close=()=>m.remove();
+    m.addEventListener('click',e=>{if(e.target===m||e.target.closest('.v111ok'))close()});
+    m.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+    document.body.appendChild(m);m.querySelector('.v111ok').focus();
+  }
+  window.__V111_LOCKED__=fhqV111LockedReward;
   function fhqUnlockedTitles(points){return [FHQ_STARTER_TITLE].concat(FHQ_PASS_REWARDS.filter(r=>r.type==='title'&&fhqRewardUnlocked(r,points)).map(r=>r.value))}
   function fhqTitleMeta(title){
     if(!title||title===FHQ_STARTER_TITLE)return {rarity:'common',label:FHQ_STARTER_TITLE};
@@ -17366,12 +17429,12 @@ try{
       },40);
     }
     const avatarGrid=document.getElementById('fhqPassAvatarRewards');if(avatarGrid){
-      avatarGrid.innerHTML=FHQ_PASS_REWARDS.filter(r=>r.type==='avatar').map(function(r){const unlocked=fhqRewardUnlocked(r,points),equipped=fhqProfilePrefs().avatar===r.value&&!fhqProfilePrefs().image;return '<button type="button" class="fhq-reward-item '+(unlocked?'':'locked')+' '+(equipped?'equipped':'')+'" data-reward-avatar="'+esc(r.value)+'" '+(unlocked?'':'disabled')+'><span class="reward-preview" style="display:flex!important;align-items:center!important;justify-content:center!important;width:64px!important;height:64px!important;margin:0 auto 8px!important;font-size:32px!important;line-height:1!important">'+fhqAvatarTokenHTML(r.value)+'</span><strong>'+esc(r.name)+'</strong><span>Level '+r.level+(equipped?' • EQUIPPED':'')+'</span></button>'}).join('');
-      avatarGrid.querySelectorAll('[data-reward-avatar]').forEach(function(b){b.onclick=function(){const pref=fhqProfilePrefs();pref.avatar=this.dataset.rewardAvatar;pref.image='';fhqSaveProfilePrefs(pref);fhqRenderPass();}});
+      avatarGrid.innerHTML=FHQ_PASS_REWARDS.filter(r=>r.type==='avatar').map(function(r){const unlocked=fhqRewardUnlocked(r,points),equipped=fhqProfilePrefs().avatar===r.value&&!fhqProfilePrefs().image;return '<button type="button" class="fhq-reward-item '+(unlocked?'':'locked')+' '+(equipped?'equipped':'')+'" data-reward-avatar="'+esc(r.value)+'" data-v111-name="'+esc(r.name)+'" data-v111-level="'+r.level+'" '+(unlocked?'':'aria-disabled="true" title="Locked — unlocks at Pass Level '+r.level+'"')+'><span class="reward-preview" style="display:flex!important;align-items:center!important;justify-content:center!important;width:64px!important;height:64px!important;margin:0 auto 8px!important;font-size:32px!important;line-height:1!important">'+fhqAvatarTokenHTML(r.value)+'</span><strong>'+esc(r.name)+'</strong><span>Level '+r.level+(equipped?' • EQUIPPED':'')+'</span></button>'}).join('');
+      avatarGrid.querySelectorAll('[data-reward-avatar]').forEach(function(b){b.onclick=function(){if(this.getAttribute('aria-disabled')==='true'){fhqV111LockedReward(this.dataset.v111Name,this.dataset.v111Level,points,'profile picture');return}const pref=fhqProfilePrefs();pref.avatar=this.dataset.rewardAvatar;pref.image='';fhqSaveProfilePrefs(pref);fhqRenderPass();}});
     }
     const titleGrid=document.getElementById('fhqPassTitleRewards');if(titleGrid){
-      titleGrid.innerHTML=[{level:1,type:'title',value:FHQ_STARTER_TITLE,name:FHQ_STARTER_TITLE,rarity:'common'}].concat(FHQ_PASS_REWARDS.filter(r=>r.type==='title')).map(function(r){const unlocked=r.level===1||fhqRewardUnlocked(r,points),equipped=title===r.value;return '<button type="button" class="fhq-reward-item '+(unlocked?'':'locked')+' '+(equipped?'equipped':'')+'" data-reward-title="'+esc(r.value)+'" '+(unlocked?'':'disabled')+'><span class="reward-preview" style="display:flex!important;align-items:center!important;justify-content:center!important;width:64px!important;height:64px!important;margin:0 auto 8px!important;font-size:32px!important;line-height:1!important">'+fhqPassRewardIcon(r)+'</span><strong class="fhq-title-'+esc(r.rarity||'common')+'">'+esc(r.value)+'</strong><span>Level '+r.level+(equipped?' • EQUIPPED':'')+'</span></button>'}).join('');
-      titleGrid.querySelectorAll('[data-reward-title]').forEach(function(b){b.onclick=function(){fhqEquipTitle(this.dataset.rewardTitle)}});
+      titleGrid.innerHTML=[{level:1,type:'title',value:FHQ_STARTER_TITLE,name:FHQ_STARTER_TITLE,rarity:'common'}].concat(FHQ_PASS_REWARDS.filter(r=>r.type==='title')).map(function(r){const unlocked=r.level===1||fhqRewardUnlocked(r,points),equipped=title===r.value;return '<button type="button" class="fhq-reward-item '+(unlocked?'':'locked')+' '+(equipped?'equipped':'')+'" data-reward-title="'+esc(r.value)+'" data-v111-name="'+esc(r.name||r.value)+'" data-v111-level="'+r.level+'" '+(unlocked?'':'aria-disabled="true" title="Locked — unlocks at Pass Level '+r.level+'"')+'><span class="reward-preview" style="display:flex!important;align-items:center!important;justify-content:center!important;width:64px!important;height:64px!important;margin:0 auto 8px!important;font-size:32px!important;line-height:1!important">'+fhqPassRewardIcon(r)+'</span><strong class="fhq-title-'+esc(r.rarity||'common')+'">'+esc(r.value)+'</strong><span>Level '+r.level+(equipped?' • EQUIPPED':'')+'</span></button>'}).join('');
+      titleGrid.querySelectorAll('[data-reward-title]').forEach(function(b){b.onclick=function(){if(this.getAttribute('aria-disabled')==='true'){fhqV111LockedReward(this.dataset.v111Name,this.dataset.v111Level,points,'title');return}fhqEquipTitle(this.dataset.rewardTitle)}});
     }
     fhqRenderCompetitiveRewards();fhqApplyLockerFilter(fhqLockerFilter);
   }
@@ -36692,7 +36755,7 @@ function build(){
  if(coll&&!$('#v94Set003')){coll.appendChild(panel('v94Set003','003 • Neon Tailgate','36 new cards: 12 Common, 10 Uncommon, 7 Rare, 4 Epic, 2 Legendary, 1 Mythic. Every card carries 8 Trials stats for race day.','<div class="v94grid">'+set003.map(c=>`<div class="v94card"><span class="v94rar">${c.id} • ${c.rarity}</span><b>${c.name}</b><small>${stats.map(k=>k+' '+c.stats[k]).join(' · ')}</small></div>`).join('')+'</div><p><b>001 The Gridiron / 002 The Sideline stat backs:</b> SPD STR IQ CRG AGI END ACC LCK shown on flip — Trials-ready.</p>'))}
  // Pass premium
  const pass=$('#fhqPassPage');
- if(pass&&!$('#v94Pass')){const rewards=[['500 Coins','🪙'],['Neon Fox Avatar','🦊'],['Rare Pack','🃏'],['Title: Chain Mover','⛓️'],['1,000 Coins','💰'],['Epic Pack','✨'],['Galaxy Frame','🌌'],['2,500 Coins','🏦'],['Legendary Pack','👑'],['Title: Pack Whisperer','🤫'],['5,000 Coins','🏆'],['Mythic Title Chance','🔮'],['Premium Avatar','🦸'],['10,000 Coins','💎'],['Primetime Pack','🎬'],['Golden Frame','🥇'],['15,000 Coins','🌠'],['Set 003 Epic','🌮'],['Crown Title','♛'],['25,000 Coins + Mythic Pack','🚀']];pass.appendChild(panel('v94Pass','TURF Premium Pass','Twenty levels of coins, packs, avatars, titles and frames — free track for everyone, Premium for the chase.','<div class="v94grid">'+rewards.map((r,i)=>`<div class="v94card v105premCard"><span class="v105premIcon" aria-hidden="true">${r[1]}</span><span class="v94rar">Level ${i+1} Premium</span><b>${r[0]}</b></div>`).join('')+'</div>'))}
+ if(pass&&!$('#v94Pass')){const rewards=[['500 Coins','🪙'],['Neon Fox Avatar','🦊'],['Rare Pack','🃏'],['Title: Chain Mover','⛓️'],['1,000 Coins','💰'],['Epic Pack','✨'],['Galaxy Frame','🌌'],['2,500 Coins','🏦'],['Legendary Pack','👑'],['Title: Pack Whisperer','🤫'],['5,000 Coins','🏆'],['Mythic Title Chance','🔮'],['Premium Avatar','🦸'],['10,000 Coins','💎'],['Primetime Pack','🎬'],['Golden Frame','🥇'],['15,000 Coins','🌠'],['Set 003 Epic','🌮'],['Crown Title','♛'],['25,000 Coins + Mythic Pack','🚀']];pass.appendChild(panel('v94Pass','TURF Premium Pass','Twenty levels of coins, packs, avatars, titles and frames — free track for everyone, Premium for the chase.','<div class="v94grid">'+rewards.map((r,i)=>`<button type="button" class="v94card v105premCard" data-v111-premium="${r[0]}" data-v111-level="${i+1}" aria-label="${r[0]} — Level ${i+1} Premium reward"><span class="v105premIcon" aria-hidden="true">${r[1]}</span><span class="v94rar">Level ${i+1} Premium</span><b>${r[0]}</b></button>`).join('')+'</div>'))}
  // Achievements trophy logo replace HQ headset images in topbar
  $$('img').forEach(img=>{if(/headset|hq/i.test(img.src+img.alt)&&img.getBoundingClientRect().y<140&&img.getBoundingClientRect().width<80){img.alt='Achievements';img.src='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#082f49"/><text x="50" y="66" font-size="52" text-anchor="middle" fill="#facc15">🏆</text></svg>')}});
 }
