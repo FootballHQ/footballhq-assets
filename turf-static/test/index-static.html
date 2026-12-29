@@ -243,6 +243,83 @@ html body .turf-v74-x{position:absolute!important;top:12px!important;right:12px!
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',apply);else apply();
 })();
 </script>
+<style id="turf-v75-early">
+/* comp nav: label is real text only, never a ::after duplicate */
+html body #turfTrialsCompetitiveLinks [data-comp-game] > span:last-child{font-size:inherit!important}
+html body #turfTrialsCompetitiveLinks [data-comp-game] > span:last-child::after{content:none!important}
+html body .turf-v75-dup{display:none!important;visibility:hidden!important}
+</style>
+<script id="turf-v75-fix">
+(function(){if(window.__TURF_V75__)return;window.__TURF_V75__=1;
+ function vis(e){if(!e)return false;var r=e.getBoundingClientRect(),c=getComputedStyle(e);
+  return r.width>0&&r.height>0&&c.display!=='none'&&c.visibility!=='hidden'}
+ /* Cases/4-in-a-Row chooser (#t8928, script 74) has no class/role and no Escape
+    handler in its source; v74's modal selector never matched it. */
+ document.addEventListener('keydown',function(e){
+  if(e.key!=='Escape')return;
+  var m=document.getElementById('t8928')||document.getElementById('t8927');
+  if(m&&vis(m)){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+   m.remove();try{clearInterval(window.__t8927Clock)}catch(_){}}},true);
+ /* Rankings: script 10 extension (251-500 from Sleeper) dedupes only exact
+    normalized names, so suffix variants (Walker III vs Walker) re-enter as a
+    second dataset; saved master can carry the same. Dedupe the players array
+    suffix-normalized before every render (editor mode untouched). */
+ function norm(s){return String(s||'').toLowerCase().replace(/[.'’`]/g,'')
+  .replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim()
+  .replace(/\s+(jr|sr|ii|iii|iv|v)$/,'').trim()}
+ function dedupePlayers(){try{
+   if(typeof players==='undefined'||!Array.isArray(players))return;
+   if(typeof isEditorMode!=='undefined'&&isEditorMode)return;
+   var seen={},out=[];
+   players.forEach(function(p){var k=norm(p&&p.player);if(!k||seen[k])return;seen[k]=1;out.push(p)});
+   if(out.length&&out.length!==players.length)players=out;
+  }catch(e){window.__TURF_V75_ERR__='dedupe:'+e}}
+ var wrapped=false;
+ function wrapRender(){if(wrapped)return;
+  if(typeof window.renderPlayers!=='function')return;
+  var orig=window.renderPlayers;
+  window.renderPlayers=function(){dedupePlayers();return orig.apply(this,arguments)};
+  wrapped=true}
+ /* DOM-level: one visible rankings dataset. Cross-table dedupe + hide the
+    draft board table while the standalone Rankings page is showing. */
+ function rankingsDom(){
+  var standalone=document.getElementById('rankingsStandalone');
+  var draftBody=document.getElementById('draftRankingsBody');
+  if(standalone&&vis(standalone)&&draftBody){
+   var tbl=draftBody.closest('table');
+   if(tbl&&vis(tbl)){tbl.classList.add('turf-v75-dup');
+    tbl.style.setProperty('display','none','important')}}
+  var seen={};
+  document.querySelectorAll('tr').forEach(function(tr){
+   if(!vis(tr))return;
+   var cells=tr.querySelectorAll('td');if(cells.length<3)return;
+   var name=(cells[1].innerText||cells[1].textContent||'').trim();if(!name)return;
+   var key=norm(name);if(!key)return;
+   if(seen[key]){tr.classList.add('turf-v75-dup');
+    tr.style.setProperty('display','none','important');tr.setAttribute('aria-hidden','true')}
+   else seen[key]=1})}
+ /* Comp nav: exactly one wrap, one label per button (75 is the only builder now) */
+ function compNav(){
+  var wraps=document.querySelectorAll('#turfTrialsCompetitiveLinks');
+  wraps.forEach(function(w,i){if(i>0)w.remove()});
+  document.querySelectorAll('.turf-comp-nav').forEach(function(b){
+   var spans=[].slice.call(b.querySelectorAll('span')).filter(function(sp){
+    return !sp.classList.contains('turf-comp-icon')&&(sp.textContent||'').trim()});
+   spans.forEach(function(sp,i){if(i>0){sp.classList.add('turf-v75-dup');
+    sp.style.setProperty('display','none','important')}})})}
+ function apply(){if(!document.body)return;wrapRender();
+  try{compNav()}catch(e){window.__TURF_V75_ERR__='comp:'+e}
+  if(document.querySelector('table tr td'))try{rankingsDom()}catch(e){window.__TURF_V75_ERR__='rank:'+e}}
+ var queued=false,last=0;
+ function queue(){if(queued)return;queued=true;
+  requestAnimationFrame(function(){queued=false;
+   var n=Date.now();if(n-last<250){setTimeout(queue,260);return}last=n;apply()})}
+ new MutationObserver(queue).observe(document.documentElement,{childList:true,subtree:true});
+ document.addEventListener('click',function(){last=0;setTimeout(queue,80)},true);
+ setInterval(function(){last=0;queue()},3000);
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',apply);else apply();
+})();
+</script>
 
 
 
@@ -2789,7 +2866,7 @@ html body.turf-custom-standalone-open #fhqGamesHub,html body.turf-custom-standal
 (function(){'use strict';
 var stats={runs:0,xInjected:0,xClosed:0,escClosed:0,hubHidden:0,restored:0,errors:[]};
 window.__TURF_AUDIT16__=stats;
-var intent=null,closingUntil=0,weHid={},running=false;
+var intent=null,closingUntil=0,weHid={},running=false,prevNav='rankings',curNav='home';
 var HIDE=['fhqGamesHub','turfLeaderboardPage','turfCollectionsPage','fhqHome','fhqCorePage','fhqShopPage','fhqLockerPage','fhqAlbumPage','fhqPassPage','fhqLeaderboardPage','fhqAdminPage'];
 function imp(e,p,v){try{if(e&&e.style&&(e.style.getPropertyValue(p)!==v||e.style.getPropertyPriority(p)!=='important'))e.style.setProperty(p,v,'important')}catch(e){}}
 function unimp(e,p){try{if(e&&e.style&&e.style.getPropertyPriority(p)==='important')e.style.removeProperty(p)}catch(e){}}
@@ -2820,8 +2897,8 @@ function navKind(el){
 document.addEventListener('click',function(ev){
  try{if(ev.target&&ev.target.closest&&ev.target.closest('.turf-custom-x'))return;
   var k=navKind(ev.target);if(!k)return;
-  if(k==='odds'||k==='data'){intent=k;setTimeout(run,0);setTimeout(run,80);setTimeout(run,300)}
-  else{intent=null;closingUntil=Date.now()+1200;
+  if(k==='odds'||k==='data'){if(curNav&&curNav!=='odds'&&curNav!=='data')prevNav=curNav;intent=k;setTimeout(run,0);setTimeout(run,80);setTimeout(run,300)}
+  else{curNav=k;intent=null;closingUntil=Date.now()+1200;
    ['turfOddsPage','turfDataPage'].forEach(function(id){var q=page(id);
     if(q&&pageVisible(q)){q.classList.add('hidden');q.setAttribute('aria-hidden','true');imp(q,'display','none')}});
    if(document.body){document.body.classList.remove('turf-custom-standalone-open');document.body.classList.remove('turf-custom-page-open')}
@@ -2837,17 +2914,18 @@ function closeCustom(how){
   if(q){q.classList.add('hidden');q.setAttribute('aria-hidden','true');imp(q,'display','none')}});
  if(document.body){document.body.classList.remove('turf-custom-standalone-open');document.body.classList.remove('turf-custom-page-open')}
  restoreHidden();
- var btn=document.querySelector('#fhqSidebar [data-fhq-nav="games"]')||document.querySelector('[data-fhq-nav="games"]');
+ /* v75: return to the page the user came from (default Rankings), never forced Games */
+ var back=(prevNav&&prevNav!=='odds'&&prevNav!=='data')?prevNav:'rankings';curNav=back;
+ var btn=document.querySelector('#fhqSidebar [data-fhq-nav="'+back+'"]')||document.querySelector('[data-fhq-nav="'+back+'"]');
  if(btn)btn.click();
- /* force clean Games regardless of legacy nav result */
- var hub=page('fhqGamesHub');
- if(hub){hub.classList.remove('hidden');hub.removeAttribute('aria-hidden');
-  unimp(hub,'display');unimp(hub,'visibility');unimp(hub,'pointer-events');
-  if(!pageVisible(hub))imp(hub,'display','block')}
+ if(back==='games'){var hub=page('fhqGamesHub');
+  if(hub){hub.classList.remove('hidden');hub.removeAttribute('aria-hidden');
+   unimp(hub,'display');unimp(hub,'visibility');unimp(hub,'pointer-events');
+   if(!pageVisible(hub))imp(hub,'display','block')}}
  ['turfOddsPage','turfDataPage'].forEach(function(id){var q=page(id);
   if(q){q.classList.add('hidden');q.setAttribute('aria-hidden','true');imp(q,'display','none')}});
  document.querySelectorAll('[data-fhq-nav="odds"],[data-fhq-nav="data"]').forEach(function(b){b.classList.remove('active')});
- document.querySelectorAll('[data-fhq-nav="games"]').forEach(function(b){b.classList.add('active')});
+ document.querySelectorAll('[data-fhq-nav="'+back+'"]').forEach(function(b){b.classList.add('active')});
  if(how==='x')stats.xClosed++;else if(how==='esc')stats.escClosed++;
  return true}
 window.__TURF_AUDIT16_CLOSE__=closeCustom;
@@ -16625,9 +16703,9 @@ if(b){
 <script id="turf-v8911-new-games" src="https://turftrials.com/v88-36/js/57-turf-new-games-v8911.js?v=8911"></script>
 <script id="turf-v8912-new-games-ui" src="https://turftrials.com/v88-36/js/58-turf-new-games-ui-v8912.js?v=8912"></script>
 <script id="turf-v8913-competitive-nav" src="https://turftrials.com/v88-36/js/59-turf-competitive-nav-v8913.js?v=8913"></script>
-<script id="turf-v8914-competitive-order" src="https://turftrials.com/v88-36/js/60-turf-competitive-order-v8914.js?v=8914"></script>
-<script id="turf-v8915-competitive-placement" src="https://turftrials.com/v88-36/js/61-turf-competitive-placement-v8915.js?v=8915"></script>
-<script id="turf-v8916-competitive-tabs" src="https://turftrials.com/v88-36/js/62-turf-competitive-tabs-v8916.js?v=8916"></script>
+<!-- v75 disabled redundant 60-turf-competitive-order -->
+<!-- v75 disabled redundant 61-turf-competitive-placement -->
+<!-- v75 disabled redundant 62-turf-competitive-tabs -->
 <script id="turf-v8917-competitive-icons" src="https://turftrials.com/v88-36/js/63-turf-competitive-icons-v8917.js?v=8917"></script>
 <script id="turf-v8918-cases" src="https://turftrials.com/v88-36/js/64-turf-cases-v8918.js?v=8918"></script>
 <script id="turf-v8919-cases-dealer" src="https://turftrials.com/v88-36/js/65-turf-cases-dealer-v8919.js?v=8919"></script>
@@ -16638,7 +16716,7 @@ if(b){
 <script id="turf-v8924-h2h-launcher" src="https://turftrials.com/v88-36/js/70-turf-h2h-launcher-v8924.js?v=8924"></script>
 <script id="turf-v8925-h2h-cpu-difficulty" src="https://turftrials.com/v88-36/js/71-turf-h2h-cpu-difficulty-v8925.js?v=8925"></script>
 <script id="turf-v8926-trivia-cpu-engine" src="https://turftrials.com/v88-36/js/72-turf-trivia-cpu-engine-v8926.js?v=8926"></script>
-<script id="turf-v8927-competitive-click-guard" src="https://turftrials.com/v88-36/js/73-turf-competitive-click-guard-v8927.js?v=8927"></script>
+<!-- v75 disabled redundant 73-turf-competitive-click-guard -->
 <script id="turf-v8928-cases-connect4-launch-guard" src="https://turftrials.com/v88-36/js/74-turf-cases-connect4-launch-guard-v8928.js?v=8928"></script>
 <script id="turf-v8929-nav-h2h" src="https://turftrials.com/v88-36/js/75-turf-nav-cleanup-h2h-bridge-v8929.js?v=8929"></script>
 <script id="turf-v8930-h2h-live" src="https://turftrials.com/v88-36/js/76-turf-h2h-live-queue-v8930.js?v=8930"></script>
@@ -28291,26 +28369,7 @@ placeFantasyNav();
 
 
 <!-- TURF VFINAL — authoritative editor row capture + competitive full labels -->
-<style id="turf-vfinal-comp-label-hard-width">
-#fhqSidebar #turfTrialsCompetitiveLinks{
-  width:286px!important;max-width:286px!important;min-width:286px!important;
-  overflow:visible!important;align-items:stretch!important;
-}
-#fhqSidebar #turfTrialsCompetitiveLinks [data-comp-game]{
-  width:286px!important;max-width:286px!important;min-width:286px!important;
-  display:grid!important;grid-template-columns:34px 1fr!important;
-  align-items:center!important;column-gap:10px!important;
-  overflow:visible!important;text-overflow:clip!important;white-space:nowrap!important;
-}
-#fhqSidebar #turfTrialsCompetitiveLinks [data-comp-game] .turf-comp-icon{
-  width:34px!important;min-width:34px!important;max-width:34px!important;
-}
-#fhqSidebar #turfTrialsCompetitiveLinks [data-comp-game] span:not(.turf-comp-icon){
-  display:block!important;width:230px!important;min-width:230px!important;max-width:230px!important;
-  overflow:visible!important;text-overflow:clip!important;white-space:nowrap!important;
-  opacity:1!important;visibility:visible!important;
-}
-</style>
+<!-- v75 removed turf-vfinal-comp-label-hard-width -->
 <script id="turf-vfinal-editor-capture-shift">
 (function(){
 'use strict';
@@ -28422,43 +28481,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 </script>
 
 
-<style id="turf-comp-labels-css-authoritative-v3">
-  #fhqSidebar #turfTrialsCompetitiveLinks{
-    width:100%!important;
-    max-width:100%!important;
-    min-width:0!important;
-    overflow:visible!important;
-  }
-  #fhqSidebar #turfTrialsCompetitiveLinks [data-comp-game]{
-    width:100%!important;
-    max-width:100%!important;
-    min-width:0!important;
-    overflow:visible!important;
-    display:grid!important;
-    grid-template-columns:34px minmax(0,1fr)!important;
-    align-items:center!important;
-    column-gap:10px!important;
-    box-sizing:border-box!important;
-  }
-  #fhqSidebar #turfTrialsCompetitiveLinks [data-comp-game] > span:last-child{
-    font-size:0!important;
-    overflow:visible!important;
-    max-width:none!important;
-    white-space:nowrap!important;
-    text-overflow:clip!important;
-  }
-  #fhqSidebar #turfTrialsCompetitiveLinks [data-comp-game] > span:last-child::after{
-    font-size:16px!important;
-    font-weight:800!important;
-    line-height:1.1!important;
-    white-space:nowrap!important;
-    overflow:visible!important;
-    color:inherit!important;
-  }
-  #fhqSidebar #turfTrialsCompetitiveLinks [data-comp-game="deal"] > span:last-child::after{content:"Cases"!important;}
-  #fhqSidebar #turfTrialsCompetitiveLinks [data-comp-game="ttt"] > span:last-child::after{content:"Trivia Tac Toe"!important;}
-  #fhqSidebar #turfTrialsCompetitiveLinks [data-comp-game="connect4"] > span:last-child::after{content:"4 in a Row"!important;}
-</style>
+<!-- v75 removed turf-comp-labels-css-authoritative-v3 -->
 <script id="turf-editor-instruction-final-v3">
 (function(){
   function fix(){
