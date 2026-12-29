@@ -37733,7 +37733,7 @@ const set=(e,p,v)=>{if(e&&e.style.getPropertyValue(p)!==v)e.style.setProperty(p,
 function fix(){
  const desk=innerWidth>760;
  const collapsed=document.body.classList.contains('v106-collapsed');
- set(document.documentElement,'scrollbar-gutter','stable');
+ set(document.documentElement,'scrollbar-gutter',(innerWidth>760&&(document.body.classList.contains('home-page')||document.body.classList.contains('games-page')))?'auto':'stable');
  /* Header align: profile right edge = Home panel right edge */
  const top=document.querySelector('.turf-static-topbar-v8909');
  if(top&&desk){
@@ -37776,6 +37776,88 @@ window.addEventListener('resize',fix);
 try{const mo=new MutationObserver(()=>fix());
  mo.observe(document.documentElement,{attributes:true,attributeFilter:['class','style']});
  if(document.body)mo.observe(document.body,{attributes:true,attributeFilter:['class','style']});
+}catch(e){}
+})();
+</script>
+<style id="turf-v116">
+/* Single scrollbar: inner-scroller pages lock html/body in CSS (not just JS
+   sweep, which legacy inline flips could race) and drop the reserved gutter
+   track that painted a second full-height scrollbar beside the inner one */
+@media(min-width:761px){
+ html:has(>body.home-page),html:has(>body.games-page){
+  overflow:hidden!important;scrollbar-gutter:auto!important}
+ html body.home-page,html body.games-page{overflow:hidden!important}}
+/* One visible, higher-contrast scrollbar wherever scrolling lives */
+#fhqGamesHub::-webkit-scrollbar,#fhqHome::-webkit-scrollbar,
+#fhqShopPage::-webkit-scrollbar{width:10px!important;height:10px!important}
+#fhqGamesHub::-webkit-scrollbar-track,#fhqHome::-webkit-scrollbar-track,
+#fhqShopPage::-webkit-scrollbar-track{background:#0b1026!important}
+#fhqGamesHub::-webkit-scrollbar-thumb,#fhqHome::-webkit-scrollbar-thumb,
+#fhqShopPage::-webkit-scrollbar-thumb{
+ background:linear-gradient(180deg,#22d3ee,#a855f7)!important;
+ border-radius:8px!important;border:2px solid #0b1026!important}
+#fhqGamesHub,#fhqHome,#fhqShopPage{
+ scrollbar-width:thin!important;scrollbar-color:#7c3aed #0b1026!important}
+/* Burger/topbar below EVERY modal: dim + inert while any big modal is open */
+html body #v95Burger,html body #turfMenuBtn,
+html body .turf-static-topbar-v8909,html body #turfTopbar{
+ z-index:2147483000!important}
+html body.turf-v116-modal-open #v95Burger,
+html body.turf-v116-modal-open #turfMenuBtn,
+html body.turf-v116-modal-open .turf-static-topbar-v8909,
+html body.turf-v116-modal-open #turfTopbar{
+ filter:brightness(.35)!important;pointer-events:none!important}
+/* Coin pill hugs its content: no wide empty area right of the balance */
+html body #turfTopbar .turf-top-wallet{
+ width:fit-content!important;min-width:0!important;max-width:none!important;
+ flex:0 0 auto!important;justify-content:center!important;
+ padding-left:14px!important;padding-right:14px!important;gap:9px!important;
+ overflow:visible!important;box-sizing:border-box!important}
+html body #turfTopbar .turf-wallet-copy{
+ flex:0 0 auto!important;text-align:left!important}
+</style>
+<script id="turf-v116-js">
+(()=>{if(window.__TURF_V116__)return;window.__TURF_V116__=1;
+const set=(e,p,v)=>{if(e&&e.style.getPropertyValue(p)!==v)e.style.setProperty(p,v,'important')};
+const MODALS=['#fhqProfileModal','#turfV85Feedback','#fhqComingModal',
+ '#fhqAccountModal','#fhqWorldModal','#v111RewardModal','#v107CashModal',
+ '.fhq-levelup-overlay','#fhqPlacementOverlay'];
+function modalOpen(){
+ return MODALS.some(sel=>{const e=document.querySelector(sel);if(!e)return false;
+  const cs=getComputedStyle(e),b=e.getBoundingClientRect();
+  return cs.display!=='none'&&cs.visibility!=='hidden'
+   &&b.width>innerWidth*.5&&b.height>innerHeight*.4});
+}
+function fix(){
+ const innerPage=innerWidth>760&&(document.body.classList.contains('home-page')
+  ||document.body.classList.contains('games-page'));
+ if(innerPage){
+  set(document.documentElement,'overflow','hidden');
+  set(document.body,'overflow','hidden');
+  set(document.documentElement,'scrollbar-gutter','auto');
+ }else{
+  set(document.documentElement,'scrollbar-gutter','stable');
+ }
+ ['v95Burger','turfMenuBtn','turfTopbar'].forEach(id=>{
+  const b=document.getElementById(id);if(b)set(b,'z-index','2147483000')});
+ const top=document.querySelector('.turf-static-topbar-v8909');
+ if(top)set(top,'z-index','2147483000');
+ const open=modalOpen();
+ document.body.classList.toggle('turf-v116-modal-open',open);
+ if(open)MODALS.forEach(sel=>{const e=document.querySelector(sel);
+  if(e&&getComputedStyle(e).display!=='none')set(e,'z-index','2147483647')});
+ const wallet=document.querySelector('#turfTopbar .turf-top-wallet');
+ if(wallet){set(wallet,'width','fit-content');set(wallet,'min-width','0px');
+  set(wallet,'max-width','none');set(wallet,'flex','0 0 auto');
+  set(wallet,'justify-content','center')}
+}
+fix();setInterval(fix,50);
+document.addEventListener('DOMContentLoaded',fix);
+window.addEventListener('resize',fix);
+try{const mo=new MutationObserver(()=>fix());
+ mo.observe(document.documentElement,{attributes:true,attributeFilter:['class','style']});
+ if(document.body)mo.observe(document.body,
+  {attributes:true,attributeFilter:['class','style'],childList:true,subtree:false});
 }catch(e){}
 })();
 </script>
