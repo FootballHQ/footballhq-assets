@@ -13915,7 +13915,11 @@ try{
     const wording=(s.metricDef&&s.metricDef.label)||'Which player is higher?';
     const sideLabel=hlSide==='defense'?'DEFENSE':'OFFENSE';
     const locked=!s.started||s.pendingNext||s.done;
-    const sideLocked=s.started&&playType==='daily'&&!s.done;
+    const dailyComplete=playType==='daily'&&(s.done||finished);
+    const sideLocked=playType==='daily'&&(s.started||dailyComplete);
+    const sideLockTitle=dailyComplete
+      ?"Today's Daily is complete — OFFENSE and DEFENSE are locked until tomorrow"
+      :"Side is locked for today's Daily run";
     const card=function(which,p){
       if(!p)return '<button class="fg-vs-card" data-hl="'+which+'" disabled><div class="fg-vs-name">Loading…</div></button>';
       return '<button class="fg-vs-card" data-hl="'+which+'"'+(locked?' disabled aria-disabled="true"':'')+'>'+
@@ -13926,11 +13930,14 @@ try{
       '<div class="fg-game-panel fg-hl-panel">'+
         '<div class="fg-game-title">HIGHER / LOWER</div>'+
         '<div class="fg-subtoggle">'+
-          '<button type="button" data-hl-side="offense" aria-pressed="'+(hlSide==='offense')+'" class="'+(hlSide==='offense'?'active':'')+'"'+(sideLocked?' disabled title="Side is locked for today\'s Daily run"':'')+'>OFFENSE</button>'+
-          '<button type="button" data-hl-side="defense" aria-pressed="'+(hlSide==='defense')+'" class="'+(hlSide==='defense'?'active':'')+'"'+(sideLocked?' disabled title="Side is locked for today\'s Daily run"':'')+'>DEFENSE</button>'+
+          '<button type="button" data-hl-side="offense" aria-pressed="'+(hlSide==='offense')+'" class="'+(hlSide==='offense'?'active':'')+'"'+(sideLocked?' disabled aria-disabled="true" title="'+sideLockTitle+'"':'')+'>OFFENSE</button>'+
+          '<button type="button" data-hl-side="defense" aria-pressed="'+(hlSide==='defense')+'" class="'+(hlSide==='defense'?'active':'')+'"'+(sideLocked?' disabled aria-disabled="true" title="'+sideLockTitle+'"':'')+'>DEFENSE</button>'+
         '</div>'+
+        (dailyComplete
+          ?'<div class="fg-hl-daily-lock" role="status">🔒 Daily complete — '+sideLabel+' was today\'s side. OFFENSE and DEFENSE are locked until tomorrow. Play Unlimited to keep going.</div>'
+          :'')+
         '<div class="fg-score-strip"><span>ROUND '+s.round+'</span><span>🔥 STREAK '+s.streak+'</span><span>🏆 HIGH '+Math.max(getHigherLowerBest(),Number(s.bestStreak||0),Number(s.streak||0))+'</span></div>'+
-        '<div class="fg-hl-question">'+esc(wording)+' <span class="fg-hl-direction">'+sideLabel+' • '+(playType==='daily'?'DAILY':'UNLIMITED')+'</span></div>'+
+        '<div class="fg-hl-question">'+esc(wording)+' <span class="fg-hl-direction">'+sideLabel+' • '+(playType==='daily'?(dailyComplete?'DAILY COMPLETE':'DAILY'):'UNLIMITED')+'</span></div>'+
         (s.feedback?'<div class="fg-hl-feedback" role="status" style="text-align:center;font-weight:900;padding:8px">'+esc(s.feedback)+'</div>':'')+
         '<div class="fg-versus">'+card('a',s.a)+'<div class="fg-vs-divider">VS</div>'+card('b',s.b)+'</div>'+
         (!s.started&&!s.done
@@ -13942,7 +13949,7 @@ try{
     document.querySelectorAll('[data-hl-side]').forEach(b=>b.onclick=function(){
       const side=this.dataset.hlSide;
       if(side===hlSide)return;
-      if(s.started&&playType==='daily'&&!s.done)return;
+      if(playType==='daily'&&(s.started||s.done||finished))return;
       hlSide=side;
       setupHigherLower(playType==='unlimited'&&s.started);
       hlSaveState();renderHigherLower();
@@ -13953,11 +13960,15 @@ try{
       const panel=document.querySelector('.fg-hl-panel');
       if(panel)panel.scrollIntoView({block:'start',behavior:'smooth'});
     };
-    document.getElementById('fgPrompt').textContent=!s.started?'Choose a side, then start.':'Choose one player.';
-    document.getElementById('fgMessage').textContent=s.done
-      ?'Final streak: '+Number(s.streak||0)
-      :(!s.started?'Cards are locked until you start — no pick counts yet.'
-        :(s.feedback||'Tap the player you think has the higher value.'));
+    document.getElementById('fgPrompt').textContent=dailyComplete
+      ?'Daily complete.'
+      :(!s.started?'Choose a side, then start.':'Choose one player.');
+    document.getElementById('fgMessage').textContent=dailyComplete
+      ?'Final streak: '+Number(s.streak||0)+". Today's Daily is locked until tomorrow — play Unlimited to keep going."
+      :(s.done?'Final streak: '+Number(s.streak||0)
+        :(!s.started?'Cards are locked until you start — no pick counts yet.'
+          :(s.feedback||'Tap the player you think has the higher value.')));
+    updatePlayTypeVisibility();
     hlSyncTile();
     const host=document.getElementById('fgSpecialGame');
     if(host&&s.runId&&host.dataset.hlRun!==s.runId){
@@ -15157,7 +15168,13 @@ try{
     }else if(mode==='higherlower'){
       daily.style.display='';
       unlim.style.display='';
-      daily.textContent=finished&&playType==='daily'?'DAILY ✓':'DAILY CHALLENGE';
+      let dailyDone=playType==='daily'&&(finished||(specialState&&specialState.done));
+      if(!dailyDone){
+        try{const saved=JSON.parse(localStorage.getItem(dailyStorageKey('higherlower'))||'null');dailyDone=!!(saved&&saved.finished)}catch(e){}
+      }
+      daily.textContent=dailyDone?'DAILY ✓':'DAILY CHALLENGE';
+      daily.title=dailyDone?"Today's Daily is complete — locked until tomorrow":"Play today's Daily Challenge";
+      daily.setAttribute('aria-label',dailyDone?'Daily Challenge complete, locked until tomorrow':'Daily Challenge');
       daily.classList.toggle('active',playType==='daily');
       unlim.classList.toggle('active',playType==='unlimited');
     }else{
@@ -15471,6 +15488,7 @@ try{
       sub=lc
         ?('GAME OVER — '+lc.a+' '+lc.av+' '+lc.noun+' vs '+lc.b+' '+lc.bv+' '+lc.noun+'.')
         :('Streak ended at '+(Number(specialState.bestStreak)||0)+'.');
+      if(playType==='daily')sub+=' Daily locked until tomorrow — RESTART plays Unlimited.';
     }
     else if(mode==='imposter'){
       const impName=specialState.correctAnswerName||(specialState.items&&specialState.items[specialState.oddIndex]&&specialState.items[specialState.oddIndex].name)||'the imposter';
@@ -39214,6 +39232,10 @@ document.addEventListener('change',e=>{
 #fgSpecialGame .fg-vs-card[disabled]{opacity:.55;cursor:not-allowed}
 #fgSpecialGame [data-hl-side][disabled]{opacity:.55;cursor:not-allowed}
 #turfHLStart{background:#148fc7;color:#fff;border:1px solid #2fcafa}
+</style>
+
+<style id="turf-v128">
+#fgSpecialGame .fg-hl-daily-lock{margin:10px auto 2px;max-width:760px;padding:10px 14px;border:1px solid rgba(47,202,250,.55);border-radius:12px;background:rgba(20,143,199,.16);color:#dff6ff;font-weight:900;line-height:1.35;text-align:center}
 </style>
 </body>
 </html>
