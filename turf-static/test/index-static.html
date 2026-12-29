@@ -37068,5 +37068,85 @@ setInterval(sweep,900);sweep();document.addEventListener('DOMContentLoaded',swee
 window.__TURF_V102__={sweep,fan,neon,pass};
 })();
 </script>
+
+<style id="turf-v103">
+/* PASS icons: square/circle 56px, never ellipse HQ specks */
+html body #fhqPassPage .reward-icon{width:60px!important;height:60px!important;min-width:60px!important;min-height:60px!important;max-width:60px!important;max-height:60px!important;display:flex!important;align-items:center!important;justify-content:center!important;margin:0 auto!important;overflow:visible!important;background:none!important}
+html body #fhqPassPage .v103icon{width:56px!important;height:56px!important;min-width:56px!important;min-height:56px!important;max-width:56px!important;max-height:56px!important;border-radius:50%!important;display:flex!important;align-items:center!important;justify-content:center!important;font-size:30px!important;line-height:1!important;background:radial-gradient(circle at 35% 30%,#1e3a5f,#0b1d33)!important;border:2px solid rgba(125,211,252,.55)!important;box-sizing:border-box!important;opacity:1!important;visibility:visible!important;filter:none!important;transform:none!important}
+html body #fhqPassPage .v103coin{background:radial-gradient(circle at 35% 30%,#fde68a,#f59e0b 65%,#b45309)!important;border-color:#fbbf24!important;color:#451a03!important;font-weight:1000!important;font-style:italic!important;font-size:28px!important}
+html body #fhqPassPage .fhq-pass-coin-reward,html body #fhqPassPage .fhq-avatar-token{display:none!important}
+/* FAN: centered, filled tiles (art never depends on image load) */
+html body #fhqHome #v101Fan{justify-content:center!important;width:100%!important;margin-left:0!important;margin-right:0!important;padding:0 12px!important;box-sizing:border-box!important}
+html body #fhqHome #v101Fan .v101tile{position:relative!important;overflow:hidden!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:6px!important;text-align:center!important;color:#fff!important;border:2px solid rgba(255,255,255,.65)!important;border-radius:16px!important;box-shadow:0 18px 36px rgba(0,0,0,.45)!important}
+html body #fhqHome #v101Fan .v101tile:nth-child(1){background:linear-gradient(160deg,#065f46,#0ea5e9)!important;transform:rotate(-9deg) translateY(14px)!important}
+html body #fhqHome #v101Fan .v101tile:nth-child(2){background:linear-gradient(160deg,#7c2d12,#dc2626)!important;transform:rotate(-4deg) translateY(4px)!important;margin-left:-18px!important;z-index:2!important}
+html body #fhqHome #v101Fan .v101tile:nth-child(3){background:linear-gradient(160deg,#be185d,#7c3aed 60%,#111827)!important;transform:rotate(0deg) translateY(-8px) scale(1.06)!important;margin-left:-18px!important;z-index:3!important}
+html body #fhqHome #v101Fan .v101tile:nth-child(4){background:linear-gradient(160deg,#155e75,#2563eb)!important;transform:rotate(4deg) translateY(4px)!important;margin-left:-18px!important;z-index:2!important}
+html body #fhqHome #v101Fan .v101tile:nth-child(5){background:linear-gradient(160deg,#854d0e,#f59e0b)!important;transform:rotate(9deg) translateY(14px)!important;margin-left:-18px!important}
+html body #fhqHome #v101Fan .v101tile img{display:none!important}
+html body #fhqHome #v101Fan .v103fanT{font-size:52px!important;font-weight:1000!important;font-style:italic!important;line-height:1!important;text-shadow:0 3px 14px rgba(0,0,0,.5)!important}
+html body #fhqHome #v101Fan .v103fanName{font-size:11px!important;font-weight:900!important;letter-spacing:.04em!important;text-transform:uppercase!important;padding:0 6px!important}
+html body #fhqHome #v101Fan .v101tile>span:last-child{position:static!important;background:rgba(0,0,0,.55)!important;border-radius:999px!important;padding:3px 10px!important;font-size:12px!important;font-weight:900!important}
+/* NEON tile: aligned with covers, whole tile clickable */
+html body #fhqAlbumPage #v95Set003Card{cursor:pointer!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;text-align:left!important}
+html body #fhqAlbumPage #v95Set003Card:focus-visible{outline:3px solid #38bdf8!important;outline-offset:3px!important}
+html body #fhqAlbumPage #v95Set003Card .v103neonTop{display:flex!important;justify-content:space-between!important;align-items:center!important;width:100%!important;gap:12px!important;font-size:12px!important;font-weight:900!important;letter-spacing:.14em!important}
+html body #fhqAlbumPage #v95Set003Card .v103neonCount{font-size:22px!important;letter-spacing:0!important;white-space:nowrap!important}
+html body #fhqAlbumPage #v95Set003Card p{margin:0 0 16px!important;font-size:15px!important;line-height:1.45!important}
+html body #fhqAlbumPage #v95Set003Card button{margin-top:auto!important;align-self:flex-start!important;pointer-events:none!important}
+html body #fhqAlbumPage .turf-col-cover{cursor:pointer!important}
+/* Collections page must be on-screen when open (legacy guard parks it at -99999) */
+html body.album-page #fhqAlbumPage#fhqAlbumPage#fhqAlbumPage,html body.turf-collections-open #fhqAlbumPage#fhqAlbumPage#fhqAlbumPage,html body.v95-pg-album #fhqAlbumPage#fhqAlbumPage#fhqAlbumPage{position:relative!important;left:auto!important;top:auto!important;right:auto!important;bottom:auto!important;transform:none!important;visibility:visible!important;opacity:1!important}
+</style>
+<script id="turf-v103-js">
+(()=>{const $=(q,r=document)=>r.querySelector(q),$$=(q,r=document)=>[...r.querySelectorAll(q)];let busy=false;
+const ICONS=[[/coin/i,'T','v103coin'],[/helmet/i,'🪖',''],[/headset/i,'🎧',''],[/scout|scholar|master|grinder|starter|rookie/i,'⭐',''],[/pack/i,'🎁',''],[/avatar/i,'👤',''],[/title|tag/i,'🏷️',''],[/cash|training/i,'💎','']];
+function pass(){$$('#fhqPassPage .fhq-pass-reward-card,#fhqPassPage .fhq-pass-reward').forEach(c=>{
+ const name=(c.querySelector('strong')?.innerText||c.innerText||'Reward').trim();
+ let box=c.querySelector('.reward-icon');if(!box){box=document.createElement('div');box.className='reward-icon';c.prepend(box)}
+ if(box.dataset.v103===name&&box.querySelector('.v103icon'))return;
+ const hit=ICONS.find(([re])=>re.test(name))||[null,'🎁',''];
+ box.innerHTML='<span class="v103icon '+hit[2]+'" aria-hidden="true">'+hit[1]+'</span>';box.dataset.v103=name;
+ c.querySelectorAll('img,svg').forEach(e=>{if(!e.closest('.v103icon'))e.remove()})});
+ // any remaining HQ tokens anywhere in Pass (rewards list, profile)
+ $$('#fhqPassPage .fhq-pass-coin-reward,#fhqPassPage .fhq-avatar-token').forEach(e=>{
+  const txt=(e.closest('.fhq-reward-item,.fhq-pass-profile-line')?.innerText||'');
+  const hit=e.classList.contains('fhq-pass-coin-reward')?[null,'T','v103coin']:(ICONS.find(([re])=>re.test(txt))||[null,'T','v103coin']);
+  const sp=document.createElement('span');sp.className='v103icon '+hit[2];sp.textContent=hit[1];e.replaceWith(sp)})}
+const FAN=[['T','The Gridiron','001'],['T','The Sideline','002'],['T','Neon Tailgate','003'],['T','The Gridiron','001'],['T','The Sideline','002']];
+function fan(){const f=$('#v101Fan');if(!f)return;
+ [...f.children].slice(0,5).forEach((t,i)=>{if(t.dataset.v103)return;t.dataset.v103='1';
+  t.innerHTML='<div class="v103fanT">'+FAN[i][0]+'</div><div class="v103fanName">'+FAN[i][1]+'</div><span>'+FAN[i][2]+'</span>'})}
+function neon(){const card=$('#v95Set003Card');
+ const album=$('#fhqAlbumPage');
+ if(album&&(document.body.classList.contains('album-page')||document.body.classList.contains('turf-collections-open')||document.body.classList.contains('v95-pg-album'))){
+  album.style.setProperty('position','relative','important');album.style.setProperty('left','auto','important');
+  album.style.setProperty('top','auto','important');album.style.setProperty('transform','none','important');
+  album.style.setProperty('display','block','important');album.classList.remove('hidden')}
+ if(!window.__v103neonClick){window.__v103neonClick=1;
+  document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('#v95Set003Card');
+   if(!c||e.target.closest('button'))return;const b=c.querySelector('button');if(b)b.click();const panel=document.getElementById('v94Set003');if(panel&&!document.getElementById('v100Detail')){panel.dataset.v103opened='1';panel.style.setProperty('outline','3px solid #38bdf8','important');panel.scrollIntoView({behavior:'smooth',block:'start'})}},true);
+  document.addEventListener('keydown',e=>{const c=e.target.closest&&e.target.closest('#v95Set003Card');
+   if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();c.querySelector('button')?.click()}})}
+ if(!card)return;
+ if(!card.dataset.v103){card.dataset.v103='1';card.setAttribute('role','button');card.setAttribute('tabindex','0');
+  card.setAttribute('aria-label','Open The Neon Tailgate collection');
+  const kids=[...card.children];
+  // normalize top row: eyebrow left, count right (match 001/002 covers)
+  const count=kids.find(e=>/\/\s*36/.test(e.innerText||'')),eye=kids.find(e=>/COMPETE/.test(e.innerText||''));
+  if(count&&eye&&!card.querySelector('.v103neonTop')){const top=document.createElement('div');top.className='v103neonTop';
+   eye.remove();count.remove();count.classList.add('v103neonCount');top.append(eye,count);card.prepend(top)}}
+ // delegated whole-tile click survives renderer recreating the card
+ if(!window.__v103neonClick){window.__v103neonClick=1;
+  document.addEventListener('click',e=>{const card=e.target.closest&&e.target.closest('#v95Set003Card');
+   if(!card||e.target.closest('button'))return;const b=card.querySelector('button');if(b)b.click()},true);
+  document.addEventListener('keydown',e=>{const card=e.target.closest&&e.target.closest('#v95Set003Card');
+   if(card&&(e.key==='Enter'||e.key===' ')){e.preventDefault();card.querySelector('button')?.click()}})}}
+function sweep(){if(busy)return;busy=true;try{pass();fan();neon()}catch(e){}busy=false}
+new MutationObserver(()=>sweep()).observe(document.documentElement,{childList:true,subtree:true});
+setInterval(sweep,900);sweep();document.addEventListener('DOMContentLoaded',sweep);
+window.__TURF_V103__={sweep};
+})();
+</script>
 </body>
 </html>
