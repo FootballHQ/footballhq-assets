@@ -4995,15 +4995,7 @@ html body img{content-visibility:auto}
  document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('button');
   if(t&&/Chameleon/.test(t.innerText||'')&&Date.now()>chamGate){e.preventDefault();e.stopPropagation();chamGate=Date.now()+900;
    setTimeout(function(){chamGate=Date.now()+400;t.click()},650)}},true);
- /* Higher/Lower PLAY reroll + no repeat matchup */
- var hlPrev='';
- document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('button');
-  if(t&&t.innerText.trim()==='PLAY'&&/HIGHER \/ LOWER/.test(document.body.innerText)){
-   var before=hlNames();setTimeout(function(){if(hlNames()===before)rerollHL()},350)}},true);
- function hlNames(){var m=document.body.innerText.match(/Who has MORE[^\n]*\n([^\n]+)/);return m?m[1]:''}
- function rerollHL(){var d=[...document.querySelectorAll('button')].find(x=>x.innerText.trim()==='DEFENSE'&&vis(x));
-  var o=[...document.querySelectorAll('button')].find(x=>x.innerText.trim()==='OFFENSE'&&vis(x));
-  if(d&&o){d.click();setTimeout(()=>o.click(),120)}}
+ /* v127: HL auto-reroll removed — sole state owns the matchup */
  /* Depth submit: immediate checking + result front/visible */
  document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('button');
   if(t&&/SUBMIT ORDER/.test(t.innerText||'')){t.textContent='CHECKING…';
@@ -5051,9 +5043,7 @@ html body img{content-visibility:auto}
   if(/CHAMELEON/.test(document.body.innerText)&&document.querySelector('.turf-cham-scene')){
    document.querySelectorAll('[class*="toast"],[class*="achievement"]').forEach(function(t){
     if(vis(t)&&!/chameleon/i.test(t.innerText||''))hide(t)})}
-  /* HL repeat matchup auto-reroll once */
-  var hn=hlNames();if(hn&&hlPrev&&hn===hlPrev&&!window.__v73hl){window.__v73hl=1;rerollHL();setTimeout(()=>window.__v73hl=0,1500)}
-  if(hn)hlPrev=hn;
+  /* v127: no HL reroll */
   /* Pass cards */
   document.querySelectorAll('div,article,section').forEach(function(c){
    if(c.children.length&&c.children.length<8&&/^LEVEL \d+/.test((c.innerText||'').trim())&&(c.innerText||'').length<160){
@@ -11777,7 +11767,7 @@ try{
     if(game==='grid'){
       score=Number.isFinite(Number(gridMisses))?Number(gridMisses):score;
     }else if(game==='higherlower'){
-      score=Math.max(Number(s.bestStreak)||0,Number(s.streak)||0,Number(s.score)||0);
+      score=Math.max(Number(s.streak)||0,Number(s.score)||0);
     }else if(game==='imposter'){
       score=Math.max(Number(s.bestStreak)||0,Number(s.streak)||0,Number(s.score)||0);
     }else if(game==='moggle'){
@@ -11878,8 +11868,15 @@ try{
       const streak=row.querySelector('[data-stat="streak"]');
       const personal=row.querySelector('[data-stat="personal"]');
       const world=row.querySelector('[data-stat="world"]');
-      if(streak)streak.textContent=String(Number(s.maxStreak)||0);
-      if(personal)personal.textContent=fhqFormatMetric(g,s.personalBest,s.personalSecondary);
+      if(g==='higherlower'){
+        let snap={};try{snap=JSON.parse(localStorage.getItem('turfHLTileV127')||'null')||{}}catch(e){}
+        const longest=Math.max(Number(snap.longest)||0,Number(s.personalBest)||0,Number(s.maxStreak)||0);
+        if(streak)streak.textContent=String(Number(snap.current)||0);
+        if(personal)personal.textContent=longest?String(longest):'—';
+      }else{
+        if(streak)streak.textContent=String(Number(s.maxStreak)||0);
+        if(personal)personal.textContent=fhqFormatMetric(g,s.personalBest,s.personalSecondary);
+      }
       const worldScore=w&&typeof w==='object'?w.score:w;
       const worldSecondary=w&&typeof w==='object'?w.secondary:null;
       if(world)world.textContent=fhqFormatMetric(g,worldScore,worldSecondary);
@@ -12642,7 +12639,7 @@ try{
       const progress=finished||guesses.length>0||gridMisses>0||
         Object.keys(gridAnswers||{}).length>0||sp.done||Number(sp.guesses)>0||
         Number(sp.streak)>0||Number(sp.score)>0||Number(sp.mistakes)>0||
-        Number(sp.attempts)>0||Number(sp.round)>1||sp.started||
+        Number(sp.attempts)>0||Number(sp.round)>1||sp.started||sp.pendingNext||
         (Array.isArray(sp.history)&&sp.history.length>0)||
         (Array.isArray(sp.solved)&&sp.solved.length>0)||
         (Array.isArray(sp.hints)&&sp.hints.length>0);
@@ -12666,6 +12663,11 @@ try{
       gridRows=Array.isArray(s.gridRows)?s.gridRows:[];gridCols=Array.isArray(s.gridCols)?s.gridCols:[];
       gridAnswers=s.gridAnswers||{};gridSelected=s.gridSelected||null;gridMisses=Number(s.gridMisses)||0;
       specialState=s.specialState||{};
+      if(mode==='higherlower'){
+        hlSide=specialState.side==='defense'?'defense':'offense';
+        if(specialState.round>1||specialState.streak>0||specialState.done)specialState.started=true;
+        if(typeof hlAdvancePending==='function')hlAdvancePending();
+      }
       return true;
     }catch(e){return false}
   }
@@ -13759,8 +13761,29 @@ try{
   function hlOffenseEligible(){
     return hlEligible().filter(p=>['QB','RB','WR','TE'].includes(p.position));
   }
+  const HL_DEFENSE_FALLBACK=[
+    ['Myles Garrett','CLE','DE',30,9,95],['T.J. Watt','PIT','OLB',31,9,90],
+    ['Micah Parsons','GB','DE',26,5,11],['Nick Bosa','SF','DE',28,7,97],
+    ['Maxx Crosby','LV','DE',28,7,98],['Fred Warner','SF','LB',29,8,54],
+    ['Roquan Smith','BAL','LB',28,8,0],['Zack Baun','PHI','LB',29,6,53],
+    ['Sauce Gardner','IND','CB',25,4,1],['Pat Surtain II','DEN','CB',25,5,2],
+    ['Jalen Ramsey','PIT','CB',31,10,5],['Denzel Ward','CLE','CB',28,8,21],
+    ['Kyle Hamilton','BAL','S',24,4,14],['Minkah Fitzpatrick','MIA','S',29,8,29],
+    ['Derwin James Jr.','LAC','S',29,8,3],['Budda Baker','ARI','S',30,9,3],
+    ['Chris Jones','KC','DT',31,10,95],['Dexter Lawrence','NYG','DT',28,7,97],
+    ['Jalen Carter','PHI','DT',24,3,98],['Quinnen Williams','DAL','DT',28,7,95],
+    ['Aidan Hutchinson','DET','DE',25,4,97],['Will Anderson Jr.','HOU','DE',24,3,51],
+    ['Danielle Hunter','HOU','DE',31,11,55],['Trey Hendrickson','CIN','DE',31,9,91]
+  ].map(function(r){return{name:r[0],team:r[1],position:r[2],age:r[3],yearsExp:r[4],
+    jerseyNumber:r[5],depthOrder:1,active:true,retired:false,coach:false,playerId:''}});
   function hlDefenseEligible(){
-    return generatedFacePool().filter(p=>p.active&&['CB','DB','S','FS','SS','LB','ILB','OLB','DE','DT','DL','NT','EDGE'].includes(p.position)&&(p.depthOrder===1||p.depthOrder===2));
+    const pos=['CB','DB','S','FS','SS','LB','ILB','OLB','DE','DT','DL','NT','EDGE'];
+    const pool=generatedFacePool().filter(p=>p&&p.active&&!p.retired&&!p.coach&&pos.includes(p.position)&&Number.isFinite(p.age)&&Number.isFinite(p.yearsExp));
+    const starters=pool.filter(p=>p.depthOrder===1||p.depthOrder===2);
+    if(starters.length>=8)return starters;
+    if(pool.length>=8)return pool;
+    const seen=new Set(pool.map(p=>norm(p.name)));
+    return pool.concat(HL_DEFENSE_FALLBACK.filter(p=>!seen.has(norm(p.name))));
   }
   function hlMetrics(){
     const common=[
@@ -13787,12 +13810,67 @@ try{
   function getHigherLowerBest(){try{return Number(localStorage.getItem(higherLowerBestKey())||0)||0}catch(e){return 0}}
   function setHigherLowerBest(v){try{localStorage.setItem(higherLowerBestKey(),String(Math.max(getHigherLowerBest(),Number(v)||0)))}catch(e){}}
 
-  function setupHigherLower(){
-    specialState={score:0,streak:0,bestStreak:getHigherLowerBest(),round:1,maxRounds:null,done:false,won:false,metric:'age',metricDef:null,a:null,b:null};
+  let hlAdvanceTimer=null;
+  function hlClearAdvance(){if(hlAdvanceTimer){clearTimeout(hlAdvanceTimer);hlAdvanceTimer=null}}
+  function hlTileSnapshot(){
+    try{return JSON.parse(localStorage.getItem('turfHLTileV127')||'null')||{}}catch(e){return{}}
+  }
+  function hlSyncTile(){
+    const s=specialState||{};
+    const prev=hlTileSnapshot();
+    const longest=Math.max(Number(prev.longest)||0,getHigherLowerBest(),
+      Number(s.bestStreak)||0,Number(s.streak)||0);
+    const current=s.done?0:(Number(s.streak)||0);
+    try{localStorage.setItem('turfHLTileV127',JSON.stringify({current:current,longest:longest}))}catch(e){}
+    const row=document.querySelector('[data-game-stats="higherlower"]');
+    if(row){
+      const st=row.querySelector('[data-stat="streak"]');
+      const pe=row.querySelector('[data-stat="personal"]');
+      if(st)st.textContent=String(current);
+      if(pe)pe.textContent=longest?String(longest):'—';
+    }
+  }
+  function hlSaveState(){
+    if(playType==='daily'){saveDailyState();}
+    else{
+      try{localStorage.setItem('turfHLUnlimitedV127',JSON.stringify(
+        {finished:!!finished,gameWon:!!gameWon,specialState:specialState}))}catch(e){}
+    }
+    hlSyncTile();
+  }
+  function hlLoadUnlimited(){
+    try{
+      const raw=localStorage.getItem('turfHLUnlimitedV127');if(!raw)return false;
+      const saved=JSON.parse(raw);
+      if(!saved||!saved.specialState||!saved.specialState.a||!saved.specialState.b)return false;
+      finished=!!saved.finished;gameWon=!!saved.gameWon;
+      specialState=saved.specialState;
+      hlSide=specialState.side==='defense'?'defense':'offense';
+      if(specialState.round>1||specialState.streak>0||specialState.done)specialState.started=true;
+      hlAdvancePending();
+      return true;
+    }catch(e){return false}
+  }
+  function hlAdvancePending(){
+    const s=specialState;
+    if(!s||!s.pendingNext||s.done)return false;
+    s.pendingNext=false;s.feedback='';
+    s.round=(Number(s.round)||1)+1;
     nextHigherLowerRound();
+    return true;
+  }
+  function setupHigherLower(started){
+    hlClearAdvance();
+    specialState={score:0,streak:0,bestStreak:getHigherLowerBest(),round:1,maxRounds:null,
+      done:false,won:false,metric:'age',metricDef:null,a:null,b:null,
+      side:hlSide==='defense'?'defense':'offense',started:!!started,
+      pendingNext:false,feedback:'',lastMetric:'',lastPair:'',
+      runId:'hl-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7)};
+    nextHigherLowerRound();
+    hlSyncTile();
   }
   function nextHigherLowerRound(){
-    const s=specialState,src=(hlSide==='defense'?hlDefenseEligible():hlOffenseEligible());if(src.length<2)return;
+    const s=specialState;hlSide=s.side==='defense'?'defense':'offense';let src=(hlSide==='defense'?hlDefenseEligible():hlOffenseEligible());if(src.length<2)src=HL_DEFENSE_FALLBACK;
     const metrics=hlMetrics();
     const prevMetric=s.lastMetric||'',prevPair=s.lastPair||'';
     const prevPlayers=prevPair?prevPair.split('|'):[];
@@ -13820,63 +13898,106 @@ try{
       if(repeatPlayer&&candidates.length>=8&&attempt<8)continue;
       break;
     }
-    if(!a||!b)return;
+    if(!a||!b||norm(a.name)===norm(b.name)){
+      metric=metrics[1];candidates=src.filter(p=>statFor(p,metric.key)!==null);
+      if(candidates.length<2){candidates=HL_DEFENSE_FALLBACK;metric=metrics[1];}
+      a=candidates[0];b=candidates.find(p=>norm(p.name)!==norm(a.name)&&statFor(p,metric.key)!==statFor(a,metric.key))||candidates[1];
+      pairKey=[norm(a.name),norm(b.name)].sort().join('|');
+    }
     s.metric=metric.key;s.metricDef=metric;s.a=a;s.b=b;
     s.lastMetric=metric.key;s.lastPair=pairKey;
   }
   function hlValue(p,metric){return statFor(p,metric)}
   function renderHigherLower(){
     const s=specialState;
-    if(!s.a||!s.b){
-      document.getElementById('fgSpecialGame').innerHTML='<div class="fg-loading">Loading NFL stats…</div>';return;
-    }
+    hlSide=s.side==='defense'?'defense':'offense';
+    if(!s.a||!s.b)nextHigherLowerRound();
     const wording=(s.metricDef&&s.metricDef.label)||'Which player is higher?';
     const sideLabel=hlSide==='defense'?'DEFENSE':'OFFENSE';
-
+    const locked=!s.started||s.pendingNext||s.done;
+    const sideLocked=s.started&&playType==='daily'&&!s.done;
+    const card=function(which,p){
+      if(!p)return '<button class="fg-vs-card" data-hl="'+which+'" disabled><div class="fg-vs-name">Loading…</div></button>';
+      return '<button class="fg-vs-card" data-hl="'+which+'"'+(locked?' disabled aria-disabled="true"':'')+'>'+
+        photoHTML(p,'fg-player-photo')+'<div class="fg-vs-name">'+esc(p.name)+'</div>'+
+        '<div class="fg-vs-meta">'+logoHTML(p.team)+' '+esc(p.team)+' • '+esc(p.position)+'</div></button>';
+    };
     document.getElementById('fgSpecialGame').innerHTML=
       '<div class="fg-game-panel fg-hl-panel">'+
         '<div class="fg-game-title">HIGHER / LOWER</div>'+
-        '<div class="fg-subtoggle"><button type="button" data-hl-side="offense" class="'+(hlSide==='offense'?'active':'')+'">OFFENSE</button><button type="button" data-hl-side="defense" class="'+(hlSide==='defense'?'active':'')+'">DEFENSE</button></div>'+
-        '<div class="fg-score-strip"><span>ROUND '+s.round+'</span><span>🔥 '+s.streak+'</span><span>🏆 HIGH '+Math.max(getHigherLowerBest(),Number(s.bestStreak||0))+'</span></div>'+
-        '<div class="fg-hl-question">'+esc(wording)+' <span class="fg-hl-direction">'+sideLabel+'</span></div>'+
-        '<div class="fg-versus">'+
-          '<button class="fg-vs-card" data-hl="a">'+photoHTML(s.a,'fg-player-photo')+'<div class="fg-vs-name">'+esc(s.a.name)+'</div><div class="fg-vs-meta">'+logoHTML(s.a.team)+' '+esc(s.a.team)+' • '+esc(s.a.position)+'</div></button>'+
-          '<div class="fg-vs-divider">VS</div>'+
-          '<button class="fg-vs-card" data-hl="b">'+photoHTML(s.b,'fg-player-photo')+'<div class="fg-vs-name">'+esc(s.b.name)+'</div><div class="fg-vs-meta">'+logoHTML(s.b.team)+' '+esc(s.b.team)+' • '+esc(s.b.position)+'</div></button>'+
+        '<div class="fg-subtoggle">'+
+          '<button type="button" data-hl-side="offense" aria-pressed="'+(hlSide==='offense')+'" class="'+(hlSide==='offense'?'active':'')+'"'+(sideLocked?' disabled title="Side is locked for today\'s Daily run"':'')+'>OFFENSE</button>'+
+          '<button type="button" data-hl-side="defense" aria-pressed="'+(hlSide==='defense')+'" class="'+(hlSide==='defense'?'active':'')+'"'+(sideLocked?' disabled title="Side is locked for today\'s Daily run"':'')+'>DEFENSE</button>'+
         '</div>'+
+        '<div class="fg-score-strip"><span>ROUND '+s.round+'</span><span>🔥 STREAK '+s.streak+'</span><span>🏆 HIGH '+Math.max(getHigherLowerBest(),Number(s.bestStreak||0),Number(s.streak||0))+'</span></div>'+
+        '<div class="fg-hl-question">'+esc(wording)+' <span class="fg-hl-direction">'+sideLabel+' • '+(playType==='daily'?'DAILY':'UNLIMITED')+'</span></div>'+
+        (s.feedback?'<div class="fg-hl-feedback" role="status" style="text-align:center;font-weight:900;padding:8px">'+esc(s.feedback)+'</div>':'')+
+        '<div class="fg-versus">'+card('a',s.a)+'<div class="fg-vs-divider">VS</div>'+card('b',s.b)+'</div>'+
+        (!s.started&&!s.done
+          ?'<div style="text-align:center;padding:14px"><button type="button" id="turfHLStart" style="font-weight:1000;padding:12px 28px;border-radius:12px;cursor:pointer">START '+(playType==='daily'?'DAILY':'UNLIMITED')+' • ROUND 1</button>'+
+           '<div style="opacity:.8;padding-top:8px">Pick OFFENSE or DEFENSE first — cards unlock when you start.</div></div>'
+          :'')+
       '</div>';
-
     document.querySelectorAll('[data-hl]').forEach(b=>b.onclick=function(){chooseHigherLower(this.dataset.hl)});
     document.querySelectorAll('[data-hl-side]').forEach(b=>b.onclick=function(){
-      hlSide=this.dataset.hlSide;setupHigherLower();renderHigherLower();
+      const side=this.dataset.hlSide;
+      if(side===hlSide)return;
+      if(s.started&&playType==='daily'&&!s.done)return;
+      hlSide=side;
+      setupHigherLower(playType==='unlimited'&&s.started);
+      hlSaveState();renderHigherLower();
     });
-    document.getElementById('fgPrompt').textContent='Choose one player.';
-    document.getElementById('fgMessage').textContent=s.done?'Final streak: '+Math.max(Number(s.bestStreak||0),Number(s.streak||0)):'Tap the player you think has the higher value.';
+    const start=document.getElementById('turfHLStart');
+    if(start)start.onclick=function(){
+      s.started=true;s.feedback='';hlSaveState();renderHigherLower();
+      const panel=document.querySelector('.fg-hl-panel');
+      if(panel)panel.scrollIntoView({block:'start',behavior:'smooth'});
+    };
+    document.getElementById('fgPrompt').textContent=!s.started?'Choose a side, then start.':'Choose one player.';
+    document.getElementById('fgMessage').textContent=s.done
+      ?'Final streak: '+Number(s.streak||0)
+      :(!s.started?'Cards are locked until you start — no pick counts yet.'
+        :(s.feedback||'Tap the player you think has the higher value.'));
+    hlSyncTile();
+    const host=document.getElementById('fgSpecialGame');
+    if(host&&s.runId&&host.dataset.hlRun!==s.runId){
+      host.dataset.hlRun=s.runId;
+      const panel=document.querySelector('.fg-hl-panel');
+      if(panel)setTimeout(function(){panel.scrollIntoView({block:'start'})},60);
+    }
   }
 
   function chooseHigherLower(which){
-    const s=specialState;if(s.done||!s.a||!s.b)return;
+    const s=specialState;
+    if(!s.started||s.pendingNext||s.done||!s.a||!s.b)return;
     const av=hlValue(s.a,s.metric),bv=hlValue(s.b,s.metric);
     const correctSide=av===bv?'tie':av>bv?'a':'b';
     const correct=(correctSide==='tie'||which===correctSide);
     const noun=(s.metricDef&&s.metricDef.noun)||s.metric;
-
+    const comparison=s.a.name+' '+av+' vs '+s.b.name+' '+bv+' '+noun+'.';
     if(correct){
-      s.score++;s.streak++;s.bestStreak=Math.max(s.bestStreak,s.streak);setHigherLowerBest(s.bestStreak);
+      s.score++;s.streak++;s.bestStreak=Math.max(s.bestStreak,s.streak);
+      setHigherLowerBest(s.bestStreak);
+      s.pendingNext=true;
+      s.feedback='✅ CORRECT! '+comparison+' Next round…';
       showFeedback(true,s.streak>=2?'CORRECT! 🔥 '+s.streak:'CORRECT!');
       triggerGoodFlash();
-      document.getElementById('fgMessage').textContent=s.a.name+' '+av+' vs '+s.b.name+' '+bv+' '+noun+'.';
-      s.round++;nextHigherLowerRound();saveDailyState();
-      setTimeout(renderSpecial,760);
+      hlSaveState();renderHigherLower();
+      const runId=s.runId,round=s.round;
+      hlClearAdvance();
+      hlAdvanceTimer=setTimeout(function(){
+        hlAdvanceTimer=null;
+        if(mode!=='higherlower'||specialState!==s||s.runId!==runId||s.round!==round)return;
+        if(hlAdvancePending()){hlSaveState();renderHigherLower();}
+      },950);
       return;
     }
-
     showFeedback(false,'WRONG!');
     triggerDamageFlash();
     s.done=true;s.won=false;finished=true;gameWon=false;
+    s.feedback='❌ WRONG! '+comparison;
     s.lastComparison={a:s.a.name,av,b:s.b.name,bv,noun};
-    saveDailyState();
-    document.getElementById('fgMessage').textContent=s.a.name+' '+av+' vs '+s.b.name+' '+bv+' '+noun+'.';
+    hlSaveState();renderHigherLower();
     setTimeout(showResult,850);
   }
 
@@ -15035,9 +15156,10 @@ try{
       unlim.style.display='none';daily.style.display='none';
     }else if(mode==='higherlower'){
       daily.style.display='';
-      unlim.style.display='none';
-      daily.textContent='PLAY';
-      daily.classList.add('active');
+      unlim.style.display='';
+      daily.textContent=finished&&playType==='daily'?'DAILY ✓':'DAILY CHALLENGE';
+      daily.classList.toggle('active',playType==='daily');
+      unlim.classList.toggle('active',playType==='unlimited');
     }else{
       daily.style.display='';
       unlim.style.display='';
@@ -15123,7 +15245,12 @@ try{
     guesses=[];finished=false;gameWon=false;fhqUnlimitedRewarded=false;fhqUnlimitedRunId='u-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);
     if(mode==='players'&&playType==='unlimited'&&!playerDifficultyChosen){answer=null;render();return;}
     if(mode==='grid'){if(playType==='daily'||gridDifficultyChosen)buildGrid(true);render();saveDailyState();suggest();return;}
-    if(['whoami','career','higherlower','imposter','connections','statline','draftclass','moggle','leaderboard','timeline','guessteam','depthchart'].includes(mode)){setupSpecial();render();if(mode!=='leaderboard')saveDailyState();suggest();return;}
+    if(mode==='higherlower'&&playType==='unlimited'&&!forceNew&&hlLoadUnlimited()){
+      render();suggest();
+      if(finished)setTimeout(showResult,120);
+      return;
+    }
+    if(['whoami','career','higherlower','imposter','connections','statline','draftclass','moggle','leaderboard','timeline','guessteam','depthchart'].includes(mode)){setupSpecial();render();if(mode==='higherlower')hlSaveState();else if(mode!=='leaderboard')saveDailyState();suggest();return;}
     chooseAnswer();
     document.getElementById('fgMessage').textContent='';
     render();saveDailyState();suggest();
@@ -15379,7 +15506,7 @@ try{
     document.getElementById('fgResultSummary').innerHTML=
       '<div class="fg-result-stat"><strong>'+esc(stat)+'</strong><span>Result</span></div>'+
       '<div class="fg-result-stat"><strong>'+esc(modeLabel())+'</strong><span>Game</span></div>'+
-      '<div class="fg-result-stat"><strong>'+esc(mode==='higherlower'?(hlSide==='defense'?'Defense':'Offense'):(playType==='daily'?'Daily':'Unlimited'))+'</strong><span>Mode</span></div>';
+      '<div class="fg-result-stat"><strong>'+esc(mode==='higherlower'?((playType==='daily'?'Daily':'Unlimited')+' • '+(hlSide==='defense'?'Defense':'Offense')):(playType==='daily'?'Daily':'Unlimited'))+'</strong><span>Mode</span></div>';
     const rows=resultBlocks();
     document.getElementById('fgMiniResult').innerHTML=rows.length?rows.map(row=>'<div class="fg-mini-row">'+row.map(c=>'<span class="fg-mini-square fg-'+c+'"></span>').join('')+'</div>').join(''):'';
     const competitiveScore=(typeof guesses!=='undefined'&&Array.isArray(guesses))?guesses.length:
@@ -15540,7 +15667,12 @@ try{
     closeResult();
     if(mode==='players'){playType='unlimited';playerDifficultyChosen=false;document.getElementById('fgUnlimitedBtn').classList.add('active');document.getElementById('fgDailyBtn').classList.remove('active');reset(true);return;}
     if(mode==='grid'){playType='unlimited';gridDifficultyChosen=false;document.getElementById('fgUnlimitedBtn').classList.add('active');document.getElementById('fgDailyBtn').classList.remove('active');reset(true);return;}
-    if(['higherlower','imposter','statline','draftclass','moggle','timeline','whoami','guessteam'].includes(mode)){
+    if(mode==='higherlower'){
+      playType='unlimited';
+      try{localStorage.removeItem('turfHLUnlimitedV127')}catch(e){}
+      setupHigherLower(true);hlSaveState();render();suggest();return;
+    }
+    if(['imposter','statline','draftclass','moggle','timeline','whoami','guessteam'].includes(mode)){
       playType='unlimited';
       if(mode==='whoami')whoHintChosen=false;
       if(mode==='statline')statDifficultyChosen=false;
@@ -15639,7 +15771,12 @@ try{
           (Number(specialState.round)>1||Number(specialState.streak)>0||
            Number(specialState.score)>0||specialState.done))||
           (typeof guesses!=='undefined'&&Array.isArray(guesses)&&guesses.length>0);
-        if(inProgress){
+        if(game==='higherlower'){
+          try{
+            if(!specialState||!specialState.a||!specialState.b){setupHigherLower(!!(specialState&&specialState.started));hlSaveState();}
+            renderSpecial();
+          }catch(e){}
+        }else if(inProgress){
           try{renderSpecial()}catch(e){}
         }else if(game==='statline'){
           setTimeout(function(){if(mode===game)reset(true)},260);
@@ -17078,6 +17215,13 @@ try{
       }
     });
     document.getElementById('fgDailyBtn').onclick=function(){
+      if(mode==='higherlower'){
+        if(playType==='daily'){render();return;}
+        playType='daily';
+        this.classList.add('active');
+        document.getElementById('fgUnlimitedBtn').classList.remove('active');
+        closeResult();reset(false);return;
+      }
       playType='daily';
       if(mode==='players')playerDifficultyChosen=false;
       if(mode==='grid')gridDifficultyChosen=false;
@@ -17096,6 +17240,13 @@ try{
       reset(false);
     };
     document.getElementById('fgUnlimitedBtn').onclick=function(){
+      if(mode==='higherlower'){
+        if(playType==='unlimited'){render();return;}
+        playType='unlimited';
+        this.classList.add('active');
+        document.getElementById('fgDailyBtn').classList.remove('active');
+        closeResult();reset(false);return;
+      }
       playType='unlimited';this.classList.add('active');document.getElementById('fgDailyBtn').classList.remove('active');
       if(mode==='career'){render();return;}
       if(mode==='players'){playerDifficulty='easy';playerDifficultyChosen=false;}
@@ -20918,7 +21069,7 @@ if(b){
 
 
 <!-- TURF game/H2H updates through V89.43. V89.44 data bridge intentionally disabled for rollback test. -->
-<script id="turf-v8910-games-revamp" src="https://turftrials.com/v88-36/js/56-turf-games-revamp-v8910.js?v=8910"></script>
+<!-- v127: 56 games-revamp removed (daily guard hijacked Daily clicks) -->
 <script id="turf-v8911-new-games" src="https://turftrials.com/v88-36/js/57-turf-new-games-v8911.js?v=8911"></script>
 <script id="turf-v8912-new-games-ui" src="https://turftrials.com/v88-36/js/58-turf-new-games-ui-v8912.js?v=8912"></script>
 <script id="turf-v8913-competitive-nav" src="https://turftrials.com/v88-36/js/59-turf-competitive-nav-v8913.js?v=8913"></script>
@@ -39058,5 +39209,11 @@ document.addEventListener('change',e=>{
  if(e.target&&(e.target.id==='turfOddsPick'||e.target.id==='turfOddsPlayer'))queue()},true);
 })();
 </script>
+
+<style id="turf-v127">
+#fgSpecialGame .fg-vs-card[disabled]{opacity:.55;cursor:not-allowed}
+#fgSpecialGame [data-hl-side][disabled]{opacity:.55;cursor:not-allowed}
+#turfHLStart{background:#148fc7;color:#fff;border:1px solid #2fcafa}
+</style>
 </body>
 </html>
