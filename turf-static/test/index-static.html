@@ -1736,11 +1736,16 @@ function home(){
 function giftUnclaimed(){
  var today=pacificToday();
  try{
+  var gb=document.getElementById('fhqDailyGiftBtn');
+  if(gb&&/CLAIMED/i.test(gb.textContent||''))return false;
   for(var i=0;i<localStorage.length;i++){
    var k=localStorage.key(i);
    if(k&&k.indexOf('turfDailyRewardsV1')===0){
-    var s=localStorage.getItem(k)||'';
-    if(s.indexOf(today)>-1&&/gift|claim/i.test(s))return false;
+    var raw=localStorage.getItem(k)||'',st=null;
+    try{st=JSON.parse(raw)}catch(e){}
+    var keyToday=k.slice(-10)===today||k.indexOf(today)>-1;
+    if(keyToday&&st&&(st.gift===true||st.claimed===true||st.giftClaimed===true))return false;
+    if(raw.indexOf(today)>-1&&/"gift"\s*:\s*true/.test(raw))return false;
    }
   }
  }catch(e){}
@@ -9010,7 +9015,7 @@ html body .turf-v88-comp-modal.v101modal>.card{margin:0!important;transform:tran
 #v111RewardModal .v111lock{font-size:42px!important}
 #v111RewardModal button{cursor:pointer!important;border-radius:99px!important;padding:11px 22px!important;font-weight:1000!important;border:0!important;background:linear-gradient(90deg,#0ea5e9,#8b5cf6)!important;color:#fff!important}
 .fhq-reward-item.locked{cursor:pointer!important}
-.v105premCard{cursor:pointer!important;color:inherit!important;font:inherit!important;text-align:left!important;width:100%!important}
+.v105premCard{cursor:pointer!important;color:inherit!important;font:inherit!important;text-align:center!important;width:100%!important;align-items:center!important}
 </style>
 <script id="turf-v101-js">
 (()=>{const $=(q,r=document)=>r.querySelector(q),$$=(q,r=document)=>[...r.querySelectorAll(q)];
@@ -11981,9 +11986,9 @@ try{
     const items=[{value:FHQ_STARTER_AVATAR,name:'TURF Starter',level:1}].concat(FHQ_PASS_REWARDS.filter(r=>r.type==='avatar'));
     root.innerHTML=items.map(function(r){
       const ok=unlocked.includes(r.value),active=!pref.image&&pref.avatar===r.value;
-      return '<button type="button" data-fhq-avatar="'+esc(r.value)+'" class="'+(ok?'':'locked')+' '+(active?'active':'')+'" '+(ok?'':'disabled')+' title="'+esc(ok?r.name:(r.name+' • Unlock at Level '+r.level))+'">'+fhqAvatarTokenHTML(r.value)+'</button>';
+      return '<button type="button" data-fhq-avatar="'+esc(r.value)+'" data-v112-name="'+esc(r.name)+'" data-v112-level="'+r.level+'" class="'+(ok?'':'locked')+' '+(active?'active':'')+'" '+(ok?'':'aria-disabled="true"')+' title="'+esc(ok?r.name:(r.name+' • Unlock at Level '+r.level))+'">'+fhqAvatarTokenHTML(r.value)+'<span class="v112avCap">'+esc(r.name)+'<small>'+(ok?(active?'Equipped':'Level '+r.level):'🔒 Level '+r.level)+'</small></span></button>';
     }).join('');
-    root.querySelectorAll('[data-fhq-avatar]:not([disabled])').forEach(function(b){b.onclick=function(){const p=fhqProfilePrefs();p.avatar=this.dataset.fhqAvatar;p.image='';fhqSaveProfilePrefs(p);fhqRenderAvatarChoices()}});
+    root.querySelectorAll('[data-fhq-avatar]').forEach(function(b){b.onclick=function(){if(this.classList.contains('locked'))return;const p=fhqProfilePrefs();p.avatar=this.dataset.fhqAvatar;p.image='';fhqSaveProfilePrefs(p);fhqRenderAvatarChoices()}});
   }
   function fhqPaintAvatar(){
     const p=fhqProfilePrefs();
@@ -36403,12 +36408,22 @@ function home(){
 }
 /* ---------- Daily gift bell badge / inbox notice ---------- */
 function giftUnclaimed(){
- try{var raw=localStorage.getItem('turfDailyRewardsV1');if(!raw)return true;
-  var data=JSON.parse(raw),today=pacificToday();
-  var s=JSON.stringify(data);
-  return !(s.indexOf(today)>-1&&/gift|claim/i.test(s)&&
-           (data[today]||data.gift===today||data.claimed===today||data.date===today));
- }catch(e){return true}
+ var today=pacificToday();
+ try{
+  var gb=document.getElementById('fhqDailyGiftBtn');
+  if(gb&&/CLAIMED/i.test(gb.textContent||''))return false;
+  for(var i=0;i<localStorage.length;i++){
+   var k=localStorage.key(i);
+   if(k&&k.indexOf('turfDailyRewardsV1')===0){
+    var raw=localStorage.getItem(k)||'',st=null;
+    try{st=JSON.parse(raw)}catch(e){}
+    var keyToday=k.slice(-10)===today||k.indexOf(today)>-1;
+    if(keyToday&&st&&(st.gift===true||st.claimed===true||st.giftClaimed===true))return false;
+    if(raw.indexOf(today)>-1&&/"gift"\s*:\s*true/.test(raw))return false;
+   }
+  }
+ }catch(e){}
+ return true;
 }
 function bell(){
  var btn=q('#turfNotifyBtn');if(!btn)return;
@@ -37028,7 +37043,7 @@ html body #fhqPassPage .fhq-wallet-pill{display:none!important}
 
 <style id="turf-v105">
 /* Premium pass: distinct icon medallion per reward */
-html body #v94Pass .v105premCard{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:6px!important;min-height:118px!important;box-sizing:border-box!important}
+html body #v94Pass .v105premCard{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;text-align:center!important;gap:6px!important;min-height:118px!important;box-sizing:border-box!important;padding:16px 12px!important}
 html body #v94Pass .v105premIcon{width:52px!important;height:52px!important;flex:0 0 52px!important;border-radius:50%!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;font-size:27px!important;line-height:1!important;background:radial-gradient(circle at 35% 30%,#312e81,#0b1d33)!important;border:2px solid rgba(244,114,182,.65)!important;box-shadow:0 8px 20px rgba(0,0,0,.4)!important}
 html body #v94Pass .v105premCard b{line-height:1.25!important;overflow-wrap:anywhere!important}
 /* Free track coin amount badge + title medallions */
@@ -37393,6 +37408,119 @@ new MutationObserver(function(){if(queued)return;queued=true;
  .observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['style','class']});
 setInterval(sweep,2500);
 window.__TURF_V109_SWEEP__=sweep})();
+</script>
+<style id="turf-v112">
+/* Premium: icon + labels centered in card */
+html body #v94Pass .v105premCard{align-items:center!important;justify-content:center!important;text-align:center!important}
+html body #v94Pass .v105premIcon{margin:0 auto!important}
+html body #v94Pass .v105premCard .v94rar,html body #v94Pass .v105premCard b{display:block!important;width:100%!important;text-align:center!important;margin:0 auto!important}
+/* Home Daily row: inset from viewport edge, OPEN/CLAIM always inside */
+html body #fhqHome #fhqDailyRewards{box-sizing:border-box!important;width:100%!important;max-width:100%!important;padding:0 18px!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px!important;overflow:visible!important}
+html body #fhqDailyGiftCard,html body #fhqFreePackCard{min-width:0!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;grid-template-columns:96px minmax(0,1fr) auto!important}
+html body #fhqDailyGiftCard>div,html body #fhqFreePackCard>div{min-width:0!important;overflow:visible!important}
+html body #fhqDailyGiftCard h3,html body #fhqFreePackCard h3,html body #fhqDailyGiftCard p,html body #fhqFreePackCard p{white-space:normal!important;overflow-wrap:anywhere!important}
+html body #fhqDailyGiftBtn,html body #fhqFreePackBtn{justify-self:end!important;margin-right:2px!important;flex:0 0 auto!important;position:relative!important;z-index:2!important}
+@media(max-width:900px){html body #fhqHome #fhqDailyRewards{grid-template-columns:minmax(0,1fr)!important;padding:0 12px!important}}
+@media(max-width:640px){html body #fhqDailyGiftCard,html body #fhqFreePackCard{grid-template-columns:72px minmax(0,1fr) auto!important;height:auto!important;max-height:none!important;min-height:104px!important}}
+/* Avatar chooser: icon above caption, never overlapping */
+html body #fhqAvatarChoices{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(92px,1fr))!important;gap:10px!important;width:100%!important;box-sizing:border-box!important}
+html body #fhqAvatarChoices button{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;gap:6px!important;width:100%!important;height:auto!important;min-height:104px!important;padding:10px 6px 8px!important;box-sizing:border-box!important;position:relative!important;overflow:hidden!important}
+html body #fhqAvatarChoices button .v104avatar,html body #fhqAvatarChoices button .fhq-avatar-token{flex:0 0 56px!important;width:56px!important;height:56px!important;min-width:56px!important;min-height:56px!important;margin:0 auto!important;position:static!important;transform:none!important}
+html body #fhqAvatarChoices .v112avCap{display:block!important;width:100%!important;text-align:center!important;font-size:11px!important;font-weight:900!important;line-height:1.25!important;color:#e0f2fe!important;position:static!important}
+html body #fhqAvatarChoices .v112avCap small{display:block!important;font-size:10px!important;color:#7dd3fc!important;margin-top:2px!important}
+html body #fhqAvatarChoices button.locked{opacity:.72!important;pointer-events:auto!important;cursor:pointer!important}
+.fhq-achievement.locked,[data-v111-premium],#fhqPassPage .fhq-pass-reward.locked{cursor:pointer!important}
+#v112LockedModal{position:fixed!important;inset:0!important;z-index:2147483646!important;display:flex!important;align-items:center!important;justify-content:center!important;background:rgba(1,4,14,.8)!important;padding:18px!important;box-sizing:border-box!important;pointer-events:auto!important}
+#v112LockedModal .v112box{width:min(460px,94vw)!important;border-radius:22px!important;background:linear-gradient(155deg,#0a213d,#1b0b3d)!important;border:1px solid #38bdf8!important;color:#fff!important;padding:26px!important;box-shadow:0 30px 80px rgba(0,0,0,.7)!important;text-align:center!important;box-sizing:border-box!important}
+#v112LockedModal h2{margin:6px 0 10px!important;font-style:italic!important}
+#v112LockedModal p{line-height:1.55!important;color:#dbeafe!important}
+#v112LockedModal .v112lock{font-size:42px!important}
+#v112LockedModal button{cursor:pointer!important;border-radius:99px!important;padding:11px 22px!important;font-weight:1000!important;border:0!important;background:linear-gradient(90deg,#0ea5e9,#8b5cf6)!important;color:#fff!important}
+</style>
+<script id="turf-v112-js">
+(()=>{if(window.__TURF_V112__)return;window.__TURF_V112__=1;
+const esc=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function show(title,body,icon){
+ document.getElementById('v112LockedModal')?.remove();
+ document.getElementById('v111RewardModal')?.remove();
+ const m=document.createElement('div');m.id='v112LockedModal';m.setAttribute('role','dialog');m.setAttribute('aria-label','Locked item');
+ m.innerHTML='<div class="v112box"><div class="v112lock">'+(icon||'🔒')+'</div><h2>'+esc(title)+'</h2>'+body+'<button type="button" class="v112ok">Got it</button></div>';
+ m.addEventListener('click',e=>{if(e.target===m||e.target.closest('.v112ok'))m.remove()});
+ m.addEventListener('keydown',e=>{if(e.key==='Escape')m.remove()});
+ document.body.appendChild(m);m.querySelector('.v112ok').focus();
+}
+window.__V112_LOCKED__=show;
+function levelOf(el,text){
+ const d=el.dataset||{};
+ const v=d.v111Level||d.v112Level||d.passLevel||d.level||'';
+ if(v)return String(v);
+ const m=String(text||'').match(/Level\s*(\d+)/i);return m?m[1]:'';
+}
+function nameOf(el){
+ const d=el.dataset||{};
+ if(d.v111Premium)return d.v111Premium;
+ if(d.v111Name)return d.v111Name;
+ if(d.v112Name)return d.v112Name;
+ const h=el.querySelector&&el.querySelector('strong,b,h2,h3');
+ let t=h?h.textContent.trim():'';
+ if(!t)t=(el.getAttribute&&el.getAttribute('aria-label'))||el.title||'Locked item';
+ return t.replace(/\s+/g,' ').replace(/\s*•.*$/,'').slice(0,80)||'Locked item';
+}
+window.addEventListener('click',e=>{
+ const t=e.target;if(!t||!t.closest||t.closest('#v112LockedModal'))return;
+ let el=t.closest('[data-v111-premium]');
+ if(el){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+  const lvl=levelOf(el,el.textContent);
+  show(nameOf(el),'<p>This is the <b>Level '+esc(lvl)+' Premium Pass</b> reward.</p><p>Premium is not on sale yet — no charges, and TURF Coins stay free. When Premium launches, reaching Pass Level '+esc(lvl)+' with Premium active unlocks this reward.</p>','👑');return}
+ el=t.closest('#fhqPassPage .fhq-pass-reward.locked,#fhqPassPage .fhq-pass-node.locked,.fhq-reward-item.locked');
+ if(el){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+  const lvl=levelOf(el,el.textContent);
+  show(nameOf(el),'<p>This reward unlocks at <b>TURF Pass Level '+esc(lvl||'?')+'</b>.</p><p>Earn XP by playing daily games and keeping your streak alive. Once unlocked, tap it here to equip or claim it.</p>');return}
+ el=t.closest('#fhqAvatarChoices button.locked,[data-fhq-avatar].locked');
+ if(el){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+  const lvl=levelOf(el,el.title||el.textContent);
+  show(nameOf(el),'<p>This profile picture unlocks at <b>TURF Pass Level '+esc(lvl||'?')+'</b>.</p><p>Earn XP by playing daily games. Once unlocked, tap it here to equip it.</p>');return}
+ el=t.closest('.fhq-achievement.locked');
+ if(el){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+  const sub=(el.querySelector('span')||{}).textContent||'';
+  const xp=(el.querySelector('.achievement-xp')||{}).textContent||'';
+  show(nameOf(el),'<p><b>Locked achievement.</b></p><p>'+esc(sub.trim())+'</p>'+(xp?'<p>Reward: <b>'+esc(xp.trim())+'</b> when you complete it.</p>':'<p>Complete the goal above to unlock it.</p>'),'🏆');return}
+ /* Trials locked event cards (text-based, bounded card) */
+ let node=t;
+ for(let i=0;i<6&&node&&node!==document.body;i++,node=node.parentElement){
+  const txt=(node.innerText||node.textContent||'').replace(/\s+/g,' ').trim();
+  if(txt.length>260)continue;
+  if(/LOCKED EVENT|TRIAL\s*0?2\b[^.]{0,80}LOCKED/i.test(txt)){
+   e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+   const title=(txt.match(/TRIAL\s*\d+[^•|]*/i)||['Locked Trial'])[0].trim().slice(0,60);
+   show(title,'<p><b>This Trial event is locked.</b></p><p>Finish the current live Trial and keep playing daily games — new Trial events unlock as the season rolls on. Watch the Trials tab for the next start.</p>','🏟️');return}
+ }
+},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.getElementById('v112LockedModal')?.remove()},true);
+/* Notification sync: claimed gift clears bell badge + stale notice */
+function syncBell(){
+ try{
+  const gb=document.getElementById('fhqDailyGiftBtn');
+  let claimed=!!(gb&&/CLAIMED/i.test(gb.textContent||''));
+  if(!claimed){
+   const today=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles'}).format(new Date());
+   for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);
+    if(!k||k.indexOf('turfDailyRewardsV1')!==0)continue;
+    if(k.slice(-10)!==today&&k.indexOf(today)<0)continue;
+    try{const st=JSON.parse(localStorage.getItem(k)||'{}');
+     if(st&&(st.gift===true||st.claimed===true||st.giftClaimed===true)){claimed=true;break}}catch(err){}}
+  }
+  if(claimed){
+   const btn=document.getElementById('turfNotifyBtn');
+   if(btn){btn.classList.remove('turf-v80-has-badge');btn.setAttribute('aria-label','Notifications');
+    btn.querySelectorAll('.turf-v79-badge,.turf-v80-badge').forEach(b=>b.remove())}
+   const notice=document.getElementById('turfV79Notice');
+   if(notice&&/Daily gift claimable/i.test(notice.textContent||''))notice.remove();
+  }
+ }catch(err){}
+}
+setInterval(syncBell,900);syncBell();document.addEventListener('DOMContentLoaded',syncBell);
+})();
 </script>
 </body>
 </html>
