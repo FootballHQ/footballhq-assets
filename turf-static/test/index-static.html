@@ -436,6 +436,56 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 else start();
 })();
 </script>
+<style id="turf-v72-early">
+html,body{overflow-x:hidden!important}
+#turfV70bCurrencies,.turf-v70b-chip{display:none!important;visibility:hidden!important;pointer-events:none!important}
+[data-fhq-nav="admin"]{display:none!important}
+/* duplicate wallet outside topbar (Locker/hero) */
+body .fhq-wallet-chip:not(#turfTopbar .fhq-wallet-chip){display:none!important}
+/* Home new-game card: cap empty height */
+html body .fhq-home-newgame,html body [class*="new-game"]{max-height:420px!important}
+/* Rankings risk pills calmer */
+html body .fhq-risk-pill,html body [class*="risk"]{font-size:11px!important}
+</style>
+<script id="turf-v72-guard">
+(function(){if(window.__TURF_V72__)return;window.__TURF_V72__=1;
+ /* stubs for missing legacy globals (console errors) */
+ if(typeof window.fhqReadCollectionCache!=='function')window.fhqReadCollectionCache=function(){try{return JSON.parse(localStorage.getItem('turfCollectionCacheV1')||'null')}catch(e){return null}};
+ if(typeof window.closeFootballHQAdminIfNeeded!=='function')window.closeFootballHQAdminIfNeeded=function(){};
+ if(typeof window.FHQ_CARD_CATALOG_FALLBACK==='undefined')window.FHQ_CARD_CATALOG_FALLBACK=[];
+ if(typeof window.esc!=='function')window.esc=function(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')};
+ if(typeof window.fhqHasServer!=='function')window.fhqHasServer=function(){return false};
+ var fmt=function(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,',')};
+ function apply(){
+  /* duplicate v70b currencies offscreen right: remove */
+  document.querySelectorAll('#turfV70bCurrencies,.turf-v70b-chip').forEach(function(e){e.style.setProperty('display','none','important');e.style.setProperty('width','0','important');e.style.setProperty('overflow','hidden','important');e.setAttribute('aria-hidden','true')});
+  document.querySelectorAll('[data-fhq-nav="admin"]').forEach(function(e){e.style.setProperty('display','none','important')});
+  /* stray clipped text at left edge (partial words behind sidebar) */
+  document.querySelectorAll('body>*').forEach(function(e){var r=e.getBoundingClientRect();
+   if(r.width>0&&r.left<-2&&r.right<40&&r.right>0&&(e.innerText||'').trim().length<80)e.style.setProperty('visibility','hidden','important')});
+  /* duplicate wallets outside topbar */
+  document.querySelectorAll('.fhq-wallet-chip').forEach(function(e){if(!e.closest('#turfTopbar'))e.style.setProperty('display','none','important')});
+  /* balance commas, value preserved */
+  document.querySelectorAll('#fhqGlobalCoins,.turf-wallet-copy strong,#turfTopbar strong').forEach(function(e){
+   var t=(e.textContent||'').trim();if(/^\d{5,}$/.test(t))e.textContent=fmt(t)});
+  /* Rankings stuck loading label */
+  document.querySelectorAll('span,div,small,p').forEach(function(e){if(e.children.length===0&&/loading Top 500/i.test(e.textContent||'')){
+   e.textContent=e.textContent.replace(/\s*•\s*loading Top 500…?/i,'');}});
+  /* Risk Not rated -> dash, honest + calm */
+  document.querySelectorAll('button,span,div').forEach(function(e){if(e.children.length===0&&(e.textContent||'').trim()==='Not rated')e.textContent='—'});
+  /* Avatars: honest coming-soon note, no fake price/button */
+  if(/Avatars/.test(document.body.innerText||'')){
+   document.querySelectorAll('#fhqShopPage article, #fhqShopPage .fhq-avatar-card').forEach(function(c){
+    if(/Unlock in packs/.test(c.innerText||'')&&!c.querySelector('.turf-v72-soon')){
+     var d=document.createElement('div');d.className='turf-v72-soon';d.textContent='COMING SOON';
+     d.style.cssText='margin-top:8px;font-size:10px;font-weight:900;letter-spacing:.12em;color:#fbbf24';c.appendChild(d)}})}
+ }
+ var last=0;function queue(){var n=Date.now();if(n-last<250)return;last=n;try{apply()}catch(e){window.__TURF_V72_ERR__=String(e)}}
+ new MutationObserver(queue).observe(document.documentElement,{childList:true,subtree:true});
+ document.addEventListener('click',function(){last=0;queue()},true);setInterval(function(){last=0;queue()},2000);
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',apply);else apply();
+})();
+</script>
 
 
 
