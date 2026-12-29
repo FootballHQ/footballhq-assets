@@ -13794,17 +13794,35 @@ try{
   function nextHigherLowerRound(){
     const s=specialState,src=(hlSide==='defense'?hlDefenseEligible():hlOffenseEligible());if(src.length<2)return;
     const metrics=hlMetrics();
-    let metric=randomFrom(metrics,modeSeed(83)+s.round*101);
-    // If stats are not loaded yet, age/experience are always safe.
-    if(!statsLoaded)metric=metrics[1]; /* experience: always known, incl. fallback pool */
-    let candidates=src.filter(p=>(!metric.positions||metric.positions.includes(p.position))&&statFor(p,metric.key)!==null);
-    if(candidates.length<8){metric=metrics[1];candidates=src.filter(p=>statFor(p,metric.key)!==null);}
-    let a=randomFrom(candidates,modeSeed(89)+s.round*131);
-    let b=randomFrom(candidates,modeSeed(97)+s.round*149);
-    let guard=0;while(b&&a&&(norm(b.name)===norm(a.name)||statFor(a,metric.key)===statFor(b,metric.key))&&guard++<40){
-      b=candidates[playType==='daily'?seededIndex(modeSeed(107)+s.round*173+guard,candidates.length):Math.floor(Math.random()*candidates.length)];
+    const prevMetric=s.lastMetric||'',prevPair=s.lastPair||'';
+    const prevPlayers=prevPair?prevPair.split('|'):[];
+    let metric=null,candidates=[],a=null,b=null,pairKey='';
+    for(let attempt=0;attempt<24;attempt++){
+      metric=randomFrom(metrics,modeSeed(83+s.round*7+attempt*17));
+      // Stats not loaded: age/experience are always known (incl. fallback
+      // pool) — rotate them instead of pinning Experience every round.
+      if(!statsLoaded){const safe=metrics.slice(0,2);metric=safe[(s.round+attempt)%safe.length];}
+      candidates=src.filter(p=>(!metric.positions||metric.positions.includes(p.position))&&statFor(p,metric.key)!==null);
+      if(candidates.length<8){metric=metrics[1];candidates=src.filter(p=>statFor(p,metric.key)!==null);}
+      if(candidates.length<2)continue;
+      a=randomFrom(candidates,modeSeed(89+s.round*11+attempt*19));
+      b=randomFrom(candidates,modeSeed(97+s.round*13+attempt*23));
+      let guard=0;while(b&&a&&(norm(b.name)===norm(a.name)||statFor(a,metric.key)===statFor(b,metric.key))&&guard++<40){
+        b=candidates[playType==='daily'?seededIndex(modeSeed(107+s.round*3+attempt)+guard*131,candidates.length):Math.floor(Math.random()*candidates.length)];
+      }
+      if(!a||!b||norm(a.name)===norm(b.name))continue;
+      pairKey=[norm(a.name),norm(b.name)].sort().join('|');
+      const repeatMetric=prevMetric&&metric.key===prevMetric;
+      const repeatPair=prevPair&&pairKey===prevPair;
+      const repeatPlayer=prevPlayers.includes(norm(a.name))||prevPlayers.includes(norm(b.name));
+      if(repeatPair)continue;
+      if(repeatMetric&&attempt<16)continue;
+      if(repeatPlayer&&candidates.length>=8&&attempt<8)continue;
+      break;
     }
+    if(!a||!b)return;
     s.metric=metric.key;s.metricDef=metric;s.a=a;s.b=b;
+    s.lastMetric=metric.key;s.lastPair=pairKey;
   }
   function hlValue(p,metric){return statFor(p,metric)}
   function renderHigherLower(){
@@ -13950,7 +13968,7 @@ try{
       s.correctAnswerName=actual&&actual.name?actual.name:'the imposter';
       let categoryText=(s.reason||'').replace(/^Three share /,'').replace(/\. One does not\.$/,'');
       s.categoryText=categoryText||'Football connection';
-      saveDailyState();showResult();
+      saveDailyState();renderImposter();showResult();
     };
     document.getElementById('fgPrompt').textContent='Tap the NFL imposter.';
     document.getElementById('fgMessage').textContent='Find the one that does not fit.';
@@ -13975,7 +13993,7 @@ try{
       showFeedback(true,s.streak>=2?'CORRECT! 🔥 '+s.streak:'CORRECT!');
       triggerGoodFlash();
       if(playType==='daily'){
-        s.done=true;s.won=true;finished=true;gameWon=true;saveDailyState();setTimeout(showResult,750);return;
+        s.done=true;s.won=true;finished=true;gameWon=true;saveDailyState();renderImposter();setTimeout(showResult,750);return;
       }
       s.round++;nextImposterRound();saveDailyState();
       setTimeout(renderSpecial,850);
@@ -13985,7 +14003,7 @@ try{
     showFeedback(false,'INCORRECT\n'+s.correctAnswerName.toUpperCase()+' WAS THE IMPOSTER');
     triggerDamageFlash();
     s.done=true;s.won=false;finished=true;gameWon=false;
-    saveDailyState();
+    saveDailyState();renderImposter();
     setTimeout(showResult,1500);
   }
 
@@ -15216,7 +15234,7 @@ try{
       const impName=specialState.correctAnswerName||(specialState.items&&specialState.items[specialState.oddIndex]&&specialState.items[specialState.oddIndex].name)||'The Imposter';
       return '<div class="fg-answer-copy" style="text-align:center">'+
         '<div class="fg-answer-name">'+esc(impName)+'</div>'+
-        '<div class="fg-answer-meta">'+(gameWon?'CORRECT IMPOSTER':'THE IMPOSTER WAS')+' • '+esc(specialState.categoryText||'Football connection')+' • 🔥 Streak '+specialState.bestStreak+'</div>'+
+        '<div class="fg-answer-meta">'+(gameWon?'CORRECT IMPOSTER':'THE IMPOSTER WAS')+' • '+esc(specialState.categoryText||'Football connection')+' • 🔥 Streak '+(specialState.streak!=null?specialState.streak:specialState.bestStreak)+'</div>'+
       '</div>';
     }
     if(mode==='connections')return '<div class="fg-answer-copy" style="text-align:center"><div class="fg-answer-name">CONNECTIONS</div><div class="fg-answer-meta">'+specialState.solved.length+'/4 groups solved • '+specialState.lives+' mistakes remaining</div></div>';
@@ -15330,8 +15348,8 @@ try{
     else if(mode==='imposter'){
       const impName=specialState.correctAnswerName||(specialState.items&&specialState.items[specialState.oddIndex]&&specialState.items[specialState.oddIndex].name)||'the imposter';
       sub=gameWon
-        ?('Correct! '+impName+' was the imposter. '+(specialState.categoryText||'Football connection')+' • Streak '+specialState.bestStreak+'.')
-        :('The imposter was '+impName+'. '+(specialState.categoryText||'Football connection')+' • Streak '+specialState.bestStreak+'.');
+        ?('Correct! '+impName+' was the imposter. '+(specialState.categoryText||'Football connection')+' • Streak '+(specialState.streak!=null?specialState.streak:specialState.bestStreak)+'.')
+        :('The imposter was '+impName+'. '+(specialState.categoryText||'Football connection')+' • Streak '+(specialState.streak!=null?specialState.streak:specialState.bestStreak)+'.');
     }
     else if(mode==='connections')sub=gameWon?'You solved all four connections!':'Connections over. You solved '+specialState.solved.length+' of 4 groups.';
     else if(mode==='statline')sub=gameWon?('Solved in '+Number(specialState.elapsedSeconds||0)+' seconds.'):('The player was '+(specialState.answer&&specialState.answer.name?specialState.answer.name:'the mystery player')+'.');
@@ -15350,7 +15368,7 @@ try{
     document.getElementById('fgAnswerCard').innerHTML=answerCardHTML();
     const stat=mode==='grid'?Object.keys(gridAnswers).length+'/9':
       (mode==='higherlower'?'🔥 '+(Number(specialState.bestStreak)||0):
-      (mode==='imposter'?'🔥 '+specialState.bestStreak:
+      (mode==='imposter'?'🔥 '+(specialState.streak!=null?specialState.streak:specialState.bestStreak):
       (mode==='connections'?specialState.solved.length+'/4':
       (mode==='statline'?'🔥 '+specialState.bestStreak:
       (mode==='draftclass'?'🔥 '+specialState.bestStreak:
@@ -15360,8 +15378,8 @@ try{
       (mode==='players'||mode==='legends'?guesses.length+'/8':(specialState.guesses||0)+' guesses')))))))));
     document.getElementById('fgResultSummary').innerHTML=
       '<div class="fg-result-stat"><strong>'+esc(stat)+'</strong><span>Result</span></div>'+
-      '<div class="fg-result-stat"><strong>'+esc(modeLabel())+'</strong><span>Mode</span></div>'+
-      '<div class="fg-result-stat"><strong>'+esc(mode==='higherlower'?(hlSide==='defense'?'Defense':'Offense'):(playType==='daily'?'Daily':'Unlimited'))+'</strong><span>'+(mode==='higherlower'?'Mode':'Game')+'</span></div>';
+      '<div class="fg-result-stat"><strong>'+esc(modeLabel())+'</strong><span>Game</span></div>'+
+      '<div class="fg-result-stat"><strong>'+esc(mode==='higherlower'?(hlSide==='defense'?'Defense':'Offense'):(playType==='daily'?'Daily':'Unlimited'))+'</strong><span>Mode</span></div>';
     const rows=resultBlocks();
     document.getElementById('fgMiniResult').innerHTML=rows.length?rows.map(row=>'<div class="fg-mini-row">'+row.map(c=>'<span class="fg-mini-square fg-'+c+'"></span>').join('')+'</div>').join(''):'';
     const competitiveScore=(typeof guesses!=='undefined'&&Array.isArray(guesses))?guesses.length:
@@ -15617,7 +15635,13 @@ try{
         if(game==='statline'&&!statsLoaded&&!statsLoadFailed&&typeof loadAll2025Stats==='function'){
           try{loadAll2025Stats()}catch(e){console.warn(e)}
         }
-        if(game==='statline'){
+        const inProgress=(typeof specialState!=='undefined'&&specialState&&
+          (Number(specialState.round)>1||Number(specialState.streak)>0||
+           Number(specialState.score)>0||specialState.done))||
+          (typeof guesses!=='undefined'&&Array.isArray(guesses)&&guesses.length>0);
+        if(inProgress){
+          try{renderSpecial()}catch(e){}
+        }else if(game==='statline'){
           setTimeout(function(){if(mode===game)reset(true)},260);
         }else{
           try{reset(true)}catch(e){console.error('TURF database refresh failed:',game,e)}
@@ -32358,7 +32382,7 @@ function checkOdds(){var name=q('#turfOddsPlayer')?q('#turfOddsPlayer').value:''
   var bx=q('#turfOddsResults');if(bx)bx.innerHTML='';
   var ln=q('#turfOddsPlayerLine');if(ln)ln.textContent='';
   var mt=q('#turfOddsMeter');if(mt)mt.style.width='0%';return}
- say('');if(pickEl)pickEl.setAttribute('aria-invalid','false');var p=findPlayer(name);var box=q('#turfOddsResults'),line=q('#turfOddsPlayerLine'),meter=q('#turfOddsMeter');if(!box)return;if(!p){box.innerHTML='<div class="turf-odds-stat"><small>Player</small><strong>Not found</strong><span>Choose a name from the player list.</span></div>';if(line)line.textContent='';if(meter)meter.style.width='0%';return}var picks=(DATA.pickDistribution&&DATA.pickDistribution[p.player])||[];var total=Number((DATA.summary||{}).consensusLeagues)||95;var before=picks.filter(function(x){return Number(x)<pick}).length;var through=picks.filter(function(x){return Number(x)<=pick}).length;var next10=picks.filter(function(x){x=Number(x);return x>=pick&&x<pick+10}).length;var available=total-before;var availPct=available/total;var gonePct=before/total;var nextCond=available?next10/available:0;line.innerHTML='<b>'+esc(p.player)+'</b> · '+esc(p.pos)+' · '+esc(p.team)+' &nbsp;|&nbsp; Avg '+num(p.avg,1)+' · Median '+num(p.median,1)+' · Range '+esc(p.high)+'–'+esc(p.low);if(meter)meter.style.width=(availPct*100).toFixed(1)+'%';box.innerHTML=[['Available at pick '+pick,pct(availPct),'Still on the board when this pick arrived in the consensus drafts.'],['Gone before pick '+pick,pct(gonePct),before+' of '+total+' drafts selected him earlier.'],['Taken in next 10 | if available',pct(nextCond),next10+' of '+available+' available-board situations.'],['Drafted overall',pct(p.draftedPct),p.drafts+' of '+total+' consensus drafts.'],['Average pick',num(p.avg,1),'Median '+num(p.median,1)+'.'],['Most common pick',esc(p.common==null?'—':p.common),pct(p.commonPct)+' of all consensus drafts.']].map(function(x){return '<div class="turf-odds-stat"><small>'+x[0]+'</small><strong>'+x[1]+'</strong><span>'+x[2]+'</span></div>'}).join('')}
+ say('');if(pickEl)pickEl.setAttribute('aria-invalid','false');var p=findPlayer(name);var box=q('#turfOddsResults'),line=q('#turfOddsPlayerLine'),meter=q('#turfOddsMeter');if(!box)return;if(!p){box.innerHTML='<div class="turf-odds-stat"><small>Player</small><strong>Not found</strong><span>Choose a name from the player list.</span></div>';if(line)line.textContent='';if(meter)meter.style.width='0%';return}var picks=(DATA.pickDistribution&&DATA.pickDistribution[p.player])||[];if(!picks.length&&Number(p.drafts)>0){box.innerHTML='<div class="turf-odds-stat"><small>Odds</small><strong>Unavailable</strong><span>Pick-by-pick data for '+esc(p.player)+' did not load. Reload and try again.</span></div>';if(line)line.textContent='';if(meter)meter.style.width='0%';return}var total=Number((DATA.summary||{}).consensusLeagues)||95;var before=picks.filter(function(x){return Number(x)<pick}).length;var through=picks.filter(function(x){return Number(x)<=pick}).length;var next10=picks.filter(function(x){x=Number(x);return x>=pick&&x<pick+10}).length;var available=total-before;var availPct=available/total;var gonePct=before/total;var nextCond=available?next10/available:0;line.innerHTML='<b>'+esc(p.player)+'</b> · '+esc(p.pos)+' · '+esc(p.team)+' &nbsp;|&nbsp; Avg '+num(p.avg,1)+' · Median '+num(p.median,1)+' · Range '+esc(p.high)+'–'+esc(p.low);if(meter)meter.style.width=(availPct*100).toFixed(1)+'%';box.innerHTML=[['Available at pick '+pick,pct(availPct),available+' of '+total+' drafts still had him on the board when this pick arrived.'],['Gone before pick '+pick,pct(gonePct),before+' of '+total+' drafts selected him earlier.'],['Taken in next 10 | if available',pct(nextCond),next10+' of '+available+' available-board situations.'],['Drafted overall',pct(p.draftedPct),p.drafts+' of '+total+' consensus drafts.'],['Average pick',num(p.avg,1),'Median '+num(p.median,1)+'.'],['Most common pick',esc(p.common==null?'—':p.common),pct(p.commonPct)+' of all consensus drafts.']].map(function(x){return '<div class="turf-odds-stat"><small>'+x[0]+'</small><strong>'+x[1]+'</strong><span>'+x[2]+'</span></div>'}).join('')}
 
 var dataReady=false,oddsReady=false,searchTimer=null;
 document.addEventListener('click',function(e){var dt=e.target&&e.target.closest?e.target.closest('.turf-data-tab'):null;if(dt){showDataTab(dt.getAttribute('data-data-tab'));return}var nav=e.target&&e.target.closest?e.target.closest('#fhqSidebar [data-fhq-nav]'):null;if(nav){var d=String(nav.getAttribute('data-fhq-nav')||'').toLowerCase();if(d==='data'||d==='odds'){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();showCustom(d==='data'?'#turfDataPage':'#turfOddsPage',nav);if(d==='data'&&!dataReady){showDataTab('board');dataReady=true}if(d==='odds'){if(!oddsReady){setupOdds();oddsReady=true}setTimeout(checkOdds,0)}return}hideCustom()}var home=e.target&&e.target.closest?e.target.closest('#fhqBrandHome,#fhqMobileLogo'):null;if(home)hideCustom()},true);
@@ -39007,6 +39031,32 @@ try{new MutationObserver(queue).observe(document.body,
  {childList:true,subtree:true,attributes:true,
   attributeFilter:['class','style']})}catch(e){}
 setInterval(heal,120);heal()})();
+</script>
+
+<style id="turf-v126">
+/* Odds meter paints its final value immediately — no transient width
+   from the previous check can be read as the current result. */
+html body #turfOddsPage .turf-odds-meter>i{transition:none!important}
+</style>
+<script id="turf-v126-js">
+(()=>{if(window.__TURF_V126__)return;window.__TURF_V126__=1;
+/* Keep displayed Odds in sync with the inputs: after a valid edit,
+   re-check automatically so a stale result never sits under a new pick. */
+let t=null;
+function maybeCheck(){
+ const pick=document.getElementById('turfOddsPick');
+ const player=document.getElementById('turfOddsPlayer');
+ const go=document.getElementById('turfOddsGo');
+ if(!pick||!player||!go)return;
+ const v=parseInt(String(pick.value).trim(),10);
+ if(!player.value.trim()||isNaN(v)||v<1||v>160)return;
+ go.click()}
+function queue(){clearTimeout(t);t=setTimeout(maybeCheck,350)}
+document.addEventListener('input',e=>{
+ if(e.target&&(e.target.id==='turfOddsPick'||e.target.id==='turfOddsPlayer'))queue()},true);
+document.addEventListener('change',e=>{
+ if(e.target&&(e.target.id==='turfOddsPick'||e.target.id==='turfOddsPlayer'))queue()},true);
+})();
 </script>
 </body>
 </html>
