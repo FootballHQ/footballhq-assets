@@ -7716,7 +7716,7 @@ function toast(msg){var t=document.getElementById('turfPackToast');
  t.textContent=msg;addX(t);t.classList.add('show');stats.toast++;
  clearTimeout(t.__timer);t.__timer=setTimeout(function(){t.classList.remove('show')},6000)}
 window.__TURF_AUDIT11_TOAST__=toast;
-function addX(el){if(!el||el.querySelector('.turf-toast-x'))return;
+function addX(el){if(!el||el.id==='turfV124Msg'||el.id==='turfV123Toast'||el.id==='turfV122Toast'||el.querySelector('.turf-toast-x'))return;
  var x=document.createElement('button');x.type='button';x.className='turf-toast-x';
  x.setAttribute('aria-label','Dismiss');x.textContent='\u00d7';
  x.addEventListener('click',function(ev){ev.stopPropagation();el.classList.remove('show');
@@ -7728,6 +7728,7 @@ function fixToasts(){qa('#turfPackToast,#fhqBalancePop,.fhq-balance-pop').forEac
    el.classList.add('turf-toast-show')});
  /* fixed banners stuck under/over topbar -> below it + dismiss */
  qa('body > div,body > section').forEach(function(el){
+  if(el.id==='turfV124Msg'||el.id==='turfV123Toast'||el.id==='turfV122Toast')return;
   if(!/banner|notice|toast/i.test(el.id+' '+el.className))return;
   if(/preview|draft/i.test(el.className))return;
   var cs=getComputedStyle(el);if(cs.position!=='fixed')return;
@@ -37152,12 +37153,12 @@ html body #fhqMobileTopbar{max-height:68px!important;overflow:hidden!important}
 html body{margin:0!important}
 /* Content offset: expanded sidebar never overlays page; collapsed fills viewport */
 @media(min-width:761px){
- body:not(.v106-collapsed) main,body:not(.v106-collapsed) [id$="Page"],body:not(.v106-collapsed) #turfDataPage,body:not(.v106-collapsed) #turfOddsPage{margin-left:281px!important;width:calc(100vw - 281px)!important;max-width:calc(100vw - 281px)!important;box-sizing:border-box!important}
+ body:not(.v106-collapsed) main,body:not(.v106-collapsed) [id$="Page"]:not(#turfDataPage):not(#turfOddsPage){margin-left:281px!important;width:calc(100vw - 281px)!important;max-width:calc(100vw - 281px)!important;box-sizing:border-box!important}
  body:not(.v106-collapsed) #fhqHome,body:not(.v106-collapsed) #fhqGamesHub,body:not(.v106-collapsed) #fhqLeaderboardPage,body:not(.v106-collapsed) #turfLeaderboardPage{left:281px!important;right:0!important;margin-left:0!important;width:auto!important;max-width:none!important;box-sizing:border-box!important}
  body.v106-collapsed #fhqGamesHub,body.v106-collapsed #fhqLeaderboardPage,body.v106-collapsed #turfLeaderboardPage{left:0!important;right:0!important;margin-left:0!important;width:auto!important;max-width:none!important;box-sizing:border-box!important}
  body.v106-collapsed #fhqSidebar{transform:translateX(-105%)!important;visibility:hidden!important;pointer-events:none!important}
  body:not(.v106-collapsed) #fhqSidebar{transform:none!important;visibility:visible!important;pointer-events:auto!important;left:0!important;margin-left:0!important}
- body.v106-collapsed main,body.v106-collapsed #fhqHome,body.v106-collapsed [id$="Page"],body.v106-collapsed #turfLeaderboardPage,body.v106-collapsed #turfDataPage,body.v106-collapsed #turfOddsPage{margin-left:0!important;width:100vw!important;max-width:100vw!important;left:0!important;box-sizing:border-box!important}
+ body.v106-collapsed main,body.v106-collapsed #fhqHome,body.v106-collapsed [id$="Page"]:not(#turfDataPage):not(#turfOddsPage),body.v106-collapsed #turfLeaderboardPage{margin-left:0!important;width:100vw!important;max-width:100vw!important;left:0!important;box-sizing:border-box!important}
  body.v106-collapsed #v95Burger{left:12px!important}
  body.v106-collapsed #turfTopbar{left:0!important;width:100vw!important;max-width:100vw!important}
 }
@@ -37188,7 +37189,7 @@ var KEY='turfSidebarCollapsedV106';
 function collapsed(){try{var v=sessionStorage.getItem(KEY);if(v!==null)return v==='1';return localStorage.getItem(KEY)==='1'}catch(e){return false}}
 function apply(on){document.body.classList.toggle('v106-collapsed',on);document.body.classList.toggle('v96-collapsed',on);document.body.classList.toggle('v94-collapsed',on);document.body.classList.toggle('v97-collapsed',on);
  var sb=document.getElementById('fhqSidebar');if(sb){if(on){sb.style.setProperty('transform','translateX(-105%)','important');sb.style.setProperty('visibility','hidden','important')}else{sb.style.setProperty('transform','none','important');sb.style.setProperty('visibility','visible','important');sb.style.setProperty('left','0px','important')}}
- if(window.innerWidth>760)document.querySelectorAll('main,#fhqHome,#fhqGamesHub,#fhqLeaderboardPage,[id$="Page"],#turfLeaderboardPage,#turfDataPage,#turfOddsPage').forEach(function(el){if(el.id==='fhqHome'||el.id==='fhqGamesHub'||el.id==='fhqLeaderboardPage'||el.id==='turfLeaderboardPage'){el.style.setProperty('left',on?'0px':'281px','important');el.style.setProperty('right','0px','important');el.style.setProperty('margin-left','0px','important');el.style.setProperty('width','auto','important');el.style.setProperty('max-width','none','important')}else{el.style.setProperty('margin-left',on?'0px':'281px','important');el.style.setProperty('width',on?'100vw':'calc(100vw - 281px)','important');el.style.setProperty('max-width',on?'100vw':'calc(100vw - 281px)','important')}el.style.setProperty('box-sizing','border-box','important')});var b=document.getElementById('v95Burger');if(b)b.setAttribute('aria-expanded',String(!on));}
+ if(window.innerWidth>760)document.querySelectorAll('main,#fhqHome,#fhqGamesHub,#fhqLeaderboardPage,[id$="Page"],#turfLeaderboardPage').forEach(function(el){if(el.id==='turfDataPage'||el.id==='turfOddsPage')return;if(el.id==='fhqHome'||el.id==='fhqGamesHub'||el.id==='fhqLeaderboardPage'||el.id==='turfLeaderboardPage'){el.style.setProperty('left',on?'0px':'281px','important');el.style.setProperty('right','0px','important');el.style.setProperty('margin-left','0px','important');el.style.setProperty('width','auto','important');el.style.setProperty('max-width','none','important')}else{el.style.setProperty('margin-left',on?'0px':'281px','important');el.style.setProperty('width',on?'100vw':'calc(100vw - 281px)','important');el.style.setProperty('max-width',on?'100vw':'calc(100vw - 281px)','important')}el.style.setProperty('box-sizing','border-box','important')});var b=document.getElementById('v95Burger');if(b)b.setAttribute('aria-expanded',String(!on));}
 function set(on){try{localStorage.setItem(KEY,on?'1':'0');sessionStorage.setItem(KEY,on?'1':'0')}catch(e){}apply(on)}
 function sweep(){var bb=document.getElementById('v95Burger');if(bb&&!bb.dataset.v106){bb.dataset.v106=1;bb.addEventListener('pointerdown',function(e){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();var now=Date.now();if(now-(bb.__v106t||0)<400)return;bb.__v106t=now;set(!collapsed())},true);bb.onclick=function(e){e.preventDefault();e.stopPropagation()}}try{if(localStorage.getItem(KEY)===null&&sessionStorage.getItem(KEY)===null){var sb0=document.getElementById('fhqSidebar');if(sb0&&sb0.getBoundingClientRect().x<-50)localStorage.setItem(KEY,'1')}}catch(e){}apply(collapsed());
  /* stray "An" fragments */
@@ -37311,7 +37312,8 @@ function apply(on){if(!document.body)return;
   sb.style.setProperty('visibility',on?'hidden':'visible','important');
   sb.style.setProperty('pointer-events',on?'none':'auto','important');
   if(!on)sb.style.setProperty('left','0px','important')}
- if(window.innerWidth>760)document.querySelectorAll('main,#fhqHome,#fhqGamesHub,#fhqLeaderboardPage,[id$="Page"],#turfLeaderboardPage,#turfDataPage,#turfOddsPage').forEach(function(el){
+ if(window.innerWidth>760)document.querySelectorAll('main,#fhqHome,#fhqGamesHub,#fhqLeaderboardPage,[id$="Page"],#turfLeaderboardPage').forEach(function(el){
+  if(el.id==='turfDataPage'||el.id==='turfOddsPage')return;
   if(el.id==='fhqHome'||el.id==='fhqGamesHub'||el.id==='fhqLeaderboardPage'||el.id==='turfLeaderboardPage'){
    el.style.setProperty('left',on?'0px':'281px','important');
    el.style.setProperty('right','0px','important');
@@ -38430,7 +38432,7 @@ html body .turf-v70b-chip{max-width:calc(100vw - 16px)!important;
 (()=>{if(window.__TURF_V121__)return;window.__TURF_V121__=1;
 /* Quiet geometry guard for the sweep overflow owners: legacy align
    scripts write inline pixel widths; re-assert only when wrong. */
-const PAGES=['turfDataPage','turfOddsPage','turfLeaderboardPage','fhqLockerPage'];
+const PAGES=['turfLeaderboardPage','fhqLockerPage'];
 function fix(){const vw=innerWidth,phone=vw<=760;
  const collapsed=document.body.classList.contains('v106-collapsed')
   ||document.body.classList.contains('v107-collapsed');
@@ -38500,10 +38502,15 @@ html body #fhqLockerPage #fhqLockerGrid{display:block!important}
 <script id="turf-v122-js">
 (()=>{if(window.__TURF_V122__)return;window.__TURF_V122__=1;
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
-function toast(msg){let t=$('#turfV122Toast');
- if(!t){t=document.createElement('div');t.id='turfV122Toast';
+function toast(msg){let t=$('#turfV124Msg');
+ if(!t){t=document.createElement('div');t.id='turfV124Msg';
   t.setAttribute('role','status');document.body.appendChild(t)}
- t.textContent=msg;t.style.display='block';
+ t.querySelectorAll('.turf-toast-x').forEach(x=>x.remove());
+ [['position','fixed'],['left','50%'],['right','auto'],['top','92px'],
+  ['bottom','auto'],['transform','translateX(-50%)'],['width','fit-content'],
+  ['max-width','min(560px,92vw)'],['height','auto'],['max-height','140px'],
+  ['display','block']].forEach(([p,v])=>t.style.setProperty(p,v,'important'));
+ t.textContent=msg;
  clearTimeout(t.__h);t.__h=setTimeout(()=>t.style.display='none',3200)}
 /* --- Data: heal rows hidden by legacy dedupe (source now exempt) --- */
 function healData(){const page=$('#turfDataPage');if(!page)return;
@@ -38658,10 +38665,11 @@ html body #turfDataPage .turf-data-table{width:100%!important}
  max-height:none!important;text-align:center!important;visibility:visible!important;
  opacity:1!important;pointer-events:none!important}
 /* Phone: v89 parking (top:-99999px) must not hold an open custom page */
+@media(max-width:760px){
 html body.turf-custom-page-open #turfDataPage#turfDataPage#turfDataPage#turfDataPage:not(.hidden),
 html body.turf-custom-page-open #turfOddsPage#turfOddsPage#turfOddsPage#turfOddsPage:not(.hidden){
  position:relative!important;top:auto!important;left:auto!important;
- visibility:visible!important;opacity:1!important;pointer-events:auto!important}
+ visibility:visible!important;opacity:1!important;pointer-events:auto!important}}
 html body.turf-custom-page-open :is(#fhqHome#fhqHome,#fhqGamesHub#fhqGamesHub,
  #turfLeaderboardPage#turfLeaderboardPage,#turfCollectionsPage#turfCollectionsPage,
  #fhqCorePage#fhqCorePage,#fhqShopPage#fhqShopPage,#fhqLockerPage#fhqLockerPage,
@@ -38673,11 +38681,16 @@ html body #fhqLockerGrid>h3{padding-left:16px!important}
 <script id="turf-v123-js">
 (()=>{if(window.__TURF_V123__)return;window.__TURF_V123__=1;
 const $=(s,r=document)=>r.querySelector(s);
-function toast(msg){let t=$('#turfV123Toast');
- if(!t){t=document.createElement('div');t.id='turfV123Toast';
+function toast(msg){let t=$('#turfV124Msg');
+ if(!t){t=document.createElement('div');t.id='turfV124Msg';
   t.setAttribute('aria-live','polite');
   document.body.appendChild(t)}
- t.textContent=msg;t.style.setProperty('display','block','important');
+ t.querySelectorAll('.turf-toast-x').forEach(x=>x.remove());
+ [['position','fixed'],['left','50%'],['right','auto'],['top','92px'],
+  ['bottom','auto'],['transform','translateX(-50%)'],['width','fit-content'],
+  ['max-width','min(560px,92vw)'],['height','auto'],['max-height','140px'],
+  ['display','block']].forEach(([p,v])=>t.style.setProperty(p,v,'important'));
+ t.textContent=msg;
  clearTimeout(t.__h);t.__h=setTimeout(
   ()=>t.style.setProperty('display','none','important'),3600);
  window.__turfV123LastToast=msg}
@@ -38796,6 +38809,89 @@ let q=false;function queue(){if(q)return;q=true;
 try{new MutationObserver(queue).observe(document.body,
  {childList:true,subtree:true})}catch(e){}
 setInterval(()=>{try{heal()}catch(e){}},600);heal()})();
+</script>
+
+<style id="turf-v124">
+/* Sole geometry owner for Data/Odds: fixed, one offset, never flow+margin */
+html body.turf-custom-page-open #turfDataPage#turfDataPage#turfDataPage#turfDataPage:not(.hidden),
+html body.turf-custom-page-open #turfOddsPage#turfOddsPage#turfOddsPage#turfOddsPage:not(.hidden){
+ position:fixed!important;top:78px!important;bottom:0!important;
+ left:281px!important;right:10px!important;margin:0!important;
+ width:auto!important;max-width:none!important;box-sizing:border-box!important;
+ overflow:auto!important;visibility:visible!important;opacity:1!important;
+ pointer-events:auto!important;transform:none!important}
+html body.v106-collapsed.turf-custom-page-open #turfDataPage#turfDataPage#turfDataPage#turfDataPage:not(.hidden),
+html body.v106-collapsed.turf-custom-page-open #turfOddsPage#turfOddsPage#turfOddsPage#turfOddsPage:not(.hidden){
+ left:10px!important;right:10px!important}
+@media(max-width:760px){
+html body.turf-custom-page-open #turfDataPage#turfDataPage#turfDataPage#turfDataPage:not(.hidden),
+html body.turf-custom-page-open #turfOddsPage#turfOddsPage#turfOddsPage#turfOddsPage:not(.hidden){
+ top:62px!important;left:0!important;right:0!important;max-width:100vw!important}}
+/* Odds internals can never push past the card */
+html body #turfOddsPage .turf-data-shell,html body #turfOddsPage .turf-odds-card,
+html body #turfOddsPage .turf-odds-controls,html body #turfOddsPage #turfOddsNote,
+html body #turfOddsPage .turf-odds-results,html body #turfOddsPage .turf-odds-meter{
+ width:100%!important;max-width:100%!important;min-width:0!important;
+ box-sizing:border-box!important}
+html body #turfOddsPage .turf-odds-controls{display:grid!important;
+ grid-template-columns:minmax(0,1fr) minmax(0,220px) auto!important;gap:12px!important}
+@media(max-width:760px){html body #turfOddsPage .turf-odds-controls{
+ grid-template-columns:minmax(0,1fr)!important}}
+html body #turfOddsPage .turf-odds-field{min-width:0!important}
+html body #turfOddsPage .turf-odds-input{width:100%!important;max-width:100%!important;
+ box-sizing:border-box!important}
+html body #turfOddsPage #turfOddsGo{min-width:0!important;max-width:100%!important;
+ white-space:normal!important;box-sizing:border-box!important}
+html body #turfOddsPage #turfOddsNote{overflow-wrap:anywhere!important}
+/* Compact message pill; legacy toast ids capped too */
+html body #turfV124Msg,html body #turfV123Toast,html body #turfV122Toast{
+ position:fixed!important;left:50%!important;right:auto!important;top:92px!important;
+ bottom:auto!important;transform:translateX(-50%)!important;
+ z-index:2147483647!important;background:#082f49!important;color:#e0f2fe!important;
+ border:1px solid #38bdf8!important;border-radius:12px!important;
+ padding:11px 16px!important;font-weight:700!important;font-size:15px!important;
+ line-height:1.35!important;box-shadow:0 12px 40px rgba(0,0,0,.5)!important;
+ width:fit-content!important;max-width:min(560px,92vw)!important;
+ height:auto!important;max-height:140px!important;overflow:hidden!important;
+ text-align:center!important;visibility:visible!important;opacity:1!important;
+ pointer-events:none!important;box-sizing:border-box!important}
+html body #turfV124Msg .turf-toast-x{display:none!important}
+</style>
+<script id="turf-v124-js">
+(()=>{if(window.__TURF_V124__)return;window.__TURF_V124__=1;
+const $=(s,r=document)=>r.querySelector(s);
+function set(e,p,v){if(e&&e.style.getPropertyValue(p)!==v)
+ e.style.setProperty(p,v,'important')}
+/* Sole inline geometry for open Data/Odds: heals any legacy align write */
+function geometry(){
+ const phone=innerWidth<=760;
+ const collapsed=document.body.classList.contains('v106-collapsed');
+ ['turfDataPage','turfOddsPage'].forEach(id=>{
+  const e=document.getElementById(id);
+  if(!e||e.classList.contains('hidden'))return;
+  set(e,'position','fixed');
+  set(e,'left',phone?'0px':(collapsed?'10px':'281px'));
+  set(e,'right',phone?'0px':'10px');
+  set(e,'top',phone?'62px':'78px');set(e,'bottom','0px');
+  set(e,'margin-left','0px');set(e,'margin-right','0px');
+  set(e,'margin-top','0px');set(e,'margin-bottom','0px');
+  set(e,'width','auto');set(e,'max-width',phone?'100vw':'none');
+  set(e,'box-sizing','border-box');set(e,'transform','none')});
+ /* Message pill: strip enhancer X, cap geometry inline */
+ const t=$('#turfV124Msg');
+ if(t){t.querySelectorAll('.turf-toast-x').forEach(x=>x.remove());
+  if(getComputedStyle(t).display!=='none'){
+   set(t,'position','fixed');set(t,'top','92px');set(t,'bottom','auto');
+   set(t,'left','50%');set(t,'right','auto');set(t,'height','auto');
+   set(t,'max-height','140px');set(t,'width','fit-content');
+   set(t,'max-width','min(560px,92vw)')}}}
+let q=false;function queue(){if(q)return;q=true;
+ queueMicrotask(()=>{q=false;try{geometry()}catch(e){}})}
+try{new MutationObserver(queue).observe(document.body,
+ {childList:true,subtree:true,attributes:true,
+  attributeFilter:['class','style']})}catch(e){}
+addEventListener('resize',queue);
+setInterval(()=>{try{geometry()}catch(e){}},200);geometry()})();
 </script>
 </body>
 </html>
