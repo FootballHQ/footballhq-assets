@@ -2576,7 +2576,8 @@ function ensureFeedback(){
      JSON.stringify({cat:fbCat.value,text:fbText.value}))}catch(e){}
     fbCount.textContent=fbText.value.length+' / 1000'}
    function fbNeed(){if(payload().text)return false;
-    fbSay('Write a little feedback first — the box above is empty.',true);
+    fbSay(fbText.value?'That is only spaces — write a little feedback first.'
+     :'Write a little feedback first — the box above is empty.',true);
     fbText.focus();return true}
    try{var dr=JSON.parse(localStorage.getItem('turfFeedbackDraftV121')||'null');
     if(dr){if(dr.cat)fbCat.value=dr.cat;if(dr.text){fbText.value=dr.text;
@@ -4062,6 +4063,7 @@ html body .turf-v74-x{position:absolute!important;top:12px!important;right:12px!
   .replace(/\s+(jr|sr|ii|iii|iv|v)$/,'').trim()}
  function rankingsDedupe(){
   document.querySelectorAll('table').forEach(function(tb){
+   if(tb.closest&&tb.closest('#turfDataPage,#turfOddsPage'))return;
    var seen={},rank=0;
    tb.querySelectorAll('tr').forEach(function(tr){
     var cells=tr.querySelectorAll('td');if(cells.length<3)return;
@@ -4232,6 +4234,7 @@ html body .turf-v75-dup{display:none!important;visibility:hidden!important}
     tbl.style.setProperty('display','none','important')}}
   var seen={};
   document.querySelectorAll('tr').forEach(function(tr){
+   if(tr.closest&&tr.closest('#turfDataPage,#turfOddsPage'))return;
    if(!vis(tr))return;
    var cells=tr.querySelectorAll('td');if(cells.length<3)return;
    var name=(cells[1].innerText||cells[1].textContent||'').trim();if(!name)return;
@@ -5073,6 +5076,7 @@ html body img{content-visibility:auto}
   document.querySelectorAll('button,span,div,td').forEach(function(e){
    if(e.children.length===0&&/^(Not rated|NR|Unrated)$/i.test(e.textContent.trim()))e.textContent='—'});
   var seenRow={};document.querySelectorAll('tr').forEach(function(tr){
+   if(tr.closest&&tr.closest('#turfDataPage,#turfOddsPage'))return;
    var cells=[...tr.querySelectorAll('td')];if(cells.length<3)return;
    var name=(cells[1].innerText||'').trim();if(!name)return;
    if(seenRow[name])hide(tr);else seenRow[name]=1});
@@ -32250,11 +32254,11 @@ body.turf-custom-page-open #turfOddsPage:not(.hidden){display:block!important}
     <p class="turf-data-sub">Choose a player and your upcoming pick. TURF checks every comparable draft in the 95-league consensus and tells you how often that player was still available when that pick arrived.</p>
     <div class="turf-odds-card">
       <div class="turf-odds-controls">
-        <div class="turf-odds-field"><label>Player</label><input id="turfOddsPlayer" class="turf-odds-input" list="turfOddsPlayers" placeholder="Start typing a player…" autocomplete="off"><datalist id="turfOddsPlayers"></datalist></div>
-        <div class="turf-odds-field"><label>Your Pick</label><input id="turfOddsPick" class="turf-odds-input" type="number" min="1" max="200" value="25"></div>
+        <div class="turf-odds-field"><label for="turfOddsPlayer">Player</label><input id="turfOddsPlayer" class="turf-odds-input" list="turfOddsPlayers" placeholder="Start typing a player…" autocomplete="off"><datalist id="turfOddsPlayers"></datalist></div>
+        <div class="turf-odds-field"><label for="turfOddsPick">Your Pick (1–160)</label><input id="turfOddsPick" class="turf-odds-input" type="number" min="1" max="160" value="25" aria-describedby="turfOddsNote"></div>
         <button id="turfOddsGo" class="turf-odds-go" type="button">CHECK ODDS</button>
       </div>
-      <div id="turfOddsPlayerLine" class="turf-odds-playerline"></div>
+      <div id="turfOddsNote" class="turf-v122-odds-note" role="alert" style="display:none"></div><div id="turfOddsPlayerLine" class="turf-odds-playerline"></div>
       <div class="turf-odds-meter"><i id="turfOddsMeter"></i></div>
       <div id="turfOddsResults" class="turf-odds-results"></div>
     </div>
@@ -32307,7 +32311,15 @@ function lockFantasyNav(){
 }
 
 function renderKpis(){var s=DATA.summary||{};var items=[['Loaded drafts',s.loadedLeagues],['Consensus leagues',s.consensusLeagues],['Total picks',s.totalPicks],['Consensus picks',s.consensusPicks],['Personal drafts',s.personalDrafts],['Core players ≥50%',CORE_PLAYERS.length]];var box=q('#turfDataKpis');if(!box)return;box.innerHTML=items.map(function(x){return '<div class="turf-data-kpi"><small>'+esc(x[0])+'</small><strong>'+esc(Number(x[1]||0).toLocaleString())+'</strong></div>'}).join('')}
-function renderTable(filter){var list=(CORE_PLAYERS||[]).slice();var f=String(filter||'').trim().toLowerCase();if(f)list=list.filter(function(p){return [p.player,p.team,p.pos].some(function(v){return String(v||'').toLowerCase().indexOf(f)>=0})});var body=q('#turfDataBody');if(!body)return;body.innerHTML=list.map(function(p){return '<tr><td>'+esc(p.rank)+'</td><td>'+esc(p.player)+'</td><td>'+esc(p.pos)+'</td><td>'+esc(p.team)+'</td><td>'+pct(p.draftedPct)+'</td><td>'+num(p.avg,1)+'</td><td>'+num(p.median,1)+'</td><td>'+esc(p.high==null?'—':p.high)+'</td><td>'+esc(p.low==null?'—':p.low)+'</td><td>'+esc(p.common==null?'—':p.common)+'</td><td>'+pct(p.commonPct)+'</td><td>'+esc(p.espn==null?'—':p.espn)+'</td><td>'+esc(p.turf==null?'—':p.turf)+'</td></tr>'}).join('');var c=q('#turfDataCount');if(c)c.textContent=list.length+' PLAYERS'}
+function renderTable(filter){var list=(CORE_PLAYERS||[]).slice();
+ var norm122=function(v){return String(v||'').toLowerCase().replace(/[.'’`]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim()};
+ var toks=norm122(filter).split(' ').filter(Boolean);
+ if(toks.length)list=list.filter(function(p){var hay=norm122(p.player+' '+p.team+' '+p.pos);
+  return toks.every(function(t){return hay.indexOf(t)>=0})});
+ var body=q('#turfDataBody');if(!body)return;
+ if(!list.length){body.innerHTML='<tr class="turf-v122-empty"><td colspan="13">No players match “'+esc(String(filter||'').trim())+'”. Try a last name, team, or position — or clear the search to see all '+(CORE_PLAYERS||[]).length+' players.</td></tr>';
+  var c0=q('#turfDataCount');if(c0)c0.textContent='0 PLAYERS';return}
+ body.innerHTML=list.map(function(p){return '<tr><td>'+esc(p.rank)+'</td><td>'+esc(p.player)+'</td><td>'+esc(p.pos)+'</td><td>'+esc(p.team)+'</td><td>'+pct(p.draftedPct)+'</td><td>'+num(p.avg,1)+'</td><td>'+num(p.median,1)+'</td><td>'+esc(p.high==null?'—':p.high)+'</td><td>'+esc(p.low==null?'—':p.low)+'</td><td>'+esc(p.common==null?'—':p.common)+'</td><td>'+pct(p.commonPct)+'</td><td>'+esc(p.espn==null?'—':p.espn)+'</td><td>'+esc(p.turf==null?'—':p.turf)+'</td></tr>'}).join('');var c=q('#turfDataCount');if(c)c.textContent=list.length+' PLAYERS'}
 function renderMine(){var list=(EXTRA.myMostDrafted||[]).filter(function(p){return !isPlaceholderPlayer(p.player)});var body=q('#turfMineBody');if(body)body.innerHTML=list.map(function(p){return '<tr><td>'+esc(p.rank)+'</td><td>'+esc(p.player)+'</td><td>'+esc(p.pos)+'</td><td>'+esc(p.team)+'</td><td>'+esc(p.times)+'</td><td>'+pct(p.draftPct)+'</td><td>'+esc(p.high)+'</td><td>'+esc(p.low)+'</td><td>'+num(p.avg,1)+'</td><td>'+num(p.median,1)+'</td><td>'+esc(p.common)+'</td><td>'+esc(p.manual)+'</td><td>'+esc(p.auto)+'</td></tr>'}).join('');var c=q('#turfMineCount');if(c)c.textContent=list.length+' PLAYERS'}
 function renderOutliers(){
   var eligible=(DATA.players||[]).filter(function(p){return p.espn!=null&&p.drafts>=10});
@@ -32327,8 +32339,24 @@ var renderedTabs={};
 function showDataTab(name){name=String(name||'board');qa('.turf-data-tab').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-data-tab')===name)});qa('.turf-data-panel').forEach(function(p){p.classList.toggle('hidden',p.getAttribute('data-data-panel')!==name)});if(renderedTabs[name])return;if(name==='board')renderTable(q('#turfDataSearch')?q('#turfDataSearch').value:'');if(name==='mine')renderMine();if(name==='outliers')renderOutliers();if(name==='leagues')renderLeagues();if(name==='sources')renderSources();renderedTabs[name]=true}
 
 function setupOdds(){var dl=q('#turfOddsPlayers');if(dl)dl.innerHTML=(CORE_PLAYERS||[]).map(function(p){return '<option value="'+esc(p.player)+'">'+esc((p.pos||'')+' • '+(p.team||''))+'</option>'}).join('');var input=q('#turfOddsPlayer');if(input&&!input.value&&CORE_PLAYERS&&CORE_PLAYERS.length)input.value=CORE_PLAYERS[0].player}
-function findPlayer(name){var n=String(name||'').trim().toLowerCase();return (CORE_PLAYERS||[]).find(function(p){return String(p.player||'').toLowerCase()===n})||null}
-function checkOdds(){var name=q('#turfOddsPlayer')?q('#turfOddsPlayer').value:'';var pick=Math.max(1,Math.min(200,parseInt(q('#turfOddsPick')?q('#turfOddsPick').value:1,10)||1));var p=findPlayer(name);var box=q('#turfOddsResults'),line=q('#turfOddsPlayerLine'),meter=q('#turfOddsMeter');if(!box)return;if(!p){box.innerHTML='<div class="turf-odds-stat"><small>Player</small><strong>Not found</strong><span>Choose a name from the player list.</span></div>';if(line)line.textContent='';if(meter)meter.style.width='0%';return}var picks=(DATA.pickDistribution&&DATA.pickDistribution[p.player])||[];var total=Number((DATA.summary||{}).consensusLeagues)||95;var before=picks.filter(function(x){return Number(x)<pick}).length;var through=picks.filter(function(x){return Number(x)<=pick}).length;var next10=picks.filter(function(x){x=Number(x);return x>=pick&&x<pick+10}).length;var available=total-before;var availPct=available/total;var gonePct=before/total;var nextCond=available?next10/available:0;line.innerHTML='<b>'+esc(p.player)+'</b> · '+esc(p.pos)+' · '+esc(p.team)+' &nbsp;|&nbsp; Avg '+num(p.avg,1)+' · Median '+num(p.median,1)+' · Range '+esc(p.high)+'–'+esc(p.low);if(meter)meter.style.width=(availPct*100).toFixed(1)+'%';box.innerHTML=[['Available at pick '+pick,pct(availPct),'Still on the board when this pick arrived in the consensus drafts.'],['Gone before pick '+pick,pct(gonePct),before+' of '+total+' drafts selected him earlier.'],['Taken in next 10 | if available',pct(nextCond),next10+' of '+available+' available-board situations.'],['Drafted overall',pct(p.draftedPct),p.drafts+' of '+total+' consensus drafts.'],['Average pick',num(p.avg,1),'Median '+num(p.median,1)+'.'],['Most common pick',esc(p.common==null?'—':p.common),pct(p.commonPct)+' of all consensus drafts.']].map(function(x){return '<div class="turf-odds-stat"><small>'+x[0]+'</small><strong>'+x[1]+'</strong><span>'+x[2]+'</span></div>'}).join('')}
+function findPlayer(name){var norm=function(v){return String(v||'').toLowerCase().replace(/[.'’`]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim().replace(/\s+(jr|sr|ii|iii|iv|v)$/,'')};
+ var n=norm(name);if(!n)return null;
+ var toks=n.split(' ');
+ return (CORE_PLAYERS||[]).find(function(p){return norm(p.player)===n})
+  ||(CORE_PLAYERS||[]).find(function(p){var h=norm(p.player);return toks.every(function(t){return h.indexOf(t)>=0})})
+  ||null}
+function checkOdds(){var name=q('#turfOddsPlayer')?q('#turfOddsPlayer').value:'';
+ var pickEl=q('#turfOddsPick'),raw=pickEl?String(pickEl.value).trim():'';
+ var pick=parseInt(raw,10);
+ var note=q('#turfOddsNote');
+ var say=function(m){if(note){note.textContent=m;note.style.display=m?'block':'none'}};
+ if(!raw||isNaN(pick)||pick<1||pick>160){
+  say('Enter a pick from 1 to 160 — consensus drafts are 160 picks deep. '+(raw?'“'+raw+'” is outside that range.':'The pick box is empty.'));
+  if(pickEl){pickEl.setAttribute('aria-invalid','true');pickEl.focus()}
+  var bx=q('#turfOddsResults');if(bx)bx.innerHTML='';
+  var ln=q('#turfOddsPlayerLine');if(ln)ln.textContent='';
+  var mt=q('#turfOddsMeter');if(mt)mt.style.width='0%';return}
+ say('');if(pickEl)pickEl.setAttribute('aria-invalid','false');var p=findPlayer(name);var box=q('#turfOddsResults'),line=q('#turfOddsPlayerLine'),meter=q('#turfOddsMeter');if(!box)return;if(!p){box.innerHTML='<div class="turf-odds-stat"><small>Player</small><strong>Not found</strong><span>Choose a name from the player list.</span></div>';if(line)line.textContent='';if(meter)meter.style.width='0%';return}var picks=(DATA.pickDistribution&&DATA.pickDistribution[p.player])||[];var total=Number((DATA.summary||{}).consensusLeagues)||95;var before=picks.filter(function(x){return Number(x)<pick}).length;var through=picks.filter(function(x){return Number(x)<=pick}).length;var next10=picks.filter(function(x){x=Number(x);return x>=pick&&x<pick+10}).length;var available=total-before;var availPct=available/total;var gonePct=before/total;var nextCond=available?next10/available:0;line.innerHTML='<b>'+esc(p.player)+'</b> · '+esc(p.pos)+' · '+esc(p.team)+' &nbsp;|&nbsp; Avg '+num(p.avg,1)+' · Median '+num(p.median,1)+' · Range '+esc(p.high)+'–'+esc(p.low);if(meter)meter.style.width=(availPct*100).toFixed(1)+'%';box.innerHTML=[['Available at pick '+pick,pct(availPct),'Still on the board when this pick arrived in the consensus drafts.'],['Gone before pick '+pick,pct(gonePct),before+' of '+total+' drafts selected him earlier.'],['Taken in next 10 | if available',pct(nextCond),next10+' of '+available+' available-board situations.'],['Drafted overall',pct(p.draftedPct),p.drafts+' of '+total+' consensus drafts.'],['Average pick',num(p.avg,1),'Median '+num(p.median,1)+'.'],['Most common pick',esc(p.common==null?'—':p.common),pct(p.commonPct)+' of all consensus drafts.']].map(function(x){return '<div class="turf-odds-stat"><small>'+x[0]+'</small><strong>'+x[1]+'</strong><span>'+x[2]+'</span></div>'}).join('')}
 
 var dataReady=false,oddsReady=false,searchTimer=null;
 document.addEventListener('click',function(e){var dt=e.target&&e.target.closest?e.target.closest('.turf-data-tab'):null;if(dt){showDataTab(dt.getAttribute('data-data-tab'));return}var nav=e.target&&e.target.closest?e.target.closest('#fhqSidebar [data-fhq-nav]'):null;if(nav){var d=String(nav.getAttribute('data-fhq-nav')||'').toLowerCase();if(d==='data'||d==='odds'){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();showCustom(d==='data'?'#turfDataPage':'#turfOddsPage',nav);if(d==='data'&&!dataReady){showDataTab('board');dataReady=true}if(d==='odds'){if(!oddsReady){setupOdds();oddsReady=true}setTimeout(checkOdds,0)}return}hideCustom()}var home=e.target&&e.target.closest?e.target.closest('#fhqBrandHome,#fhqMobileLogo'):null;if(home)hideCustom()},true);
@@ -38427,6 +38455,188 @@ try{new MutationObserver(queue).observe(document.body,
 addEventListener('resize',queue);
 setInterval(()=>{try{fix()}catch(e){}},150);
 try{fix()}catch(e){}})();
+</script>
+
+<style id="turf-v122">
+/* Data KPI cards never clip; odds controls never expand past viewport */
+html body #turfDataKpis{display:grid!important;
+ grid-template-columns:repeat(auto-fit,minmax(150px,1fr))!important;gap:10px!important}
+html body .turf-odds-controls{display:grid!important;
+ grid-template-columns:minmax(0,1fr) minmax(0,220px) auto!important;
+ gap:12px!important;max-width:100%!important;box-sizing:border-box!important}
+html body #turfOddsPage .turf-data-shell,html body #turfDataPage .turf-data-shell,
+html body .turf-odds-card{width:100%!important;max-width:100%!important;
+ box-sizing:border-box!important;min-width:0!important}
+html body .turf-odds-field{min-width:0!important}
+html body .turf-odds-input{width:100%!important;max-width:100%!important;
+ box-sizing:border-box!important}
+@media (max-width:760px){html body .turf-odds-controls{
+ grid-template-columns:minmax(0,1fr)!important}}
+.turf-v122-odds-note{color:#fca5a5;font-weight:700;font-size:14px;
+ margin:10px 0;padding:9px 11px;border:1px solid rgba(248,113,113,.5);
+ border-radius:10px;background:rgba(127,29,29,.25)}
+html body #turfDataPage tr.turf-v122-empty td{padding:22px!important;
+ color:#bae6fd!important;font-size:15px!important;text-align:center!important}
+/* Locker headings not clipped at panel edge */
+html body #fhqLockerPage .fhq-locker-group-title,
+html body #fhqLockerGrid>h3{padding-left:14px!important;margin-left:0!important;
+ box-sizing:border-box!important}
+.turf-v122-locker-note{color:#93c5fd;font-size:14px;padding:6px 14px 14px}
+/* Legacy raw-id cards box ("tg003 ×1") superseded by named section */
+html body #turfV73Cards{display:none!important}
+/* Grid itself got tagged turf-cards-section, so legacy CSS hid the
+   whole Locker grid outside Cards mode (ALL return showed 0 items) */
+html body #fhqLockerPage #fhqLockerGrid.turf-cards-section,
+html body #fhqLockerPage #fhqLockerGrid{display:block!important}
+.turf-v122-locker-note button{margin-left:8px;cursor:pointer}
+#turfV122Toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);
+ z-index:2147483647;background:#082f49;color:#e0f2fe;border:1px solid #38bdf8;
+ border-radius:12px;padding:11px 16px;font-weight:700;font-size:15px;
+ box-shadow:0 12px 40px rgba(0,0,0,.5);display:none;max-width:92vw;text-align:center}
+.turf-v122-lb-empty{margin:14px;padding:16px;border-radius:14px;
+ border:1px dashed rgba(125,211,252,.55);color:#bae6fd;font-size:15px;
+ background:rgba(14,116,233,.10);text-align:center}
+</style>
+<script id="turf-v122-js">
+(()=>{if(window.__TURF_V122__)return;window.__TURF_V122__=1;
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+function toast(msg){let t=$('#turfV122Toast');
+ if(!t){t=document.createElement('div');t.id='turfV122Toast';
+  t.setAttribute('role','status');document.body.appendChild(t)}
+ t.textContent=msg;t.style.display='block';
+ clearTimeout(t.__h);t.__h=setTimeout(()=>t.style.display='none',3200)}
+/* --- Data: heal rows hidden by legacy dedupe (source now exempt) --- */
+function healData(){const page=$('#turfDataPage');if(!page)return;
+ $$('tr',page).forEach(tr=>{
+  if(tr.classList.contains('turf-v122-empty'))return;
+  if(tr.style.getPropertyValue('display')==='none')
+   tr.style.removeProperty('display');
+  ['turf-v74-dup','turf-v75-dup','v89-rank-hidden'].forEach(c=>{
+   if(tr.classList.contains(c))tr.classList.remove(c)});
+  if(tr.getAttribute('aria-hidden')==='true'&&tr.querySelectorAll('td').length>=3)
+   tr.removeAttribute('aria-hidden')})}
+/* --- Leaderboard: honest empty state + period pressed state --- */
+function leader(){const page=$('#turfLeaderboardPage');if(!page)return;
+ const vis=page.getBoundingClientRect().height>0&&
+  getComputedStyle(page).display!=='none';
+ $$('button',page).forEach(b=>{
+  if(/^(Today|This Week|All-Time|All Time)$/i.test(b.textContent.trim())){
+   const on=b.classList.contains('active')||b.getAttribute('aria-pressed')==='true'
+    ||/active|selected/.test(b.className);
+   if(b.getAttribute('aria-pressed')!==String(!!on))
+    b.setAttribute('aria-pressed',String(!!on))}});
+ if(!vis)return;
+ const txt=page.innerText||'';
+ const sole=/\bYOU\b/.test(txt)&&/0\s*pts/.test(txt);
+ let banner=$('.turf-v122-lb-empty',page);
+ if(sole&&!banner){banner=document.createElement('div');
+  banner.className='turf-v122-lb-empty';
+  banner.textContent='No scores on the board yet — play a game to post the first one. Global ranks are coming soon.';
+  page.insertBefore(banner,page.children[1]||null)}
+ if(!sole&&banner)banner.remove()}
+/* --- Locker: ALL sections, stray raw-id box, unequip semantics --- */
+const CARD_NAMES={tg003:'Teezy'};
+function cardName(id){try{const cat=window.__fhqCardCatalog||[];
+  const hit=cat.find(c=>String(c.id||c.cardId||'').toLowerCase()===id);
+  if(hit&&(hit.name||hit.title))return hit.name||hit.title}catch(e){}
+ return CARD_NAMES[id]||id.toUpperCase()}
+function locker(){const page=$('#fhqLockerPage'),grid=$('#fhqLockerGrid');
+ if(!page||!grid)return;
+ if(grid.style.getPropertyValue('display')==='none')
+  grid.style.removeProperty('display');
+ /* stray raw "tg003 ×1" box outside the grid duplicates Cards */
+ $$('body *').forEach(e=>{if(e.children.length||grid.contains(e))return;
+  const t=(e.textContent||'').trim();
+  if(/^(tg|ts)\d{3}$/i.test(t)||/^(tg|ts)\d{3}\s*×\s*\d+$/i.test(t)){
+   const box=e.closest('div,article,section')||e;
+   if(!grid.contains(box)&&box!==page&&box.style.display!=='none')
+    box.style.setProperty('display','none','important')}});
+ const cardsMode=document.body.classList.contains('turf-locker-cards');
+ const allBtn=$$('button',page).find(b=>b.textContent.trim()==='ALL');
+ const allMode=!cardsMode&&allBtn&&allBtn.classList.contains('active');
+ const heads=$$('h3',grid).map(h=>h.textContent.trim().toUpperCase());
+ const owned=(window.__fhqCosmetics&&window.__fhqCosmetics.collection)||[];
+ const add=(title,body)=>{
+  if(!heads.some(h=>h.startsWith(title))){
+   const h=document.createElement('h3');h.className='fhq-locker-group-title';
+   h.dataset.v122=title;h.textContent=title==='CARDS'?'CARDS · INVENTORY':title;
+   grid.appendChild(h)}
+  if(!grid.querySelector('[data-v122="'+title+'"].turf-v122-locker-note')){
+   const d=document.createElement('div');d.className='turf-v122-locker-note';
+   d.dataset.v122=title;d.innerHTML=body;grid.appendChild(d)}};
+ if(allMode){
+  add('RINGS','No rings yet — earn them in Cases, the TURF Pass, and achievements.');
+  add('BANNERS','No banners yet — earn them in Cases, the TURF Pass, and the Shop.');
+  add('CARDS',owned.length?owned.map(c=>{
+    const id=String(c.id||c.cardId||c).toLowerCase();
+    return cardName(id)+' ×'+(c.count||1)}).join(' · ')
+   :'No cards yet — open a pack in the Shop to start your collection.')}
+ if(cardsMode){
+  add('CARDS',owned.length?owned.map(c=>{
+    const id=String(c.id||c.cardId||c).toLowerCase();
+    return cardName(id)+' ×'+(c.count||1)}).join(' · ')
+   :'No cards yet — open a pack in the Shop to start your collection.')}
+ /* applyLocker inline-hides grid children; own the final visibility */
+ [...grid.children].forEach(ch=>{
+  const isCards=ch.dataset&&ch.dataset.v122==='CARDS'
+   ||/^CARDS\s*·/i.test((ch.textContent||'').trim());
+  if(cardsMode){if(isCards)ch.style.setProperty('display','block','important');
+   else if(ch.style.display!=='none')ch.style.display='none'}
+  /* fhqRenderLocker already filters the list; inline hiding outside
+     Cards mode is stale applyLocker state (ALL return showed 0 items) */
+  else if(ch.id!=='turfV73Cards'&&ch.style.display==='none')
+   ch.style.display=''})}
+document.addEventListener('click',e=>{
+ const b=e.target&&e.target.closest?e.target.closest('[data-lock-equip]'):null;
+ if(!b||b.textContent.trim()!=='UNEQUIP')return;
+ e.preventDefault();e.stopImmediatePropagation();e.stopPropagation();
+ const type=b.dataset.lockEquip,value=b.dataset.lockValue;
+ const c=window.__fhqCosmetics=window.__fhqCosmetics||{};
+ if(type==='avatar'){
+  let prefs={};try{prefs=JSON.parse(localStorage.getItem('footballHQProfilePrefsV1')||'{}')}catch(err){}
+  if(prefs.avatar&&prefs.avatar!=='HQ_STARTER'){
+   prefs.avatar='HQ_STARTER';prefs.image='';
+   try{localStorage.setItem('footballHQProfilePrefsV1',JSON.stringify(prefs))}catch(err){}
+   toast('Avatar unequipped — back to TURF Starter.')}
+  else toast('TURF Starter is your default avatar — equip another to swap it.')}
+ else if(type==='title'){
+  const cur=window.fhqEquippedTitle?window.fhqEquippedTitle():'';
+  if(cur&&cur!=='TURF Rookie'){
+   if(window.fhqSetEquippedTitleLocal)window.fhqSetEquippedTitleLocal('TURF Rookie');
+   toast('Title unequipped — back to TURF Rookie.')}
+  else toast('TURF Rookie is your default title — equip another to swap it.')}
+ else if(type==='ring'||type==='banner'){
+  c[type]='';toast((type==='ring'?'Ring':'Banner')+' unequipped.')}
+ setTimeout(()=>{try{window.fhqRenderLocker&&window.fhqRenderLocker()}catch(err){}
+  locker()},60);
+},true);
+/* Phone: legacy custom-page manager closes Data/Odds on tab/control
+   clicks. Hold the page open while the user is interacting with it;
+   a real sidebar nav click releases the hold. */
+let customHoldUntil=0,customHoldId='';
+document.addEventListener('click',e=>{
+ const nav=e.target&&e.target.closest?e.target.closest('#fhqSidebar [data-fhq-nav]'):null;
+ if(nav){customHoldUntil=0;customHoldId='';return}
+ const pg=e.target&&e.target.closest?e.target.closest('#turfDataPage,#turfOddsPage'):null;
+ if(pg){customHoldId=pg.id;customHoldUntil=Date.now()+6000}},true);
+document.addEventListener('focusin',e=>{
+ const pg=e.target&&e.target.closest?e.target.closest('#turfDataPage,#turfOddsPage'):null;
+ if(pg){customHoldId=pg.id;customHoldUntil=Date.now()+6000}},true);
+function holdCustom(){if(!customHoldId||Date.now()>customHoldUntil)return;
+ const pg=document.getElementById(customHoldId);if(!pg)return;
+ if(pg.classList.contains('hidden')||getComputedStyle(pg).display==='none'){
+  pg.classList.remove('hidden');pg.setAttribute('aria-hidden','false');
+  pg.style.setProperty('display','block','important');
+  pg.style.setProperty('visibility','visible','important');
+  document.body.classList.add('turf-custom-page-open')}}
+function sweep(){try{holdCustom()}catch(e){}try{healData()}catch(e){}
+ try{leader()}catch(e){}try{locker()}catch(e){}}
+let q=false;function queue(){if(q)return;q=true;
+ queueMicrotask(()=>{q=false;sweep()})}
+try{new MutationObserver(queue).observe(document.body,
+ {childList:true,subtree:true,attributes:true,
+  attributeFilter:['class','style']})}catch(e){}
+setInterval(sweep,400);sweep()})();
 </script>
 </body>
 </html>
