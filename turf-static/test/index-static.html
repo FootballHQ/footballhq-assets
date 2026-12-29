@@ -308,6 +308,341 @@ else boot();
 V.check=check;
 })();
 </script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<style id="turf-v88-early">
+/* ===== Trivia label: once, left-aligned next to icon, never blinks ===== */
+html body #fhqSidebar#fhqSidebar#fhqSidebar#fhqSidebar [data-comp-game="ttt"][data-comp-game="ttt"]{
+ display:flex!important;align-items:center!important;justify-content:flex-start!important;
+ text-align:left!important;gap:10px!important;padding-left:14px!important;
+ font-size:0!important;color:transparent!important;-webkit-text-fill-color:transparent!important;
+ animation:none!important;transition:none!important;opacity:1!important;visibility:visible!important;
+ transform:none!important}
+html body #fhqSidebar#fhqSidebar#fhqSidebar#fhqSidebar [data-comp-game="ttt"][data-comp-game="ttt"]>*,
+html body #fhqSidebar#fhqSidebar#fhqSidebar#fhqSidebar [data-comp-game="ttt"] .turf-v76-label.turf-v76-label,
+html body #fhqSidebar#fhqSidebar#fhqSidebar#fhqSidebar [data-comp-game="ttt"] .turf-comp-icon.turf-comp-icon{
+ display:none!important;visibility:hidden!important;width:0!important;height:0!important}
+html body #fhqSidebar#fhqSidebar#fhqSidebar#fhqSidebar [data-comp-game="ttt"][data-comp-game="ttt"]::before{
+ content:''!important;display:block!important;flex:0 0 24px!important;width:24px!important;
+ height:24px!important;max-width:24px!important;flex-grow:0!important;flex-shrink:0!important;margin:0!important;opacity:1!important;visibility:visible!important;animation:none!important}
+html body #fhqSidebar#fhqSidebar#fhqSidebar#fhqSidebar [data-comp-game="ttt"][data-comp-game="ttt"]::after{
+ content:"Trivia Tac Toe"!important;display:block!important;flex:0 1 auto!important;
+ font-size:14px!important;line-height:1.2!important;text-align:left!important;
+ color:#dbeafe!important;-webkit-text-fill-color:#dbeafe!important;
+ visibility:visible!important;opacity:1!important;animation:none!important;transition:none!important;
+ transform:none!important;white-space:nowrap!important;margin-left:0!important;margin-right:auto!important}
+/* comp rows same height as nav rows: no gaps, Rankings fits */
+@media(min-width:1025px){
+ html body #fhqSidebar#fhqSidebar .turf-comp-nav,
+ html body #fhqSidebar#fhqSidebar .turf-v66-trials{
+  height:34px!important;min-height:34px!important;max-height:34px!important;
+  margin-top:0!important;margin-bottom:0!important}
+ html body #fhqSidebar#fhqSidebar a,html body #fhqSidebar#fhqSidebar button{
+  height:30px!important;min-height:0!important;max-height:34px!important}
+ html body #fhqSidebar .turf-v85-feedback{height:34px!important;max-height:34px!important;
+  margin:6px 12px!important}
+}
+@media(min-width:1025px) and (max-height:980px){
+ html body #fhqSidebar .fhq-side-foot{display:none!important}
+}
+/* ===== category headers: text above its line, never inside it ===== */
+html body #fhqSidebar .turf-v88-cat,html body #fhqSidebar .turf-v66-cat,html body #fhqSidebar .turf-v80-cat,html body #fhqSidebar .turf-v79-cat{
+ display:block!important;height:auto!important;min-height:18px!important;max-height:none!important;
+ line-height:1.5!important;padding:8px 2px 4px!important;margin:4px 10px 2px!important;
+ border-bottom:1px solid rgba(96,165,250,.22)!important;background:transparent!important;
+ overflow:visible!important;white-space:nowrap!important;opacity:1!important;visibility:visible!important;
+ animation:none!important;transition:none!important}
+/* ===== logos: static exact-ratio contain, no resize/cutoff/gaps ===== */
+html body #fhqSidebar #turfLogoSlotSidebar{
+ flex:0 0 auto!important;width:220px!important;height:85px!important;min-height:85px!important;
+ max-height:85px!important;margin:10px 12px 4px!important;overflow:visible!important;
+ animation:none!important;transition:none!important;transform:none!important}
+html body #fhqSidebar#fhqSidebar#fhqSidebar img.turf-exact-logo.turf-exact-logo{
+ width:220px!important;height:85px!important;min-width:220px!important;max-width:220px!important;
+ min-height:85px!important;max-height:85px!important;object-fit:contain!important;
+ object-position:left center!important;display:block!important;filter:none!important;
+ transform:none!important;animation:none!important;transition:none!important;opacity:1!important}
+html body .turf-major-hero.turf-major-hero img.turf-exact-logo.turf-exact-logo,html body #turfLogoSlotHome#turfLogoSlotHome img.turf-exact-logo.turf-exact-logo{
+ width:300px!important;height:116px!important;min-width:300px!important;max-width:300px!important;
+ min-height:116px!important;max-height:116px!important;object-fit:contain!important;
+ object-position:left center!important;display:block!important;filter:none!important;
+ transform:none!important;animation:none!important;transition:none!important;opacity:1!important}
+@media(max-width:640px){
+ html body .turf-major-hero.turf-major-hero img.turf-exact-logo.turf-exact-logo,html body #turfLogoSlotHome#turfLogoSlotHome img.turf-exact-logo.turf-exact-logo{
+  width:240px!important;height:93px!important;min-width:240px!important;max-width:240px!important;
+  min-height:93px!important;max-height:93px!important}
+}
+/* ===== bell: exactly one X paints ===== */
+html body #turfV79Notice button.x~button.x,
+html body #turfV79Notice .x~.x,
+html body #turfV79Notice [aria-label="Close"]~[aria-label="Close"],
+html body #turfV79Notice .turf-toast-x{display:none!important;visibility:hidden!important}
+/* ===== hero CTAs always clickable ===== */
+html body .turf-major-hero .tmh-cta{position:relative!important;z-index:20!important;pointer-events:auto!important}
+html body .turf-major-hero [data-tmh]{position:relative!important;z-index:21!important;
+ pointer-events:auto!important;cursor:pointer!important}
+/* ===== comp modal: one backdrop, never covers sidebar/drawer ===== */
+html body #turfDrawerBackdrop{z-index:999980!important}
+html body .turf-v88-comp-modal{z-index:1000000!important;opacity:1!important;filter:none!important;
+ animation:none!important;transition:none!important}
+html body.turf-v88-comp-open #turfDrawerBackdrop{display:none!important;visibility:hidden!important}
+@media(min-width:1025px){
+ html body .turf-v88-comp-modal{left:282px!important;width:calc(100vw - 282px)!important;
+  max-width:calc(100vw - 282px)!important}
+}
+/* ===== Collections titles: no wrap, no mid-word breaks ===== */
+html body #turfCollectionsPage .tc2-wrap>h1,html body #turfCollectionsPage .tc2-wrap>h2,
+html body #turfCollectionsPage h1{
+ white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important;
+ hyphens:none!important;font-size:clamp(24px,4.2vw,44px)!important;line-height:1.1!important;
+ max-width:100%!important}
+html body #turfCollectionsPage#turfCollectionsPage h2,html body #turfCollectionsPage#turfCollectionsPage h3{
+ overflow-wrap:normal!important;word-break:normal!important;hyphens:none!important;
+ white-space:normal!important;line-height:1.08!important}
+@media(max-width:640px){
+ html body #turfCollectionsPage .tc2-set h2,html body #turfCollectionsPage .tc2-set h3,
+ html body #turfCollectionsPage .tc2-card h2,html body #turfCollectionsPage .tc2-card h3{
+  font-size:30px!important;max-width:58%!important}
+ html body #turfCollectionsPage .tc2-sub{max-width:100%!important;overflow-wrap:normal!important}
+}
+/* ===== Daily cards: compact row, small icon, no empty void ===== */
+html body #fhqDailyGiftCard,html body #fhqFreePackCard{
+ display:grid!important;grid-template-columns:96px 1fr auto!important;align-items:center!important;
+ column-gap:16px!important;grid-template-rows:1fr!important;min-height:112px!important;height:124px!important;max-height:124px!important;overflow:hidden!important;
+ padding:14px 18px!important;box-sizing:border-box!important}
+html body #fhqDailyGiftCard .v87-icon,html body #fhqFreePackCard .v87-icon{
+ width:84px!important;height:56px!important;display:block!important}
+html body #fhqDailyGiftCard [class*="reward-art"],html body #fhqFreePackCard [class*="reward-art"]{
+ width:96px!important;height:72px!important;min-height:0!important;max-height:72px!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ margin:0!important;overflow:visible!important}
+html body #fhqDailyGiftCard>*,html body #fhqFreePackCard>*{grid-row:1!important;align-self:center!important;margin-top:0!important;margin-bottom:0!important}
+html body #fhqDailyGiftCard>[class*="reward-art"],html body #fhqFreePackCard>[class*="reward-art"]{grid-column:1!important}
+html body #fhqDailyGiftCard>button,html body #fhqFreePackCard>button{grid-column:3!important;justify-self:end!important}
+@media(max-width:640px){
+ html body #fhqDailyGiftCard,html body #fhqFreePackCard{height:auto!important;max-height:none!important}
+  grid-template-columns:72px 1fr!important;row-gap:8px!important}
+ html body #fhqDailyGiftCard .v87-icon,html body #fhqFreePackCard .v87-icon{
+  width:64px!important;height:44px!important}
+}
+/* duplicate sidebar / stray remnants never paint */
+html body #fhqSidebar~#fhqSidebar{display:none!important;visibility:hidden!important}
+</style>
+
+<script id="turf-v88-guard">
+(function(){'use strict';
+var V=window.__TURF_V88__={writes:0,checks:0,events:[]};
+function ev(t){V.events.push(t);if(V.events.length>40)V.events.shift()}
+function q(s,r){return (r||document).querySelector(s)}
+function qa(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
+function vis(e){if(!e)return false;var b=e.getBoundingClientRect(),c=getComputedStyle(e);
+ return b.width>0&&b.height>0&&c.display!=='none'&&c.visibility!=='hidden'&&c.opacity!=='0'}
+function txt(e){return (e&&e.innerText||'').trim().replace(/\s+/g,' ')}
+function imp(e,p,v){if(e&&e.style.getPropertyValue(p)!==v){
+ e.style.setProperty(p,v,'important');V.writes++;return true}return false}
+
+/* bell: one notice, one X (any class/char/aria variant) */
+function bell(){
+ qa('#turfV79Notice').slice(1).forEach(function(n){n.remove();V.writes++;ev('dup-notice-removed')});
+ var n=q('#turfV79Notice');if(!n)return;
+ var xs=qa('button,a,[role="button"]',n).filter(function(x){
+  return /^[×✕✖xX✗]$/.test(x.textContent.trim())||
+   x.classList.contains('x')||x.classList.contains('turf-toast-x')||
+   x.getAttribute('aria-label')==='Close'});
+ xs.slice(1).forEach(function(x){x.remove();V.writes++;ev('dup-bell-x-removed')});
+}
+/* hero CTAs: own capture handler, visible nav, direct fallback */
+function heroOnce(){
+ if(window.__v88Hero)return;window.__v88Hero=1;
+ document.addEventListener('click',function(e){
+  var b=e.target&&e.target.closest?e.target.closest('[data-tmh]'):null;
+  if(!b)return;
+  var page=b.dataset.tmh;
+  var map={games:'games',shop:'shop',album:'album'};
+  if(!map[page])return;
+  e.preventDefault();e.stopPropagation();
+  document.documentElement.dataset.v87Page=map[page];
+  var navs=qa('#fhqSidebar [data-fhq-nav="'+page+'"]').filter(vis);
+  if(navs.length){navs[0].click();ev('hero-'+page+'-nav')}
+  else{
+   var id={games:'fhqGamesHub',shop:'fhqShopPage',album:'turfCollectionsPage'}[page];
+   var el=document.getElementById(id);
+   if(el){imp(el,'display','block');el.scrollIntoView();ev('hero-'+page+'-direct')}
+  }
+  document.body.classList.remove('turf-drawer-open');
+  setTimeout(function(){
+   var id={games:'fhqGamesHub',shop:'fhqShopPage',album:'turfCollectionsPage'}[page];
+   var el=document.getElementById(id);
+   if(el&&!vis(el)){
+    document.documentElement.dataset.v87Page=map[page];
+    imp(el,'display','block');ev('hero-'+page+'-fallback')}
+  },700);
+ },true);
+}
+/* comp entry: close drawer first, tag modal, one backdrop, no dim */
+function compModal(){
+ var hits=qa('body > div').filter(function(e){
+  if(!vis(e)||getComputedStyle(e).position!=='fixed')return false;
+  var t=txt(e);
+  return /(Trivia Tac Toe|Cases|4 in a Row)/.test(t)&&
+   /(CHOOSE HOW TO PLAY|Choose how to play|YOU vs CPU|EASY|MEDIUM|BRUTAL)/.test(t)});
+ var open=hits.length>0;
+ if(document.body.classList.contains('turf-v88-comp-open')!==open){
+  document.body.classList.toggle('turf-v88-comp-open',open);V.writes++;
+  ev(open?'comp-open':'comp-closed')}
+ hits.forEach(function(m){
+  if(!m.classList.contains('turf-v88-comp-modal')){
+   m.classList.add('turf-v88-comp-modal');V.writes++;ev('comp-modal-tagged')}
+  imp(m,'opacity','1');imp(m,'filter','none');
+ });
+ if(open){
+  if(document.body.classList.contains('turf-drawer-open')){
+   document.body.classList.remove('turf-drawer-open');V.writes++;ev('drawer-closed-for-comp')}
+  var bd=q('#turfDrawerBackdrop');
+  if(bd)imp(bd,'display','none');
+ }
+}
+function compOnce(){
+ if(window.__v88Comp)return;window.__v88Comp=1;
+ document.addEventListener('click',function(e){
+  var b=e.target&&e.target.closest?e.target.closest('[data-comp-game]'):null;
+  if(!b)return;
+  document.body.classList.remove('turf-drawer-open');
+  var bd=q('#turfDrawerBackdrop');if(bd)imp(bd,'display','none');
+  ev('comp-click-'+b.dataset.compGame);
+  setTimeout(compModal,300);setTimeout(compModal,900);
+ },true);
+}
+/* stray An + duplicate sidebar/Trivia rows */
+function strays(){
+ qa('#fhqSidebar').slice(1).forEach(function(e){e.remove();V.writes++;ev('dup-sidebar-removed')});
+ var sb=q('#fhqSidebar');
+ if(sb){
+  var rows=qa('[data-comp-game="ttt"]',sb);
+  rows.slice(1).forEach(function(e){e.remove();V.writes++;ev('dup-trivia-row-removed')});
+ }
+ qa('body *').forEach(function(e){
+  if(e.children.length===0&&e.textContent.trim()==='An'&&
+     !e.closest('button,input,textarea,select,[id$="Page"],#fhqHome,#fhqGamesHub')){
+   e.remove();V.writes++;ev('stray-an-removed')}});
+}
+/* Trivia label once: no real text nodes paint, pseudo only */
+function trivia(){
+ var sb=q('#fhqSidebar');if(!sb)return;
+ qa('[data-comp-game="ttt"]',sb).forEach(function(b){
+  imp(b,'justify-content','flex-start');imp(b,'text-align','left');
+  imp(b,'opacity','1');imp(b,'visibility','visible');
+  Array.prototype.slice.call(b.childNodes).forEach(function(n){
+   if(n.nodeType===3&&n.textContent.trim()){
+    n.textContent='';V.writes++;ev('trivia-text-removed')}});
+  /* canonical structure both builders accept: icon + dual-class label.
+     Convert (never remove) foreign label spans: removal triggers the
+     other builder to recreate it visible = flicker cycle. */
+  var labels=qa('span',b).filter(function(sp){return /Trivia/.test(sp.textContent)});
+  var keep=labels[0];
+  labels.slice(1).forEach(function(sp){sp.remove();V.writes++;ev('trivia-extra-label-removed')});
+  if(!keep){keep=document.createElement('span');keep.textContent='Trivia Tac Toe';
+   b.appendChild(keep);V.writes++;ev('trivia-label-restored-hidden')}
+  if(keep.className!=='turf-v76-label turf-v83-label'){
+   keep.className='turf-v76-label turf-v83-label';V.writes++;ev('trivia-label-normalized')}
+  if(keep.textContent.trim()!=='Trivia Tac Toe')keep.textContent='Trivia Tac Toe';
+  imp(keep,'display','none');imp(keep,'visibility','hidden');
+  var ic=q('.turf-comp-icon',b);
+  if(!ic){ic=document.createElement('span');b.insertBefore(ic,b.firstChild);V.writes++}
+  if(ic.className!=='turf-comp-icon turf-v83-inner-icon'){
+   ic.className='turf-comp-icon turf-v83-inner-icon';V.writes++}
+  imp(ic,'display','none');imp(ic,'visibility','hidden');
+  if(b.getAttribute('aria-label')!=='Trivia Tac Toe'){
+   b.setAttribute('aria-label','Trivia Tac Toe');V.writes++}
+ });
+}
+/* logos static exact size (write-if-wrong only) */
+function logos(){
+ qa('#fhqSidebar img.turf-exact-logo').forEach(function(img){
+  imp(img,'width','220px');imp(img,'height','85px');imp(img,'min-width','220px');imp(img,'max-width','220px');imp(img,'min-height','85px');imp(img,'max-height','85px');
+  imp(img,'object-fit','contain');imp(img,'transform','none');
+  imp(img,'animation','none');imp(img,'opacity','1')});
+ qa('.turf-major-hero img.turf-exact-logo,#turfLogoSlotHome img.turf-exact-logo')
+ .forEach(function(img){
+  var w=window.innerWidth<=640?'240px':'300px';
+  var h=window.innerWidth<=640?'93px':'116px';
+  imp(img,'width',w);imp(img,'height',h);imp(img,'min-width',w);imp(img,'max-width',w);imp(img,'min-height',h);imp(img,'max-height',h);
+  imp(img,'object-fit','contain');imp(img,'transform','none');
+  imp(img,'animation','none');imp(img,'opacity','1')});
+}
+function daily(){
+ [['fhqDailyGiftCard'],['fhqFreePackCard']].forEach(function(pair){
+  var card=document.getElementById(pair[0]);if(!card)return;
+  var phone=window.innerWidth<=640;
+  imp(card,'display','grid');
+  imp(card,'grid-template-columns',phone?'64px 1fr auto':'96px 1fr auto');
+  imp(card,'grid-template-rows','1fr');imp(card,'align-items','center');
+  imp(card,'height',phone?'auto':'124px');imp(card,'max-height',phone?'none':'124px');
+  var arts=qa('[class*="reward-art"]',card);
+  arts.forEach(function(a,i){
+   var keep=a.querySelector('.v87-icon')||i===arts.length-1;
+   if(!keep){imp(a,'display','none');return}
+   imp(a,'grid-column','1');imp(a,'grid-row','1');imp(a,'position','relative');
+   imp(a,'width',phone?'64px':'96px');imp(a,'height','72px');imp(a,'margin','0')});
+  Array.prototype.slice.call(card.children).forEach(function(c){
+   if(c.tagName==='BUTTON'){imp(c,'grid-column','3');imp(c,'grid-row','1')}
+   else if(!/reward-art/.test(c.className)){imp(c,'grid-column','2');imp(c,'grid-row','1');
+    imp(c,'text-align','left');imp(c,'margin','0')}});
+ });
+}
+function check(){V.checks++;
+ try{bell()}catch(e){}
+ try{heroOnce()}catch(e){}
+ try{compOnce()}catch(e){}
+ try{compModal()}catch(e){}
+ try{strays()}catch(e){}
+ try{trivia()}catch(e){}
+ try{logos()}catch(e){}
+ try{daily()}catch(e){}
+ try{lateStyle()}catch(e){}
+}
+function lateStyle(){
+ if(document.getElementById('turf-v88-late')||!document.body)return;
+ var st=document.createElement('style');st.id='turf-v88-late';
+ st.textContent='#fhqSidebar [data-comp-game="ttt"]>*{display:none!important;visibility:hidden!important}'
+  +'#fhqSidebar [data-comp-game="ttt"]{justify-content:flex-start!important}'
+  +'#fhqSidebar [data-comp-game="ttt"]::before{flex:0 0 24px!important;width:24px!important;max-width:24px!important}'
+  +'#fhqSidebar [data-comp-game="ttt"]::after{content:"Trivia Tac Toe"!important;display:block!important;margin-right:auto!important;opacity:1!important;visibility:visible!important}';
+ document.body.appendChild(st);V.writes++;ev('late-style-added');
+}
+function boot(){check();setInterval(check,250);
+ [3000,8000].forEach(function(ms){setTimeout(check,ms)})}
+if(document.readyState==='loading')
+ document.addEventListener('DOMContentLoaded',boot);
+else boot();
+V.check=check;
+})();
+</script>
 <style id="turf-v80-early">
 /* v80 cosmic — high specificity, re-asserted inline by guard */
 html body#turfBody,html body{background:
@@ -880,10 +1215,7 @@ function sidebar(){
   }
   if(label.textContent.trim()!=='Trivia Tac Toe'){
    label.textContent='Trivia Tac Toe';V.triviaFixed++;ev('trivia-label')}
-  label.style.setProperty('display','inline','important');
-  label.style.setProperty('visibility','visible','important');
-  label.style.setProperty('opacity','1','important');
-  label.style.setProperty('font-size','14px','important');
+  label.style.setProperty('display','none','important');/*v88 pseudo only*/
   trivia.setAttribute('aria-label','Trivia Tac Toe');
  });
 }
