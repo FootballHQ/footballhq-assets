@@ -3,6 +3,314 @@
 <!-- TURF V88.30 - INTERACTIVE MADDEN-STYLE PACKS + SHOP POLISH -->
 <html lang="en">
 <head>
+<style id="turf-v80-early">
+/* v80 cosmic — high specificity, re-asserted inline by guard */
+html body#turfBody,html body{background:
+ radial-gradient(1000px 560px at 88% -12%,rgba(147,51,234,.38),transparent 62%),
+ radial-gradient(900px 540px at -6% 108%,rgba(13,148,136,.32),transparent 62%),
+ radial-gradient(700px 420px at 55% 118%,rgba(37,99,235,.26),transparent 65%),
+ radial-gradient(2px 2px at 12% 22%,rgba(255,255,255,.95),transparent 100%),
+ radial-gradient(1.5px 1.5px at 38% 8%,rgba(255,255,255,.8),transparent 100%),
+ radial-gradient(2.5px 2.5px at 64% 30%,rgba(191,219,254,.95),transparent 100%),
+ radial-gradient(1.5px 1.5px at 82% 16%,rgba(255,255,255,.85),transparent 100%),
+ radial-gradient(2px 2px at 24% 68%,rgba(255,255,255,.7),transparent 100%),
+ radial-gradient(2.5px 2.5px at 52% 84%,rgba(167,243,208,.8),transparent 100%),
+ radial-gradient(1.5px 1.5px at 92% 58%,rgba(255,255,255,.8),transparent 100%),
+ radial-gradient(1.5px 1.5px at 6% 44%,rgba(216,180,254,.8),transparent 100%),
+ linear-gradient(180deg,#07142c,#030a18 72%)!important;background-attachment:fixed!important}
+html body #fhqSidebar#fhqSidebar{background:
+ radial-gradient(460px 340px at 50% -70px,rgba(124,58,237,.42),transparent 66%),
+ radial-gradient(340px 300px at 112% 76%,rgba(13,148,136,.30),transparent 66%),
+ radial-gradient(2px 2px at 18% 30%,rgba(255,255,255,.9),transparent 100%),
+ radial-gradient(1.5px 1.5px at 72% 12%,rgba(255,255,255,.75),transparent 100%),
+ radial-gradient(2px 2px at 44% 62%,rgba(191,219,254,.85),transparent 100%),
+ radial-gradient(1.5px 1.5px at 86% 88%,rgba(216,180,254,.8),transparent 100%),
+ linear-gradient(180deg,#0a1832,#040b1a)!important}
+html body #fhqHome#fhqHome,html body #fhqGamesHub#fhqGamesHub{
+ background:
+ radial-gradient(900px 480px at 92% -8%,rgba(147,51,234,.30),transparent 62%),
+ radial-gradient(800px 460px at -4% 106%,rgba(13,148,136,.26),transparent 62%),
+ radial-gradient(2px 2px at 70% 20%,rgba(255,255,255,.9),transparent 100%),
+ radial-gradient(1.5px 1.5px at 84% 52%,rgba(255,255,255,.7),transparent 100%),
+ radial-gradient(2px 2px at 30% 78%,rgba(191,219,254,.8),transparent 100%),
+ linear-gradient(180deg,rgba(7,20,44,.88),rgba(3,10,24,.94))!important}
+/* logo blend: no black rectangle */
+html body img.turf-exact-logo.turf-exact-logo{
+ mix-blend-mode:screen!important;background:transparent!important;border:0!important;
+ box-shadow:none!important;filter:saturate(1.15) brightness(1.06)!important;
+ -webkit-mask-image:radial-gradient(ellipse 68% 62% at 50% 50%,#000 38%,transparent 88%)!important;
+ mask-image:radial-gradient(ellipse 68% 62% at 50% 50%,#000 38%,transparent 88%)!important}
+html body .turf-logo-slot.turf-logo-slot{background:transparent!important;
+ box-shadow:none!important;border:0!important}
+/* competitive nav = plain nav rows, no cyan pills */
+html body #fhqSidebar#fhqSidebar .turf-comp-nav.turf-comp-nav,
+html body #fhqSidebar#fhqSidebar a.turf-v66-trials.turf-v66-trials{
+ display:flex!important;align-items:center!important;gap:12px!important;width:100%!important;
+ height:50px!important;min-height:50px!important;margin:2px 0!important;padding:0 14px!important;
+ background:transparent!important;background-image:none!important;
+ border:1px solid transparent!important;border-radius:12px!important;
+ color:#dbeafe!important;font-size:14px!important;font-weight:600!important;
+ text-align:left!important;text-decoration:none!important;box-shadow:none!important;opacity:1!important}
+html body #fhqSidebar#fhqSidebar .turf-comp-nav:hover,
+html body #fhqSidebar#fhqSidebar a.turf-v66-trials:hover{
+ background:rgba(59,130,246,.14)!important;border-color:rgba(96,165,250,.35)!important}
+html body #fhqSidebar .turf-comp-nav *{
+ background:transparent!important;background-image:none!important;box-shadow:none!important;
+ border:0!important;color:inherit!important;font-size:14px!important}
+.turf-v80-cat{color:#6f8dab!important;font-size:10px!important;font-weight:800!important;
+ letter-spacing:.18em!important;padding:16px 14px 6px!important;
+ border-bottom:1px solid rgba(96,165,250,.18)!important;margin:0 2px 6px!important}
+/* rewards compact at top */
+html body #fhqDailyRewards#fhqDailyRewards{margin:6px 0 14px!important}
+html body #fhqDailyRewards#fhqDailyRewards .fhq-daily-reward{
+ min-height:0!important;padding:12px 18px!important}
+html body .tmh-field{display:none!important}
+img.turf-v80-exact-t{width:54px!important;height:54px!important;object-fit:contain!important;
+ mix-blend-mode:screen!important;
+ -webkit-mask-image:radial-gradient(ellipse 72% 72% at 50% 50%,#000 52%,transparent 94%)!important;
+ mask-image:radial-gradient(ellipse 72% 72% at 50% 50%,#000 52%,transparent 94%)!important}
+#turfNotifyBtn{position:relative!important;overflow:visible!important}
+#turfNotifyBtn.turf-v80-has-badge::after{content:"1";position:absolute!important;
+ top:-5px!important;right:-5px!important;min-width:18px;height:18px;border-radius:999px;
+ background:#f59e0b;color:#111827;font:800 11px/18px system-ui;text-align:center;
+ padding:0 4px;z-index:9;pointer-events:none}
+</style>
+<script id="turf-v80-guard">
+(function(){'use strict';
+var V=window.__TURF_V80__={errors:[],runs:0};
+function q(s,r){return (r||document).querySelector(s)}
+function qa(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
+function vis(e){if(!e)return false;var r=e.getBoundingClientRect(),c=getComputedStyle(e);
+ return r.width>0&&r.height>0&&c.display!=='none'&&c.visibility!=='hidden'}
+function txt(e){return (e&&e.innerText||'').trim().replace(/\s+/g,' ')}
+function imp(e,p,v){if(e)e.style.setProperty(p,v,'important')}
+function pacificToday(){try{return new Intl.DateTimeFormat('en-CA',
+ {timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}
+ catch(e){return new Date().toISOString().slice(0,10)}}
+
+/* ---- Competitive ---- */
+function competitive(){
+ var sb=q('#fhqSidebar');if(!sb)return;
+ var nav=q('.fhq-nav',sb)||sb;
+ imp(nav,'display','flex');imp(nav,'flex-direction','column');
+ var cat=qa('.turf-v80-cat,.turf-v79-cat',sb)[0];
+ if(!cat){cat=document.createElement('div');cat.textContent='COMPETITIVE';
+  nav.appendChild(cat)}
+ cat.className='turf-v80-cat';cat.textContent='COMPETITIVE';
+ qa('.turf-v80-cat,.turf-v79-cat',sb).slice(1).forEach(function(e){imp(e,'display','none')});
+ /* Trials: keep/create exactly one */
+ var trials=qa('a,button',sb).filter(function(e){return /^Trials\b/.test(txt(e))});
+ trials.slice(1).forEach(function(e){imp(e,'display','none')});
+ var tr=trials[0];
+ if(!tr){tr=document.createElement('a');tr.href='/trials/';
+  tr.innerHTML='<span>Trials</span><span class="turf-v79-live">LIVE</span>';
+  nav.appendChild(tr)}
+ tr.classList.add('turf-v66-trials');
+ if(tr.parentNode!==nav&&!nav.contains(tr))nav.appendChild(tr);
+ /* comp buttons dedupe + style */
+ var keep={};
+ qa('.turf-comp-nav',sb).forEach(function(b){
+  var name=txt(b).replace(/Trivia Tic-Tac-Toe/,'Trivia Tac Toe');
+  var key=/Cases/.test(name)?'Cases':/Trivia/.test(name)?'Trivia Tac Toe':
+          /4 in a Row/.test(name)?'4 in a Row':name;
+  if(keep[key]){imp(b,'display','none');b.setAttribute('aria-hidden','true');return}
+  keep[key]=b;b.removeAttribute('aria-hidden');
+  qa('*',b).forEach(function(e){
+   if(e.children.length===0&&/Trivia Tic-Tac-Toe/.test(e.textContent))
+    e.textContent=e.textContent.replace('Trivia Tic-Tac-Toe','Trivia Tac Toe');
+   imp(e,'background','transparent');imp(e,'background-image','none');
+   imp(e,'box-shadow','none');imp(e,'border','0')});
+ });
+ function ord(el,n){if(el)imp(el,'order',String(n))}
+ qa('.turf-v66-cat',sb).forEach(function(c){var t=txt(c);
+  ord(c,t==='PLAY'?1:t==='COLLECT'?10:t==='EXPLORE'?15:50)});
+ qa('[data-fhq-nav]',sb).forEach(function(e){
+  var map={home:2,games:3,leaderboard:4,shop:11,locker:12,album:13,pass:14,
+           rankings:16,draft:17,data:18,odds:18,coming:19};
+  var n=e.dataset.fhqNav;if(map[n]!==undefined)ord(e,map[n])});
+ ord(cat,5);ord(tr,6);
+ var wrappers=[];
+ ['Cases','Trivia Tac Toe','4 in a Row'].forEach(function(k,i){
+  var b=keep[k];if(!b)return;
+  if(b.parentNode===nav)ord(b,7+i);
+  else if(b.parentNode&&wrappers.indexOf(b.parentNode)<0){
+   wrappers.push(b.parentNode);ord(b.parentNode,7);
+   imp(b.parentNode,'display','flex');imp(b.parentNode,'flex-direction','column')}
+ });
+ V.comp=Object.keys(keep);
+}
+
+/* ---- cosmic + logo ---- */
+var COSMIC='radial-gradient(1000px 560px at 88% -12%,rgba(147,51,234,.38),transparent 62%),'+
+ 'radial-gradient(900px 540px at -6% 108%,rgba(13,148,136,.32),transparent 62%),'+
+ 'radial-gradient(2px 2px at 12% 22%,rgba(255,255,255,.95),transparent 100%),'+
+ 'radial-gradient(2.5px 2.5px at 64% 30%,rgba(191,219,254,.95),transparent 100%),'+
+ 'radial-gradient(2px 2px at 52% 84%,rgba(167,243,208,.8),transparent 100%),'+
+ 'linear-gradient(180deg,#07142c,#030a18 72%)';
+function cosmic(){
+ imp(document.body,'background',COSMIC);
+ imp(document.body,'background-attachment','fixed');
+ ['#fhqSidebar','#fhqHome','#fhqGamesHub'].forEach(function(sel){
+  var e=q(sel);if(e)imp(e,'background',COSMIC)});
+ /* logo dedupe: 1 sidebar + 1 home, none in topbar, no dup in a slot */
+ var seen={};
+ qa('img.turf-exact-logo').forEach(function(img){
+  var zone=img.closest('#fhqSidebar')?'sidebar':
+           img.closest('#turfTopbar')?'topbar':
+           img.closest('#fhqHome')?'home':'other';
+  if(zone==='topbar'||seen[zone]){imp(img,'display','none');return}
+  seen[zone]=img;img.style.removeProperty('display');
+  imp(img,'mix-blend-mode','screen');imp(img,'background','transparent');
+  imp(img,'border','0');imp(img,'box-shadow','none');
+  var mask='radial-gradient(ellipse 68% 62% at 50% 50%,#000 38%,transparent 88%)';
+  imp(img,'-webkit-mask-image',mask);imp(img,'mask-image',mask);
+  var slot=img.parentElement;
+  if(slot){imp(slot,'background','transparent');imp(slot,'box-shadow','none');
+   imp(slot,'border','0')}
+ });
+ V.logos=Object.keys(seen);
+}
+
+/* ---- Home rewards top + 50 gone ---- */
+function home(){
+ qa('.tmh-field,[class*="yard-graphic"],[class*="field-graphic"]').forEach(function(e){
+  imp(e,'display','none')});
+ qa('#fhqHome *').forEach(function(e){
+  if(e.children.length===0&&e.textContent.trim()==='50'&&
+     e.getBoundingClientRect().width>30)imp(e,'display','none')});
+ var homeEl=q('#fhqHome');if(!homeEl)return;
+ var rewards=q('#fhqDailyRewards',homeEl)||q('#fhqDailyRewards');
+ var title=qa('.fhq-section-title,h2,h3',homeEl).find(function(e){
+  return /^DAILY REWARDS$/i.test(txt(e))});
+ if(rewards&&rewards.parentNode===homeEl&&homeEl.firstElementChild!==rewards&&
+    homeEl.firstElementChild!==title){
+  if(title)homeEl.insertBefore(title,homeEl.firstChild);
+  homeEl.insertBefore(rewards,title?title.nextSibling:homeEl.firstChild);
+  V.rewardsTop=true;
+ }
+ if(title){imp(title,'margin','10px 0 8px');imp(title,'order','0')}
+ if(rewards){imp(rewards,'margin','6px 0 14px');
+  qa('.fhq-daily-reward',rewards).forEach(function(c){
+   imp(c,'min-height','0');imp(c,'padding','12px 18px')})}
+ V.rewardsY=rewards?Math.round(rewards.getBoundingClientRect().y):null;
+}
+
+/* ---- bell badge ---- */
+function giftUnclaimed(){
+ var today=pacificToday();
+ try{
+  for(var i=0;i<localStorage.length;i++){
+   var k=localStorage.key(i);
+   if(k&&k.indexOf('turfDailyRewardsV1')===0){
+    var s=localStorage.getItem(k)||'';
+    if(s.indexOf(today)>-1&&/gift|claim/i.test(s))return false;
+   }
+  }
+ }catch(e){}
+ return true;
+}
+function bell(){
+ var btn=q('#turfNotifyBtn');if(!btn)return;
+ var un=giftUnclaimed();
+ /* external scripts strip badge spans: badge is CSS ::after on the button */
+ qa('.turf-v79-badge,.turf-v80-badge',btn).forEach(function(b){b.remove()});
+ btn.classList.toggle('turf-v80-has-badge',un);
+ imp(btn,'position','relative');imp(btn,'overflow','visible');
+ btn.setAttribute('aria-label',un?'Notifications: daily gift claimable':'Notifications');
+ V.giftUnclaimed=un;V.badge=un;
+}
+
+/* ---- Chameleon exact T ---- */
+function chameleon(){
+ var brand=window.TURF_EXACT_BRAND_V8940;
+ var src=brand&&(brand.square||brand.favicon||brand.app);
+ if(!src)return;
+ qa('img.turf-v79-exact-t,img.turf-v80-exact-t').forEach(function(img){
+  img.src=src;img.className='turf-v80-exact-t';img.alt='Hidden TURF T'});
+ qa('.turf-cham-scene *,#footballGameOverlay *').forEach(function(e){
+  if(e.children.length===0&&e.textContent.trim()==='T'&&
+     /chameleon|hidden/i.test(document.body.innerText.slice(0,4000))){
+   e.textContent='';var img=document.createElement('img');
+   img.src=src;img.alt='Hidden TURF T';img.className='turf-v80-exact-t';
+   e.appendChild(img);V.chamExactT=true;
+  }
+ });
+}
+
+/* ---- Leaderboard routing ---- */
+function goLeaderboard(){
+ qa('#footballGameOverlay,#turfAPModal').forEach(function(o){
+  o.classList.remove('open','fhq-game-page','turf-audit-open','active','show');
+  imp(o,'display','none');imp(o,'visibility','hidden');
+  imp(o,'pointer-events','none');o.setAttribute('aria-hidden','true')});
+ document.body.classList.remove('turf-ap-open','turf-v73-modal');
+ var btn=q('#fhqSidebar [data-fhq-nav="leaderboard"]');
+ if(btn)btn.click();
+ V.lbRouted=true;
+}
+window.addEventListener('click',function(ev){
+ var el=ev.target;
+ if(!el||!el.closest||el.closest('#fhqSidebar'))return;
+ var inGame=el.closest('.fhq-game-tile,#footballGameOverlay,#turfAPModal,[data-game-open]');
+ var t=txt(el.closest('button,a,span,div')||el);
+ var world=/\bWORLD\b|VIEW LEADERBOARD|LEADERBOARD/i.test(t)&&t.length<80;
+ if((inGame&&world)||/^WORLD RECORDS$/i.test(t)){
+  ev.preventDefault();ev.stopImmediatePropagation();ev.stopPropagation();
+  goLeaderboard();
+ }
+},true);
+
+/* ---- AP clean unlimited entry ---- */
+var apCleanUntil=0;
+function apClear(){
+ var m=q('#turfAPModal');if(!m||!vis(m))return;
+ var input=q('input',m);if(input&&input.value)input.value='';
+ qa('[class*="guess-row"],[class*="ap-row"],[data-guess]',m).forEach(function(r){
+  r.remove()});
+ /* any rendered guess row naming a player before user guesses */
+ qa('div,tr',m).forEach(function(r){
+  if(r.children.length>=3&&/Mahomes/.test(r.innerText||'')&&
+     (r.innerText||'').length<220)r.remove()});
+ qa('[class*="suggest"],[class*="autocomplete"],[class*="dropdown"]',m)
+  .forEach(function(d){imp(d,'display','none')});
+ V.apCleared=true;
+}
+window.addEventListener('click',function(ev){
+ var el=ev.target.closest&&ev.target.closest('button,a,[role="button"]');
+ if(!el)return;
+ var t=txt(el);
+ if(el.closest('#turfAPModal')&&/PLAY UNLIMITED|^UNLIMITED$/i.test(t)){
+  apCleanUntil=Date.now()+4000;
+  [0,250,700,1400,2600].forEach(function(ms){setTimeout(apClear,ms)});
+ }
+ if(el.closest('#turfAPModal')&&/^GUESS$/i.test(t))apCleanUntil=0;
+},true);
+window.addEventListener('keydown',function(ev){
+ if(ev.key==='Enter'&&ev.target.closest&&ev.target.closest('#turfAPModal'))
+  apCleanUntil=0;
+},true);
+
+function run(){V.runs++;
+ try{competitive()}catch(e){V.errors.push('comp:'+e.message)}
+ try{cosmic()}catch(e){V.errors.push('cosmic:'+e.message)}
+ try{home()}catch(e){V.errors.push('home:'+e.message)}
+ try{bell()}catch(e){V.errors.push('bell:'+e.message)}
+ try{chameleon()}catch(e){V.errors.push('cham:'+e.message)}
+ if(Date.now()<apCleanUntil)try{apClear()}catch(e){}
+}
+function boot(){
+ run();
+ var mo=new MutationObserver(function(){run()});
+ if(document.body)mo.observe(document.body,{childList:true,subtree:true});
+ setInterval(run,700);
+}
+if(document.readyState==='loading')
+ document.addEventListener('DOMContentLoaded',boot);
+else boot();
+V.run=run;V.goLeaderboard=goLeaderboard;V.apClear=apClear;
+})();
+</script>
+
 <script id="turf-v78-governor">
 (function(){'use strict';
 /* v78 permanent lag governor. See patch-v78.py for measured root cause. */
@@ -32228,8 +32536,8 @@ function home(){
         !/PLAY TODAY/.test(box.innerText||''))box=box.parentNode;
   if(box.parentNode&&box.nextElementSibling!==title){
    var ref=box.nextSibling;
-   box.parentNode.insertBefore(title,ref);
-   box.parentNode.insertBefore(rewards,ref);
+   /*v80 rewards top*/
+   /*v80 rewards top*/
    [title,rewards].forEach(function(e){e.classList.add('turf-v79-rewards');
     e.style.setProperty('grid-column','1 / -1','important')});
    V.rewardsMoved=true;
@@ -32329,7 +32637,7 @@ function chameleon(){
   /* screenshot bug: scene visible below Daily Complete modal */
   var modalText=document.body.innerText||'';
   var chamOpen=/CHAMELEON/.test(modalText)&&/Find the hidden TURF T/.test(modalText);
-  scene.style.setProperty('display',chamOpen?'none':'','important');
+  /*v80 cham display*/
   /* player scene inside the modal picture area too */
   qa('*').forEach(function(e){
    if(e.children.length===0&&e.textContent.trim()==='T'&&vis(e)&&
