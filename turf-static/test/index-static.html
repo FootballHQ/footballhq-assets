@@ -4573,7 +4573,7 @@ function applyCurrencies(){
    if(wallet)bar.insertBefore(box,wallet);else bar.appendChild(box);stats.curr++}
  }else if(box.parentNode!==document.body&&document.body){
   document.body.appendChild(box);
-  S(box,'position','fixed');S(box,'top','10px');S(box,'right','10px');S(box,'z-index','2147483000')}
+  S(box,'position','fixed');S(box,'top','10px');S(box,'right','10px');S(box,'z-index','2147483600')}
  show(box,'flex');S(box,'align-items','center');S(box,'gap','6px');
  S(box,'height',window.innerWidth<=760?'40px':'44px');S(box,'min-height','40px');
  S(box,'flex','0 0 auto');S(box,'min-width','fit-content');
@@ -4735,7 +4735,8 @@ function cleanupStale(apOpen,endShown){
   if(t.indexOf('DAILY RANK')>=0&&t.length<300&&vis(e)){hide(e);stats.stale++}});
  if(!apOpen||endShown){
   qa('button').forEach(function(b){
-   if(b.closest('#tapEnd')||b.closest('#turfV71ApEnd')||b.closest('#turfAPModal'))return;
+   if(b.id==='turfV125Share'||b.id==='fgResultShare')return;
+   if(b.closest('#tapEnd')||b.closest('#turfV71ApEnd')||b.closest('#turfAPModal')||b.closest('#fgResultOverlay'))return;
    if(/SHARE RESULT/.test((b.textContent||'').toUpperCase())&&vis(b)){hide(b);stats.stale++}})}
 }
 function buildEnd(){
@@ -7857,8 +7858,8 @@ html body #footballGameOverlay .fg-head{clear:both!important}
 @media (max-width:1024px){
  html,body{overflow-x:hidden!important;max-width:100vw!important}
  /* drawer */
- html body #turfMenuBtn{display:grid!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;position:relative!important;z-index:2147483001!important;flex:0 0 auto!important}
- html body.turf-drawer-open #fhqSidebar{left:0!important;transform:translateX(0)!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;z-index:2147483000!important;max-width:86vw!important;box-shadow:24px 0 60px rgba(0,0,0,.6)!important}
+ html body #turfMenuBtn{display:grid!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;position:relative!important;z-index:2147483601!important;flex:0 0 auto!important}
+ html body.turf-drawer-open #fhqSidebar{left:0!important;transform:translateX(0)!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;z-index:2147483600!important;max-width:86vw!important;box-shadow:24px 0 60px rgba(0,0,0,.6)!important}
  html body.turf-drawer-open #fhqSidebar .fhq-nav{display:flex!important;flex-direction:column!important;gap:6px!important;overflow-y:auto!important}
  html body.turf-drawer-open #fhqSidebar [data-fhq-nav]{width:100%!important;max-width:100%!important;box-sizing:border-box!important;justify-content:flex-start!important;white-space:normal!important}
  html body #turfDrawerBackdrop{position:fixed;inset:0;background:rgba(2,8,16,.66);z-index:2147482999;display:none}
@@ -7881,7 +7882,7 @@ html body #footballGameOverlay .fg-head{clear:both!important}
  html body #footballGameOverlay .football-game-shell{width:calc(100vw - 16px)!important;max-width:calc(100vw - 16px)!important;box-sizing:border-box!important;margin:8px auto!important}
 }
 </style>
-<script>window.__TURF_AUDIT10_CSS__='\n/* field graphic never blocks hero CTAs */\nhtml body .tmh-field,html body .turf-cham-scene{pointer-events:none!important}\nhtml body .tmh-cta,html body [data-tmh]{position:relative!important;z-index:5!important;pointer-events:auto!important}\n/* game overlays opaque, back clear of title */\nhtml body #footballGameOverlay{background:#04101e!important;background-color:#04101e!important}\nhtml body #footballGameOverlay .football-game-shell{background:#071a2e!important;background-color:#071a2e!important;opacity:1!important}\nhtml body #footballGameOverlay .turf-audit-back{position:relative!important;z-index:6!important;margin:0 0 10px!important}\nhtml body #footballGameOverlay .fg-head{clear:both!important}\n@media (max-width:1024px){\n html,body{overflow-x:hidden!important;max-width:100vw!important}\n /* drawer */\n html body #turfMenuBtn{display:grid!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;position:relative!important;z-index:2147483001!important;flex:0 0 auto!important}\n html body.turf-drawer-open #fhqSidebar{left:0!important;transform:translateX(0)!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;z-index:2147483000!important;max-width:86vw!important;box-shadow:24px 0 60px rgba(0,0,0,.6)!important}\n html body.turf-drawer-open #fhqSidebar .fhq-nav{display:flex!important;flex-direction:column!important;gap:6px!important;overflow-y:auto!important}\n html body.turf-drawer-open #fhqSidebar [data-fhq-nav]{width:100%!important;max-width:100%!important;box-sizing:border-box!important;justify-content:flex-start!important;white-space:normal!important}\n html body #turfDrawerBackdrop{position:fixed;inset:0;background:rgba(2,8,16,.66);z-index:2147482999;display:none}\n html body.turf-drawer-open #turfDrawerBackdrop{display:block!important}\n /* coin clip: wallet inside viewport, orb not offscreen */\n html body #turfTopbar{left:0!important;right:0!important;width:100vw!important;max-width:100vw!important;box-sizing:border-box!important;padding:8px!important;gap:6px!important;overflow:visible!important}\n html body #turfTopbar .turf-coin-orb{left:auto!important;right:auto!important;margin:0!important;transform:none!important;flex:0 0 auto!important}\n html body #turfTopCoins{white-space:nowrap!important;overflow:visible!important}\n html body #turfTopbar .turf-top-wallet{margin-left:52px!important;padding-left:10px!important;box-sizing:border-box!important;flex:0 1 auto!important;min-width:0!important;overflow:visible!important}\n /* Daily Rewards no overflow/clip */\n html body .turf-pro-rewards-shell,html body .turf-pro-rewards-shell *{box-sizing:border-box!important;max-width:100%!important}\n html body .turf-pro-rewards-shell{overflow:visible!important;margin-left:12px!important;margin-right:12px!important;width:auto!important}\n html body .turf-pro-rewards-shell .turf-pro-section-head{flex-wrap:wrap!important;height:auto!important;overflow:visible!important}\n html body .turf-pro-rewards-shell h2,html body .turf-pro-rewards-shell p{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;height:auto!important}\n /* Trials pill never covers purchase: lift + shrink on mobile */\n html body #turfTrialsFloat{bottom:76px!important;right:10px!important;padding:8px 10px!important;font-size:12px!important;z-index:99990!important}\n html body.shop-page #turfTrialsFloat{bottom:auto!important;top:70px!important}\n /* overlay full-bleed opaque mobile */\n html body #footballGameOverlay{inset:0!important;width:100vw!important;max-width:100vw!important}\n html body #footballGameOverlay .football-game-shell{width:calc(100vw - 16px)!important;max-width:calc(100vw - 16px)!important;box-sizing:border-box!important;margin:8px auto!important}\n}\n';</script>
+<script>window.__TURF_AUDIT10_CSS__='\n/* field graphic never blocks hero CTAs */\nhtml body .tmh-field,html body .turf-cham-scene{pointer-events:none!important}\nhtml body .tmh-cta,html body [data-tmh]{position:relative!important;z-index:5!important;pointer-events:auto!important}\n/* game overlays opaque, back clear of title */\nhtml body #footballGameOverlay{background:#04101e!important;background-color:#04101e!important}\nhtml body #footballGameOverlay .football-game-shell{background:#071a2e!important;background-color:#071a2e!important;opacity:1!important}\nhtml body #footballGameOverlay .turf-audit-back{position:relative!important;z-index:6!important;margin:0 0 10px!important}\nhtml body #footballGameOverlay .fg-head{clear:both!important}\n@media (max-width:1024px){\n html,body{overflow-x:hidden!important;max-width:100vw!important}\n /* drawer */\n html body #turfMenuBtn{display:grid!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;position:relative!important;z-index:2147483601!important;flex:0 0 auto!important}\n html body.turf-drawer-open #fhqSidebar{left:0!important;transform:translateX(0)!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;z-index:2147483600!important;max-width:86vw!important;box-shadow:24px 0 60px rgba(0,0,0,.6)!important}\n html body.turf-drawer-open #fhqSidebar .fhq-nav{display:flex!important;flex-direction:column!important;gap:6px!important;overflow-y:auto!important}\n html body.turf-drawer-open #fhqSidebar [data-fhq-nav]{width:100%!important;max-width:100%!important;box-sizing:border-box!important;justify-content:flex-start!important;white-space:normal!important}\n html body #turfDrawerBackdrop{position:fixed;inset:0;background:rgba(2,8,16,.66);z-index:2147482999;display:none}\n html body.turf-drawer-open #turfDrawerBackdrop{display:block!important}\n /* coin clip: wallet inside viewport, orb not offscreen */\n html body #turfTopbar{left:0!important;right:0!important;width:100vw!important;max-width:100vw!important;box-sizing:border-box!important;padding:8px!important;gap:6px!important;overflow:visible!important}\n html body #turfTopbar .turf-coin-orb{left:auto!important;right:auto!important;margin:0!important;transform:none!important;flex:0 0 auto!important}\n html body #turfTopCoins{white-space:nowrap!important;overflow:visible!important}\n html body #turfTopbar .turf-top-wallet{margin-left:52px!important;padding-left:10px!important;box-sizing:border-box!important;flex:0 1 auto!important;min-width:0!important;overflow:visible!important}\n /* Daily Rewards no overflow/clip */\n html body .turf-pro-rewards-shell,html body .turf-pro-rewards-shell *{box-sizing:border-box!important;max-width:100%!important}\n html body .turf-pro-rewards-shell{overflow:visible!important;margin-left:12px!important;margin-right:12px!important;width:auto!important}\n html body .turf-pro-rewards-shell .turf-pro-section-head{flex-wrap:wrap!important;height:auto!important;overflow:visible!important}\n html body .turf-pro-rewards-shell h2,html body .turf-pro-rewards-shell p{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;height:auto!important}\n /* Trials pill never covers purchase: lift + shrink on mobile */\n html body #turfTrialsFloat{bottom:76px!important;right:10px!important;padding:8px 10px!important;font-size:12px!important;z-index:99990!important}\n html body.shop-page #turfTrialsFloat{bottom:auto!important;top:70px!important}\n /* overlay full-bleed opaque mobile */\n html body #footballGameOverlay{inset:0!important;width:100vw!important;max-width:100vw!important}\n html body #footballGameOverlay .football-game-shell{width:calc(100vw - 16px)!important;max-width:calc(100vw - 16px)!important;box-sizing:border-box!important;margin:8px auto!important}\n}\n';</script>
 <script id="turf-audit10-guard">
 (function(){'use strict';
 var stats={drawer:0,six:0,scrollReset:0,styleRestored:0,runs:0,errors:[]};
@@ -8707,7 +8708,7 @@ html body img.turf-v79-exact-t{width:40px!important;height:40px!important;
 #turfNotifyBtn{position:relative!important}
 .turf-v79-badge{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;border-radius:999px;
  background:#f59e0b;color:#111827;font:800 11px/18px system-ui;text-align:center;padding:0 4px;z-index:5}
-#turfV79Notice{position:fixed;top:86px;right:18px;z-index:2147483000;width:min(340px,92vw);
+#turfV79Notice{position:fixed;top:86px;right:18px;z-index:2147483600;width:min(340px,92vw);
  background:linear-gradient(180deg,#0a1f3d,#050f20);border:1px solid rgba(125,211,252,.45);
  border-radius:16px;padding:16px;color:#e8f3ff;box-shadow:0 18px 50px rgba(0,0,0,.55);
  font-family:system-ui,sans-serif}
@@ -8722,7 +8723,7 @@ html body #fhqSidebar{scrollbar-width:thin}
 html body #fhqSidebar .fhq-nav button,html body #fhqSidebar .fhq-nav a{min-height:44px!important}
 html body #fhqShopPage [class*="scroll"],html body #fhqShopPage [class*="grid-wrap"]{overflow-y:visible!important;max-height:none!important}
 html body #turfAPModal [class*="suggest"],html body #turfAPModal [class*="autocomplete"],html body #turfAPModal [class*="dropdown"]{
- max-height:260px!important;overflow-y:auto!important;z-index:2147483001!important;position:relative!important}
+ max-height:260px!important;overflow-y:auto!important;z-index:2147483601!important;position:relative!important}
 html body #footballGameOverlay{line-height:1.45}
 html body #footballGameOverlay h1,html body #footballGameOverlay h2{letter-spacing:.02em}
 /* daily rewards moved up: compact */
@@ -8992,7 +8993,7 @@ html body #fhqAlbumPage#fhqAlbumPage .turf-col-grid>*{height:340px!important;min
 html body #v95Set003Card{height:340px!important}
 html body #v94Set003{margin-top:30px!important;clear:both!important;position:relative!important;z-index:1!important}
 /* Detail: real card grid, header sticky, cards visible immediately */
-#v101Detail{position:fixed!important;inset:0!important;z-index:2147483000!important;display:flex!important;align-items:center!important;justify-content:center!important;background:rgba(1,4,14,.92)!important;padding:16px!important;box-sizing:border-box!important}
+#v101Detail{position:fixed!important;inset:0!important;z-index:2147483600!important;display:flex!important;align-items:center!important;justify-content:center!important;background:rgba(1,4,14,.92)!important;padding:16px!important;box-sizing:border-box!important}
 #v101Detail .v101box{width:min(1180px,97vw)!important;height:min(92vh,980px)!important;overflow-y:auto!important;overflow-x:hidden!important;border-radius:24px!important;background:linear-gradient(150deg,#0a1c3f,#160b36)!important;border:1px solid #38bdf8!important;color:#fff!important;box-shadow:0 30px 80px rgba(0,0,0,.7)!important;padding:0 26px 26px!important;box-sizing:border-box!important}
 #v101Detail .v101head{position:sticky!important;top:0!important;z-index:5!important;background:linear-gradient(150deg,#0a1c3f,#160b36)!important;padding:22px 0 14px!important;border-bottom:1px solid rgba(125,211,252,.35)!important}
 #v101Detail h2{font-style:italic!important;font-size:36px!important;margin:0 0 4px!important;color:#fff!important}
@@ -20626,7 +20627,7 @@ if(coin&&window.MutationObserver){
   width:auto!important;
   height:var(--turf-top-h)!important;
   min-height:var(--turf-top-h)!important;
-  z-index:2147483000!important;
+  z-index:2147483600!important;
   align-items:center!important;
   justify-content:flex-end!important;
   gap:10px!important;
@@ -35125,7 +35126,7 @@ function modalValid(){
  m.dataset.version='3';
  m.style.setProperty('position','fixed','important');
  m.style.setProperty('inset','0','important');
- m.style.setProperty('z-index','2147483000','important');
+ m.style.setProperty('z-index','2147483600','important');
  if(!document.getElementById('tapX'))return false;
  var bf=getComputedStyle(m).backdropFilter||
         getComputedStyle(m).webkitBackdropFilter||'';
@@ -35326,7 +35327,7 @@ if(document.readyState==='loading')
 
 <style id="turf-final-style">
 /* ===== AP: solid backdrop, nothing flickers behind ===== */
-html body #turfAPModal{z-index:2147483000!important;background:radial-gradient(1000px 520px at 50% -120px,#0a2c4e,#04101e 58%,#02070f)!important;
+html body #turfAPModal{z-index:2147483600!important;background:radial-gradient(1000px 520px at 50% -120px,#0a2c4e,#04101e 58%,#02070f)!important;
  backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 body.turf-ap-open #fhqGamesHub,body.turf-ap-open #fhqHome,
 body:has(>#turfAPModal:not(.hidden)) #fhqGamesHub,
@@ -36043,7 +36044,8 @@ setInterval(function(){
  if(odds&&!q('.turf-audit-odds-note',odds)){
   var note=document.createElement('p');note.className='turf-audit-odds-note';
   note.textContent='Quick conversion: 12.5% = 1 in 8 · 25% = 1 in 4 · 50% = 1 in 2.';
-  odds.appendChild(note);
+  var card=q('.turf-odds-card',odds)||q('.turf-data-shell',odds)||odds;
+  card.appendChild(note);
  }
  if(odds)qa('*',odds).forEach(function(el){
   if(el.children.length===0&&/12\.5%\s*\(1 in 7\)/.test(el.textContent||''))
@@ -36782,7 +36784,7 @@ body::before,body::after,[class*=glow],[class*=Glow],[class*=ambient],[class*=au
 #fhqSidebar [data-fhq-nav] *{transform:none!important;transition:none!important}
 body.v94-collapsed #fhqSidebar{transform:translateX(-105%)!important}
 body.v94-collapsed main,body.v94-collapsed [class*=main],body.v94-collapsed #fhqShopPage,body.v94-collapsed #fhqPassPage{margin-left:0!important;width:100%!important;max-width:100%!important}
-#v94Burger{position:fixed;left:10px;top:82px;z-index:2147483000;width:44px;height:44px;border-radius:12px;border:1px solid #38bdf8;background:#07182e;color:#fff;font-size:24px;cursor:pointer;box-shadow:0 4px 18px #0009}
+#v94Burger{position:fixed;left:10px;top:82px;z-index:2147483600;width:44px;height:44px;border-radius:12px;border:1px solid #38bdf8;background:#07182e;color:#fff;font-size:24px;cursor:pointer;box-shadow:0 4px 18px #0009}
 #fhqShopPage article.fhq-pack-card{transform:none!important;transition:none!important;animation:none!important}
 #fhqShopPage article.fhq-pack-card img{object-fit:contain!important;width:100%!important;height:210px!important}
 .v94panel{margin:22px auto;max-width:1180px;padding:22px;border:1px solid #1e5f8a;border-radius:22px;background:linear-gradient(145deg,#07182e,#160b36);color:#eaf6ff}
@@ -37480,7 +37482,7 @@ document.addEventListener('click',function(e){
  var m=document.getElementById('v94Modal');
  if(m){m.classList.add('open');m.style.setProperty('display','flex','important');
   m.style.setProperty('visibility','visible','important');m.style.setProperty('opacity','1','important');
-  m.style.setProperty('z-index','2147483001','important')}
+  m.style.setProperty('z-index','2147483601','important')}
 },true);
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',sweep);else sweep();
 var queued=false;
@@ -37780,7 +37782,7 @@ html{scrollbar-gutter:stable!important}
   max-width:min(560px,calc(100vw - 313px))!important}
 }
 /* Burger/topbar always below modal layer */
-html body #v95Burger,html body #turfMenuBtn{z-index:2147483000!important}
+html body #v95Burger,html body #turfMenuBtn{z-index:2147483600!important}
 /* When Coming modal open, topbar + burger dim with everything else */
 html body:has(#fhqComingModal.open) .turf-static-topbar-v8909,
 html body:has(#fhqComingModal.open) #turfTopbar,
@@ -37829,7 +37831,7 @@ function fix(){
   set(m,'padding-left',desk&&!collapsed?'281px':'0px');set(m,'padding-right','0px');
  }
  ['v95Burger','turfMenuBtn'].forEach(id=>{
-  const b=document.getElementById(id);if(b)set(b,'z-index','2147483000')});
+  const b=document.getElementById(id);if(b)set(b,'z-index','2147483600')});
 }
 fix();setInterval(fix,120);
 document.addEventListener('DOMContentLoaded',fix);
@@ -37862,7 +37864,7 @@ try{const mo=new MutationObserver(()=>fix());
 /* Burger/topbar below EVERY modal: dim + inert while any big modal is open */
 html body #v95Burger,html body #turfMenuBtn,
 html body .turf-static-topbar-v8909,html body #turfTopbar{
- z-index:2147483000!important}
+ z-index:2147483600!important}
 html body.turf-v116-modal-open #v95Burger,
 html body.turf-v116-modal-open #turfMenuBtn,
 html body.turf-v116-modal-open .turf-static-topbar-v8909,
@@ -37900,9 +37902,9 @@ function fix(){
   set(document.documentElement,'scrollbar-gutter','stable');
  }
  ['v95Burger','turfMenuBtn','turfTopbar'].forEach(id=>{
-  const b=document.getElementById(id);if(b)set(b,'z-index','2147483000')});
+  const b=document.getElementById(id);if(b)set(b,'z-index','2147483600')});
  const top=document.querySelector('.turf-static-topbar-v8909');
- if(top)set(top,'z-index','2147483000');
+ if(top)set(top,'z-index','2147483600');
  const open=modalOpen();
  document.body.classList.toggle('turf-v116-modal-open',open);
  if(open)MODALS.forEach(sel=>{const e=document.querySelector(sel);
@@ -38892,6 +38894,119 @@ try{new MutationObserver(queue).observe(document.body,
   attributeFilter:['class','style']})}catch(e){}
 addEventListener('resize',queue);
 setInterval(()=>{try{geometry()}catch(e){}},200);geometry()})();
+</script>
+
+<style id="turf-v125">
+/* Odds conversion lives inside the card as a small footnote */
+html body #turfOddsPage .turf-audit-odds-note{
+ margin:14px 0 0!important;padding:10px 12px!important;
+ font-size:12px!important;line-height:1.45!important;color:#8ca4b4!important;
+ border-top:1px solid rgba(255,255,255,.08)!important;
+ max-width:100%!important;box-sizing:border-box!important}
+/* Empty meter track / empty player line never paint as a dark bar */
+html body #turfOddsPage .turf-odds-meter.turf-v125-empty,
+html body #turfOddsPage #turfOddsPlayerLine.turf-v125-empty{
+ display:none!important}
+/* Game result overlay sits above every game card; its buttons are clickable */
+html body #fgResultOverlay.open{
+ z-index:2147483600!important;pointer-events:auto!important}
+html body #fgResultOverlay.open .fg-result-card{
+ position:relative!important;z-index:2147483601!important;
+ pointer-events:auto!important}
+html body #fgResultOverlay.open #fgResultShare,
+html body #fgResultOverlay.open #fgResultAgain,
+html body #fgResultOverlay.open #fgResultClose{
+ position:relative!important;z-index:2147483602!important;
+ pointer-events:auto!important;visibility:visible!important;opacity:1!important}
+/* Injected share button for finishes that had none (Stat Line, Two Face) */
+html body #turfV125Share{
+ display:inline-block!important;margin:12px auto 4px!important;
+ padding:12px 22px!important;border-radius:12px!important;border:0!important;
+ background:linear-gradient(135deg,#0ea5e9,#2563eb)!important;color:#fff!important;
+ font-weight:900!important;font-size:15px!important;letter-spacing:.4px!important;
+ cursor:pointer!important;box-shadow:0 10px 30px rgba(0,0,0,.35)!important}
+</style>
+<script id="turf-v125-js">
+(()=>{if(window.__TURF_V125__)return;window.__TURF_V125__=1;
+const $=(s,r=document)=>r.querySelector(s);
+const vis=e=>{if(!e)return false;const r=e.getBoundingClientRect(),
+ c=getComputedStyle(e);return r.width>0&&r.height>0&&
+ c.display!=='none'&&c.visibility!=='hidden'&&+c.opacity>0};
+function odds(){
+ const page=$('#turfOddsPage');if(!page)return;
+ const card=$('.turf-odds-card',page);
+ const note=$('.turf-audit-odds-note',page);
+ if(note&&card&&note.parentElement!==card)card.appendChild(note);
+ const fill=$('#turfOddsMeter');
+ const meter=fill?fill.closest('.turf-odds-meter'):null;
+ if(meter){const w=parseFloat(fill.style.width)||0;
+  const empty=w<=0;
+  if(meter.classList.contains('turf-v125-empty')!==empty)
+   meter.classList.toggle('turf-v125-empty',empty)}
+ const line=$('#turfOddsPlayerLine');
+ if(line){const empty=!line.textContent.trim();
+  if(line.classList.contains('turf-v125-empty')!==empty)
+   line.classList.toggle('turf-v125-empty',empty)}}
+function shareText(game,detail){
+ return 'TURF • '+game+'\n'+detail+'\n\n🏈 TURF\nhttps://turftrials.com'}
+function doShare(btn,text){
+ const orig=btn.textContent;
+ const done=()=>{btn.textContent='✅ COPIED!';
+  setTimeout(()=>{btn.textContent=orig},2200)};
+ if(navigator.share){navigator.share({title:'TURF Trials',text})
+   .then(done).catch(()=>{})}
+ else if(navigator.clipboard&&navigator.clipboard.writeText){
+  navigator.clipboard.writeText(text).then(done).catch(()=>{})}}
+function injectShare(host,game,detail){
+ if(!host||$('#turfV125Share',host))return;
+ const b=document.createElement('button');
+ b.id='turfV125Share';b.type='button';b.textContent='SHARE RESULT';
+ b.style.setProperty('display','inline-block','important');
+ b.style.setProperty('visibility','visible','important');
+ b.style.setProperty('opacity','1','important');
+ b.addEventListener('click',()=>doShare(b,shareText(game,detail)));
+ host.appendChild(b)}
+function finishes(){
+ /* Result overlay: share button always present + visible */
+ const ov=$('#fgResultOverlay');
+ if(ov&&ov.classList.contains('open')){
+  const sh=$('#fgResultShare',ov);
+  if(sh){if(!sh.textContent.trim())sh.textContent='SHARE RESULT';
+   if(sh.style.display==='none')sh.style.display=''}} 
+ /* Stat Line: correct/wrong line with no result overlay/share */
+ const game=$('#footballGameOverlay');
+ if(game&&vis(game)&&!(ov&&ov.classList.contains('open'))){
+  const txt=game.innerText||'';
+  const m=txt.match(/(✅ Correct[^\n]*|❌[^\n]*|Wrong[^\n]*)/);
+  const hasShare=[...game.querySelectorAll('button')].some(b=>
+   vis(b)&&/share/i.test(b.innerText||''));
+  if(m&&/Stat Line|STAT LINE/.test(txt)&&!hasShare){
+   const host=game;
+   injectShare(host,'Stat Line',m[1].trim())}}
+ /* Two Face / Chameleon dedicated finish: answer shown, no share */
+ document.querySelectorAll('body > div,body > section').forEach(el=>{
+  if(!vis(el))return;
+  const txt=el.innerText||'';
+  if(!/^(TWO FACE|CHAMELEON)/m.test(txt))return;
+  if(!/(INCORRECT|CORRECT|Answer:)/.test(txt))return;
+  const hasShare=[...el.querySelectorAll('button')].some(b=>
+   vis(b)&&/share/i.test(b.innerText||''));
+  if(hasShare)return;
+  const game=/TWO FACE/.test(txt)?'Two Face':'Chameleon';
+  const m=txt.match(/((?:INCORRECT|CORRECT)[^\n]*)/);
+  injectShare(el,game,m?m[1].trim():'Finished on TURF Trials')})}
+function heal(){try{odds()}catch(e){}try{finishes()}catch(e){}
+ const b=$('#turfV125Share');
+ if(b&&getComputedStyle(b).display==='none'){
+  b.style.setProperty('display','inline-block','important');
+  b.style.setProperty('visibility','visible','important');
+  b.style.setProperty('opacity','1','important')}}
+let q=false;function queue(){if(q)return;q=true;
+ queueMicrotask(()=>{q=false;heal()})}
+try{new MutationObserver(queue).observe(document.body,
+ {childList:true,subtree:true,attributes:true,
+  attributeFilter:['class','style']})}catch(e){}
+setInterval(heal,120);heal()})();
 </script>
 </body>
 </html>
