@@ -446,6 +446,77 @@ html body .turf-v76-dup{display:none!important;visibility:hidden!important}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',apply);else apply();
 })();
 </script>
+<script id="turf-v77-fix">
+(function(){if(window.__TURF_V77__)return;window.__TURF_V77__=1;
+ /* v77 small text honesty:
+    1) "500 PLAYER BOARD" -> actual board count (live board is 484).
+       v76 only rewrote a <span> inside #fhqRankingsDetailbar; live text
+       can land in other nodes/containers, so match the text itself.
+    2) "Trivia Tic-Tac-Toe" variant (older game scripts / chooser titles)
+       -> canonical "Trivia Tac Toe", case preserved. */
+ var TIC=/Trivia\s+Tic[-\s]?Tac[-\s]?Toe/gi;
+ var BOARD=/\b\d+\s+PLAYER BOARD\b/g;
+ function boardCount(){
+  var body=document.getElementById('rankingsBody');
+  if(body){var rows=[].slice.call(body.querySelectorAll('tr')).filter(function(tr){
+    if(tr.querySelectorAll('td').length<3)return false;
+    var r=tr.getBoundingClientRect(),c=getComputedStyle(tr);
+    return r.height>0&&c.display!=='none'&&c.visibility!=='hidden'});
+   if(rows.length>=10)return rows.length}
+  var count=document.getElementById('fhqRankingsCount');
+  /* Count element carries a stale default (250) until Rankings renders;
+     only trust it while actually on screen. */
+  if(count&&count.getBoundingClientRect().height>0){
+   var m=String(count.textContent||'').match(/(\d+)\s+players/i);
+   if(m)return parseInt(m[1],10)}
+  return 484}
+ function fixText(v,n){
+  if(/tic/i.test(v))v=v.replace(TIC,function(hit){
+   if(hit===hit.toUpperCase())return 'TRIVIA TAC TOE';
+   if(hit===hit.toLowerCase())return 'trivia tac toe';
+   return 'Trivia Tac Toe'});
+  if(n&&/PLAYER BOARD/.test(v))v=v.replace(BOARD,n+' PLAYER BOARD');
+  return v}
+ function scan(root){
+  if(!root||!document.body)return;
+  /* While filtered, visible rows are a subset — leave board total alone. */
+  var search=document.getElementById('searchInput');
+  var filtering=!!(search&&search.value.trim())
+   ||!!document.querySelector('.filter-btn.active:not([data-position="all"])');
+  var n=filtering?null:boardCount();
+  var walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:function(node){
+   var p=node.parentElement;
+   if(!p||/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.tagName))return NodeFilter.FILTER_REJECT;
+   return /tic|PLAYER BOARD/i.test(node.nodeValue)
+     ?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT}});
+  var node,nodes=[];
+  while(node=walker.nextNode())nodes.push(node);
+  nodes.forEach(function(t){var v=fixText(t.nodeValue,n);
+   if(v!==t.nodeValue)t.nodeValue=v});
+  if(root.querySelectorAll)
+   [].slice.call(root.querySelectorAll('[aria-label],[title],[alt]')).forEach(function(e){
+    ['aria-label','title','alt'].forEach(function(a){
+     var v=e.getAttribute(a);if(!v||!/tic/i.test(v))return;
+     var nv=fixText(v,n);if(nv!==v)e.setAttribute(a,nv)})})}
+ function apply(){try{scan(document.body)}catch(e){window.__TURF_V77_ERR__=String(e)}}
+ var queued=false,last=0;
+ function queue(){if(queued)return;queued=true;
+  requestAnimationFrame(function(){queued=false;
+   var now=Date.now();if(now-last<200){setTimeout(queue,210);return}
+   last=now;apply()})}
+ /* Only wake for mutations that could carry the stale text. */
+ new MutationObserver(function(muts){
+  for(var i=0;i<muts.length;i++){
+   var added=muts[i].addedNodes;
+   for(var j=0;j<added.length;j++){
+    var t=added[j].textContent||'';
+    if(/tic|PLAYER BOARD/i.test(t)){queue();return}}}})
+  .observe(document.documentElement,{childList:true,subtree:true});
+ document.addEventListener('click',function(){last=0;setTimeout(queue,80)},true);
+ setInterval(function(){last=0;queue()},2500);
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',apply);else apply();
+})();
+</script>
 
 
 
@@ -5976,7 +6047,7 @@ window.__TURF_PRELOADED_ACTIVE_PLAYERS_ERROR__ = '';
       </div>
       <button type="button" id="pageNavButton" class="page-nav-button" onclick="navigateSitePage()" style="display:none!important">DRAFT →</button>
     </div>
-    <div class="fhq-rankings-detailbar" id="fhqRankingsDetailbar"><span>500 PLAYER BOARD</span><span>CONSENSUS COMPARISON</span><span>RISK METER</span></div>
+    <div class="fhq-rankings-detailbar" id="fhqRankingsDetailbar"><span>484 PLAYER BOARD</span><span>CONSENSUS COMPARISON</span><span>RISK METER</span></div>
     <div class="instructions" id="instructionsBar"></div>
     <div class="position-filter-wrap" id="rankingsPositionFilters">
         <button type="button" class="filter-btn active-filter" data-position="all" onclick="filterPosition('all', this)">ALL</button>
