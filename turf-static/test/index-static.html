@@ -3,6 +3,236 @@
 <!-- TURF V88.30 - INTERACTIVE MADDEN-STYLE PACKS + SHOP POLISH -->
 <html lang="en">
 <head>
+<style id="turf-v69-early">
+/* v69: (1) utility bar hidden while profile open, dialog offset from top;
+   (2) shop heading row compact so pack cards are in the initial viewport. */
+html body.turf-v69-profile-open #turfTopbar#turfTopbar{
+ visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+html body #fhqProfileModal#fhqProfileModal#fhqProfileModal.turf-v66-open,
+html body #fhqProfileModal#fhqProfileModal#fhqProfileModal.open,
+html body #fhqProfileModal#fhqProfileModal#fhqProfileModal.show,
+html body #fhqProfileModal#fhqProfileModal#fhqProfileModal.active,
+html body #fhqProfileModal#fhqProfileModal#fhqProfileModal[aria-hidden="false"]{
+ position:fixed!important;inset:0!important;top:0!important;left:0!important;right:0!important;bottom:0!important;
+ display:flex!important;align-items:flex-start!important;justify-content:center!important;
+ overflow-y:auto!important;overflow-x:hidden!important;box-sizing:border-box!important;
+ padding:20px 16px 16px!important;z-index:2147483647!important;
+ background:rgba(2,8,16,.88)!important;visibility:visible!important;opacity:1!important;
+ pointer-events:auto!important;transform:none!important}
+html body #fhqProfileModal#fhqProfileModal#fhqProfileModal .fhq-profile-dialog{
+ position:relative!important;top:auto!important;left:auto!important;right:auto!important;bottom:auto!important;
+ transform:none!important;margin:12px auto 16px!important;width:min(760px,100%)!important;max-width:100%!important;
+ max-height:calc(100dvh - 56px)!important;overflow-y:auto!important;overflow-x:hidden!important;
+ box-sizing:border-box!important;padding-top:18px!important;visibility:visible!important;opacity:1!important;z-index:1!important}
+/* shop: heading/exclusive span full width at natural height, never a card-tall row */
+html body #fhqShopPage#fhqShopPage{padding-top:18px!important}
+html body #fhqShopPage#fhqShopPage .fhq-shop-inner{padding-top:10px!important;margin-top:0!important}
+html body #fhqShopGrid#fhqShopGrid{
+ align-items:start!important;grid-auto-rows:auto!important;
+ margin-top:0!important;padding-top:0!important}
+html body #fhqShopGrid#fhqShopGrid>.fhq-v8831-shop-heading,
+html body #fhqShopGrid#fhqShopGrid>.fhq-shop-exclusive,
+html body #fhqShopPage#fhqShopPage .fhq-v8831-shop-heading{
+ grid-column:1/-1!important;height:auto!important;min-height:0!important;max-height:170px!important;
+ align-self:start!important;margin-top:0!important;margin-bottom:6px!important;
+ padding-top:0!important;padding-bottom:0!important;overflow:visible!important;transform:none!important}
+html body #fhqShopGrid#fhqShopGrid>.fhq-shop-item{margin-top:0!important;align-self:start!important}
+</style>
+<script>window.__TURF_V69_CSS__="\n/* v69: (1) utility bar hidden while profile open, dialog offset from top;\n   (2) shop heading row compact so pack cards are in the initial viewport. */\nhtml body.turf-v69-profile-open #turfTopbar#turfTopbar{\n visibility:hidden!important;opacity:0!important;pointer-events:none!important}\nhtml body #fhqProfileModal#fhqProfileModal#fhqProfileModal.turf-v66-open,\nhtml body #fhqProfileModal#fhqProfileModal#fhqProfileModal.open,\nhtml body #fhqProfileModal#fhqProfileModal#fhqProfileModal.show,\nhtml body #fhqProfileModal#fhqProfileModal#fhqProfileModal.active,\nhtml body #fhqProfileModal#fhqProfileModal#fhqProfileModal[aria-hidden=\"false\"]{\n position:fixed!important;inset:0!important;top:0!important;left:0!important;right:0!important;bottom:0!important;\n display:flex!important;align-items:flex-start!important;justify-content:center!important;\n overflow-y:auto!important;overflow-x:hidden!important;box-sizing:border-box!important;\n padding:20px 16px 16px!important;z-index:2147483647!important;\n background:rgba(2,8,16,.88)!important;visibility:visible!important;opacity:1!important;\n pointer-events:auto!important;transform:none!important}\nhtml body #fhqProfileModal#fhqProfileModal#fhqProfileModal .fhq-profile-dialog{\n position:relative!important;top:auto!important;left:auto!important;right:auto!important;bottom:auto!important;\n transform:none!important;margin:12px auto 16px!important;width:min(760px,100%)!important;max-width:100%!important;\n max-height:calc(100dvh - 56px)!important;overflow-y:auto!important;overflow-x:hidden!important;\n box-sizing:border-box!important;padding-top:18px!important;visibility:visible!important;opacity:1!important;z-index:1!important}\n/* shop: heading/exclusive span full width at natural height, never a card-tall row */\nhtml body #fhqShopPage#fhqShopPage{padding-top:18px!important}\nhtml body #fhqShopPage#fhqShopPage .fhq-shop-inner{padding-top:10px!important;margin-top:0!important}\nhtml body #fhqShopGrid#fhqShopGrid{\n align-items:start!important;grid-auto-rows:auto!important;\n margin-top:0!important;padding-top:0!important}\nhtml body #fhqShopGrid#fhqShopGrid>.fhq-v8831-shop-heading,\nhtml body #fhqShopGrid#fhqShopGrid>.fhq-shop-exclusive,\nhtml body #fhqShopPage#fhqShopPage .fhq-v8831-shop-heading{\n grid-column:1/-1!important;height:auto!important;min-height:0!important;max-height:170px!important;\n align-self:start!important;margin-top:0!important;margin-bottom:6px!important;\n padding-top:0!important;padding-bottom:0!important;overflow:visible!important;transform:none!important}\nhtml body #fhqShopGrid#fhqShopGrid>.fhq-shop-item{margin-top:0!important;align-self:start!important}\n";</script>
+<script id="turf-v69-guard">
+(function(){'use strict';
+var stats={runs:0,profile:0,barHidden:0,barRestored:0,names:0,shop:0,scrollReset:0,errors:[]};
+window.__TURF_V69__=stats;
+function qa(sel,r){try{return Array.prototype.slice.call((r||document).querySelectorAll(sel))}catch(e){return[]}}
+function imp(e,p,v){try{if(e&&e.style&&(e.style.getPropertyValue(p)!==v||e.style.getPropertyPriority(p)!=='important'))e.style.setProperty(p,v,'important')}catch(e){}}
+function visible(e){if(!e)return false;try{var c=getComputedStyle(e);
+ if(c.display==='none'||c.visibility==='hidden'||+c.opacity===0)return false;
+ var r=e.getBoundingClientRect();return r.width>0&&r.height>0}catch(e){return false}}
+
+/* ---------- 1. profile: hide utility bar, dialog offset from top ---------- */
+var barWasHidden=false;
+function profile(){
+ var m=document.getElementById('fhqProfileModal');
+ var bar=document.getElementById('turfTopbar');
+ var open=false;
+ if(m){try{var cs=getComputedStyle(m);
+  open=cs.display!=='none'&&cs.visibility!=='hidden'&&
+   (m.classList.contains('open')||m.classList.contains('show')||m.classList.contains('active')||
+    m.classList.contains('turf-v66-open')||(m.getAttribute('aria-hidden')!=='true'&&visible(m)));
+ }catch(e){}}
+ if(document.body)document.body.classList.toggle('turf-v69-profile-open',!!open);
+ if(open){
+  if(bar){imp(bar,'visibility','hidden');imp(bar,'opacity','0');imp(bar,'pointer-events','none');
+   if(!barWasHidden){barWasHidden=true;stats.barHidden++}}
+  imp(m,'position','fixed');imp(m,'inset','0');imp(m,'top','0');imp(m,'left','0');
+  imp(m,'right','0');imp(m,'bottom','0');imp(m,'display','flex');
+  imp(m,'align-items','flex-start');imp(m,'justify-content','center');
+  imp(m,'overflow-y','auto');imp(m,'overflow-x','hidden');imp(m,'box-sizing','border-box');
+  imp(m,'padding-top','20px');imp(m,'padding-right','16px');
+  imp(m,'padding-bottom','16px');imp(m,'padding-left','16px');
+  imp(m,'z-index','2147483647');imp(m,'transform','none');
+  imp(m,'visibility','visible');imp(m,'opacity','1');imp(m,'pointer-events','auto');
+  var d=m.querySelector('.fhq-profile-dialog');
+  if(d){imp(d,'position','relative');imp(d,'top','auto');imp(d,'left','auto');
+   imp(d,'right','auto');imp(d,'bottom','auto');imp(d,'transform','none');
+   imp(d,'margin-top','12px');imp(d,'margin-right','auto');
+   imp(d,'margin-bottom','16px');imp(d,'margin-left','auto');
+   imp(d,'width','min(760px,100%)');imp(d,'max-width','100%');
+   imp(d,'max-height','calc(100dvh - 56px)');
+   imp(d,'overflow-y','auto');imp(d,'overflow-x','hidden');
+   imp(d,'box-sizing','border-box');imp(d,'padding-top','18px');
+   imp(d,'visibility','visible');imp(d,'opacity','1');imp(d,'z-index','1')}
+  stats.profile++;
+ }else if(barWasHidden){
+  barWasHidden=false;
+  if(bar){['visibility','opacity','pointer-events'].forEach(function(p){
+   try{bar.style.removeProperty(p)}catch(e){}})}
+  stats.barRestored++;
+ }
+}
+
+/* ---------- 2. pack names by price (all variants) ---------- */
+var BY_PRICE={75:'Rookie Pack',225:'Gridiron Pack',350:'Sideline Pack',
+ 525:'Touchdown Pack',700:'Hail Mary Pack',1000:'Primetime Pack'};
+var KNOWN='Hall of Fame|Hail Mary|Red Zone|Fourth Quarter|Base|Pro|Elite|Legends?|MVP|Standard|Premium|Franchise|Ultimate|Scrimmage|Gametime|Overtime|Rookie|Gridiron|Sideline|Touchdown|Primetime';
+var NAME_PACK=new RegExp('\\b(?:'+KNOWN+')\\s+Pack\\b','gi');
+var NAME_ONLY=new RegExp('^\\s*(?:'+KNOWN+')(?:\\s+Pack)?\\s*$','i');
+/* fallback order for name-only nodes with no price context (live sequence) */
+var FALLBACK=[[/\bBase\s+Pack\b/gi,'Rookie Pack'],[/\bPro\s+Pack\b/gi,'Gridiron Pack'],
+ [/\bElite\s+Pack\b/gi,'Sideline Pack'],[/\bLegends?\s+Pack\b/gi,'Touchdown Pack'],
+ [/\bMVP\s+Pack\b/gi,'Hail Mary Pack'],[/\bHall of Fame\s+Pack\b/gi,'Primetime Pack'],
+ [/\bStandard\s+Pack\b/gi,'Rookie Pack'],[/\bPremium\s+Pack\b/gi,'Gridiron Pack'],
+ [/\bFranchise\s+Pack\b/gi,'Sideline Pack'],[/\bUltimate\s+Pack\b/gi,'Primetime Pack']];
+function priceIn(text){
+ if(!text)return 0;
+ var m=String(text).match(/([0-9][0-9,]*)\s*(?:turf\s*)?coins?/i)||
+       String(text).match(/(?:open|buy|purchase|for|price)[^0-9]{0,24}([0-9][0-9,]*)/i);
+ if(m){var v=parseInt(m[1].replace(/,/g,''),10);if(BY_PRICE[v])return v}
+ var all=String(text).match(/(?<![0-9])(?:75|225|350|525|700|1,?000)(?![0-9])/g);
+ if(all&&all.length){var v2=parseInt(all[0].replace(/,/g,''),10);if(BY_PRICE[v2])return v2}
+ return 0}
+function cardPrice(card){
+ var ds=card.dataset||{};
+ var raw=ds.price||ds.cost||ds.packPrice||ds.shopPrice||'';
+ var v=parseInt(String(raw).replace(/[^0-9]/g,''),10);if(BY_PRICE[v])return v;
+ var btn=card.querySelector('button[data-pack-buy],button[data-shop-buy],button');
+ if(btn){var bd=btn.dataset||{};
+  v=parseInt(String(bd.price||bd.cost||bd.packPrice||'').replace(/[^0-9]/g,''),10);
+  if(BY_PRICE[v])return v;
+  v=priceIn(btn.textContent);if(v)return v}
+ var pe=card.querySelector('[class*="price"],[class*="cost"],[data-price]');
+ if(pe){v=priceIn(pe.textContent);if(v)return v}
+ return priceIn(card.textContent)}
+function renameIn(root,canonical){
+ if(!root||!canonical)return;
+ qa('h2,h3,h4',root).forEach(function(h){
+  var t=(h.textContent||'').trim();
+  if(NAME_ONLY.test(t)&&t!==canonical){h.textContent=canonical;stats.names++}});
+ var tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),n,batch=[];
+ while(n=tw.nextNode()){if(/Pack/i.test(n.nodeValue))batch.push(n)}
+ batch.forEach(function(node){var par=node.parentElement;if(!par)return;
+  var tag=(par.tagName||'').toUpperCase();if(tag==='SCRIPT'||tag==='STYLE')return;
+  var nv=node.nodeValue.replace(NAME_PACK,canonical);
+  if(nv!==node.nodeValue){node.nodeValue=nv;stats.names++}});
+ qa('[title],[aria-label],[alt],[data-pack-name],[data-name]',root).forEach(function(e){
+  ['title','aria-label','alt','data-pack-name','data-name'].forEach(function(a){
+   var v=e.getAttribute&&e.getAttribute(a);if(!v||!/Pack/i.test(v))return;
+   var nv=v.replace(NAME_PACK,canonical);
+   if(nv!==v){e.setAttribute(a,nv);stats.names++}})});
+}
+function packNames(){
+ var shop=document.getElementById('fhqShopPage');
+ if(shop){
+  qa('article.fhq-shop-item,[data-shop-pack-card],[data-pack-card],.fhq-pack-card',shop)
+   .forEach(function(card){var p=cardPrice(card);if(p)renameIn(card,BY_PRICE[p])});
+  /* remaining shop text (headings/banners) with no priced card: sequence fallback */
+  var tw=document.createTreeWalker(shop,NodeFilter.SHOW_TEXT),n,batch=[];
+  while(n=tw.nextNode()){if(/Pack/i.test(n.nodeValue))batch.push(n)}
+  batch.forEach(function(node){var par=node.parentElement;if(!par)return;
+   var tag=(par.tagName||'').toUpperCase();if(tag==='SCRIPT'||tag==='STYLE')return;
+   if(par.closest&&par.closest('article,[data-shop-pack-card],[data-pack-card]'))return;
+   var nv=node.nodeValue;FALLBACK.forEach(function(p){nv=nv.replace(p[0],p[1])});
+   if(nv!==node.nodeValue){node.nodeValue=nv;stats.names++}});
+ }
+ /* odds / confirm dialogs anywhere: price in dialog decides */
+ qa('#turfOddsModal,#fhqOddsOverlay,.turf-pack-confirm,[class*="pack-confirm"],[class*="odds-modal"],[role="dialog"]')
+  .forEach(function(modal){if(modal.id==='fhqProfileModal')return;
+   var p=priceIn(modal.textContent);if(p)renameIn(modal,BY_PRICE[p])});
+}
+
+/* ---------- 3. shop grid top spacing / cards in initial viewport ---------- */
+var wasShop=false;
+function shopLayout(){
+ var shop=document.getElementById('fhqShopPage');if(!shop)return;
+ var isShop=visible(shop);
+ if(isShop&&!wasShop){
+  try{shop.scrollTop=0;var inner=shop.querySelector('.fhq-shop-inner');if(inner)inner.scrollTop=0;
+   var g0=document.getElementById('fhqShopGrid');if(g0)g0.scrollTop=0;
+   if(window.scrollY>0)window.scrollTo(0,0);stats.scrollReset++}catch(e){}
+ }
+ wasShop=isShop;
+ if(!isShop)return;
+ imp(shop,'padding-top','18px');imp(shop,'margin-top','0');
+ var inner=shop.querySelector('.fhq-shop-inner');
+ if(inner){imp(inner,'padding-top','10px');imp(inner,'margin-top','0')}
+ var grid=document.getElementById('fhqShopGrid');
+ if(grid){imp(grid,'align-items','start');imp(grid,'grid-auto-rows','auto');
+  imp(grid,'margin-top','0');imp(grid,'padding-top','0')}
+ qa('.fhq-v8831-shop-heading,.fhq-shop-exclusive',shop).forEach(function(h){
+  imp(h,'grid-column','1 / -1');imp(h,'height','auto');imp(h,'min-height','0');
+  imp(h,'max-height','170px');imp(h,'align-self','start');
+  imp(h,'margin-top','0');imp(h,'margin-bottom','6px');
+  imp(h,'padding-top','0');imp(h,'padding-bottom','0');imp(h,'transform','none')});
+ /* pack cards visible in packs/featured mode (never fight avatar mode) */
+ var avatarMode=document.body&&(/avatar/i.test(document.body.className||'')||
+  !!document.querySelector('#turfAvatarStandalone:not([style*="display: none"])'));
+ var active=qa('[data-shop-filter].active',shop)[0];
+ var filter=active?String(active.dataset.shopFilter||active.textContent||'').toLowerCase():'';
+ if(filter.indexOf('avatar')>=0)avatarMode=true;
+ if(!avatarMode){
+  qa('article.fhq-pack-card',shop).forEach(function(c){
+   if(c.classList.contains('turf-six-hidden'))return;
+   if(/overtime/i.test(c.textContent||''))return;
+   imp(c,'margin-top','0');imp(c,'align-self','start');
+   imp(c,'visibility','visible');imp(c,'opacity','1')});
+ }
+ stats.shop++;
+}
+
+var running=false,obs=null;
+function run(){if(running)return;running=true;
+ if(obs)try{obs.disconnect()}catch(e){}
+ try{
+  var st=document.getElementById('turf-v69-early');
+  if(!st&&document.head){st=document.createElement('style');st.id='turf-v69-early';
+   st.textContent=window.__TURF_V69_CSS__||'';
+   document.head.insertBefore(st,document.head.firstChild)}
+  profile();packNames();shopLayout();stats.runs++;
+ }catch(e){stats.errors.push(e&&e.message)}
+ running=false;
+ if(obs)try{obs.observe(document.documentElement,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class','style','aria-hidden','title','aria-label']})}catch(e){}}
+window.__TURF_V69_RUN__=run;
+var lastRun=0,pending=null;
+try{obs=new MutationObserver(function(){
+  var now=Date.now();
+  if(now-lastRun>=40){lastRun=now;run()}
+  else if(!pending)pending=setTimeout(function(){pending=null;lastRun=Date.now();run()},45);
+ });
+ obs.observe(document.documentElement,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class','style','aria-hidden','title','aria-label']})}catch(e){}
+document.addEventListener('click',function(ev){
+ var t=ev.target;if(!t||!t.closest)return;
+ if(t.closest('[data-fhq-nav="shop"],#fhqProfileButton,#turfProfileBtn,[data-profile-open],#fhqProfileClose,.fhq-profile-close,[data-shop-filter]')){
+  setTimeout(run,0);setTimeout(run,80);setTimeout(run,350)}
+},true);
+window.addEventListener('resize',run);
+document.addEventListener('DOMContentLoaded',run);
+window.addEventListener('load',run);
+run();setInterval(run,60);
+})();
+</script>
+
+
+
 <style id="turf-v68-early">
 /* v68: profile panel starts BELOW the utility bar; avatar/Guest/X never clipped.
    Root cause: #turfTopbar z-index 2147481000 > modal 999995 and modal padding
@@ -15,13 +245,13 @@ html body #fhqProfileModal#fhqProfileModal[aria-hidden="false"]{
  position:fixed!important;inset:0!important;top:0!important;left:0!important;right:0!important;bottom:0!important;
  display:flex!important;align-items:flex-start!important;justify-content:center!important;
  overflow-y:auto!important;overflow-x:hidden!important;box-sizing:border-box!important;
- padding:calc(var(--turf-top-h,78px) + 8px) 16px 16px!important;
+ padding:20px 16px 16px!important;
  z-index:2147483647!important;background:rgba(2,8,16,.82)!important;
  visibility:visible!important;opacity:1!important;pointer-events:auto!important;transform:none!important}
 html body #fhqProfileModal#fhqProfileModal .fhq-profile-dialog{
  position:relative!important;top:auto!important;left:auto!important;right:auto!important;bottom:auto!important;
- transform:none!important;margin:8px auto 16px!important;width:min(760px,100%)!important;max-width:100%!important;
- max-height:calc(100dvh - var(--turf-top-h,78px) - 32px)!important;overflow-y:auto!important;overflow-x:hidden!important;
+ transform:none!important;margin:12px auto 16px!important;width:min(760px,100%)!important;max-width:100%!important;
+ max-height:calc(100dvh - 56px)!important;overflow-y:auto!important;overflow-x:hidden!important;
  box-sizing:border-box!important;padding-top:18px!important;visibility:visible!important;opacity:1!important;z-index:1!important}
 html body #fhqProfileModal#fhqProfileModal .fhq-profile-head{
  box-sizing:border-box!important;padding-right:64px!important;margin-top:0!important;overflow:visible!important}
@@ -39,7 +269,7 @@ html body #fhqProfileModal#fhqProfileModal .fhq-profile-avatar-large,
 html body #fhqProfileModal#fhqProfileModal #fhqProfileName{
  visibility:visible!important;opacity:1!important;transform:none!important;overflow:visible!important}
 </style>
-<script>window.__TURF_V68_CSS__="\n/* v68: profile panel starts BELOW the utility bar; avatar/Guest/X never clipped.\n   Root cause: #turfTopbar z-index 2147481000 > modal 999995 and modal padding\n   was only 16px under a 78px (62px mobile) utility bar. */\nhtml body #fhqProfileModal#fhqProfileModal.turf-v66-open,\nhtml body #fhqProfileModal#fhqProfileModal.open,\nhtml body #fhqProfileModal#fhqProfileModal.show,\nhtml body #fhqProfileModal#fhqProfileModal.active,\nhtml body #fhqProfileModal#fhqProfileModal[aria-hidden=\"false\"]{\n position:fixed!important;inset:0!important;top:0!important;left:0!important;right:0!important;bottom:0!important;\n display:flex!important;align-items:flex-start!important;justify-content:center!important;\n overflow-y:auto!important;overflow-x:hidden!important;box-sizing:border-box!important;\n padding:calc(var(--turf-top-h,78px) + 8px) 16px 16px!important;\n z-index:2147483647!important;background:rgba(2,8,16,.82)!important;\n visibility:visible!important;opacity:1!important;pointer-events:auto!important;transform:none!important}\nhtml body #fhqProfileModal#fhqProfileModal .fhq-profile-dialog{\n position:relative!important;top:auto!important;left:auto!important;right:auto!important;bottom:auto!important;\n transform:none!important;margin:8px auto 16px!important;width:min(760px,100%)!important;max-width:100%!important;\n max-height:calc(100dvh - var(--turf-top-h,78px) - 32px)!important;overflow-y:auto!important;overflow-x:hidden!important;\n box-sizing:border-box!important;padding-top:18px!important;visibility:visible!important;opacity:1!important;z-index:1!important}\nhtml body #fhqProfileModal#fhqProfileModal .fhq-profile-head{\n box-sizing:border-box!important;padding-right:64px!important;margin-top:0!important;overflow:visible!important}\nhtml body #fhqProfileModal#fhqProfileModal #fhqProfileClose,\nhtml body #fhqProfileModal#fhqProfileModal .fhq-profile-close{\n position:sticky!important;top:12px!important;left:auto!important;right:auto!important;bottom:auto!important;\n float:none!important;transform:none!important;margin:0 12px -44px auto!important;\n width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;\n display:grid!important;place-items:center!important;visibility:visible!important;opacity:1!important;\n pointer-events:auto!important;z-index:5!important;border-radius:50%!important;\n background:#071a2e!important;color:#dff4ff!important;border:1px solid #2b6f96!important;\n font-size:24px!important;line-height:1!important;cursor:pointer!important;box-sizing:border-box!important}\nhtml body #fhqProfileModal#fhqProfileModal #fhqProfileAvatarLarge,\nhtml body #fhqProfileModal#fhqProfileModal .fhq-profile-avatar-large,\nhtml body #fhqProfileModal#fhqProfileModal #fhqProfileName{\n visibility:visible!important;opacity:1!important;transform:none!important;overflow:visible!important}\n";</script>
+<script>window.__TURF_V68_CSS__="\n/* v68: profile panel starts BELOW the utility bar; avatar/Guest/X never clipped.\n   Root cause: #turfTopbar z-index 2147481000 > modal 999995 and modal padding\n   was only 16px under a 78px (62px mobile) utility bar. */\nhtml body #fhqProfileModal#fhqProfileModal.turf-v66-open,\nhtml body #fhqProfileModal#fhqProfileModal.open,\nhtml body #fhqProfileModal#fhqProfileModal.show,\nhtml body #fhqProfileModal#fhqProfileModal.active,\nhtml body #fhqProfileModal#fhqProfileModal[aria-hidden=\"false\"]{\n position:fixed!important;inset:0!important;top:0!important;left:0!important;right:0!important;bottom:0!important;\n display:flex!important;align-items:flex-start!important;justify-content:center!important;\n overflow-y:auto!important;overflow-x:hidden!important;box-sizing:border-box!important;\n padding:20px 16px 16px!important;\n z-index:2147483647!important;background:rgba(2,8,16,.82)!important;\n visibility:visible!important;opacity:1!important;pointer-events:auto!important;transform:none!important}\nhtml body #fhqProfileModal#fhqProfileModal .fhq-profile-dialog{\n position:relative!important;top:auto!important;left:auto!important;right:auto!important;bottom:auto!important;\n transform:none!important;margin:12px auto 16px!important;width:min(760px,100%)!important;max-width:100%!important;\n max-height:calc(100dvh - 56px)!important;overflow-y:auto!important;overflow-x:hidden!important;\n box-sizing:border-box!important;padding-top:18px!important;visibility:visible!important;opacity:1!important;z-index:1!important}\nhtml body #fhqProfileModal#fhqProfileModal .fhq-profile-head{\n box-sizing:border-box!important;padding-right:64px!important;margin-top:0!important;overflow:visible!important}\nhtml body #fhqProfileModal#fhqProfileModal #fhqProfileClose,\nhtml body #fhqProfileModal#fhqProfileModal .fhq-profile-close{\n position:sticky!important;top:12px!important;left:auto!important;right:auto!important;bottom:auto!important;\n float:none!important;transform:none!important;margin:0 12px -44px auto!important;\n width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;\n display:grid!important;place-items:center!important;visibility:visible!important;opacity:1!important;\n pointer-events:auto!important;z-index:5!important;border-radius:50%!important;\n background:#071a2e!important;color:#dff4ff!important;border:1px solid #2b6f96!important;\n font-size:24px!important;line-height:1!important;cursor:pointer!important;box-sizing:border-box!important}\nhtml body #fhqProfileModal#fhqProfileModal #fhqProfileAvatarLarge,\nhtml body #fhqProfileModal#fhqProfileModal .fhq-profile-avatar-large,\nhtml body #fhqProfileModal#fhqProfileModal #fhqProfileName{\n visibility:visible!important;opacity:1!important;transform:none!important;overflow:visible!important}\n";</script>
 <script id="turf-v68-guard">
 (function(){'use strict';
 var stats={runs:0,fixed:0,errors:[]};
@@ -69,7 +299,7 @@ function profile(){
  imp(m,'right','0');imp(m,'bottom','0');imp(m,'display','flex');
  imp(m,'align-items','flex-start');imp(m,'justify-content','center');
  imp(m,'overflow-y','auto');imp(m,'overflow-x','hidden');imp(m,'box-sizing','border-box');
- imp(m,'padding-top',(barBottom+8)+'px');imp(m,'padding-right','16px');
+ imp(m,'padding-top','20px');imp(m,'padding-right','16px');
  imp(m,'padding-bottom','16px');imp(m,'padding-left','16px');
  imp(m,'z-index','2147483647');imp(m,'transform','none');
  imp(m,'visibility','visible');imp(m,'opacity','1');imp(m,'pointer-events','auto');
@@ -77,10 +307,10 @@ function profile(){
  if(d){
   imp(d,'position','relative');imp(d,'top','auto');imp(d,'left','auto');
   imp(d,'right','auto');imp(d,'bottom','auto');imp(d,'transform','none');
-  imp(d,'margin-top','8px');imp(d,'margin-right','auto');
+  imp(d,'margin-top','12px');imp(d,'margin-right','auto');
   imp(d,'margin-bottom','16px');imp(d,'margin-left','auto');
   imp(d,'width','min(760px,100%)');imp(d,'max-width','100%');
-  imp(d,'max-height','calc(100dvh - '+(barBottom+32)+'px)');
+  imp(d,'max-height','calc(100dvh - 56px)');
   imp(d,'overflow-y','auto');imp(d,'overflow-x','hidden');
   imp(d,'box-sizing','border-box');imp(d,'padding-top','18px');
   imp(d,'visibility','visible');imp(d,'opacity','1');imp(d,'z-index','1');
@@ -313,8 +543,8 @@ function sweepHQ(root){
 }
 /* ---------- pack names (shop/pack scope only; Legends game untouched) ---------- */
 var PACKS=[[/\bStandard(\s+Pack)?\b/g,'Rookie$1'],[/\bPremium(\s+Pack)?\b/g,'Gridiron$1'],
- [/\bFranchise(\s+Pack)?\b/g,'Sideline$1'],[/\bElite(\s+Pack)?\b/g,'Touchdown$1'],
- [/\bLegends(\s+Pack)\b/g,'Hail Mary$1'],[/\bUltimate(\s+Pack)?\b/g,'Primetime$1']];
+ [/\bFranchise(\s+Pack)?\b/g,'Sideline$1'],[/\bElite(\s+Pack)?\b/g,'Sideline$1'],
+ [/\bLegends(\s+Pack)\b/g,'Touchdown$1'],[/\bUltimate(\s+Pack)?\b/g,'Primetime$1']];
 function fixPacks(root){
  if(!root)return;
  var tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),n,batch=[];
@@ -406,7 +636,7 @@ function profile(){
   imp(m,'position','fixed');imp(m,'top','0');imp(m,'left','0');imp(m,'right','0');imp(m,'bottom','0');imp(m,'inset','0');imp(m,'overflow-y','auto');imp(m,'z-index','2147483647');
   var d=m.querySelector('.fhq-profile-dialog');
   if(d){imp(d,'position','relative');imp(d,'top','auto');imp(d,'transform','none');
-   imp(d,'max-height','calc(100dvh - var(--turf-top-h,78px) - 32px)');imp(d,'overflow-y','auto');imp(d,'margin','8px auto 16px')}
+   imp(d,'max-height','calc(100dvh - 56px)');imp(d,'overflow-y','auto');imp(d,'margin','12px auto 16px')}
   var x=m.querySelector('#fhqProfileClose,.fhq-profile-close');
   if(x){imp(x,'position','sticky');imp(x,'top','12px');imp(x,'display','grid');
    imp(x,'visibility','visible');imp(x,'opacity','1');imp(x,'pointer-events','auto');imp(x,'z-index','5')}
