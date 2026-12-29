@@ -37704,5 +37704,80 @@ try{new MutationObserver(()=>fixHome()).observe(document.documentElement,
  {attributes:true,attributeFilter:['class'],subtree:false})}catch(e){}
 })();
 </script>
+<style id="turf-v115">
+html{scrollbar-gutter:stable!important}
+/* Header: right edge aligns with Home panels (profile ends at panel edge) */
+@media(min-width:761px){
+ html body .turf-static-topbar-v8909{
+  right:0!important;width:auto!important;box-sizing:border-box!important;
+  padding-right:46px!important}
+ html body.v106-collapsed .turf-static-topbar-v8909{padding-right:36px!important}
+ /* Coming modal: dialog centers in content area, backdrop still full-screen */
+ html body:not(.v106-collapsed) #fhqComingModal.open{
+  padding-left:281px!important;box-sizing:border-box!important}
+ html body:not(.v106-collapsed) #fhqComingModal .fhq-coming-dialog{
+  max-width:min(560px,calc(100vw - 313px))!important}
+}
+/* Burger/topbar always below modal layer */
+html body #v95Burger,html body #turfMenuBtn{z-index:2147483000!important}
+/* When Coming modal open, topbar + burger dim with everything else */
+html body:has(#fhqComingModal.open) .turf-static-topbar-v8909,
+html body:has(#fhqComingModal.open) #turfTopbar,
+html body:has(#fhqComingModal.open) #v95Burger,
+html body:has(#fhqComingModal.open) #turfMenuBtn{
+ filter:brightness(.35)!important}
+</style>
+<script id="turf-v115-js">
+(()=>{if(window.__TURF_V115__)return;window.__TURF_V115__=1;
+const set=(e,p,v)=>{if(e&&e.style.getPropertyValue(p)!==v)e.style.setProperty(p,v,'important')};
+function fix(){
+ const desk=innerWidth>760;
+ const collapsed=document.body.classList.contains('v106-collapsed');
+ set(document.documentElement,'scrollbar-gutter','stable');
+ /* Header align: profile right edge = Home panel right edge */
+ const top=document.querySelector('.turf-static-topbar-v8909');
+ if(top&&desk){
+  set(top,'right','0px');set(top,'width','auto');set(top,'box-sizing','border-box');
+  /* measure-and-correct: profile right edge must equal hero panel edge
+     (scrollbar gutter shifts fixed topbar by ~10px, varies by browser) */
+  const prof=top.querySelector('#turfProfileBtn');
+  const hero=document.querySelector('#fhqHome .turf-major-hero,#fhqHome .fhq-hero');
+  const hb=hero?hero.getBoundingClientRect():null;
+  if(prof&&hb&&hb.width>200){
+   const delta=Math.round(prof.getBoundingClientRect().right-hb.right);
+   if(Math.abs(delta)>1){
+    const cur=parseFloat(getComputedStyle(top).paddingRight)||46;
+    set(top,'padding-right',Math.max(8,cur+delta)+'px')}
+  }else if(!top.style.paddingRight){
+   set(top,'padding-right',collapsed?'36px':'46px')}
+ }
+ /* Double scrollbar: pages with their own inner scroller lock html/body;
+    flow pages (Pass/Album/Rankings) keep the single html scrollbar */
+ const inner=['#fhqHome','#fhqGamesHub','#fhqShopPage','#turfDataPage']
+  .map(s=>document.querySelector(s))
+  .some(e=>{if(!e)return false;const cs=getComputedStyle(e),b=e.getBoundingClientRect();
+   return cs.display!=='none'&&b.width>200&&/(auto|scroll)/.test(cs.overflowY)
+    &&e.scrollHeight>e.clientHeight+4});
+ if(inner){set(document.documentElement,'overflow','hidden');set(document.body,'overflow','hidden')}
+ else{document.documentElement.style.removeProperty('overflow');
+      document.body.style.removeProperty('overflow')}
+ /* Coming modal: center dialog in content area, above topbar/burger */
+ const m=document.getElementById('fhqComingModal');
+ if(m&&m.classList.contains('open')){
+  set(m,'z-index','2147483647');set(m,'box-sizing','border-box');
+  set(m,'padding-left',desk&&!collapsed?'281px':'0px');set(m,'padding-right','0px');
+ }
+ ['v95Burger','turfMenuBtn'].forEach(id=>{
+  const b=document.getElementById(id);if(b)set(b,'z-index','2147483000')});
+}
+fix();setInterval(fix,120);
+document.addEventListener('DOMContentLoaded',fix);
+window.addEventListener('resize',fix);
+try{const mo=new MutationObserver(()=>fix());
+ mo.observe(document.documentElement,{attributes:true,attributeFilter:['class','style']});
+ if(document.body)mo.observe(document.body,{attributes:true,attributeFilter:['class','style']});
+}catch(e){}
+})();
+</script>
 </body>
 </html>
