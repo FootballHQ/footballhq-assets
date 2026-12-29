@@ -37630,5 +37630,79 @@ function sweep(){
 setInterval(sweep,600);sweep();document.addEventListener('DOMContentLoaded',sweep);
 })();
 </script>
+<style id="turf-v114">
+/* Auth gate hidden must never cover sidebar/nav clicks */
+html body #turfAuthGate.turf-auth-hidden,html body #turfAuthGate[aria-hidden="true"]{
+ display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important;z-index:-1!important}
+/* Home: one offset owner, right edge always inside viewport */
+@media(min-width:761px){
+ html body:not(.v106-collapsed) #fhqHome#fhqHome#fhqHome{
+  left:281px!important;right:10px!important;margin-left:0!important;margin-right:0!important;
+  width:auto!important;max-width:calc(100vw - 291px)!important;transform:none!important;box-sizing:border-box!important}
+ html body.v106-collapsed #fhqHome#fhqHome#fhqHome{
+  left:10px!important;right:10px!important;margin-left:0!important;margin-right:0!important;
+  width:auto!important;max-width:calc(100vw - 20px)!important;transform:none!important;box-sizing:border-box!important}
+}
+@media(max-width:760px){
+ html body #fhqHome#fhqHome#fhqHome{left:0!important;right:0!important;margin-left:0!important;
+  width:100%!important;max-width:100vw!important;transform:none!important;box-sizing:border-box!important}
+}
+html body #fhqHome .fhq-home-inner,html body #fhqHome .turf-major-hero,
+html body #fhqHome .fhq-hero,html body #fhqHome #fhqDailyRewards,
+html body #fhqHome .turf-v79-rewards{
+ width:100%!important;max-width:100%!important;min-width:0!important;
+ margin-left:0!important;margin-right:0!important;box-sizing:border-box!important;transform:none!important}
+html body #fhqHome .fhq-home-inner>*{max-width:100%!important;min-width:0!important;box-sizing:border-box!important}
+html body #fhqHome #fhqDailyRewards{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+@media(max-width:900px){html body #fhqHome #fhqDailyRewards{grid-template-columns:minmax(0,1fr)!important}}
+html body #fhqHome .fhq-daily-reward{min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
+</style>
+<script id="turf-v114-js">
+(()=>{if(window.__TURF_V114__)return;window.__TURF_V114__=1;
+function fixHome(){
+ const home=document.getElementById('fhqHome');if(!home)return;
+ const collapsed=document.body.classList.contains('v106-collapsed');
+ const desk=innerWidth>760;
+ const set=(e,p,v)=>{if(e&&e.style.getPropertyValue(p)!==v)e.style.setProperty(p,v,'important')};
+ set(home,'left',desk?(collapsed?'10px':'281px'):'0px');
+ set(home,'right',desk?'10px':'0px');
+ set(home,'margin-left','0px');set(home,'margin-right','0px');
+ set(home,'width',desk?'auto':'100%');
+ set(home,'max-width',desk?(collapsed?'calc(100vw - 20px)':'calc(100vw - 291px)'):'100vw');
+ set(home,'transform','none');set(home,'box-sizing','border-box');
+ home.querySelectorAll('.fhq-home-inner,.turf-major-hero,.fhq-hero,#fhqDailyRewards,.turf-v79-rewards')
+  .forEach(e=>{set(e,'width','100%');set(e,'max-width','100%');set(e,'min-width','0');
+   set(e,'margin-left','0px');set(e,'margin-right','0px');set(e,'transform','none');
+   set(e,'box-sizing','border-box')});
+ const gate=document.getElementById('turfAuthGate');
+ if(gate&&(gate.classList.contains('turf-auth-hidden')||gate.getAttribute('aria-hidden')==='true')){
+  set(gate,'display','none');set(gate,'pointer-events','none');
+  set(gate,'visibility','hidden');set(gate,'opacity','0')}
+}
+function showComing(){
+ const m=document.getElementById('fhqComingModal');if(!m)return;
+ if(m.parentElement!==document.body)document.body.appendChild(m);
+ m.classList.add('open');m.setAttribute('aria-hidden','false');
+ [['display','flex'],['visibility','visible'],['opacity','1'],['pointer-events','auto'],
+  ['position','fixed'],['inset','0px'],['z-index','2147483647']]
+  .forEach(([p,v])=>m.style.setProperty(p,v,'important'));
+ const x=document.getElementById('fhqComingClose');if(x)x.focus();
+}
+window.__V114_COMING__=showComing;
+let lastComing=0;
+['pointerdown','click'].forEach(ev=>window.addEventListener(ev,e=>{
+ const t=e.target;if(!t||!t.closest)return;
+ if(t.closest('[data-fhq-nav="coming"]')){
+  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+  const now=Date.now();if(now-lastComing>250){lastComing=now;showComing()}
+  setTimeout(showComing,60);setTimeout(showComing,300);return}
+},true));
+fixHome();setInterval(fixHome,250);
+document.addEventListener('DOMContentLoaded',fixHome);
+window.addEventListener('resize',fixHome);
+try{new MutationObserver(()=>fixHome()).observe(document.documentElement,
+ {attributes:true,attributeFilter:['class'],subtree:false})}catch(e){}
+})();
+</script>
 </body>
 </html>
