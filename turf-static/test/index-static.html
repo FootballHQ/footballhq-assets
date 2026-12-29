@@ -4613,14 +4613,14 @@ function applyShop(){
  S(shop,'padding-top',window.innerWidth<=760?'18px':'6px');S(shop,'margin-top','0px');
  qa('.fhq-shop-inner',shop).forEach(function(e){S(e,'padding-top','0px');S(e,'margin-top','0px')});
  qa('.fhq-shop-hero',shop).forEach(function(e){
-  S(e,'max-height','54px');S(e,'min-height','0px');S(e,'height','auto');
+  S(e,'max-height','none');S(e,'min-height','76px');S(e,'height','76px'); /*v131*/
   S(e,'margin','0px');S(e,'padding','2px 0px');S(e,'overflow','hidden')});
  qa('.fhq-shop-hero h1',shop).forEach(function(e){
-  S(e,'font-size','28px');S(e,'line-height','1.05');S(e,'margin','0px');S(e,'padding','0px')});
+  S(e,'font-size','46px');S(e,'line-height','1.05');S(e,'margin','0px');S(e,'padding','0px');S(e,'text-align','center')}); /*v131*/
  qa('.fhq-shop-hero p,.fhq-shop-hero img',shop).forEach(hide);
  qa('.fhq-shop-tabs',shop).forEach(function(e){
-  S(e,'margin','4px 0px 6px');S(e,'padding','0px');S(e,'max-height','48px');
-  S(e,'min-height','0px');S(e,'height','auto')});
+  S(e,'margin','4px 0px 6px');S(e,'padding','0px');S(e,'max-height','52px'); /*v131 tabs*/
+  S(e,'min-height','52px');S(e,'height','52px')}); /*v131*/
  qa('.fhq-v8831-shop-heading',shop).forEach(function(e){
   S(e,'grid-column','1 / -1');S(e,'height','auto');S(e,'min-height','0px');
   S(e,'max-height','64px');S(e,'margin','0px 0px 6px');S(e,'padding','0px');
@@ -4635,14 +4635,14 @@ function applyShop(){
    var t=(e.textContent||'').toUpperCase();
    if(e.id==='v94ShopPanels')return; /*v130 panes visible*/
    if(/FEATURED|PACKS|AVATARS/.test(t)&&e.querySelector('button')){
-    S(e,'max-height','48px');S(e,'margin','4px 0px 6px');S(e,'overflow','hidden');return}
+    S(e,'max-height','52px'); /*v131 tabs*/S(e,'margin','4px 0px 6px');S(e,'overflow','hidden');return}
    if(e.id!=='v94ShopPanels'&&visible&&e.getBoundingClientRect().height>64)hide(e)});
   S(grid,'margin-top','0px');S(grid,'padding-top','0px');
   S(grid,'align-items','start');S(grid,'grid-auto-rows','auto');
   S(grid,'row-gap','12px');S(grid,'column-gap','14px');
   var w=window.innerWidth;
   S(grid,'grid-template-columns',w>=1025?'repeat(3,minmax(0,1fr))':'repeat(2,minmax(0,1fr))');
-  if(w>=1025){S(grid,'max-width','1242px');S(grid,'margin-left','auto');S(grid,'margin-right','auto')}
+  if(w>=1025){S(grid,'max-width','1500px') /*v131*/;S(grid,'margin-left','auto');S(grid,'margin-right','auto')}
  }
  if(!visible)return; /* card work only when shop on screen */
  var cards=packCards(shop);if(!cards.length)return;
@@ -5288,7 +5288,7 @@ function shopLayout(){
   qa('img',pv).forEach(function(im){imp(im,'width','100%');imp(im,'height','100%');
    imp(im,'max-height','100%');imp(im,'object-fit','contain');imp(im,'display','block')})});
  if(grid){imp(grid,'align-items','stretch');
-  if(window.innerWidth>=1025){imp(grid,'max-width','1242px');
+  if(window.innerWidth>=1025){imp(grid,'max-width','1500px') /*v131*/;
    imp(grid,'margin-left','auto');imp(grid,'margin-right','auto')}}
  qa('#fhqShopGrid>.fhq-shop-item',shop).forEach(function(c){
   imp(c,'align-self','stretch');imp(c,'margin-top','0')});
@@ -5395,13 +5395,13 @@ function shopLayout(){
  if(grid){imp(grid,'align-items','stretch');imp(grid,'grid-auto-rows','auto');
   imp(grid,'row-gap','14px');imp(grid,'margin-top','0');imp(grid,'padding-top','0')}
  /* hero + tabs compact */
- qa('.fhq-shop-hero',shop).forEach(function(h){cap(h,58);
-  qa('h1',h).forEach(function(x){imp(x,'font-size','30px');imp(x,'line-height','1.05');
+ qa('.fhq-shop-hero',shop).forEach(function(h){imp(h,'height','76px');imp(h,'min-height','76px');imp(h,'max-height','none'); /*v131*/
+  qa('h1',h).forEach(function(x){imp(x,'font-size','46px');imp(x,'line-height','1.05');imp(x,'text-align','center'); /*v131*/
    imp(x,'margin','0');imp(x,'padding','0')});
   qa('p,img',h).forEach(function(x){imp(x,'display','none')})});
  qa('.fhq-shop-tabs',shop).forEach(function(t){
   imp(t,'margin-top','6px');imp(t,'margin-bottom','8px');
-  imp(t,'padding-top','0');imp(t,'min-height','0');imp(t,'height','auto')});
+  imp(t,'padding-top','4px');imp(t,'min-height','52px');imp(t,'height','52px')}); /*v131*/
  /* anything between inner top and the grid (wallet/prestige/banners/spacers) */
  if(inner&&grid){
   var kids=Array.prototype.slice.call(inner.children);
@@ -39317,8 +39317,10 @@ function placeWrap(){const{tabs,wrap,inner}=parts();if(!tabs||!wrap||!inner)retu
  if(wrap.parentElement!==inner||wrap.previousElementSibling!==tabs)tabs.after(wrap);
  ['max-height','height','overflow'].forEach(p=>wrap.style.removeProperty(p));
  wrap.style.setProperty('max-height','none','important');wrap.style.setProperty('overflow','visible','important')}
-function scrollShop(){const{tabs}=parts();if(!tabs)return;
- const y=window.scrollY+tabs.getBoundingClientRect().top-84;window.scrollTo(0,Math.max(0,y))}
+function scrollShop(){const shop=$('#fhqShopPage'),hero=shop&&shop.querySelector('.fhq-shop-hero');if(!hero)return; /*v131 hero reset*/
+ const bar=$('#turfTopbar'),off=(bar?bar.getBoundingClientRect().height:78)+10;
+ const y=window.scrollY+hero.getBoundingClientRect().top-off;window.scrollTo(0,Math.max(0,y));
+ if(shop)shop.scrollTop=0;const inner=shop.querySelector('.fhq-shop-inner');if(inner)inner.scrollTop=0}
 function apply(k,scroll){const{shop,tabs,wrap,grid}=parts();if(!shop||!tabs||!wrap||!grid)return;
  mode=k;placeWrap();
  $$('[data-v129tab]',tabs).forEach(x=>{const on=x.dataset.v129tab===k;x.classList.toggle('v130active',on);x.classList.toggle('v129active',on);x.setAttribute('aria-selected',on?'true':'false')});
@@ -39369,6 +39371,53 @@ sweep();document.addEventListener('DOMContentLoaded',sweep);setInterval(sweep,90
 let mt=0;new MutationObserver(()=>{const n=Date.now();if(n-mt>400){mt=n;sweep()}}).observe(document.body,{childList:true,subtree:true});
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-fhq-nav="shop"]'))[250,800,1600].forEach(d=>setTimeout(()=>{apply(mode==='trials'?'featured':mode,true)},d))},true);
 window.__TURF_V130_API__={apply,canonicalSix,closeOlympic,openOlympic,sweep,get mode(){return mode}};})();
+</script>
+
+<style id="turf-v131">
+/* Shop hero full width/tall, tabs readable, grid wide */
+html body #fhqShopPage#fhqShopPage#fhqShopPage .fhq-shop-hero{height:76px!important;min-height:76px!important;max-height:none!important;width:100%!important;max-width:none!important;display:flex!important;align-items:center!important;justify-content:center!important;overflow:visible!important;margin:0!important;padding:6px 0!important;box-sizing:border-box!important}
+html body #fhqShopPage#fhqShopPage#fhqShopPage .fhq-shop-hero h1{font-size:46px!important;line-height:1.05!important;text-align:center!important;margin:0 auto!important;width:100%!important;white-space:nowrap!important}
+html body #fhqShopPage#fhqShopPage#fhqShopPage .fhq-shop-hero>div:first-child,html body #fhqShopPage .fhq-shop-wallet{display:none!important}
+html body #fhqShopPage#fhqShopPage#fhqShopPage .fhq-shop-tabs{height:52px!important;min-height:52px!important;max-height:none!important;width:100%!important;max-width:none!important;justify-content:center!important;align-items:center!important;overflow-x:auto!important;overflow-y:hidden!important;margin:4px 0 10px!important;padding:4px!important;box-sizing:border-box!important}
+html body #fhqShopPage .fhq-shop-tabs>button{min-height:40px!important;padding:9px 18px!important;font-size:14px!important;border-radius:10px!important}
+html body #fhqShopGrid#fhqShopGrid{width:100%!important;max-width:1500px!important;margin-left:auto!important;margin-right:auto!important;box-sizing:border-box!important}
+@media(max-width:760px){
+ html body #fhqShopPage#fhqShopPage#fhqShopPage .fhq-shop-hero{height:64px!important;min-height:64px!important}
+ html body #fhqShopPage#fhqShopPage#fhqShopPage .fhq-shop-hero h1{font-size:34px!important}
+ html body #fhqShopPage#fhqShopPage#fhqShopPage .fhq-shop-tabs{justify-content:flex-start!important}
+ /* hamburger: ONE, top-left; duplicate topbar menu hidden; topbar clears it */
+ html body #turfTopbar#turfTopbar #turfMenuBtn#turfMenuBtn,html body #fhqMobileMenuBtn#fhqMobileMenuBtn{display:none!important;visibility:hidden!important;pointer-events:none!important}
+ html body #v95Burger{position:fixed!important;left:10px!important;right:auto!important;top:9px!important;width:44px!important;height:44px!important;z-index:2147483647!important;display:flex!important;align-items:center!important;justify-content:center!important}
+ html body #turfTopbar{padding-left:62px!important;box-sizing:border-box!important}
+}
+@media(min-width:761px){
+ html body #v95Burger{left:292px!important;top:16px!important}
+ html body.v97-collapsed #v95Burger,html body.v94-collapsed #v95Burger{left:12px!important}
+}
+</style>
+<script id="turf-v131-js">(()=>{if(window.__TURF_V131__)return;window.__TURF_V131__=1;
+const $=q=>document.querySelector(q);
+function heroReset(){const shop=$('#fhqShopPage'),hero=shop&&shop.querySelector('.fhq-shop-hero');
+ if(!shop||!hero||shop.getBoundingClientRect().height<50)return;
+ const bar=$('#turfTopbar'),off=(bar?bar.getBoundingClientRect().height:78)+10;
+ window.scrollTo(0,Math.max(0,window.scrollY+hero.getBoundingClientRect().top-off));
+ shop.scrollTop=0;const i=shop.querySelector('.fhq-shop-inner');if(i)i.scrollTop=0}
+function fix(){const shop=$('#fhqShopPage');if(!shop)return;
+ const hero=shop.querySelector('.fhq-shop-hero'),h1=hero&&hero.querySelector('h1'),tabs=shop.querySelector('.fhq-shop-tabs'),grid=$('#fhqShopGrid');
+ const phone=innerWidth<=760;
+ if(hero){hero.style.setProperty('height',phone?'64px':'76px','important');hero.style.setProperty('min-height',phone?'64px':'76px','important');hero.style.setProperty('max-height','none','important')}
+ if(h1){h1.style.setProperty('font-size',phone?'34px':'46px','important');h1.style.setProperty('text-align','center','important')}
+ if(tabs){tabs.style.setProperty('height','52px','important');tabs.style.setProperty('min-height','52px','important');tabs.style.setProperty('max-height','none','important')}
+ if(grid&&innerWidth>=1025)grid.style.setProperty('max-width','1500px','important');
+ const b=$('#v95Burger');
+ if(b&&phone){b.style.setProperty('left','10px','important');b.style.setProperty('right','auto','important');b.style.setProperty('top','9px','important')}
+ const m=$('#turfMenuBtn');if(m&&phone)m.remove()}
+/* entry + tab switch: reset after legacy/v130 scrolls settle */
+document.addEventListener('click',e=>{const t=e.target;
+ if(t.closest&&t.closest('[data-fhq-nav="shop"],#fhqShopPage [data-v129tab]'))
+  [60,220,700,1700].forEach(d=>setTimeout(()=>{fix();heroReset()},d))},true);
+fix();document.addEventListener('DOMContentLoaded',fix);setInterval(fix,250);
+window.__TURF_V131_API__={fix,heroReset};})();
 </script>
 </body>
 </html>
