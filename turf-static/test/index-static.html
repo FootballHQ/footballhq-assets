@@ -26344,7 +26344,7 @@ if(document.readyState==='loading'){
 <script src="https://turftrials.com/v88-36/js/97-turf-visual-polish-v8929.js?v=newest1"></script>
 <script src="https://turftrials.com/v88-36/js/98-turf-visual-polish-v8930.js?v=newest1"></script>
 <script src="https://turftrials.com/v88-36/js/99-turf-visual-cleanup-v8931.js?v=newest1"></script>
-<script src="https://turftrials.com/v88-36/js/100-turf-final-logo-v8934.js?v=newest1"></script>
+
 <script src="https://turftrials.com/v88-36/js/101-turf-brand-authority-v8936.js?v=newest1"></script>
 <script src="https://turftrials.com/v88-36/js/102-turf-approved-brand-v8937.js?v=newest1"></script>
 <script src="https://turftrials.com/v88-36/js/103-turf-final-fixes-v8939.js?v=newest1"></script>
@@ -37820,7 +37820,7 @@ html body #turfTopbar .turf-wallet-copy{
 (()=>{if(window.__TURF_V116__)return;window.__TURF_V116__=1;
 const set=(e,p,v)=>{if(e&&e.style.getPropertyValue(p)!==v)e.style.setProperty(p,v,'important')};
 const MODALS=['#fhqProfileModal','#fhqComingModal',
- '#fhqAccountModal','#fhqWorldModal','#v111RewardModal','#v107CashModal',
+ '#fhqAccountModal','#fhqWorldModal','#v111RewardModal','#turfV107CashModal',
  '.fhq-levelup-overlay','#fhqPlacementOverlay'];
 function modalOpen(){
  return MODALS.some(sel=>{const e=document.querySelector(sel);if(!e)return false;
@@ -37879,179 +37879,7 @@ html body #turfTopbar .turf-wallet-copy>*{
 .turf-v117-modal :focus-visible{
  outline:3px solid #22d3ee!important;outline-offset:2px!important}
 </style>
-<script id="turf-v117-js">
-(()=>{if(window.__TURF_V117__)return;window.__TURF_V117__=1;
-const MODALS=['#fhqProfileModal','#fhqComingModal',
- '#fhqAccountModal','#fhqWorldModal','#v111RewardModal','#v107CashModal',
- '.fhq-levelup-overlay','#fhqPlacementOverlay'];
-const FOCUSABLE='a[href],button:not([disabled]),input:not([disabled]),'
- +'select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
-let current=null, trigger=null, triggerId=null, lastOutside=null;
-document.addEventListener('focusin',e=>{
- if(!current&&e.target&&e.target!==document.body)lastOutside=e.target},true);
-document.addEventListener('pointerdown',e=>{
- if(!current&&e.target&&e.target.closest)
-  lastOutside=e.target.closest('button,a,[role=button],[tabindex]')||lastOutside},true);
-const managed=new Set();
-function isOpen(e){if(!e)return false;const cs=getComputedStyle(e),
-  b=e.getBoundingClientRect();
- return cs.display!=='none'&&cs.visibility!=='hidden'
-  &&b.width>innerWidth*.5&&b.height>innerHeight*.4}
-function openModal(){let found=null;
- MODALS.forEach(sel=>{const e=document.querySelector(sel);
-  if(isOpen(e))found=e});return found}
-function focusables(m){return [...m.querySelectorAll(FOCUSABLE)].filter(e=>{
- const b=e.getBoundingClientRect(),cs=getComputedStyle(e);
- return b.width>0&&b.height>0&&cs.display!=='none'&&cs.visibility!=='hidden'
-  &&!e.closest('[inert]')})}
-function sidebarHidden(){const s=document.getElementById('fhqSidebar');
- if(!s)return false;const b=s.getBoundingClientRect(),cs=getComputedStyle(s);
- return document.body.classList.contains('v106-collapsed')
-  ||b.right<=0||cs.display==='none'
-  ||(cs.visibility==='hidden'&&b.right<40)}
-function setInert(e,on){
- if(on){e.inert=true;e.setAttribute('aria-hidden','true');managed.add(e)}
- else if(managed.has(e)){e.inert=false;e.removeAttribute('aria-hidden');
-  managed.delete(e)}}
-function tabManage(root,on){if(!root)return;
- root.querySelectorAll(FOCUSABLE+',a,button,input,select,textarea').forEach(e=>{
-  if(on){if(e.dataset.v117tab===undefined)
-    e.dataset.v117tab=e.hasAttribute('tabindex')?e.getAttribute('tabindex'):'';
-   e.setAttribute('tabindex','-1')}
-  else if(e.dataset.v117tab!==undefined){
-   if(e.dataset.v117tab==='')e.removeAttribute('tabindex');
-   else e.setAttribute('tabindex',e.dataset.v117tab);
-   delete e.dataset.v117tab}})}
-let sideObs=null,sideEl=null,walletObs=null,walletEl=null;
-function bindSide(s){if(!s||s===sideEl)return;sideEl=s;
- if(sideObs)sideObs.disconnect();
- try{sideObs=new MutationObserver(()=>fix());
-  sideObs.observe(s,{attributes:true,
-   attributeFilter:['inert','aria-hidden','class','style']})}catch(e){}}
-function applyInert(modal){
- const side=document.getElementById('fhqSidebar');
- bindSide(side);
- const hideSide=sidebarHidden();
- tabManage(side,hideSide||!!modal);
- [...document.body.children].forEach(e=>{
-  if(/^(SCRIPT|STYLE|CANVAS|LINK)$/.test(e.tagName))return;
-  if(modal&&(e===modal||e.contains(modal))){setInert(e,false);return}
-  if(modal){setInert(e,true);return}
-  if(e===side){setInert(e,hideSide);return}
-  setInert(e,false)});
- /* burger may live outside body-children flow in some builds */
- ['v95Burger','turfMenuBtn','v94Burger'].forEach(id=>{
-  const b=document.getElementById(id);
-  if(b&&modal&&!modal.contains(b))setInert(b,true);
-  else if(b&&!modal)setInert(b,false)});
- if(hideSide&&!modal&&side&&side.contains(document.activeElement)){
-  const burger=document.getElementById('v95Burger')
-   ||document.getElementById('turfMenuBtn');
-  if(burger)burger.focus()}}
-function coin(){
- const wallet=document.querySelector('#turfTopbar .turf-top-wallet');
- if(!wallet)return;
- if(wallet!==walletEl){walletEl=wallet;
-  if(walletObs)walletObs.disconnect();
-  try{walletObs=new MutationObserver(()=>{
-    const o=wallet.querySelector('.turf-coin-orb');
-    if(o&&o.hasAttribute('aria-label'))coin()});
-   walletObs.observe(wallet,{attributes:true,subtree:true,
-    attributeFilter:['aria-label']})}catch(e){}}
- const copy=wallet.querySelector('.turf-wallet-copy');
- const orb=wallet.querySelector('.turf-coin-orb');
- wallet.style.setProperty('width','fit-content','important');
- wallet.style.setProperty('min-width','0px','important');
- wallet.style.setProperty('max-width','max-content','important');
- wallet.style.setProperty('flex','0 0 auto','important');
- wallet.style.setProperty('padding-left','14px','important');
- wallet.style.setProperty('padding-right','14px','important');
- wallet.style.setProperty('gap','9px','important');
- wallet.style.setProperty('justify-content','flex-start','important');
- if(orb){orb.style.setProperty('margin','0px','important');
-  orb.style.setProperty('transform','none','important');
-  orb.style.setProperty('left','auto','important');
-  orb.style.setProperty('position','relative','important')}
- if(copy){copy.style.setProperty('margin','0px','important');
-  copy.style.setProperty('transform','none','important');
-  copy.style.setProperty('width','fit-content','important');
-  copy.style.setProperty('flex','0 0 auto','important');
-  [...copy.children].forEach(c=>{
-   c.style.setProperty('width','fit-content','important');
-   c.style.setProperty('min-width','0px','important')})}
- /* explicit px hug: defeats any live fixed/min width on wallet or copy */
- if(copy&&orb){
-  const span=copy.getBoundingClientRect().right
-   -orb.getBoundingClientRect().x;
-  const w=Math.ceil(28+span);
-  wallet.style.setProperty('width',w+'px','important');
-  wallet.style.setProperty('max-width',w+'px','important')}
- const text=(wallet.innerText||'').replace(/\s+/g,' ');
- const bal=(text.match(/[\d,]+/)||[''])[0];
- const label='TURF Coins'+(bal?': '+bal:'');
- wallet.setAttribute('role','img');
- wallet.setAttribute('aria-label',label);
- wallet.setAttribute('title',label);
- wallet.removeAttribute('tabindex');
- [...wallet.children].forEach(c=>c.setAttribute('aria-hidden','true'));
- if(orb)orb.removeAttribute('aria-label')}
-function fix(){
- const modal=openModal();
- if(modal!==current){
-  if(modal){
-   const ae=document.activeElement;
-   const cand=(ae&&ae!==document.body&&!modal.contains(ae))?ae:lastOutside;
-   if(cand&&!modal.contains(cand)){trigger=cand;triggerId=cand.id||null}
-   modal.classList.add('turf-v117-modal');
-   if(!modal.getAttribute('role'))modal.setAttribute('role','dialog');
-   modal.setAttribute('aria-modal','true');
-   applyInert(modal);
-   const f=focusables(modal);
-   if(f.length)f[0].focus();
-   else{modal.setAttribute('tabindex','-1');modal.focus()}
-  }else{
-   if(current)current.classList.remove('turf-v117-modal');
-   applyInert(null);
-   const savedT=trigger,savedId=triggerId;
-   const restore=()=>{if(openModal())return;
-    let t=(savedT&&document.contains(savedT))?savedT
-     :(savedId&&document.getElementById(savedId));
-    if(!t||t.getBoundingClientRect().width===0)
-     t=document.querySelector('#v95Burger,#turfProfileBtn,#turfMenuBtn');
-    if(t&&t.getBoundingClientRect().width>0
-     &&document.activeElement!==t)t.focus()};
-   restore();setTimeout(restore,150);setTimeout(restore,400);
-   trigger=null;triggerId=null}
-  current=modal;
- }else{
-  applyInert(modal);
-  if(modal&&!modal.contains(document.activeElement)){
-   const f=focusables(modal);if(f.length)f[0].focus()}}
- coin()}
-document.addEventListener('keydown',e=>{
- if(e.key!=='Tab'||!current||!isOpen(current))return;
- const f=focusables(current);
- if(!f.length){e.preventDefault();return}
- const first=f[0],last=f[f.length-1],ae=document.activeElement;
- if(e.shiftKey&&(ae===first||!current.contains(ae))){
-  e.preventDefault();last.focus()}
- else if(!e.shiftKey&&(ae===last||!current.contains(ae))){
-  e.preventDefault();first.focus()}
-},true);
-setInterval(fix,50);
-/* page timers are throttled by legacy lag governor: rAF + observers keep
-   inert/focus state repaired between interval ticks */
-let lastFix=0;(function raf(t){requestAnimationFrame(raf);
- if(t-lastFix>50){lastFix=t;try{fix()}catch(e){}}})(0);
-try{fix()}catch(e){}
-document.addEventListener('DOMContentLoaded',fix);
-window.addEventListener('resize',fix);
-try{const mo=new MutationObserver(()=>fix());
- mo.observe(document.body,{attributes:true,
-  attributeFilter:['class','style'],childList:true,subtree:false});
-}catch(e){}
-})();
-</script>
+
 
 <style id="turf-v118">
 /* Collapsed sidebar: fully hidden, no sliver can paint */
@@ -38066,201 +37894,7 @@ html body #turfTopbar .turf-top-wallet .turf-wallet-copy>*{
 .turf-v118-modal :focus-visible{
  outline:3px solid #22d3ee!important;outline-offset:2px!important}
 </style>
-<script id="turf-v118-js">
-(()=>{if(window.__TURF_V118__)return;window.__TURF_V118__=1;
-/* Kill legacy inert strippers at source: external 75/85/107/108 call
-   removeAttribute('inert') on sidebar/topbar/main on mutation/auth.
-   While a modal is open or sidebar collapsed, that removal is refused. */
-const MODALS=['#fhqProfileModal','#fhqComingModal',
- '#fhqAccountModal','#fhqWorldModal','#v111RewardModal','#v107CashModal',
- '.fhq-levelup-overlay','#fhqPlacementOverlay','#fhqAvatarModal'];
-const FOCUSABLE='a[href],button:not([disabled]),input:not([disabled]),'
- +'select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
-let current=null,trigger=null,triggerId=null,lastOutside=null;
-function isOpen(e){if(!e)return false;const cs=getComputedStyle(e),
-  b=e.getBoundingClientRect();
- return cs.display!=='none'&&cs.visibility!=='hidden'
-  &&Number(cs.opacity||1)>0&&b.width>200&&b.height>150
-  &&(e.classList.contains('open')||e.classList.contains('active')
-   ||b.width>innerWidth*.4)}
-function openModal(){let found=null;
- MODALS.forEach(sel=>{document.querySelectorAll(sel).forEach(e=>{
-  if(isOpen(e))found=e})});return found}
-function sidebarHidden(){const s=document.getElementById('fhqSidebar');
- if(!s)return false;const b=s.getBoundingClientRect();
- return document.body.classList.contains('v106-collapsed')
-  ||document.body.classList.contains('v107-collapsed')||b.right<=0}
-const origRemove=Element.prototype.removeAttribute;
-Element.prototype.removeAttribute=function(name){
- if((name==='inert'||name==='aria-hidden')&&this!==current
-  &&!(current&&current.contains(this))
-  &&(current||(sidebarHidden()
-   &&(this.id==='fhqSidebar'||this.closest('#fhqSidebar')))))
-  return;
- return origRemove.call(this,name)};
-document.addEventListener('focusin',e=>{
- if(current&&e.target&&!current.contains(e.target)){
-  const f=focusables(current);
-  if(f.length)f[0].focus();return}
- if(!current&&e.target&&e.target!==document.body)lastOutside=e.target},true);
-document.addEventListener('pointerdown',e=>{
- if(!current&&e.target&&e.target.closest)
-  lastOutside=e.target.closest('button,a,[role=button],[tabindex]')||lastOutside},true);
-function focusables(m){return [...m.querySelectorAll(FOCUSABLE)].filter(e=>{
- const b=e.getBoundingClientRect(),cs=getComputedStyle(e);
- return b.width>0&&b.height>0&&cs.display!=='none'
-  &&cs.visibility!=='hidden'})}
-/* Tabindex-lock EVERY background focusable, not just sidebar:
-   inert alone is stripped live, tabindex=-1 is not. */
-function tabLock(on,modal){
- const side=document.getElementById('fhqSidebar');
- document.querySelectorAll(FOCUSABLE+',a,button,input,select,textarea')
- .forEach(e=>{
-  const lock=on&&(modal?!modal.contains(e)
-   :!!(side&&side.contains(e)));
-  if(lock){if(e.dataset.v118tab===undefined)
-    e.dataset.v118tab=e.hasAttribute('tabindex')
-     ?e.getAttribute('tabindex'):'';
-   if(e.getAttribute('tabindex')!=='-1')
-    e.setAttribute('tabindex','-1')}
-  else if(e.dataset.v118tab!==undefined){
-   if(e.dataset.v118tab==='')e.removeAttribute('tabindex');
-   else e.setAttribute('tabindex',e.dataset.v118tab);
-   delete e.dataset.v118tab}})}
-function applyState(modal){
- const side=document.getElementById('fhqSidebar');
- const hideSide=sidebarHidden();
- [...document.body.children].forEach(e=>{
-  if(/^(SCRIPT|STYLE|CANVAS|LINK)$/.test(e.tagName))return;
-  const lock=modal?!(e===modal||e.contains(modal))
-   :(e===side&&hideSide);
-  if(lock){if(!e.inert)e.inert=true;
-   if(e.getAttribute('aria-hidden')!=='true')
-    e.setAttribute('aria-hidden','true')}
-  else if(!modal||e===modal||e.contains(modal)){
-   if(e.inert)e.inert=false;
-   if(e.getAttribute('aria-hidden')==='true'
-    &&!(e===side&&hideSide))origRemove.call(e,'aria-hidden')}});
- ['v95Burger','turfMenuBtn','v94Burger'].forEach(id=>{
-  const b=document.getElementById(id);
-  if(b&&b.inert!==!!modal)b.inert=!!modal});
- if(side&&hideSide){if(!side.inert)side.inert=true;
-  if(side.getAttribute('aria-hidden')!=='true')
-   side.setAttribute('aria-hidden','true')}
- tabLock(!!modal||hideSide,modal);
- if(hideSide&&!modal&&side&&side.contains(document.activeElement)){
-  const burger=document.getElementById('v95Burger')
-   ||document.getElementById('turfMenuBtn');
-  if(burger)burger.focus()}}
-function strayAn(){
- document.querySelectorAll('body *').forEach(el=>{
-  if(el.children.length===0
-   &&(el.textContent||'').trim()==='An'
-   &&!el.closest('script,style')
-   &&!(current&&current.contains(el)))el.remove()})}
-function coin(){
- const wallet=document.querySelector('.turf-top-wallet');
- if(!wallet)return;
- const copy=wallet.querySelector('.turf-wallet-copy');
- const orb=wallet.querySelector('.turf-coin-orb');
- wallet.style.setProperty('box-sizing','border-box','important');
- wallet.style.setProperty('cursor','default','important');
- wallet.style.setProperty('flex','0 0 auto','important');
- wallet.style.setProperty('padding-left','14px','important');
- wallet.style.setProperty('padding-right','14px','important');
- wallet.style.setProperty('gap','9px','important');
- wallet.style.setProperty('justify-content','center','important');
- if(copy){copy.style.setProperty('align-items','center','important');
-  copy.style.setProperty('text-align','center','important');
-  copy.style.setProperty('width','fit-content','important');
-  copy.style.setProperty('flex','0 0 auto','important');
-  [...copy.children].forEach(c=>{
-   c.style.setProperty('text-align','center','important');
-   c.style.setProperty('align-self','center','important');
-   c.style.setProperty('width','fit-content','important');
-   c.style.setProperty('min-width','0px','important')})}
- if(copy&&orb){
-  const span=copy.getBoundingClientRect().right
-   -orb.getBoundingClientRect().x;
-  const w=Math.ceil(28+span);
-  wallet.style.setProperty('width',w+'px','important');
-  wallet.style.setProperty('min-width',w+'px','important');
-  wallet.style.setProperty('max-width',w+'px','important');
-  wallet.style.setProperty('flex-basis',w+'px','important')}
- const text=(wallet.innerText||'').replace(/\s+/g,' ');
- const bal=(text.match(/[\d,]+/)||[''])[0];
- const label='TURF Coins'+(bal?': '+bal:'');
- wallet.setAttribute('role','img');
- wallet.setAttribute('aria-label',label);
- wallet.setAttribute('title',label);
- wallet.removeAttribute('tabindex');
- [...wallet.children].forEach(c=>c.setAttribute('aria-hidden','true'));
- if(orb)origRemove.call(orb,'aria-label')}
-function fix(){
- const modal=openModal();
- if(modal!==current){
-  if(modal){
-   const ae=document.activeElement;
-   const cand=(ae&&ae!==document.body&&!modal.contains(ae))
-    ?ae:lastOutside;
-   if(cand&&!modal.contains(cand)){trigger=cand;triggerId=cand.id||null}
-   modal.classList.add('turf-v118-modal');
-   modal.setAttribute('role','dialog');
-   modal.setAttribute('aria-modal','true');
-   applyState(modal);
-   const f=focusables(modal);
-   if(f.length)f[0].focus();
-   else{modal.setAttribute('tabindex','-1');modal.focus()}
-  }else{
-   if(current)current.classList.remove('turf-v118-modal');
-   applyState(null);
-   const savedT=trigger,savedId=triggerId;
-   const restore=()=>{if(openModal())return;
-    let t=(savedT&&document.contains(savedT))?savedT
-     :(savedId&&document.getElementById(savedId));
-    if(!t||t.getBoundingClientRect().width===0)
-     t=document.querySelector('#v95Burger,#turfProfileBtn,#turfMenuBtn');
-    if(t&&t.getBoundingClientRect().width>0
-     &&document.activeElement!==t)t.focus()};
-   restore();setTimeout(restore,150);setTimeout(restore,400);
-   trigger=null;triggerId=null}
-  current=modal;
- }else{
-  applyState(modal);
-  if(modal&&!modal.contains(document.activeElement)){
-   const f=focusables(modal);if(f.length)f[0].focus()}}
- strayAn();coin()}
-document.addEventListener('keydown',e=>{
- if(e.key==='Escape'&&!current){
-  const n=document.querySelector('#turfNotifPanel,.turf-notif-panel,'
-   +'#fhqNotifPanel,[class*="notif-panel"]');
-  if(n&&isOpen(n)){n.style.setProperty('display','none','important');
-   const bell=document.querySelector('#turfBellBtn,[aria-label*="otification"]');
-   if(bell)bell.focus()}return}
- if(e.key!=='Tab')return;
- const modal=current&&isOpen(current)?current:openModal();
- if(!modal)return;
- if(modal!==current){current=modal;applyState(modal)}
- const f=focusables(modal);
- e.preventDefault();
- if(!f.length)return;
- const i=f.indexOf(document.activeElement);
- const next=e.shiftKey
-  ?f[(i<=0?f.length:i)-1]
-  :f[(i+1)%f.length];
- next.focus()},true);
-setInterval(()=>{try{fix()}catch(e){}},50);
-let lastFix=0;(function raf(t){requestAnimationFrame(raf);
- if(t-lastFix>50){lastFix=t;try{fix()}catch(e){}}})(0);
-try{fix()}catch(e){}
-document.addEventListener('DOMContentLoaded',fix);
-window.addEventListener('resize',fix);
-try{const mo=new MutationObserver(()=>{try{fix()}catch(e){}});
- mo.observe(document.body,{attributes:true,
-  attributeFilter:['class','style','inert'],childList:true,
-  subtree:true})}catch(e){}
-})();
-</script>
+
 
 <style id="turf-v119">
 /* Competitive rows never slide: no animation/transition/transform on
@@ -38276,63 +37910,117 @@ html body #turfV79Notice .turf-v74-x{display:none!important}
 .turf-v119-modal :focus-visible,#turfV79Notice :focus-visible{
  outline:3px solid #22d3ee!important;outline-offset:2px!important}
 </style>
-<script id="turf-v119-js">
-(()=>{if(window.__TURF_V119__)return;window.__TURF_V119__=1;
+
+
+<style id="turf-v120">
+/* Competitive rows never slide (kept from v119, now with no rebuilders) */
+html body #fhqSidebar *,html body #fhqSidebar *::before,
+html body #fhqSidebar *::after{
+ animation:none!important;animation-delay:0s!important;
+ transition:none!important;transform:none!important;
+ translate:none!important}
+@media (prefers-reduced-motion:reduce){
+ html body #fhqSidebar *{animation:none!important;transition:none!important}}
+html body #turfV107CashModal .turf-v74-x,
+html body #turfV85Feedback .turf-v74-x,
+html body #turfV79Notice .turf-v74-x{display:none!important}
+/* Closed profile sheet must not paint over Games (legacy closed
+   state is display:block/visible with no open class) */
+html body #fhqProfileModal:not(.turf-v66-open):not(.open):not(.active){
+ visibility:hidden!important;pointer-events:none!important}
+.turf-v120-modal :focus-visible,#turfV79Notice :focus-visible,
+#fhqSidebar :focus-visible{
+ outline:3px solid #22d3ee!important;outline-offset:2px!important}
+</style>
+<script id="turf-v120-js">
+(()=>{if(window.__TURF_V120__)return;window.__TURF_V120__=1;
+/* SOLE focus manager. v117/v118/v119 scripts removed at source.
+   One keydown listener (window capture). Quiet sweep: no DOM writes
+   when steady, so legacy MutationObservers are not fed. */
+/* #fhqAccountModal/#fhqWorldModal excluded: always-visible strips
+   (402x206 phone / 1920x144 desktop), not modals — trapping them
+   inerted the whole page on phone */
+const MODALS=['#fhqProfileModal','#turfV85Feedback','#turfV107CashModal',
+ '#fhqComingModal','#v111RewardModal',
+ '.fhq-levelup-overlay','#fhqPlacementOverlay','#fhqAvatarModal'];
 const FOCUSABLE='a[href],button:not([disabled]),input:not([disabled]),'
  +'select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
-const triggers={feedback:null,cash:null,bell:null};
-let noticeWasOpen=false,pendingFocus=null;
+let current=null,trigger=null,triggerSel=null,lastOutside=null,noticeWasOpen=false;
+let sortedSig='',compFrozen=false,pendingRestoreUntil=0;
+const loadAt=Date.now();let lastGesture=0,passive=false;
 function vis(e){if(!e)return false;const cs=getComputedStyle(e),
   b=e.getBoundingClientRect();
  return cs.display!=='none'&&cs.visibility!=='hidden'
-  &&b.width>0&&b.height>0}
+  &&Number(cs.opacity||1)>0&&b.width>0&&b.height>0}
+function isOpen(e){if(!e||!vis(e))return false;
+ const b=e.getBoundingClientRect();
+ return b.width>200&&b.height>180
+  &&(e.classList.contains('open')||e.classList.contains('active')
+   ||b.width>innerWidth*.35)}
+function openModal(){let found=null;
+ MODALS.forEach(sel=>document.querySelectorAll(sel).forEach(e=>{
+  if(isOpen(e))found=e}));return found}
 function focusables(m){return [...m.querySelectorAll(FOCUSABLE)]
- .filter(vis)}
-function anyModalOpen(){
- return ['#fhqProfileModal','#turfV85Feedback','#turfV107CashModal',
-  '#fhqComingModal','#fhqAccountModal','#fhqWorldModal']
-  .some(sel=>vis(document.querySelector(sel)))}
-/* Focus return must outlast v117/v118: their focusin pull-back and
-   profile-fallback restore race ours while their sweeps are throttled
-   by the lag governor. Keep trying in the sweep until focus sticks
-   with no modal open; user Tab/pointerdown cancels. */
-function focusLater(el,sel){
- pendingFocus={el:el,sel:sel,until:Date.now()+4000};
- tryFocus();
- [200,500,800,1100,1500,1900,2600].forEach(ms=>
-  setTimeout(tryFocus,ms))}
-function tryFocus(){
- if(!pendingFocus)return;
- if(Date.now()>pendingFocus.until){pendingFocus=null;return}
- let t=pendingFocus.el;
- if((!t||!document.contains(t)
-   ||t.getBoundingClientRect().width===0)&&pendingFocus.sel)
-  t=document.querySelector(pendingFocus.sel);
- if(!t||!document.contains(t)
-  ||t.getBoundingClientRect().width===0)return;
- if(anyModalOpen())return;
- if(t.tabIndex<0&&!/^(BUTTON|A|INPUT|SELECT|TEXTAREA)$/.test(t.tagName))
-  t.setAttribute('tabindex','0');
- for(let e=t;e&&e!==document.body;e=e.parentElement)
-  if(e.inert)e.inert=false;
- /* keep re-asserting until timeout: v117/v118 restore-to-profile
-    can land after our first success. User Tab/pointerdown cancels,
-    and we never yank focus out of an open modal. */
- if(document.activeElement!==t)t.focus();
-}
-function triggerFor(t){
- if(!t||!t.closest)return null;
- if(t.closest('.turf-v85-feedback'))return['feedback',
-  t.closest('.turf-v85-feedback')];
- if(t.closest('.turf-v71-chip-cash,.turf-v70b-chip-cash'))
-  return['cash',t.closest('.turf-v71-chip-cash,.turf-v70b-chip-cash')];
- if(t.closest('#turfNotifyBtn'))return['bell',
-  t.closest('#turfNotifyBtn')];
- return null}
-['pointerdown','focusin','click'].forEach(ev=>
- document.addEventListener(ev,e=>{
-  const hit=triggerFor(e.target);
-  if(hit)triggers[hit[0]]=hit[1]},true));
+ .filter(e=>vis(e)&&!e.closest('[inert]'))}
+function setAttr(e,n,v){if(e.getAttribute(n)!==v)e.setAttribute(n,v)}
+function sidebarHidden(){const s=document.getElementById('fhqSidebar');
+ if(!s)return false;const b=s.getBoundingClientRect();
+ return document.body.classList.contains('v106-collapsed')
+  ||document.body.classList.contains('v107-collapsed')||b.right<=0}
+/* Legacy scripts strip inert from sidebar/topbar/main on mutation. */
+const origRemove=Element.prototype.removeAttribute;
+Element.prototype.removeAttribute=function(name){
+ if((name==='inert'||name==='aria-hidden')&&this!==current
+  &&!(current&&current.contains(this))
+  &&(current||(sidebarHidden()
+   &&(this.id==='fhqSidebar'||this.closest('#fhqSidebar')))))
+  return;
+ return origRemove.call(this,name)};
+function tabLock(modal,hideSide){
+ const side=document.getElementById('fhqSidebar');
+ document.querySelectorAll(FOCUSABLE+',a,button,input,select,textarea')
+ .forEach(e=>{
+  const lock=modal?!modal.contains(e)
+   :(hideSide&&side&&side.contains(e));
+  if(lock){if(e.dataset.v120tab===undefined)
+    e.dataset.v120tab=e.hasAttribute('tabindex')
+     ?e.getAttribute('tabindex'):'';
+   if(e.getAttribute('tabindex')!=='-1')
+    e.setAttribute('tabindex','-1')}
+  else if(e.dataset.v120tab!==undefined){
+   if(e.dataset.v120tab==='')e.removeAttribute('tabindex');
+   else e.setAttribute('tabindex',e.dataset.v120tab);
+   delete e.dataset.v120tab}
+  /* heal v118/v119 tabindex poisoning inside the open modal */
+  if(modal&&modal.contains(e)
+   &&(e.dataset.v118tab!==undefined||e.dataset.v119tab!==undefined)){
+   delete e.dataset.v118tab;delete e.dataset.v119tab;
+   if(e.getAttribute('tabindex')==='-1'
+    &&/^(BUTTON|A|INPUT|SELECT|TEXTAREA)$/.test(e.tagName))
+    e.removeAttribute('tabindex')}})}
+function applyState(modal){
+ const side=document.getElementById('fhqSidebar');
+ const hideSide=sidebarHidden();
+ [...document.body.children].forEach(e=>{
+  if(/^(SCRIPT|STYLE|CANVAS|LINK)$/.test(e.tagName))return;
+  const lock=modal?!(e===modal||e.contains(modal))
+   :(e===side&&hideSide);
+  if(lock){e.dataset.v120lock='1';if(!e.inert)e.inert=true;
+   setAttr(e,'aria-hidden','true')}
+  else if(e.dataset.v120lock){delete e.dataset.v120lock;
+   if(e.inert)e.inert=false;
+   if(e.getAttribute('aria-hidden')==='true')
+    origRemove.call(e,'aria-hidden')}});
+ ['v95Burger','turfMenuBtn','v94Burger'].forEach(id=>{
+  const b=document.getElementById(id);
+  if(b&&b.inert!==!!modal)b.inert=!!modal});
+ if(side&&hideSide){if(!side.inert)side.inert=true;
+  setAttr(side,'aria-hidden','true')}
+ tabLock(modal,hideSide);
+ if(hideSide&&!modal&&side&&side.contains(document.activeElement)){
+  const burger=document.getElementById('v95Burger')
+   ||document.getElementById('turfMenuBtn');
+  if(burger)burger.focus()}}
 function notice(){const n=document.getElementById('turfV79Notice');
  return vis(n)?n:null}
 function closeNotice(returnFocus){
@@ -38341,220 +38029,290 @@ function closeNotice(returnFocus){
  const pop=document.getElementById('turfNoticePopover');
  if(pop)pop.classList.remove('open');
  const bell=document.getElementById('turfNotifyBtn');
- if(bell)bell.setAttribute('aria-expanded','false');
+ if(bell)setAttr(bell,'aria-expanded','false');
  noticeWasOpen=false;
- if(returnFocus)focusLater(triggers.bell||bell,'#turfNotifyBtn')}
-document.addEventListener('pointerdown',e=>{pendingFocus=null;
- /* opening anything else closes Notifications first */
+ if(returnFocus&&bell)bell.focus()}
+function restoreFocus(){
+ let t=(trigger&&document.contains(trigger)
+   &&trigger.getBoundingClientRect().width>0
+   &&trigger.getBoundingClientRect().right>0
+   &&!trigger.closest('[inert]'))?trigger:null;
+ if(!t&&triggerSel){const q=document.querySelector(triggerSel);
+  if(q&&q.getBoundingClientRect().right>0&&!q.closest('[inert]'))t=q}
+ if(!t)t=document.querySelector(
+  '#v95Burger,#turfProfileBtn,#turfMenuBtn');
+ if(t&&t.getBoundingClientRect().width>0){
+  if(t.tabIndex<0&&!/^(BUTTON|A|INPUT|SELECT|TEXTAREA)$/.test(t.tagName))
+   t.setAttribute('tabindex','0');
+  t.focus()}}
+/* ONE keydown listener for Tab + Escape + W + Cash-chip keys */
+window.addEventListener('keydown',e=>{
+ if(e.key==='Tab'||e.key==='Enter'||e.key===' ')lastGesture=Date.now();
+ if(e.key==='Escape'){
+  const fb=document.getElementById('turfV85Feedback');
+  const cash=document.getElementById('turfV107CashModal');
+  if(vis(fb)){e.preventDefault();e.stopImmediatePropagation();
+   fb.classList.remove('open');try{fix()}catch(err){}return}
+  if(vis(cash)){e.preventDefault();e.stopImmediatePropagation();
+   cash.remove();try{fix()}catch(err){}return}
+  if(notice()){e.preventDefault();e.stopImmediatePropagation();
+   closeNotice(true);return}
+  return} /* other modals: legacy Escape closes, we return focus */
+ if(e.key==='Tab'){pendingRestoreUntil=0;
+  const modal=current&&isOpen(current)?current:openModal();
+  const target=modal||(!modal?notice():null);
+  if(!target)return;
+  if(modal&&passive){passive=false;applyState(modal)}
+  const f=focusables(target);
+  e.preventDefault();e.stopImmediatePropagation();
+  if(!f.length)return;
+  const i=f.indexOf(document.activeElement);
+  f[e.shiftKey?(i<=0?f.length:i)-1:(i+1)%f.length].focus();
+  return}
+ if((e.key==='w'||e.key==='W')&&e.target.closest){
+  const tile=e.target.closest('.fhq-game-tile');
+  if(tile&&!current&&!notice()){
+   const world=tile.querySelector('[data-v119-world]');
+   if(world){e.preventDefault();world.click()}}
+  return}
+ if((e.key==='Enter'||e.key===' ')&&e.target.closest){
+  const chip=e.target.closest('.turf-v71-chip-cash');
+  if(chip&&e.target===chip){e.preventDefault();chip.click()}}},true);
+document.addEventListener('pointerdown',e=>{pendingRestoreUntil=0;lastGesture=Date.now();
+ if(!current&&e.target&&e.target.closest
+  &&!e.target.closest(MODALS.join(',')))
+  lastOutside=e.target.closest('button,a,[role=button],[tabindex]')
+   ||lastOutside;
+ if(current&&passive&&e.target.closest
+  &&current.contains(e.target)){passive=false;applyState(current)}
  if(notice()&&e.target.closest
   &&!e.target.closest('#turfV79Notice,#turfNotifyBtn'))
   closeNotice(false)},true);
-function onKey(e){
- const fb=document.getElementById('turfV85Feedback');
- const cash=document.getElementById('turfV107CashModal');
- if(e.key==='Escape'){
-  if(vis(fb)){e.preventDefault();e.stopImmediatePropagation();
-   fb.classList.remove('open');
-   focusLater(triggers.feedback,'.turf-v85-feedback');return}
-  if(vis(cash)){e.preventDefault();e.stopImmediatePropagation();
-   cash.remove();
-   focusLater(triggers.cash,'.turf-v71-chip-cash');return}
-  const n=notice();
-  if(n){e.preventDefault();e.stopImmediatePropagation();
-   closeNotice(true);return}
-  return}
- if(e.key==='Tab'){pendingFocus=null;
-  if(managed&&vis(managed)){
-   const f=focusables(managed);
-   if(f.length){e.preventDefault();
-    const i=f.indexOf(document.activeElement);
-    f[e.shiftKey?(i<=0?f.length:i)-1:(i+1)%f.length].focus()}
-   return}
-  const n=notice();
-  if(n&&!anyModalOpen()){
-   const f=focusables(n);
-   if(f.length){e.preventDefault();
-    const i=f.indexOf(document.activeElement);
-    f[e.shiftKey?(i<=0?f.length:i)-1:(i+1)%f.length].focus()}
-   return}}
- if((e.key==='w'||e.key==='W')&&e.target.closest){
-  const tile=e.target.closest('.fhq-game-tile');
-  if(tile&&!anyModalOpen()&&!notice()){
-   const world=tile.querySelector('[data-v119-world]');
-   if(world){e.preventDefault();world.click()}}}
- if((e.key==='Enter'||e.key===' ')&&e.target.closest){
-  const chip=e.target.closest('.turf-v71-chip-cash');
-  if(chip&&e.target===chip){e.preventDefault();chip.click()}}}
-/* window capture + keyup backstop: legacy document-capture Escape
-   handlers (v74 compModals etc.) can stopImmediatePropagation the
-   keydown before a body-end script sees it */
-window.addEventListener('keydown',onKey,true);
-document.addEventListener('keydown',onKey,true);
-window.addEventListener('keyup',e=>{if(e.key==='Escape')onKey(e)},true);
-document.addEventListener('click',e=>{
- /* Close-button paths return focus to the exact trigger */
- if(e.target.closest&&e.target.closest('#turfV85Feedback .fb-close'))
-  focusLater(triggers.feedback,'.turf-v85-feedback');
- if(e.target.closest&&e.target.closest(
-   '#turfV107CashModal .v107-x,#turfV107CashModal .v107-ok'))
-  focusLater(triggers.cash,'.turf-v71-chip-cash');
- if(e.target.closest&&e.target.closest('#turfV79Notice .x'))
-  focusLater(triggers.bell,'#turfNotifyBtn')},true);
 document.addEventListener('focusin',e=>{
- if(managed&&vis(managed)&&!managed.contains(e.target)){
-  const f=focusables(managed);if(f.length)f[0].focus();return}
- const n=notice();
- if(n&&!anyModalOpen()&&!n.contains(e.target)
-  &&e.target.id!=='turfNotifyBtn'){
-  const f=focusables(n);if(f.length)f[0].focus()}},true);
-let managed=null;
-/* Legacy scripts strip inert from sidebar/topbar; v118's guard only
-   covers its own modal list, which no longer includes Feedback/Cash */
-const origRemove119=Element.prototype.removeAttribute;
-Element.prototype.removeAttribute=function(name){
- if((name==='inert'||name==='aria-hidden')&&managed
-  &&this!==managed&&!managed.contains(this))return;
- return origRemove119.call(this,name)};
-function lockBackground(modal){
- [...document.body.children].forEach(e=>{
-  if(/^(SCRIPT|STYLE|CANVAS|LINK)$/.test(e.tagName))return;
-  const lock=modal&&!(e===modal||e.contains(modal));
-  if(lock){e.dataset.v119lock='1';e.inert=true;
-   e.setAttribute('aria-hidden','true')}
-  else if(e.dataset.v119lock){delete e.dataset.v119lock;
-   if(!(e.id==='fhqSidebar'
-     &&(document.body.classList.contains('v106-collapsed')
-      ||document.body.classList.contains('v107-collapsed')))){
-    e.inert=false;e.removeAttribute('aria-hidden')}}});
- document.querySelectorAll(FOCUSABLE+',a,button,input,select,textarea')
- .forEach(e=>{
-  const lock=modal&&!modal.contains(e);
-  if(lock){if(e.dataset.v119tab===undefined)
-    e.dataset.v119tab=e.hasAttribute('tabindex')
-     ?e.getAttribute('tabindex'):'';
-   if(e.getAttribute('tabindex')!=='-1')
-    e.setAttribute('tabindex','-1')}
-  else if(e.dataset.v119tab!==undefined){
-   if(e.dataset.v119tab==='')e.removeAttribute('tabindex');
-   else e.setAttribute('tabindex',e.dataset.v119tab);
-   delete e.dataset.v119tab}})}
-function manage(){
- const fb=document.getElementById('turfV85Feedback');
- const cash=document.getElementById('turfV107CashModal');
- const m=vis(fb)?fb:(vis(cash)?cash:null);
- if(m!==managed){
-  const prev=managed;managed=m;
-  /* any close path (legacy Escape handlers can beat ours) returns
-     focus to the exact trigger */
-  if(!m&&prev)focusLater(
-   prev.id==='turfV107CashModal'?triggers.cash:triggers.feedback,
-   prev.id==='turfV107CashModal'
-    ?'.turf-v71-chip-cash':'.turf-v85-feedback');
-  if(m){m.setAttribute('role','dialog');
-   m.setAttribute('aria-modal','true');
-   lockBackground(m);
-   const f=focusables(m);
-   if(f.length&&!m.contains(document.activeElement))f[0].focus();
-   else if(!f.length){m.setAttribute('tabindex','-1');m.focus()}}
-  else lockBackground(null)}
- else if(m){lockBackground(m);
-  if(!m.contains(document.activeElement)){
-   const f=focusables(m);if(f.length)f[0].focus()}}}
+ if(current&&e.target&&!current.contains(e.target)
+  &&e.target!==document.body){
+  const f=focusables(current);if(f.length)f[0].focus();return}
+ if(!current&&e.target&&e.target!==document.body
+  &&!e.target.closest(MODALS.join(',')))
+  lastOutside=e.target},true);
+function coin(){
+ const wallet=document.querySelector('.turf-top-wallet');
+ if(!wallet)return;
+ const copy=wallet.querySelector('.turf-wallet-copy');
+ const orb=wallet.querySelector('.turf-coin-orb');
+ const set=(el,p,v)=>{if(el&&el.style.getPropertyValue(p)!==v)
+  el.style.setProperty(p,v,'important')};
+ set(wallet,'box-sizing','border-box');set(wallet,'cursor','default');
+ set(wallet,'flex','0 0 auto');set(wallet,'padding-left','14px');
+ set(wallet,'padding-right','14px');set(wallet,'gap','9px');
+ set(wallet,'justify-content','center');
+ if(copy){set(copy,'align-items','center');
+  set(copy,'text-align','center');set(copy,'width','fit-content');
+  set(copy,'flex','0 0 auto');
+  [...copy.children].forEach(c=>{set(c,'text-align','center');
+   set(c,'align-self','center');set(c,'width','fit-content');
+   set(c,'min-width','0px')})}
+ if(copy&&orb){
+  const span=copy.getBoundingClientRect().right
+   -orb.getBoundingClientRect().x;
+  const w=Math.ceil(28+span)+'px';
+  if(wallet.style.getPropertyValue('width')!==w){
+   set(wallet,'width',w);set(wallet,'min-width',w);
+   set(wallet,'max-width',w);set(wallet,'flex-basis',w)}}
+ const text=(wallet.innerText||'').replace(/\s+/g,' ');
+ const bal=(text.match(/[\d,]+/)||[''])[0];
+ const label='TURF Coins'+(bal?': '+bal:'');
+ setAttr(wallet,'role','img');setAttr(wallet,'aria-label',label);
+ setAttr(wallet,'title',label);
+ if(wallet.hasAttribute('tabindex'))
+  wallet.removeAttribute('tabindex');
+ [...wallet.children].forEach(c=>setAttr(c,'aria-hidden','true'));
+ if(orb&&orb.hasAttribute('aria-label'))
+  origRemove.call(orb,'aria-label')}
+const compBorn=Date.now();
+function compNav(){
+ let wrap=document.getElementById('turfTrialsCompetitiveLinks');
+ const trials=document.querySelector('#fhqSidebar .turf-v66-trials')
+  ||document.getElementById('turfTrialsNav');
+ if(!wrap){
+  if(!trials||Date.now()-compBorn<5000)return;
+  wrap=document.createElement('div');
+  wrap.id='turfTrialsCompetitiveLinks';
+  wrap.style.cssText='display:flex;flex-direction:column;width:100%';
+  trials.insertAdjacentElement('afterend',wrap)}
+ const spec=[['deal','Cases'],['ttt','Trivia Tac Toe'],
+  ['connect4','4 in a Row']];
+ let ready=true;
+ spec.forEach(([id,label])=>{
+  let b=wrap.querySelector('[data-comp-game="'+id+'"]');
+  if(!b){ready=false;
+   if(Date.now()-compBorn>5000){
+    b=document.createElement('button');b.type='button';
+    b.className='turf-comp-nav';b.setAttribute('data-comp-game',id);
+    b.innerHTML='<span class="turf-comp-icon" aria-hidden="true"></span>'
+     +'<span>'+label+'</span>';wrap.appendChild(b)}
+   else return}
+  setAttr(b,'aria-label',label);
+  if(!b.dataset.v120){b.dataset.v120='1';
+   if(!b.onclick)b.onclick=()=>{
+    const t=document.querySelector(
+     '#turfV8911Root [data-turf-new="'+id+'"]')
+     ||document.querySelector('[data-turf-new="'+id+'"]');
+    if(t)t.click()}}});
+ const ttt=wrap.querySelector('[data-comp-game="ttt"]');
+ const pseudo=ttt?getComputedStyle(ttt,'::after').content:'';
+ if(!/Trivia Tac Toe/.test(pseudo)
+  &&!/Trivia Tac Toe/.test(ttt?ttt.textContent:''))
+  ready=false;
+ if(!ready||compFrozen)return;
+ /* Labels correct: freeze against 59/75 rebuilds forever. Focused
+    button identity, label and position can no longer be destroyed
+    by modal open/close or any other DOM mutation. */
+ compFrozen=true;
+ const freeze=el=>{try{
+  Object.defineProperty(el,'innerHTML',{configurable:true,
+   get(){const h=el.outerHTML;const i=h.indexOf('>');
+    const j=h.lastIndexOf('<');return h.slice(i+1,j)},
+   set(v){}});
+  ['appendChild','insertBefore','replaceChildren','removeChild']
+  .forEach(m=>Object.defineProperty(el,m,{configurable:true,
+   value(...a){return a[0]}}))}catch(e){}};
+ freeze(wrap);
+ wrap.querySelectorAll('[data-comp-game]').forEach(freeze);
+ if(trials){const orig=trials.insertAdjacentElement.bind(trials);
+  try{Object.defineProperty(trials,'insertAdjacentElement',{
+   configurable:true,value(pos,node){
+    if(node===wrap&&wrap.previousElementSibling===trials)
+     return wrap;
+    return orig(pos,node)}})}catch(e){}}}
 function sidebarOrder(){
  const side=document.getElementById('fhqSidebar');
  const nav=side&&side.querySelector('.fhq-nav');
  if(nav){
   const kids=[...nav.children];
-  const sorted=kids.map((k,i)=>{const b=k.getBoundingClientRect();
-    return{k,i,y:b.height>0?b.y:1e9+i,x:b.x}})
-   .sort((a,b)=>a.y-b.y||a.x-b.x||a.i-b.i).map(o=>o.k);
-  if(sorted.some((k,i)=>k!==kids[i]))
-   sorted.forEach(k=>nav.appendChild(k))}
- /* Menu toggle first in DOM, matching its top-left visual spot */
+  const sig=kids.map(k=>k.id||k.dataset.fhqNav
+   ||(k.textContent||'').trim().slice(0,12)).join('|');
+  if(sig!==sortedSig){
+   const sorted=kids.map((k,i)=>{const b=k.getBoundingClientRect();
+     return{k,i,y:b.height>0?b.y:1e9+i,x:b.x}})
+    .sort((a,b)=>a.y-b.y||a.x-b.x||a.i-b.i).map(o=>o.k);
+   if(sorted.some((k,i)=>k!==kids[i]))
+    sorted.forEach(k=>nav.appendChild(k));
+   sortedSig=[...nav.children].map(k=>k.id||k.dataset.fhqNav
+    ||(k.textContent||'').trim().slice(0,12)).join('|')}}
  const burger=document.getElementById('v95Burger');
  if(burger&&side&&burger.parentElement===document.body
   &&side.parentElement===document.body
   &&(burger.compareDocumentPosition(side)
    &Node.DOCUMENT_POSITION_PRECEDING))
-  document.body.insertBefore(burger,side);
- /* Competitive rows: lock geometry inline against legacy rebuilds */
- document.querySelectorAll(
-  '#fhqSidebar [data-comp-game],#fhqSidebar .turf-v66-trials,'
-  +'#turfTrialsCompetitiveLinks')
- .forEach(e=>{['animation','transition','transform','translate']
-   .forEach(p=>e.style.setProperty(p,'none','important'));
-  e.style.setProperty('margin-left','0px','important')})}
+  document.body.insertBefore(burger,side)}
 function nested(){
  document.querySelectorAll(
   '.fhq-game-tile .fhq-game-competitive>span:last-child')
- .forEach(e=>e.setAttribute('data-v119-world','1'));
- document.querySelectorAll('[data-v119-world]').forEach(e=>{
-  e.removeAttribute('role');e.removeAttribute('tabindex');
-  const tile=e.closest('.fhq-game-tile');
-  if(tile){const label=tile.getAttribute('aria-label')||'';
-   if(label&&!/press W/i.test(label))
-    tile.setAttribute('aria-label',
-     label+'. Press W for world rankings')}});
+ .forEach(e=>{if(!e.hasAttribute('data-v119-world'))
+  e.setAttribute('data-v119-world','1')});
  document.querySelectorAll(
   'button [role="button"],button button,button a,'
-  +'a [role="button"],a button,a a')
+  +'a [role="button"],a button,a a,[data-v119-world]')
  .forEach(e=>{
-  if(/world/i.test(e.title||e.textContent||''))
-   e.setAttribute('data-v119-world','1');
-  e.removeAttribute('role');e.removeAttribute('tabindex');
+  if(e.hasAttribute('role'))e.removeAttribute('role');
+  if(e.hasAttribute('tabindex'))e.removeAttribute('tabindex');
   const tile=e.closest('.fhq-game-tile');
   if(tile&&e.hasAttribute('data-v119-world')){
    const label=tile.getAttribute('aria-label')||'';
    if(label&&!/press W/i.test(label))
     tile.setAttribute('aria-label',
      label+'. Press W for world rankings')}})}
-function fix(){tryFocus();
+function strayAn(){
+ document.querySelectorAll('#fhqSidebar *').forEach(el=>{
+  if(el.children.length===0
+   &&(el.textContent||'').trim()==='An')el.remove()})}
+function fix(){
+ if(pendingRestoreUntil&&Date.now()<pendingRestoreUntil
+  &&!openModal()&&(trigger||triggerSel)){
+  const t=(trigger&&document.contains(trigger))?trigger
+   :(triggerSel&&document.querySelector(triggerSel));
+  const ae=document.activeElement;
+  if(t&&ae!==t&&(!ae||ae===document.body
+   ||ae.id==='turfProfileBtn'))restoreFocus()}
  document.querySelectorAll(
   '#turfV107CashModal .turf-v74-x,#turfV85Feedback .turf-v74-x,'
   +'#turfV79Notice .turf-v74-x').forEach(x=>x.remove());
  const chip=document.querySelector('.turf-v71-chip-cash');
- if(chip){if(chip.getAttribute('role')!=='button')
-   chip.setAttribute('role','button');
+ if(chip){setAttr(chip,'role','button');
   if(chip.getAttribute('tabindex')!=='0'
-   &&!(managed&&!managed.contains(chip)))
+   &&!(current&&!current.contains(chip)))
    chip.setAttribute('tabindex','0');
-  if(chip.getAttribute('aria-label')!=='TURF Cash, coming soon')
-   chip.setAttribute('aria-label','TURF Cash, coming soon');
-  if(chip.getAttribute('aria-haspopup')!=='dialog')
-   chip.setAttribute('aria-haspopup','dialog')}
+  setAttr(chip,'aria-label','TURF Cash, coming soon');
+  setAttr(chip,'aria-haspopup','dialog')}
  const bell=document.getElementById('turfNotifyBtn');
- if(bell){if(bell.getAttribute('aria-haspopup')!=='dialog')
-   bell.setAttribute('aria-haspopup','dialog');
+ if(bell){setAttr(bell,'aria-haspopup','dialog');
   if(!bell.hasAttribute('aria-expanded'))
    bell.setAttribute('aria-expanded','false')}
+ const modal=openModal();
+ if(modal!==current){
+  if(modal){
+   closeNotice(false);
+   const ae=document.activeElement;
+   const cand=(ae&&ae!==document.body&&!modal.contains(ae))
+    ?ae:lastOutside;
+   trigger=(cand&&!modal.contains(cand))?cand:null;
+   triggerSel=trigger?(trigger.id?'#'+trigger.id
+    :trigger.classList.contains('turf-v71-chip-cash')
+     ?'.turf-v71-chip-cash'
+    :trigger.classList.contains('turf-v85-feedback')
+     ?'.turf-v85-feedback':null):null;
+   modal.classList.add('turf-v120-modal');
+   setAttr(modal,'role','dialog');
+   setAttr(modal,'aria-modal','true');
+   current=modal;
+   /* Load-time transient modals (sign-in/profile, placement) are
+      auto-closed by legacy auth flow; trapping/inerting them at
+      load blocks that flow and strands the overlay. Stay passive
+      until a user gesture (trigger click, Tab, click inside). */
+   passive=Date.now()-loadAt<12000
+    &&Date.now()-lastGesture>2500
+    &&modal.id!=='turfV85Feedback'
+    &&modal.id!=='turfV107CashModal';
+   if(!passive){applyState(modal);
+    const f=focusables(modal);
+    if(f.length)f[0].focus();
+    else{modal.setAttribute('tabindex','-1');modal.focus()}}
+  }else{
+   if(current)current.classList.remove('turf-v120-modal');
+   const wasPassive=passive;passive=false;
+   current=null;applyState(null);
+   if(!wasPassive)restoreFocus();
+   /* legacy close handlers may refocus Profile after us; re-assert
+      briefly, cancelled by user Tab/pointerdown above */
+   pendingRestoreUntil=wasPassive?0:Date.now()+1500;
+   if(!wasPassive)[100,300,600,1000].forEach(ms=>
+    setTimeout(()=>{try{fix()}catch(err){}},ms));
+   setTimeout(()=>{pendingRestoreUntil=0;
+    trigger=null;triggerSel=null},1600)}
+ }else if(!passive){
+  applyState(modal);
+  if(modal&&!modal.contains(document.activeElement)){
+   const f=focusables(modal);if(f.length)f[0].focus()}}
  const n=notice();
- if(n&&anyModalOpen())closeNotice(false);
- else if(n&&!noticeWasOpen){
+ if(n&&!current&&!noticeWasOpen){
   noticeWasOpen=true;
-  n.setAttribute('role','dialog');
-  n.setAttribute('aria-label','Notifications');
-  if(bell)bell.setAttribute('aria-expanded','true');
+  setAttr(n,'role','dialog');setAttr(n,'aria-label','Notifications');
+  if(bell)setAttr(bell,'aria-expanded','true');
   const f=focusables(n);if(f.length)f[0].focus()}
  else if(!n&&noticeWasOpen){
   noticeWasOpen=false;
-  if(bell)bell.setAttribute('aria-expanded','false');
-  if(!anyModalOpen()
-   &&(!document.activeElement
-    ||document.activeElement===document.body))
-   focusLater(triggers.bell||bell,'#turfNotifyBtn')}
- manage();sidebarOrder();nested();tryFocus()}
-setInterval(()=>{try{fix()}catch(e){}},60);
-let last=0;(function raf(t){requestAnimationFrame(raf);
- if(t-last>60){last=t;try{fix()}catch(e){}}})(0);
-try{fix()}catch(e){}
-document.addEventListener('DOMContentLoaded',fix);
-/* Lag governor throttles timers/rAF; MutationObserver keeps modal
-   inert/trap and focus-return prompt when legacy adds/removes nodes */
-try{let queued=false;
- const mo=new MutationObserver(()=>{if(queued)return;queued=true;
-  queueMicrotask(()=>{queued=false;try{fix()}catch(e){}})});
+  if(bell)setAttr(bell,'aria-expanded','false')}
+ sidebarOrder();compNav();nested();strayAn();coin()}
+let queued=false;
+function queue(){if(queued)return;queued=true;
+ queueMicrotask(()=>{queued=false;try{fix()}catch(e){}})}
+try{const mo=new MutationObserver(queue);
  mo.observe(document.body,{childList:true,subtree:true,
   attributes:true,attributeFilter:['class','style']})}catch(e){}
+setInterval(()=>{try{fix()}catch(e){}},400);
+try{fix()}catch(e){}
+document.addEventListener('DOMContentLoaded',()=>{try{fix()}catch(e){}});
 })();
 </script>
 </body>
