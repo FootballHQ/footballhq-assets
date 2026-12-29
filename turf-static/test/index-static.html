@@ -2,7 +2,144 @@
 <!DOCTYPE html>
 <!-- TURF V88.30 - INTERACTIVE MADDEN-STYLE PACKS + SHOP POLISH -->
 <html lang="en">
-<head><style id="turf-v92-early">
+<head><style id="turf-v93-early">
+/* v93: one leaderboard variant only, ever */
+html body #fhqLeaderboardPage#fhqLeaderboardPage#fhqLeaderboardPage#fhqLeaderboardPage{
+ display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+html[data-v93-page="leaderboard"] body #turfLeaderboardPage#turfLeaderboardPage#turfLeaderboardPage#turfLeaderboardPage{
+ display:block!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
+html[data-v93-page="leaderboard"] body :is(#fhqHome,#fhqGamesHub,#fhqShopPage,#fhqCorePage){
+ display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+html[data-v93-page="rankings"] body #fhqCorePage#fhqCorePage#fhqCorePage#fhqCorePage,
+html[data-v93-page="draft"] body #fhqCorePage#fhqCorePage#fhqCorePage#fhqCorePage,
+html[data-v93-page="shop"] body #fhqShopPage#fhqShopPage#fhqShopPage#fhqShopPage{
+ display:block!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
+html[data-v93-page="rankings"] body :is(#fhqHome,#fhqGamesHub,#fhqShopPage,#turfLeaderboardPage),
+html[data-v93-page="shop"] body :is(#fhqHome,#fhqGamesHub,#fhqCorePage,#turfLeaderboardPage){
+ display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+/* Shop canonical six: non-canonical / 7th+ never paint (MO tags before paint) */
+html body #fhqShopPage article.fhq-pack-card[data-v93-pack="hide"]{display:none!important}
+html body #fhqShopPage .fhq-shop-grid>*:nth-child(n+8){display:none!important}
+/* Rankings narrow: sidebar is drawer <=1180, do not waste 313px; Risk must fit */
+@media(max-width:1180px){
+ html body #fhqCorePage#fhqCorePage#fhqCorePage#fhqCorePage{
+  width:calc(100vw - 32px)!important;max-width:calc(100vw - 32px)!important;
+  margin-left:16px!important;margin-right:16px!important;padding-left:10px!important;padding-right:10px!important}
+ html body #fhqCorePage table{font-size:13px!important}
+ /* keep Rank, Player, star, Pos, Risk; drop duplicate team/consensus/note cols */
+ /* cols:1 Rank 2 Player 3 star 4 Pos 5 Team 6/7 consensus 8 Risk 9+ note */
+ html body #fhqCorePage th:nth-child(3),html body #fhqCorePage td:nth-child(3),
+ html body #fhqCorePage th:nth-child(5),html body #fhqCorePage td:nth-child(5),
+ html body #fhqCorePage th:nth-child(6),html body #fhqCorePage td:nth-child(6),
+ html body #fhqCorePage th:nth-child(7),html body #fhqCorePage td:nth-child(7),
+ html body #fhqCorePage th:nth-child(n+9),html body #fhqCorePage td:nth-child(n+9){
+  display:none!important}
+}
+@media(max-width:760px){
+ html body #fhqCorePage table{table-layout:fixed!important;width:100%!important;min-width:0!important;max-width:100%!important}
+ html body #fhqCorePage tr,html body #fhqCorePage td,html body #fhqCorePage th{min-width:0!important;max-width:none!important}
+ html body #fhqCorePage td,html body #fhqCorePage th{padding:6px 4px!important;overflow:hidden!important;text-overflow:ellipsis!important;word-break:break-word!important}
+ html body #fhqCorePage td:nth-child(1),html body #fhqCorePage th:nth-child(1){width:12%!important}
+ html body #fhqCorePage td:nth-child(2),html body #fhqCorePage th:nth-child(2){width:46%!important}
+ html body #fhqCorePage td:nth-child(4),html body #fhqCorePage th:nth-child(4){width:20%!important}
+ html body #fhqCorePage td:nth-child(8),html body #fhqCorePage th:nth-child(8){width:22%!important}
+}
+@media(max-width:560px){
+ html body #fhqCorePage th:nth-child(4),html body #fhqCorePage td:nth-child(4){white-space:nowrap!important}
+ html body #fhqCorePage table{font-size:12px!important}
+}
+/* Row 50 / first page: no content-visibility blanking on enter/scroll */
+html body #rankingsBody tr:nth-child(-n+50){
+ content-visibility:visible!important;contain:none!important}
+html body #fhqCorePage{animation:none!important;transition:none!important}
+</style>
+<script id="turf-v93-guard">
+(function(){'use strict';var V=window.__TURF_V93__={writes:0,err:''};
+var ORDER=['rookie pack','gridiron pack','sideline pack','touchdown pack','hail mary pack','primetime pack'];
+var PAGES={home:'fhqHome',games:'fhqGamesHub',shop:'fhqShopPage',leaderboard:'turfLeaderboardPage',
+ rankings:'fhqCorePage',draft:'fhqCorePage',locker:'fhqLockerPage',album:'fhqAlbumPage',
+ collections:'fhqAlbumPage',pass:'fhqPassPage',data:'turfDataPage',odds:'turfOddsPage'};
+var TEXTNAV={home:'home',games:'games',leaderboard:'leaderboard',shop:'shop',locker:'locker',
+ collections:'collections','turf pass':'pass',rankings:'rankings','draft sim':'draft',data:'data',
+ 'what are the odds?':'odds'};
+var intent=null,intentAt=0,bootLockUntil=Date.now()+12000,retryAt=0,packCache={};
+function setPage(p){if(!p||!PAGES[p])return;intent=p;intentAt=Date.now();
+ ['v93Page','v92Page','v91Page','v90Page','v89Page','v87Page'].forEach(function(k){
+  if(document.documentElement.dataset[k]!==p){document.documentElement.dataset[k]=p;V.writes++}});
+ try{localStorage.setItem('turfLastPageV85',p)}catch(e){}
+ requestAnimationFrame(rafAssert)}
+function navFrom(e){var n=e.target.closest&&e.target.closest('#fhqSidebar [data-fhq-nav]');
+ if(n)return n.dataset.fhqNav;
+ var el=e.target.closest&&e.target.closest('#fhqSidebar button,#fhqSidebar a,#fhqSidebar [role="button"],#fhqSidebar li');
+ if(!el)return null;
+ var t=(el.innerText||el.textContent||'').trim().toLowerCase().replace(/\s+/g,' ');
+ t=t.replace(/^[^a-z]+/,'').replace(/\s*(live|pass)$/,'').trim();
+ return TEXTNAV[t]||null}
+window.addEventListener('pointerdown',function(e){var p=navFrom(e);
+ if(p&&(e.isTrusted||Date.now()>bootLockUntil||p===intent))setPage(p)},true);
+window.addEventListener('click',function(e){var p=navFrom(e);
+ if(p&&(e.isTrusted||Date.now()>bootLockUntil||p===intent))setPage(p)},true);
+function packName(c){var txt=(c.textContent||'').toLowerCase();
+ for(var i=0;i<ORDER.length;i++)if(txt.indexOf(ORDER[i])>=0)return ORDER[i];return null}
+function shop(){var cards=[].slice.call(document.querySelectorAll('#fhqShopPage article.fhq-pack-card'));
+ if(!cards.length)return;var seen={},missing=false;
+ cards.forEach(function(c){var name=packName(c);
+  if(!name||seen[name]){ /* rotation/non-canonical/duplicate: tag hide, remove */
+   if(c.dataset.v93Pack!=='hide'){c.dataset.v93Pack='hide';V.writes++}
+   c.remove();V.writes++;return}
+  seen[name]=1;packCache[name]=c.cloneNode(true);
+  var ord=String(ORDER.indexOf(name)+1);
+  if(c.dataset.v93Pack!==name){c.dataset.v93Pack=name;V.writes++}
+  if(c.style.order!==ord)c.style.setProperty('order',ord,'important')});
+ var grid=document.querySelector('#fhqShopPage .fhq-shop-grid');
+ ORDER.forEach(function(n){if(!seen[n]){missing=true;
+  if(grid&&packCache[n]){grid.appendChild(packCache[n].cloneNode(true));V.writes++}}});
+ if(missing&&intent==='shop'&&Date.now()-retryAt>2500){retryAt=Date.now();
+  try{if(window.fhqLoadShop)window.fhqLoadShop()}catch(e){V.err='loadshop:'+e}V.writes++}}
+function leader(){var dup=document.getElementById('fhqLeaderboardPage');
+ if(dup){dup.remove();V.writes++} /* legacy guards set inline !important; removal is authoritative */
+ if(intent!=='leaderboard')return;
+ var el=document.getElementById('turfLeaderboardPage');
+ var ok=el&&(el.innerText||'').trim().length>30&&getComputedStyle(el).display!=='none';
+ if(!ok&&Date.now()-retryAt>2500){retryAt=Date.now();
+  try{if(window.TURF_OPEN_LEADERBOARD)window.TURF_OPEN_LEADERBOARD()}catch(e){V.err='lb:'+e}V.writes++}}
+function rank(){var btns=[].slice.call(document.querySelectorAll('[id$="RankMore"]'));
+ var keep=null;btns.forEach(function(b){if(b.id==='v90RankMore'&&!keep)keep=b;
+  else{b.remove();V.writes++}});
+ var body=document.getElementById('rankingsBody');
+ if(body)[].slice.call(body.querySelectorAll('tr'),0,50).forEach(function(r){
+  r.classList.remove('v89-rank-hidden');
+  if(r.style.display==='none')r.style.setProperty('display','table-row','important')});
+ if(intent==='rankings'&&(!body||body.querySelectorAll('tr').length===0)&&Date.now()-retryAt>3000){
+  retryAt=Date.now();var n=document.querySelector('#fhqSidebar [data-fhq-nav="rankings"]');
+  if(n)n.click();V.writes++}}
+function assertPage(){if(!intent||Date.now()-intentAt>180000)return;
+ ['v93Page','v92Page','v91Page','v90Page','v89Page','v87Page'].forEach(function(k){
+  if(document.documentElement.dataset[k]!==intent)document.documentElement.dataset[k]=intent});
+ var root=document.getElementById(PAGES[intent]);
+ if(root){var want=intent==='home'?'flex':'block';
+  if(root.style.display!==want)root.style.setProperty('display',want,'important');
+  if(root.style.visibility!=='visible')root.style.setProperty('visibility','visible','important');
+  if(root.style.opacity!=='1')root.style.setProperty('opacity','1','important');
+  root.classList.remove('hidden')}
+ ['fhqHome','fhqGamesHub','fhqShopPage','fhqLeaderboardPage','turfLeaderboardPage','fhqCorePage']
+ .forEach(function(id){if(root&&id===root.id)return;var e=document.getElementById(id);
+  if(e&&e.style.display!=='none')e.style.setProperty('display','none','important')})}
+function rafAssert(){try{assertPage()}catch(e){}
+ if(intent&&Date.now()-intentAt<60000)requestAnimationFrame(rafAssert)}
+var queued=false;
+function check(){try{assertPage()}catch(e){}try{shop()}catch(e){V.err='shop:'+e}
+ try{leader()}catch(e){}try{rank()}catch(e){}}
+function queue(){if(queued)return;queued=true;try{check()}finally{queued=false}}
+function boot(){var p='home';try{p=localStorage.getItem('turfLastPageV85')||'home'}catch(e){}
+ if(p==='rankings')p='games';setPage(PAGES[p]?p:'home');check();setInterval(check,120);
+ try{var mo=new MutationObserver(queue);mo.observe(document.body,{childList:true,subtree:true,
+  attributes:true,attributeFilter:['style','class']});
+  mo.observe(document.documentElement,{attributes:true})}catch(e){}}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+V.check=check;V.setPage=setPage;})();
+</script>
+<style id="turf-v92-early">
 /* v92 authoritative roots (quadruple-id beats v89-v91 + legacy inline fights) */
 html[data-v92-page="leaderboard"] body #turfLeaderboardPage#turfLeaderboardPage#turfLeaderboardPage#turfLeaderboardPage,
 html[data-v92-page="rankings"] body #fhqCorePage#fhqCorePage#fhqCorePage#fhqCorePage,
@@ -107,7 +244,7 @@ function leader(){if(intent!=='leaderboard')return;
  if(!ok&&Date.now()-lbRetryAt>2500){lbRetryAt=Date.now();
   try{if(window.TURF_OPEN_LEADERBOARD)window.TURF_OPEN_LEADERBOARD()}catch(e){V.err='lb:'+e}
   V.writes++}}
-function assertPage(){if(!intent||Date.now()-intentAt>180000)return;
+function assertPage(){return;if(!intent||Date.now()-intentAt>180000)return;
  ['v92Page','v91Page','v90Page','v89Page','v87Page'].forEach(function(k){
   if(document.documentElement.dataset[k]!==intent)document.documentElement.dataset[k]=intent});
  var root=document.getElementById(PAGES[intent]);
@@ -257,7 +394,7 @@ function rank(){document.querySelectorAll('#v89RankMore').forEach(function(b){b.
   'Show more players ('+shown+' of '+total+')';
  if(btn.textContent!==label){btn.textContent=label;V.writes++}
  btn.disabled=shown>=total}
-function assertPage(){if(!intent||Date.now()-intentAt>120000)return;
+function assertPage(){return;if(!intent||Date.now()-intentAt>120000)return;
  ['v91Page','v90Page','v89Page','v87Page'].forEach(function(k){if(document.documentElement.dataset[k]!==intent)document.documentElement.dataset[k]=intent});
  var root=document.getElementById(PAGES[intent]);if(!root)return;
  var want=intent==='home'?'flex':'block';
