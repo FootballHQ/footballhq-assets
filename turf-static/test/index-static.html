@@ -37373,5 +37373,46 @@ new MutationObserver(function(){clearTimeout(window.__v107t);
 setInterval(sweep,400);
 window.__TURF_V107_SWEEP__=sweep;window.__TURF_V107_SET__=set;window.__TURF_V107_CASH__=openCash})();
 </script>
+
+<style id="turf-v108">
+/* v108: kill sidebar/nav entrance animation (Trivia blank/clip), static from first paint */
+html body #fhqSidebar,html body #fhqSidebar *,html body #fhqSidebar *::before,html body #fhqSidebar *::after{
+ animation:none!important;animation-delay:0s!important;transition:none!important;
+ opacity:1!important;visibility:visible!important;transform:none!important;translate:none!important;
+ clip-path:none!important;filter:none!important}
+html body #fhqSidebar [data-comp-game="ttt"],html body #fhqSidebar .v95trivia{
+ overflow:visible!important;white-space:nowrap!important;text-overflow:clip!important;max-width:none!important}
+</style>
+<script id="turf-v108-js">(function(){
+/* --- Player DB expansion: merge, dedupe by name --- */
+var EXTRA="Jayden Daniels|QB|WAS,Caleb Williams|QB|CHI,Drake Maye|QB|NE,Bo Nix|QB|DEN,Michael Penix Jr.|QB|ATL,J.J. McCarthy|QB|MIN,C.J. Stroud|QB|HOU,Bryce Young|QB|CAR,Anthony Richardson|QB|IND,Will Levis|QB|TEN,Geno Smith|QB|LV,Sam Darnold|QB|SEA,Justin Fields|QB|NYJ,Kyler Murray|QB|ARI,Tua Tagovailoa|QB|MIA,Trevor Lawrence|QB|JAX,Baker Mayfield|QB|TB,Jared Goff|QB|DET,Brock Purdy|QB|SF,Jalen Hurts|QB|PHI,Jordan Love|QB|GB,Justin Herbert|QB|LAC,Dak Prescott|QB|DAL,Matthew Stafford|QB|LAR,Aaron Rodgers|QB|PIT,Russell Wilson|QB|NYG,Saquon Barkley|RB|PHI,Derrick Henry|RB|BAL,Bijan Robinson|RB|ATL,Jahmyr Gibbs|RB|DET,Christian McCaffrey|RB|SF,Jonathan Taylor|RB|IND,Josh Jacobs|RB|GB,Kyren Williams|RB|LAR,James Cook|RB|BUF,De'Von Achane|RB|MIA,Bucky Irving|RB|TB,Chase Brown|RB|CIN,Breece Hall|RB|NYJ,Ashton Jeanty|RB|LV,Omarion Hampton|RB|LAC,Ja'Marr Chase|WR|CIN,Justin Jefferson|WR|MIN,CeeDee Lamb|WR|DAL,Tyreek Hill|WR|MIA,A.J. Brown|WR|PHI,Amon-Ra St. Brown|WR|DET,Puka Nacua|WR|LAR,Malik Nabers|WR|NYG,Brian Thomas Jr.|WR|JAX,Ladd McConkey|WR|LAC,Jaxon Smith-Njigba|WR|SEA,Nico Collins|WR|HOU,Garrett Wilson|WR|NYJ,Drake London|WR|ATL,Terry McLaurin|WR|WAS,DK Metcalf|WR|PIT,George Pickens|WR|DAL,Tee Higgins|WR|CIN,DeVonta Smith|WR|PHI,Chris Olave|WR|NO,Zay Flowers|WR|BAL,Travis Hunter|WR|JAX,Tetairoa McMillan|WR|CAR,Emeka Egbuka|WR|TB,Travis Kelce|TE|KC,George Kittle|TE|SF,Trey McBride|TE|ARI,Mark Andrews|TE|BAL,Sam LaPorta|TE|DET,Brock Bowers|TE|LV,T.J. Hockenson|TE|MIN,Dallas Goedert|TE|PHI,Micah Parsons|LB|GB,Myles Garrett|DE|CLE,T.J. Watt|LB|PIT,Nick Bosa|DE|SF,Maxx Crosby|DE|LV,Aidan Hutchinson|DE|DET,Will Anderson Jr.|DE|HOU,Jared Verse|DE|LAR,Chris Jones|DT|KC,Jalen Carter|DT|PHI,Quinnen Williams|DT|NYJ,Jeffery Simmons|DT|TEN,Roquan Smith|LB|BAL,Fred Warner|LB|SF,Zack Baun|LB|PHI,Patrick Surtain II|CB|DEN, Sauce Gardner|CB|IND,Derek Stingley Jr.|CB|HOU,Trent McDuffie|CB|KC,Christian Gonzalez|CB|NE,Jalen Ramsey|CB|PIT,Kyle Hamilton|S|BAL,Derwin James|S|LAC,Jessie Bates III|S|ATL,Budda Baker|S|ARI,Tom Brady|QB|TB,Peyton Manning|QB|DEN,Dan Marino|QB|MIA,John Elway|QB|DEN,Brett Favre|QB|GB,Drew Brees|QB|NO,Ben Roethlisberger|QB|PIT,Eli Manning|QB|NYG,Philip Rivers|QB|LAC,Matt Ryan|QB|ATL,Cam Newton|QB|CAR,Michael Vick|QB|ATL,Steve Young|QB|SF,Troy Aikman|QB|DAL,Joe Montana|QB|SF,Johnny Unitas|QB|BAL,Barry Sanders|RB|DET,Walter Payton|RB|CHI,Emmitt Smith|RB|DAL,Adrian Peterson|RB|MIN,LaDainian Tomlinson|RB|LAC,Marshall Faulk|RB|LAR,Eric Dickerson|RB|LAR,Thurman Thomas|RB|BUF,Frank Gore|RB|SF,Curtis Martin|RB|NYJ,Jerome Bettis|RB|PIT,Terrell Davis|RB|DEN,Shaun Alexander|RB|SEA,Edgerrin James|RB|IND,Marcus Allen|RB|LV,Jerry Rice|WR|SF,Randy Moss|WR|MIN,Terrell Owens|WR|DAL,Larry Fitzgerald|WR|ARI,Calvin Johnson|WR|DET,Steve Smith Sr.|WR|CAR,Andre Johnson|WR|HOU,Marvin Harrison|WR|IND,Reggie Wayne|WR|IND,Isaac Bruce|WR|LAR,Torry Holt|WR|LAR,Cris Carter|WR|MIN,Tim Brown|WR|LV,Antonio Brown|WR|PIT,Julio Jones|WR|ATL,DeAndre Hopkins|WR|BAL,Odell Beckham Jr.|WR|MIA,Stefon Diggs|WR|NE,Keenan Allen|WR|LAC,Mike Evans|WR|TB,Chris Godwin|WR|TB,Davante Adams|WR|LAR,Cooper Kupp|WR|SEA,Brandon Aiyuk|WR|SF,Deebo Samuel|WR|WAS,DJ Moore|WR|CHI,Rome Odunze|WR|CHI,Marvin Harrison Jr.|WR|ARI,Xavier Worthy|WR|KC,Rashee Rice|WR|KC,George Pickens Jr.|WR|DAL,Tony Gonzalez|TE|KC,Antonio Gates|TE|LAC,Rob Gronkowski|TE|NE,Jason Witten|TE|DAL,Shannon Sharpe|TE|DEN,Ozzie Newsome|TE|CLE,Kellen Winslow|TE|LAC,Jimmy Graham|TE|NO,Greg Olsen|TE|CAR,Zach Ertz|TE|WAS,David Njoku|TE|CLE,Pat Freiermuth|TE|PIT,Lawrence Taylor|LB|NYG,Derrick Thomas|LB|KC,Von Miller|LB|WAS,Khalil Mack|LB|LAC,J.J. Watt|DE|ARI,Aaron Donald|DT|LAR,Reggie White|DE|GB,Bruce Smith|DE|BUF,Deacon Jones|DE|LAR,Alan Page|DT|MIN,Joe Greene|DT|PIT,Warren Sapp|DT|TB,John Randle|DT|MIN,Richard Dent|DE|CHI,Michael Strahan|DE|NYG,Julius Peppers|DE|CAR,Jason Taylor|DE|MIA,Dwight Freeney|DE|IND,Robert Mathis|DE|IND,Ed Reed|S|BAL,Troy Polamalu|S|PIT,Ronnie Lott|S|SF,Deion Sanders|CB|DAL,Charles Woodson|CB|GB,Darrelle Revis|CB|NYJ,Richard Sherman|CB|SEA,Champ Bailey|CB|DEN,Ty Law|CB|NE,Rod Woodson|CB|PIT,Mel Blount|CB|PIT,Darrell Green|CB|WAS,Asante Samuel Jr.|CB|PIT,Marlon Humphrey|CB|BAL,Denzel Ward|CB|CLE,Jaire Alexander|CB|BAL,Devon Witherspoon|CB|SEA,Quinyon Mitchell|CB|PHI,Cooper DeJean|CB|PHI".split(',').map(function(x){var a=x.split('|');return{name:a[0].trim(),pos:a[1],team:a[2]}});
+function mergeDB(){var db=window.TURF_PLAYER_DB_EXPANDED;if(!Array.isArray(db))return 0;
+ var seen={};db.forEach(function(pl){if(pl&&pl.name)seen[pl.name.toLowerCase()]=1});
+ var added=0;EXTRA.forEach(function(pl){if(!seen[pl.name.toLowerCase()]){db.push(pl);seen[pl.name.toLowerCase()]=1;added++}});
+ window.TURF_PLAYER_DB_COUNT=db.length;window.__TURF_V108_DB_ADDED__=(window.__TURF_V108_DB_ADDED__||0)+added;return added}
+/* --- Share fallback: any Share control without working handler copies text --- */
+document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('button,a,[role=button]');
+ if(!t)return;var label=(t.innerText||t.getAttribute('aria-label')||'').trim();
+ if(!/^share/i.test(label))return;
+ setTimeout(function(){if(window.__turfShared)return;
+  var txt='I played on TURF Trials! Can you beat my score? https://turftrials.com';
+  if(navigator.share){navigator.share({title:'TURF Trials',text:txt}).catch(function(){})}
+  else if(navigator.clipboard){navigator.clipboard.writeText(txt).then(function(){
+   t.dataset.turfShared='1';var old=t.innerText;t.innerText='Copied!';setTimeout(function(){t.innerText=old},1600)}).catch(function(){})}},350)},false);
+/* --- Save audit: record last result seen per game in localStorage --- */
+function auditSave(){try{var k='turfV108LastSeen';var o=JSON.parse(localStorage.getItem(k)||'{}');
+ document.querySelectorAll('[class*=result],[class*=score],[id*=result]').forEach(function(el){
+  var tx=(el.innerText||'').trim();if(tx&&tx.length<200&&/score|win|correct|streak/i.test(tx))o[location.hash||'home']=tx.slice(0,120)});
+ localStorage.setItem(k,JSON.stringify(o))}catch(e){}}
+function sweep(){mergeDB();
+ document.querySelectorAll('#fhqSidebar [data-comp-game="ttt"],#fhqSidebar .v95trivia').forEach(function(e){
+  e.style.setProperty('animation','none','important');e.style.setProperty('opacity','1','important');
+  e.style.setProperty('transform','none','important');e.style.setProperty('visibility','visible','important')})}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',sweep);else sweep();
+new MutationObserver(function(){clearTimeout(window.__v108t);window.__v108t=setTimeout(sweep,120)})
+ .observe(document.documentElement,{childList:true,subtree:true});
+setInterval(function(){sweep();auditSave()},3000);
+window.__TURF_V108_SWEEP__=sweep;window.__TURF_V108_MERGE__=mergeDB})();
+</script>
 </body>
 </html>
