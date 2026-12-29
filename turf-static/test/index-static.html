@@ -24,6 +24,15 @@ window.MutationObserver=function(cb){var pending=[],timer=0,obs;
   if(!timer)timer=setTimeout(deliver,600)});
  return obs};
 window.MutationObserver.prototype=MO.prototype;
+var raf=window.requestAnimationFrame.bind(window),rafLast=new WeakMap();
+window.__TURF_GLITCH__.rafThrottled=0;
+window.requestAnimationFrame=function(cb){
+ if(typeof cb!=='function')return raf(cb);
+ var now=performance.now(),last=rafLast.get(cb)||0;
+ if(now-last<250){window.__TURF_GLITCH__.rafThrottled++;
+  return setTimeout(function(){rafLast.set(cb,performance.now());raf(cb)},250-(now-last))}
+ rafLast.set(cb,now);return raf(cb)};
+window.cancelAnimationFrame=window.cancelAnimationFrame.bind(window);
 })();</script>
 <style id="turf-v132-still">
 /* Nothing moves on its own. Reward/game moments keep their animation. */
@@ -42,6 +51,19 @@ html body #fhqSidebar [data-fhq-nav],html body #fhqSidebar [data-comp-game]{heig
 html body #fhqSidebar [data-comp-game]{width:280px!important;min-width:280px!important;max-width:280px!important;margin-left:0!important;margin-right:0!important;position:relative!important}
 /* topbar locked */
 html body #turfTopbar{height:78px!important;min-height:78px!important;max-height:78px!important}
+/* v133: ambient glow frozen static — rewrites cannot repaint it differently */
+html body{background:radial-gradient(1000px 560px at 88% -12%,rgba(147,51,234,.38),transparent 62%),radial-gradient(900px 540px at -6% 108%,rgba(13,148,136,.32),transparent 62%),linear-gradient(#07142c,#030a18 72%)!important;background-attachment:fixed!important}
+html body::before,html body::after{animation:none!important;transition:none!important;opacity:1!important;transform:none!important}
+/* idle canvases never paint (confetti/share only when active/open) */
+html body canvas:not(.active){display:none!important}
+html body #shareCardPreview.open canvas,html body .share-card-preview.open canvas{display:block!important}
+/* pack art: contained paint, no shine/float/blink */
+html body #fhqShopGrid article.fhq-pack-card,html body #fhqShopGrid article.fhq-pack-card *,
+html body #fhqShopGrid article.fhq-pack-card *::before,html body #fhqShopGrid article.fhq-pack-card *::after{
+ animation:none!important;transition:none!important;transform:none!important;filter:none!important}
+html body #fhqShopGrid#fhqShopGrid article.fhq-pack-card.fhq-pack-card[data-v97-pack]{contain:layout paint!important;height:369px!important;min-height:369px!important;max-height:369px!important;box-sizing:border-box!important}
+@media(max-width:760px){html body #fhqShopGrid#fhqShopGrid article.fhq-pack-card.fhq-pack-card[data-v97-pack]{height:371px!important;min-height:371px!important;max-height:371px!important}}
+html body svg,html body svg *{animation:none!important;transition:none!important}
 </style>
 <style id="turf-v109-head">
 /* v109: sidebar/nav never blank/slide, from first paint */
@@ -37182,7 +37204,7 @@ body.v96-collapsed main,body.v96-collapsed #fhqShopPage,body.v96-collapsed #fhqP
 #fhqAlbumPage img.v96broken,#turfCollectionsPage img.v96broken{display:none!important}
 /* games polish: one-shot entrance + hover lift, no ambient loop */
 @keyframes v96rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
-html body .fhq-game-tile.fhq-game-tile,html body [class*=game-tile][class*=game-tile],html body [class*=game-card][class*=game-card]{animation:v96rise .45s ease both!important;transition:transform .18s ease,box-shadow .18s ease!important}
+html body .fhq-game-tile.fhq-game-tile,html body [class*=game-tile][class*=game-tile],html body [class*=game-card][class*=game-card]{animation:none!important;transition:none!important}
 html body .fhq-game-tile.fhq-game-tile:hover,html body [class*=game-tile][class*=game-tile]:hover,html body [class*=game-card][class*=game-card]:hover{transform:translateY(-4px) scale(1.015)!important;box-shadow:0 14px 34px rgba(56,189,248,.28)!important}
 #fhqShopPage article.fhq-pack-card{transition:transform .18s ease,box-shadow .18s ease!important}
 #fhqShopPage article.fhq-pack-card:hover{transform:translateY(-4px)!important;box-shadow:0 16px 36px rgba(168,85,247,.30)!important}
@@ -37236,7 +37258,7 @@ function clearStale(target){window.__v96Target=target;if(target!=='album'&&windo
    e.style.setProperty('display','none','important');e.style.setProperty('pointer-events','none','important');e.dataset.v96killed='1'}});
  const lb=$('#turfLeaderboardPage');if(lb&&target==='leaderboard'){lb.style.setProperty('pointer-events','auto','important');lb.style.setProperty('display','block','important');lb.style.setProperty('visibility','visible','important');lb.style.setProperty('opacity','1','important')}}
 function build(){burger();packs();collections();
- $$('.fhq-game-tile').forEach(t=>{if(!t.dataset.v96anim){t.dataset.v96anim=1;t.style.setProperty('animation','v96rise .45s ease both','important');t.style.setProperty('transition','transform .18s ease, box-shadow .18s ease','important')}});
+ $$('.fhq-game-tile').forEach(t=>{if(!t.dataset.v96anim){t.dataset.v96anim=1;t.style.setProperty('animation','none','important');t.style.setProperty('transition','none','important')}});
  if(document.body.classList.contains('turf-lb-open')&&window.__v96Target!=='leaderboard')clearStale('leaderboard');
  else if(window.__v96Target==='leaderboard'){if(document.body.classList.contains('turf-collections-open'))clearStale('leaderboard');
   const lb=$('#turfLeaderboardPage');if(lb&&lb.style.pointerEvents!=='auto')lb.style.setProperty('pointer-events','auto','important')}
@@ -39364,7 +39386,7 @@ function scrollShop(){const shop=$('#fhqShopPage'),hero=shop&&shop.querySelector
  const y=window.scrollY+hero.getBoundingClientRect().top-off;window.scrollTo(0,Math.max(0,y));
  if(shop)shop.scrollTop=0;const inner=shop.querySelector('.fhq-shop-inner');if(inner)inner.scrollTop=0}
 function apply(k,scroll){const{shop,tabs,wrap,grid}=parts();if(!shop||!tabs||!wrap||!grid)return;
- mode=k;placeWrap();
+ mode=k;grid.dataset.v133mode=k;placeWrap();
  $$('[data-v129tab]',tabs).forEach(x=>{const on=x.dataset.v129tab===k;x.classList.toggle('v130active',on);x.classList.toggle('v129active',on);x.setAttribute('aria-selected',on?'true':'false')});
  const pane=k==='avatars'||k==='titles'||k==='training';
  grid.classList.toggle('v130hide',pane);grid.classList.toggle('v129hide',pane);
@@ -39494,9 +39516,12 @@ html body #fhqShopPage .fhq-v8831-shop-heading{position:relative!important;margi
 <script id="turf-v132-js">(()=>{if(window.__TURF_V132__)return;window.__TURF_V132__=1;
 const $=(q,r=document)=>r.querySelector(q),$$=(q,r=document)=>[...r.querySelectorAll(q)];
 const FEATURED=['rookie','sideline','primetime'];
-function packMode(){const api=window.__TURF_V130_API__;const mode=api?api.mode:null;
+function packMode(){const api=window.__TURF_V130_API__;let mode=api?api.mode:null;
+ if(mode!=='featured'&&mode!=='packs'){
+  const act=document.querySelector('#fhqShopPage [data-v129tab].active,#fhqShopPage [data-v129tab][aria-selected="true"]');
+  mode=act?act.dataset.v129tab:'featured'}
  if(mode!=='featured'&&mode!=='packs')return;
- const grid=$('#fhqShopGrid');if(!grid)return;
+ const grid=$('#fhqShopGrid');if(!grid)return;grid.dataset.v133mode=mode;
  $$('article.fhq-pack-card',grid).forEach(c=>{
   const key=c.dataset.v97Pack||c.getAttribute('data-turf-pack')||'';
   const hide=mode==='featured'&&!FEATURED.includes(key);
@@ -39547,8 +39572,23 @@ document.addEventListener('click',e=>{
  if(innerWidth<=760&&e.target.closest&&e.target.closest('#fhqSidebar [data-fhq-nav],[data-comp-game]'))
   [120,600].forEach(d=>setTimeout(()=>{phoneCollapsed=false;fix()},d));
 },true);
-fix();document.addEventListener('DOMContentLoaded',fix);[300,1200,3000].forEach(d=>setTimeout(fix,d));
+fix();document.addEventListener('DOMContentLoaded',fix);[300,1200,3000,6000,10000].forEach(d=>setTimeout(fix,d));
+try{const g=document.querySelector('#fhqShopGrid');if(g)new MutationObserver(()=>packMode()).observe(g,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style']})}catch(e){}
 window.__TURF_V132_API__={fix,packMode};})();
+</script>
+<style id="turf-v133">html body #fhqShopGrid article.fhq-pack-card.v132hide{display:none!important}
+html body #fhqShopGrid#fhqShopGrid[data-v133mode="featured"] article.fhq-pack-card[data-v97-pack="gridiron"],
+html body #fhqShopGrid#fhqShopGrid[data-v133mode="featured"] article.fhq-pack-card[data-v97-pack="touchdown"],
+html body #fhqShopGrid#fhqShopGrid[data-v133mode="featured"] article.fhq-pack-card[data-v97-pack="hailmary"]{display:none!important;visibility:hidden!important}</style>
+<script id="turf-v133-js">(()=>{if(window.__TURF_V133__)return;window.__TURF_V133__=1;
+function still(){try{document.querySelectorAll('svg').forEach(v=>{try{v.pauseAnimations&&v.pauseAnimations()}catch(e){}});
+ document.getAnimations&&document.getAnimations().forEach(a=>{const t=a.effect&&a.effect.target;
+  if(t&&t.closest&&t.closest('#turfPackReveal,#fhqPackOverlay'))return;
+  try{a.cancel()}catch(e){}})}catch(e){}}
+still();document.addEventListener('DOMContentLoaded',still);
+[400,1500,4000,8000].forEach(d=>setTimeout(still,d));
+document.addEventListener('click',()=>setTimeout(still,350),true);
+window.__TURF_V133_API__={still};})();
 </script>
 </body>
 </html>
