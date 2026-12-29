@@ -3,6 +3,31 @@
 <!-- TURF V88.30 - INTERACTIVE MADDEN-STYLE PACKS + SHOP POLISH -->
 <html lang="en">
 <head>
+<style id="turf-v109-head">
+/* v109: sidebar/nav never blank/slide, from first paint */
+html body #fhqSidebar,html body #fhqSidebar *,html body #fhqSidebar *::before,html body #fhqSidebar *::after,
+html body [data-comp-game],html body [data-comp-game] *,html body .v95trivia,html body .v95trivia *{
+ animation:none!important;animation-delay:0s!important;transition:none!important;
+ opacity:1!important;visibility:visible!important;transform:none!important;translate:none!important;
+ clip-path:none!important;filter:none!important}
+html body #fhqSidebar [data-comp-game="ttt"],html body #fhqSidebar .v95trivia{
+ overflow:visible!important;white-space:nowrap!important;text-overflow:clip!important;max-width:none!important}
+/* v109: Pass REWARDS icons centered, full size (legacy .fhq-reward-item span{font-size:8px} made specks) */
+html body #fhqPassPage .fhq-reward-item .reward-preview{
+ width:64px!important;height:64px!important;display:flex!important;align-items:center!important;justify-content:center!important;
+ margin:0 auto 8px!important;font-size:32px!important;line-height:1!important}
+html body #fhqPassPage .fhq-reward-item .reward-preview .v104icon,
+html body #fhqPassPage .fhq-reward-item .reward-preview .v104avatar{
+ width:60px!important;height:60px!important;min-width:60px!important;min-height:60px!important;
+ max-width:60px!important;max-height:60px!important;flex:0 0 60px!important;
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ font-size:32px!important;line-height:1!important;margin:0!important;transform:none!important}
+html body #fhqPassPage .fhq-reward-item{text-align:center!important}
+html body #fhqPassPage .fhq-reward-item strong{font-size:14px!important;line-height:1.25!important}
+html body #fhqPassPage .fhq-reward-item>span:last-child{font-size:12px!important}
+#v101Detail .v109initials{font-size:44px;font-weight:1000;font-style:italic;color:#fff}
+</style>
+
 <style id="turf-v99">
 #v95Set003Card h3{white-space:nowrap!important;font-size:clamp(26px,3.2vw,42px)!important}
 .turf-col-cover .turf-col-open,#v95Open003{cursor:pointer;position:relative;z-index:8}
@@ -8943,6 +8968,7 @@ const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const STATS=['SPD','STR','IQ','CRG','AGI','END','ACC','LCK'];
 const SETS=[['001 · The Gridiron',24,'tg','The original TURF lineup.'],['002 · The Sideline',40,'ts002','Gear and game-day characters beyond the white stripe.'],['003 · The Neon Tailgate',36,'003','Neon tailgate legends under the lights.']];
 const META001={"tg001": ["Conjuke", "common", {"SPD": 52, "STR": 63, "IQ": 61, "CHA": 59}], "tg002": ["Turfling", "common", {"SPD": 55, "STR": 54, "IQ": 53, "CHA": 52}], "tg003": ["Teezy", "common", {"SPD": 58, "STR": 58, "IQ": 58, "CHA": 58}], "tg004": ["Towelow", "common", {"SPD": 61, "STR": 62, "IQ": 63, "CHA": 64}], "tg005": ["Hashling", "common", {"SPD": 64, "STR": 53, "IQ": 55, "CHA": 57}], "tg006": ["Cleatle", "uncommon", {"SPD": 62, "STR": 65, "IQ": 68, "CHA": 71}], "tg007": ["Flagoon", "uncommon", {"SPD": 65, "STR": 69, "IQ": 60, "CHA": 64}], "tg008": ["Downster", "uncommon", {"SPD": 68, "STR": 60, "IQ": 65, "CHA": 70}], "tg009": ["Chaynk", "uncommon", {"SPD": 71, "STR": 64, "IQ": 70, "CHA": 63}], "tg010": ["Glovolt", "uncommon", {"SPD": 60, "STR": 71, "IQ": 69, "CHA": 67}], "tg011": ["Footsu", "rare", {"SPD": 71, "STR": 70, "IQ": 69, "CHA": 68}], "tg012": ["Pylonix", "rare", {"SPD": 74, "STR": 74, "IQ": 74, "CHA": 74}], "tg013": ["Visorcore", "rare", {"SPD": 77, "STR": 78, "IQ": 79, "CHA": 80}], "tg014": ["Snapjaw", "rare", {"SPD": 80, "STR": 69, "IQ": 71, "CHA": 73}], "tg015": ["Endzonian", "rare", {"SPD": 70, "STR": 73, "IQ": 76, "CHA": 79}], "tg016": ["Goalem", "epic", {"SPD": 81, "STR": 85, "IQ": 76, "CHA": 80}], "tg017": ["Helmutt", "epic", {"SPD": 84, "STR": 76, "IQ": 81, "CHA": 86}], "tg018": ["Turfquake", "epic", {"SPD": 87, "STR": 80, "IQ": 86, "CHA": 79}], "tg019": ["Stadion", "legendary", {"SPD": 84, "STR": 94, "IQ": 85, "CHA": 92}], "tg020": ["The Gridiron", "obsidian", {"SPD": 91, "STR": 90, "IQ": 90, "CHA": 90}], "tg021": ["Pylonix", "signature", {"SPD": 97, "STR": 97, "IQ": 97, "CHA": 97}], "tg022": ["Visorcore", "signature", {"SPD": 99, "STR": 99, "IQ": 99, "CHA": 99}], "tg023": ["Stadion", "signature", {"SPD": 99, "STR": 94, "IQ": 94, "CHA": 96}], "tg024": ["Footsu", "signature", {"SPD": 94, "STR": 96, "IQ": 99, "CHA": 99}]};
+const META002=["Conehead Cal", "Whistle Wit", "Towel Snap", "Clip Kip", "Bench Bro", "Cup Stack Jack", "Tape Roll Tony", "Lace Ace", "Ball Pump Paul", "Waterboy Wally", "Glove Guy", "Gator Gulp", "Chalk Chuck", "Sticky Stan", "Headset Hank", "Net Ripper", "Strapzap", "Chilly Willy", "Megaphone Moe", "Marker Mike", "Downs Dash", "Cable Carl", "Playcard Pete", "Chain Gang Chief", "Flagger Flash", "Cooler Crusher", "Tablet Titan", "Equip Master", "Clock Commander", "Coach Circuit", "Cartwheel", "Playcall Phantom", "Signal Boost", "Hydration Hero", "Signal Storm", "First Down King", "Sideline Supreme", "Momentum Meter", "The Command Center", "Coach Circuit — Signature"];
 const RAR=i=>i<8?'Common':i<14?'Uncommon':i<19?'Rare':i<22?'Epic':'Legendary';
 function statsFor(seed){return STATS.map((k,j)=>k+' '+(45+((seed*17+j*23)%54))).join(' · ')}
 function ownedIds(){const ids=new Set();const add=v=>{if(!v)return;if(Array.isArray(v))v.forEach(x=>ids.add(String(x&&x.id||x)));else if(typeof v==='object')Object.keys(v).forEach(k=>ids.add(k))};
@@ -8956,8 +8982,9 @@ function catalog(idx){const total=SETS[idx][1];const byId={};
  return Array.from({length:total},(_,i)=>{const n=i+1;
   const id=idx===0?'tg'+String(n).padStart(3,'0'):'ts002-'+String(n).padStart(3,'0');
   const folder=idx===0?'001':'002';const hit=byId[id];
-  const m=META001[id];return{id,name:hit?hit.name:(m?m[0]:(idx===0?'Gridiron ':'Sideline ')+String(n).padStart(3,'0')),
-   rarity:m?m[1]:RAR(Math.floor(i*24/total)),img:hit?hit.img:'https://turftrials.com/v88-36/cards/'+folder+'/'+id+'.png',
+  const m=META001[id];const SIG={'tg021':['Pylonix — Goal Line Inferno','https://turftrials.com/v88-36/cards/021-pylonix-signature-exact.png'],'tg022':['Visorcore — Lights Out','https://turftrials.com/v88-36/cards/022-visorcore-signature-exact.png'],'tg023':['Stadion — Sunday Awakening','https://turftrials.com/v88-36/cards/023-stadion-signature-exact.png'],'tg024':['Footsu — Perfect Spiral','https://turftrials.com/v88-36/cards/024-footsu-signature-exact.png']}[id];
+  return{id,name:SIG?SIG[0]:(idx===1?META002[i]:(hit&&hit.name&&!/^(Sideline|Gridiron) \d+$/.test(hit.name)?hit.name:(m?m[0]:(idx===0?'Gridiron ':'Sideline ')+String(n).padStart(3,'0')))),
+   rarity:m?m[1]:RAR(Math.floor(i*24/total)),img:SIG?SIG[1]:(hit?hit.img:'https://turftrials.com/v88-36/cards/'+folder+'/'+id+'.png'),
    stats:m?STATS.map((k,j)=>k+' '+(m[2][k]||45+((n*17+j*23)%54))).join(' · '):statsFor(n+(idx*40)),seed:n}});
 }
 let savedScroll=null;
@@ -8971,7 +8998,7 @@ function openDetail(idx){idx=Math.max(0,Math.min(2,idx|0));const [name,total,pre
  const d=document.createElement('div');d.id='v101Detail';d.setAttribute('role','dialog');d.setAttribute('aria-label',name);
  const grid=cards.map((c,i)=>{const has=ids.has(c.id)||(!ownedCount&&i<n);
   const initials=c.name.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
-  return '<div class="v101card'+(has?'':' miss')+'"><div class="v101art">'+(c.img?'<img loading="lazy" src="'+esc(c.img)+'" alt="'+esc(c.name)+'" onerror="this.remove()">':esc(initials))+'</div>'+
+  return '<div class="v101card'+(has?'':' miss')+'"><div class="v101art">'+(c.img?'<img loading="lazy" src="'+esc(c.img)+'" alt="'+esc(c.name)+'" onerror="this.outerHTML=\'<span class=&quot;v109initials&quot; aria-hidden=&quot;true&quot;>'+esc(initials)+'</span>\'">':esc(initials))+'</div>'+
   '<div class="v101meta"><span class="v101rar">'+esc(c.id)+' · '+esc(c.rarity)+'</span><b>'+esc(c.name)+'</b>'+
   '<div class="v101stats">'+esc(c.stats)+'</div><span class="v101own">'+(has?'IN LOCKER':'MISSING')+'</span></div></div>'}).join('');
  d.innerHTML='<div class="v101box"><div class="v101head"><button type="button" class="v101back" style="float:right">← BACK</button><h2>'+name+'</h2><p style="margin:0">'+blurb+' <b>'+n+' / '+total+' collected</b> · 8 Trials stats on every card.</p></div><div class="v101grid">'+grid+'</div><p style="opacity:.85;margin-top:16px">Missing cards drop from packs in the Shop.</p></div>';
@@ -37413,6 +37440,52 @@ new MutationObserver(function(){clearTimeout(window.__v108t);window.__v108t=setT
  .observe(document.documentElement,{childList:true,subtree:true});
 setInterval(function(){sweep();auditSave()},3000);
 window.__TURF_V108_SWEEP__=sweep;window.__TURF_V108_MERGE__=mergeDB})();
+</script>
+
+<script id="turf-v109-js">(function(){
+var SIG={'tg021':'https://turftrials.com/v88-36/cards/021-pylonix-signature-exact.png','tg022':'https://turftrials.com/v88-36/cards/022-visorcore-signature-exact.png','tg023':'https://turftrials.com/v88-36/cards/023-stadion-signature-exact.png','tg024':'https://turftrials.com/v88-36/cards/024-footsu-signature-exact.png'};
+var META002=["Conehead Cal","Whistle Wit","Towel Snap","Clip Kip","Bench Bro","Cup Stack Jack","Tape Roll Tony","Lace Ace","Ball Pump Paul","Waterboy Wally","Glove Guy","Gator Gulp","Chalk Chuck","Sticky Stan","Headset Hank","Net Ripper","Strapzap","Chilly Willy","Megaphone Moe","Marker Mike","Downs Dash","Cable Carl","Playcard Pete","Chain Gang Chief","Flagger Flash","Cooler Crusher","Tablet Titan","Equip Master","Clock Commander","Coach Circuit","Cartwheel","Playcall Phantom","Signal Boost","Hydration Hero","Signal Storm","First Down King","Sideline Supreme","Momentum Meter","The Command Center","Coach Circuit — Signature"];
+function sweep(){
+ /* sidebar rows: kill any inline entrance state immediately */
+ document.querySelectorAll('#fhqSidebar,[data-comp-game],.v95trivia').forEach(function(root){
+  [root].concat([].slice.call(root.querySelectorAll('*'))).forEach(function(e){
+   if(e.style&&(e.style.opacity==='0'||/translate|scale\(0/.test(e.style.transform||''))){
+    e.style.setProperty('opacity','1','important');e.style.setProperty('transform','none','important');
+    e.style.setProperty('animation','none','important');e.style.setProperty('visibility','visible','important')}})});
+ /* Pass REWARDS icons: enforce size/centering inline vs legacy span rule */
+ document.querySelectorAll('#fhqPassPage .fhq-reward-item .reward-preview').forEach(function(pv){
+  pv.style.setProperty('display','flex','important');pv.style.setProperty('align-items','center','important');
+  pv.style.setProperty('justify-content','center','important');pv.style.setProperty('font-size','32px','important');
+  pv.querySelectorAll('.v104icon,.v104avatar').forEach(function(ic){
+   ic.style.setProperty('font-size','32px','important');ic.style.setProperty('margin','0','important');
+   ic.style.setProperty('width','60px','important');ic.style.setProperty('height','60px','important')})});
+ /* Collections detail: repair Signature src + generic Sideline names if an old grid is open */
+ document.querySelectorAll('#v101Detail .v101card').forEach(function(card){
+  var rar=(card.querySelector('.v101rar')||{}).textContent||'';
+  var m=rar.match(/(tg02[1-4]|ts002-(\d{3}))/);if(!m)return;
+  var img=card.querySelector('.v101art img');
+  if(SIG[m[1]]&&img&&img.src!==SIG[m[1]])img.src=SIG[m[1]];
+  if(m[2]){var b=card.querySelector('.v101meta b');
+   if(b&&/^Sideline \d+$/.test(b.textContent.trim()))b.textContent=META002[Number(m[2])-1]||b.textContent;
+   if(img&&/^Sideline \d+$/.test(img.alt||''))img.alt=META002[Number(m[2])-1]||img.alt}});
+}
+/* Trials pill: capture-phase, first click always opens */
+document.addEventListener('click',function(e){
+ var b=e.target.closest&&e.target.closest('[data-v94tab="trials"]');if(!b)return;
+ e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+ if(typeof window.openTrials==='function')window.openTrials();
+ var m=document.getElementById('v94Modal');
+ if(m){m.classList.add('open');m.style.setProperty('display','flex','important');
+  m.style.setProperty('visibility','visible','important');m.style.setProperty('opacity','1','important');
+  m.style.setProperty('z-index','2147483001','important')}
+},true);
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',sweep);else sweep();
+var queued=false;
+new MutationObserver(function(){if(queued)return;queued=true;
+ requestAnimationFrame(function(){queued=false;sweep()})})
+ .observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['style','class']});
+setInterval(sweep,2500);
+window.__TURF_V109_SWEEP__=sweep})();
 </script>
 </body>
 </html>
