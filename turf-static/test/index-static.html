@@ -4110,7 +4110,7 @@ html body .turf-v74-x{position:absolute!important;top:12px!important;right:12px!
  function compModals(){
   return [...document.querySelectorAll('[role="dialog"],[class*="modal"],[class*="overlay"],[id*="Modal"],[id*="Overlay"]')]
    .filter(function(x){if(!vis(x)||x===document.body||x===document.documentElement)return false;
-    if(x.id==='footballGameOverlay'||x.id==='turfAPModal'||x.id==='fhqProfileModal'||/games/i.test(x.id))return false;
+    if(x.id==='turfV107CashModal'||x.id==='turfV85Feedback'||x.id==='turfV79Notice'||x.id==='footballGameOverlay'||x.id==='turfAPModal'||x.id==='fhqProfileModal'||/games/i.test(x.id))return false;
     if(x.querySelector&&x.querySelector('#fhqSidebar,#fhqShopPage,#fhqCorePage,#turfTopbar'))return false;
     var t=x.innerText||'';if(t.length>1500)return false;
     var pos=getComputedStyle(x).position;
@@ -37819,7 +37819,7 @@ html body #turfTopbar .turf-wallet-copy{
 <script id="turf-v116-js">
 (()=>{if(window.__TURF_V116__)return;window.__TURF_V116__=1;
 const set=(e,p,v)=>{if(e&&e.style.getPropertyValue(p)!==v)e.style.setProperty(p,v,'important')};
-const MODALS=['#fhqProfileModal','#turfV85Feedback','#fhqComingModal',
+const MODALS=['#fhqProfileModal','#fhqComingModal',
  '#fhqAccountModal','#fhqWorldModal','#v111RewardModal','#v107CashModal',
  '.fhq-levelup-overlay','#fhqPlacementOverlay'];
 function modalOpen(){
@@ -37881,7 +37881,7 @@ html body #turfTopbar .turf-wallet-copy>*{
 </style>
 <script id="turf-v117-js">
 (()=>{if(window.__TURF_V117__)return;window.__TURF_V117__=1;
-const MODALS=['#fhqProfileModal','#turfV85Feedback','#fhqComingModal',
+const MODALS=['#fhqProfileModal','#fhqComingModal',
  '#fhqAccountModal','#fhqWorldModal','#v111RewardModal','#v107CashModal',
  '.fhq-levelup-overlay','#fhqPlacementOverlay'];
 const FOCUSABLE='a[href],button:not([disabled]),input:not([disabled]),'
@@ -38071,7 +38071,7 @@ html body #turfTopbar .turf-top-wallet .turf-wallet-copy>*{
 /* Kill legacy inert strippers at source: external 75/85/107/108 call
    removeAttribute('inert') on sidebar/topbar/main on mutation/auth.
    While a modal is open or sidebar collapsed, that removal is refused. */
-const MODALS=['#fhqProfileModal','#turfV85Feedback','#fhqComingModal',
+const MODALS=['#fhqProfileModal','#fhqComingModal',
  '#fhqAccountModal','#fhqWorldModal','#v111RewardModal','#v107CashModal',
  '.fhq-levelup-overlay','#fhqPlacementOverlay','#fhqAvatarModal'];
 const FOCUSABLE='a[href],button:not([disabled]),input:not([disabled]),'
@@ -38259,6 +38259,302 @@ try{const mo=new MutationObserver(()=>{try{fix()}catch(e){}});
  mo.observe(document.body,{attributes:true,
   attributeFilter:['class','style','inert'],childList:true,
   subtree:true})}catch(e){}
+})();
+</script>
+
+<style id="turf-v119">
+/* Competitive rows never slide: no animation/transition/transform on
+   any sidebar descendant or pseudo, however often legacy rebuilds them */
+html body #fhqSidebar *,html body #fhqSidebar *::before,
+html body #fhqSidebar *::after{
+ animation:none!important;animation-delay:0s!important;
+ transition:none!important;transform:none!important;
+ translate:none!important}
+html body #turfV107CashModal .turf-v74-x,
+html body #turfV85Feedback .turf-v74-x,
+html body #turfV79Notice .turf-v74-x{display:none!important}
+.turf-v119-modal :focus-visible,#turfV79Notice :focus-visible{
+ outline:3px solid #22d3ee!important;outline-offset:2px!important}
+</style>
+<script id="turf-v119-js">
+(()=>{if(window.__TURF_V119__)return;window.__TURF_V119__=1;
+const FOCUSABLE='a[href],button:not([disabled]),input:not([disabled]),'
+ +'select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+const triggers={feedback:null,cash:null,bell:null};
+let noticeWasOpen=false,pendingFocus=null;
+function vis(e){if(!e)return false;const cs=getComputedStyle(e),
+  b=e.getBoundingClientRect();
+ return cs.display!=='none'&&cs.visibility!=='hidden'
+  &&b.width>0&&b.height>0}
+function focusables(m){return [...m.querySelectorAll(FOCUSABLE)]
+ .filter(vis)}
+function anyModalOpen(){
+ return ['#fhqProfileModal','#turfV85Feedback','#turfV107CashModal',
+  '#fhqComingModal','#fhqAccountModal','#fhqWorldModal']
+  .some(sel=>vis(document.querySelector(sel)))}
+/* Focus return must outlast v117/v118: their focusin pull-back and
+   profile-fallback restore race ours while their sweeps are throttled
+   by the lag governor. Keep trying in the sweep until focus sticks
+   with no modal open; user Tab/pointerdown cancels. */
+function focusLater(el,sel){
+ pendingFocus={el:el,sel:sel,until:Date.now()+4000};
+ tryFocus();
+ [200,500,800,1100,1500,1900,2600].forEach(ms=>
+  setTimeout(tryFocus,ms))}
+function tryFocus(){
+ if(!pendingFocus)return;
+ if(Date.now()>pendingFocus.until){pendingFocus=null;return}
+ let t=pendingFocus.el;
+ if((!t||!document.contains(t)
+   ||t.getBoundingClientRect().width===0)&&pendingFocus.sel)
+  t=document.querySelector(pendingFocus.sel);
+ if(!t||!document.contains(t)
+  ||t.getBoundingClientRect().width===0)return;
+ if(anyModalOpen())return;
+ if(t.tabIndex<0&&!/^(BUTTON|A|INPUT|SELECT|TEXTAREA)$/.test(t.tagName))
+  t.setAttribute('tabindex','0');
+ for(let e=t;e&&e!==document.body;e=e.parentElement)
+  if(e.inert)e.inert=false;
+ /* keep re-asserting until timeout: v117/v118 restore-to-profile
+    can land after our first success. User Tab/pointerdown cancels,
+    and we never yank focus out of an open modal. */
+ if(document.activeElement!==t)t.focus();
+}
+function triggerFor(t){
+ if(!t||!t.closest)return null;
+ if(t.closest('.turf-v85-feedback'))return['feedback',
+  t.closest('.turf-v85-feedback')];
+ if(t.closest('.turf-v71-chip-cash,.turf-v70b-chip-cash'))
+  return['cash',t.closest('.turf-v71-chip-cash,.turf-v70b-chip-cash')];
+ if(t.closest('#turfNotifyBtn'))return['bell',
+  t.closest('#turfNotifyBtn')];
+ return null}
+['pointerdown','focusin','click'].forEach(ev=>
+ document.addEventListener(ev,e=>{
+  const hit=triggerFor(e.target);
+  if(hit)triggers[hit[0]]=hit[1]},true));
+function notice(){const n=document.getElementById('turfV79Notice');
+ return vis(n)?n:null}
+function closeNotice(returnFocus){
+ const n=document.getElementById('turfV79Notice');
+ if(n)n.remove();
+ const pop=document.getElementById('turfNoticePopover');
+ if(pop)pop.classList.remove('open');
+ const bell=document.getElementById('turfNotifyBtn');
+ if(bell)bell.setAttribute('aria-expanded','false');
+ noticeWasOpen=false;
+ if(returnFocus)focusLater(triggers.bell||bell,'#turfNotifyBtn')}
+document.addEventListener('pointerdown',e=>{pendingFocus=null;
+ /* opening anything else closes Notifications first */
+ if(notice()&&e.target.closest
+  &&!e.target.closest('#turfV79Notice,#turfNotifyBtn'))
+  closeNotice(false)},true);
+function onKey(e){
+ const fb=document.getElementById('turfV85Feedback');
+ const cash=document.getElementById('turfV107CashModal');
+ if(e.key==='Escape'){
+  if(vis(fb)){e.preventDefault();e.stopImmediatePropagation();
+   fb.classList.remove('open');
+   focusLater(triggers.feedback,'.turf-v85-feedback');return}
+  if(vis(cash)){e.preventDefault();e.stopImmediatePropagation();
+   cash.remove();
+   focusLater(triggers.cash,'.turf-v71-chip-cash');return}
+  const n=notice();
+  if(n){e.preventDefault();e.stopImmediatePropagation();
+   closeNotice(true);return}
+  return}
+ if(e.key==='Tab'){pendingFocus=null;
+  if(managed&&vis(managed)){
+   const f=focusables(managed);
+   if(f.length){e.preventDefault();
+    const i=f.indexOf(document.activeElement);
+    f[e.shiftKey?(i<=0?f.length:i)-1:(i+1)%f.length].focus()}
+   return}
+  const n=notice();
+  if(n&&!anyModalOpen()){
+   const f=focusables(n);
+   if(f.length){e.preventDefault();
+    const i=f.indexOf(document.activeElement);
+    f[e.shiftKey?(i<=0?f.length:i)-1:(i+1)%f.length].focus()}
+   return}}
+ if((e.key==='w'||e.key==='W')&&e.target.closest){
+  const tile=e.target.closest('.fhq-game-tile');
+  if(tile&&!anyModalOpen()&&!notice()){
+   const world=tile.querySelector('[data-v119-world]');
+   if(world){e.preventDefault();world.click()}}}
+ if((e.key==='Enter'||e.key===' ')&&e.target.closest){
+  const chip=e.target.closest('.turf-v71-chip-cash');
+  if(chip&&e.target===chip){e.preventDefault();chip.click()}}}
+/* window capture + keyup backstop: legacy document-capture Escape
+   handlers (v74 compModals etc.) can stopImmediatePropagation the
+   keydown before a body-end script sees it */
+window.addEventListener('keydown',onKey,true);
+document.addEventListener('keydown',onKey,true);
+window.addEventListener('keyup',e=>{if(e.key==='Escape')onKey(e)},true);
+document.addEventListener('click',e=>{
+ /* Close-button paths return focus to the exact trigger */
+ if(e.target.closest&&e.target.closest('#turfV85Feedback .fb-close'))
+  focusLater(triggers.feedback,'.turf-v85-feedback');
+ if(e.target.closest&&e.target.closest(
+   '#turfV107CashModal .v107-x,#turfV107CashModal .v107-ok'))
+  focusLater(triggers.cash,'.turf-v71-chip-cash');
+ if(e.target.closest&&e.target.closest('#turfV79Notice .x'))
+  focusLater(triggers.bell,'#turfNotifyBtn')},true);
+document.addEventListener('focusin',e=>{
+ if(managed&&vis(managed)&&!managed.contains(e.target)){
+  const f=focusables(managed);if(f.length)f[0].focus();return}
+ const n=notice();
+ if(n&&!anyModalOpen()&&!n.contains(e.target)
+  &&e.target.id!=='turfNotifyBtn'){
+  const f=focusables(n);if(f.length)f[0].focus()}},true);
+let managed=null;
+/* Legacy scripts strip inert from sidebar/topbar; v118's guard only
+   covers its own modal list, which no longer includes Feedback/Cash */
+const origRemove119=Element.prototype.removeAttribute;
+Element.prototype.removeAttribute=function(name){
+ if((name==='inert'||name==='aria-hidden')&&managed
+  &&this!==managed&&!managed.contains(this))return;
+ return origRemove119.call(this,name)};
+function lockBackground(modal){
+ [...document.body.children].forEach(e=>{
+  if(/^(SCRIPT|STYLE|CANVAS|LINK)$/.test(e.tagName))return;
+  const lock=modal&&!(e===modal||e.contains(modal));
+  if(lock){e.dataset.v119lock='1';e.inert=true;
+   e.setAttribute('aria-hidden','true')}
+  else if(e.dataset.v119lock){delete e.dataset.v119lock;
+   if(!(e.id==='fhqSidebar'
+     &&(document.body.classList.contains('v106-collapsed')
+      ||document.body.classList.contains('v107-collapsed')))){
+    e.inert=false;e.removeAttribute('aria-hidden')}}});
+ document.querySelectorAll(FOCUSABLE+',a,button,input,select,textarea')
+ .forEach(e=>{
+  const lock=modal&&!modal.contains(e);
+  if(lock){if(e.dataset.v119tab===undefined)
+    e.dataset.v119tab=e.hasAttribute('tabindex')
+     ?e.getAttribute('tabindex'):'';
+   if(e.getAttribute('tabindex')!=='-1')
+    e.setAttribute('tabindex','-1')}
+  else if(e.dataset.v119tab!==undefined){
+   if(e.dataset.v119tab==='')e.removeAttribute('tabindex');
+   else e.setAttribute('tabindex',e.dataset.v119tab);
+   delete e.dataset.v119tab}})}
+function manage(){
+ const fb=document.getElementById('turfV85Feedback');
+ const cash=document.getElementById('turfV107CashModal');
+ const m=vis(fb)?fb:(vis(cash)?cash:null);
+ if(m!==managed){
+  const prev=managed;managed=m;
+  /* any close path (legacy Escape handlers can beat ours) returns
+     focus to the exact trigger */
+  if(!m&&prev)focusLater(
+   prev.id==='turfV107CashModal'?triggers.cash:triggers.feedback,
+   prev.id==='turfV107CashModal'
+    ?'.turf-v71-chip-cash':'.turf-v85-feedback');
+  if(m){m.setAttribute('role','dialog');
+   m.setAttribute('aria-modal','true');
+   lockBackground(m);
+   const f=focusables(m);
+   if(f.length&&!m.contains(document.activeElement))f[0].focus();
+   else if(!f.length){m.setAttribute('tabindex','-1');m.focus()}}
+  else lockBackground(null)}
+ else if(m){lockBackground(m);
+  if(!m.contains(document.activeElement)){
+   const f=focusables(m);if(f.length)f[0].focus()}}}
+function sidebarOrder(){
+ const side=document.getElementById('fhqSidebar');
+ const nav=side&&side.querySelector('.fhq-nav');
+ if(nav){
+  const kids=[...nav.children];
+  const sorted=kids.map((k,i)=>{const b=k.getBoundingClientRect();
+    return{k,i,y:b.height>0?b.y:1e9+i,x:b.x}})
+   .sort((a,b)=>a.y-b.y||a.x-b.x||a.i-b.i).map(o=>o.k);
+  if(sorted.some((k,i)=>k!==kids[i]))
+   sorted.forEach(k=>nav.appendChild(k))}
+ /* Menu toggle first in DOM, matching its top-left visual spot */
+ const burger=document.getElementById('v95Burger');
+ if(burger&&side&&burger.parentElement===document.body
+  &&side.parentElement===document.body
+  &&(burger.compareDocumentPosition(side)
+   &Node.DOCUMENT_POSITION_PRECEDING))
+  document.body.insertBefore(burger,side);
+ /* Competitive rows: lock geometry inline against legacy rebuilds */
+ document.querySelectorAll(
+  '#fhqSidebar [data-comp-game],#fhqSidebar .turf-v66-trials,'
+  +'#turfTrialsCompetitiveLinks')
+ .forEach(e=>{['animation','transition','transform','translate']
+   .forEach(p=>e.style.setProperty(p,'none','important'));
+  e.style.setProperty('margin-left','0px','important')})}
+function nested(){
+ document.querySelectorAll(
+  '.fhq-game-tile .fhq-game-competitive>span:last-child')
+ .forEach(e=>e.setAttribute('data-v119-world','1'));
+ document.querySelectorAll('[data-v119-world]').forEach(e=>{
+  e.removeAttribute('role');e.removeAttribute('tabindex');
+  const tile=e.closest('.fhq-game-tile');
+  if(tile){const label=tile.getAttribute('aria-label')||'';
+   if(label&&!/press W/i.test(label))
+    tile.setAttribute('aria-label',
+     label+'. Press W for world rankings')}});
+ document.querySelectorAll(
+  'button [role="button"],button button,button a,'
+  +'a [role="button"],a button,a a')
+ .forEach(e=>{
+  if(/world/i.test(e.title||e.textContent||''))
+   e.setAttribute('data-v119-world','1');
+  e.removeAttribute('role');e.removeAttribute('tabindex');
+  const tile=e.closest('.fhq-game-tile');
+  if(tile&&e.hasAttribute('data-v119-world')){
+   const label=tile.getAttribute('aria-label')||'';
+   if(label&&!/press W/i.test(label))
+    tile.setAttribute('aria-label',
+     label+'. Press W for world rankings')}})}
+function fix(){tryFocus();
+ document.querySelectorAll(
+  '#turfV107CashModal .turf-v74-x,#turfV85Feedback .turf-v74-x,'
+  +'#turfV79Notice .turf-v74-x').forEach(x=>x.remove());
+ const chip=document.querySelector('.turf-v71-chip-cash');
+ if(chip){if(chip.getAttribute('role')!=='button')
+   chip.setAttribute('role','button');
+  if(chip.getAttribute('tabindex')!=='0'
+   &&!(managed&&!managed.contains(chip)))
+   chip.setAttribute('tabindex','0');
+  if(chip.getAttribute('aria-label')!=='TURF Cash, coming soon')
+   chip.setAttribute('aria-label','TURF Cash, coming soon');
+  if(chip.getAttribute('aria-haspopup')!=='dialog')
+   chip.setAttribute('aria-haspopup','dialog')}
+ const bell=document.getElementById('turfNotifyBtn');
+ if(bell){if(bell.getAttribute('aria-haspopup')!=='dialog')
+   bell.setAttribute('aria-haspopup','dialog');
+  if(!bell.hasAttribute('aria-expanded'))
+   bell.setAttribute('aria-expanded','false')}
+ const n=notice();
+ if(n&&anyModalOpen())closeNotice(false);
+ else if(n&&!noticeWasOpen){
+  noticeWasOpen=true;
+  n.setAttribute('role','dialog');
+  n.setAttribute('aria-label','Notifications');
+  if(bell)bell.setAttribute('aria-expanded','true');
+  const f=focusables(n);if(f.length)f[0].focus()}
+ else if(!n&&noticeWasOpen){
+  noticeWasOpen=false;
+  if(bell)bell.setAttribute('aria-expanded','false');
+  if(!anyModalOpen()
+   &&(!document.activeElement
+    ||document.activeElement===document.body))
+   focusLater(triggers.bell||bell,'#turfNotifyBtn')}
+ manage();sidebarOrder();nested();tryFocus()}
+setInterval(()=>{try{fix()}catch(e){}},60);
+let last=0;(function raf(t){requestAnimationFrame(raf);
+ if(t-last>60){last=t;try{fix()}catch(e){}}})(0);
+try{fix()}catch(e){}
+document.addEventListener('DOMContentLoaded',fix);
+/* Lag governor throttles timers/rAF; MutationObserver keeps modal
+   inert/trap and focus-return prompt when legacy adds/removes nodes */
+try{let queued=false;
+ const mo=new MutationObserver(()=>{if(queued)return;queued=true;
+  queueMicrotask(()=>{queued=false;try{fix()}catch(e){}})});
+ mo.observe(document.body,{childList:true,subtree:true,
+  attributes:true,attributeFilter:['class','style']})}catch(e){}
 })();
 </script>
 </body>
