@@ -2547,30 +2547,61 @@ function ensureFeedback(){
    m=document.createElement('div');m.id='turfV85Feedback';
    m.innerHTML='<div class="fb-card"><h2 style="margin:0 0 6px">Feedback & ideas</h2>'+
     '<div style="color:#93c5fd;font-size:14px">Bug, idea, or new collection request — tell us.</div>'+
-    '<select class="fb-cat"><option>Bug</option><option>Idea</option>'+
+    '<div class="fb-dest">Save on device keeps it in this browser only — it is not sent to us. '+
+    'Copy to send puts it on your clipboard so you can paste it to us anywhere.</div>'+
+    '<label class="fb-label" for="turfFbCat">Category</label>'+
+    '<select class="fb-cat" id="turfFbCat"><option>Bug</option><option>Idea</option>'+
     '<option>New collection</option><option>Game feedback</option><option>Other</option></select>'+
-    '<textarea class="fb-text" placeholder="Type here..."></textarea>'+
-    '<div class="fb-row"><button class="fb-save">Save</button>'+
-    '<button class="fb-copy">Copy</button><button class="fb-close">Close</button></div>'+
-    '<div class="fb-note" style="color:#93c5fd;font-size:13px;margin-top:10px"></div></div>';
+    '<label class="fb-label" for="turfFbText">Your feedback</label>'+
+    '<textarea class="fb-text" id="turfFbText" data-autofocus="1" maxlength="1000" '+
+    'aria-describedby="turfFbNote" placeholder="Type here..."></textarea>'+
+    '<div class="fb-count" aria-hidden="true"></div>'+
+    '<div class="fb-row"><button class="fb-save">Save on device</button>'+
+    '<button class="fb-copy">Copy to send</button><button class="fb-close">Close</button></div>'+
+    '<div class="fb-note" id="turfFbNote" role="status" aria-live="polite"></div></div>';
    document.body.appendChild(m);
    m.querySelector('.fb-close').addEventListener('click',function(){m.classList.remove('open')});
    m.addEventListener('click',function(ev2){if(ev2.target===m)m.classList.remove('open')});
    function payload(){return{cat:m.querySelector('.fb-cat').value,
     text:m.querySelector('.fb-text').value.trim(),at:new Date().toISOString(),
     page:(window.__TURF_V85__||{}).intent||''}}
+   var fbText=m.querySelector('.fb-text'),fbCat=m.querySelector('.fb-cat'),
+       fbNote=m.querySelector('.fb-note'),fbCount=m.querySelector('.fb-count');
+   function fbSay(msg,err){fbNote.textContent=msg;
+    fbNote.classList.toggle('fb-error',!!err);
+    fbNote.setAttribute('role',err?'alert':'status');
+    fbText.setAttribute('aria-invalid',err?'true':'false');
+    fbText.classList.toggle('fb-invalid',!!err)}
+   function fbDraft(){try{localStorage.setItem('turfFeedbackDraftV121',
+     JSON.stringify({cat:fbCat.value,text:fbText.value}))}catch(e){}
+    fbCount.textContent=fbText.value.length+' / 1000'}
+   function fbNeed(){if(payload().text)return false;
+    fbSay('Write a little feedback first — the box above is empty.',true);
+    fbText.focus();return true}
+   try{var dr=JSON.parse(localStorage.getItem('turfFeedbackDraftV121')||'null');
+    if(dr){if(dr.cat)fbCat.value=dr.cat;if(dr.text){fbText.value=dr.text;
+     fbSay('Draft restored — it was saved on this device.')}}}catch(e){}
+   fbDraft();
+   fbText.addEventListener('input',function(){fbSay('');fbDraft()});
+   fbCat.addEventListener('change',fbDraft);
    m.querySelector('.fb-save').addEventListener('click',function(){
-    var p=payload();if(!p.text)return;
+    if(fbNeed())return;var p=payload(),ok=true;
     try{var list=JSON.parse(localStorage.getItem('turfFeedbackV85')||'[]');
-     list.push(p);localStorage.setItem('turfFeedbackV85',JSON.stringify(list))}catch(e){}
+     list.push(p);localStorage.setItem('turfFeedbackV85',JSON.stringify(list));
+     localStorage.removeItem('turfFeedbackDraftV121')}catch(e){ok=false}
+    if(!ok){fbSay('Could not save on this device — use Copy to send instead.',true);return}
     V.feedbackSaved++;ev('feedback',p.cat);
-    m.querySelector('.fb-note').textContent='Saved — thank you! 💙';
-    m.querySelector('.fb-text').value='';
+    fbSay('Saved on this device — thank you! 💙 It was not sent; use Copy to send to share it with us.');
+    fbText.value='';fbCount.textContent='0 / 1000';
    });
    m.querySelector('.fb-copy').addEventListener('click',function(){
-    var p=payload();
-    try{navigator.clipboard.writeText('TURF feedback ['+p.cat+'] '+p.text)}catch(e){}
-    m.querySelector('.fb-note').textContent='Copied — paste it to us anywhere.';
+    if(fbNeed())return;var p=payload();
+    var done=function(){fbSay('Copied — now paste it to us anywhere to send it.')};
+    var fail=function(){fbText.focus();fbText.select();
+     try{if(document.execCommand('copy')){done();return}}catch(e){}
+     fbSay('Copy was blocked — your text is selected, press Ctrl+C / long-press to copy it.',true)};
+    try{var pr=navigator.clipboard.writeText('TURF feedback ['+p.cat+'] '+p.text);
+     if(pr&&pr.then)pr.then(done,fail);else done()}catch(e){fail()}
    });
   }
   m.classList.add('open');
@@ -38276,7 +38307,8 @@ function fix(){
     &&modal.id!=='turfV107CashModal';
    if(!passive){applyState(modal);
     const f=focusables(modal);
-    if(f.length)f[0].focus();
+    const first=f.find(e=>e.hasAttribute('data-autofocus'))||f[0];
+    if(first)first.focus();
     else{modal.setAttribute('tabindex','-1');modal.focus()}}
   }else{
    if(current)current.classList.remove('turf-v120-modal');
@@ -38293,7 +38325,9 @@ function fix(){
  }else if(!passive){
   applyState(modal);
   if(modal&&!modal.contains(document.activeElement)){
-   const f=focusables(modal);if(f.length)f[0].focus()}}
+   const f=focusables(modal);
+   const first=f.find(e=>e.hasAttribute('data-autofocus'))||f[0];
+   if(first)first.focus()}}
  const n=notice();
  if(n&&!current&&!noticeWasOpen){
   noticeWasOpen=true;
@@ -38314,6 +38348,85 @@ setInterval(()=>{try{fix()}catch(e){}},400);
 try{fix()}catch(e){}
 document.addEventListener('DOMContentLoaded',()=>{try{fix()}catch(e){}});
 })();
+</script>
+
+<style id="turf-v121">
+#turfV85Feedback .fb-dest{color:#bae6fd;font-size:13px;line-height:1.45;margin-top:8px;
+ background:rgba(14,116,233,.14);border:1px solid rgba(125,211,252,.35);
+ border-radius:10px;padding:9px 11px}
+#turfV85Feedback .fb-label{display:block;color:#dbeafe;font-size:13px;
+ font-weight:700;margin:12px 0 2px}
+#turfV85Feedback .fb-count{color:#7dd3fc;font-size:12px;text-align:right;margin-top:4px}
+#turfV85Feedback .fb-note{color:#93c5fd;font-size:13px;margin-top:10px;min-height:18px}
+#turfV85Feedback .fb-note.fb-error{color:#fca5a5;font-weight:700}
+#turfV85Feedback textarea.fb-invalid{border-color:#f87171!important;
+ box-shadow:0 0 0 2px rgba(248,113,113,.45)}
+/* Final sweep overflow: Data/Odds/Leaderboard shells were 2200/2176px wide
+   (double sidebar offset), phone Locker 692px, top chips past right edge.
+   Single-owner geometry: content box = viewport minus sidebar (desktop)
+   or full viewport (phone); shells/inner never exceed it. */
+html body #turfDataPage,html body #turfOddsPage,
+html body #turfLeaderboardPage,html body #fhqLockerPage{
+ max-width:100vw!important;box-sizing:border-box!important}
+html body .turf-data-shell,html body .fhq-locker-inner,
+html body .fhq-locker-head{max-width:100%!important;box-sizing:border-box!important;
+ min-width:0!important}
+@media (min-width:761px){
+ html body:not(.v106-collapsed):not(.v107-collapsed) #turfDataPage,
+ html body:not(.v106-collapsed):not(.v107-collapsed) #turfOddsPage,
+ html body:not(.v106-collapsed):not(.v107-collapsed) #turfLeaderboardPage{
+  left:281px!important;right:10px!important;width:auto!important;
+  max-width:calc(100vw - 291px)!important;margin-left:0!important}
+ html body.v106-collapsed #turfDataPage,html body.v107-collapsed #turfDataPage,
+ html body.v106-collapsed #turfOddsPage,html body.v107-collapsed #turfOddsPage,
+ html body.v106-collapsed #turfLeaderboardPage,
+ html body.v107-collapsed #turfLeaderboardPage{
+  left:10px!important;right:10px!important;width:auto!important;
+  max-width:calc(100vw - 20px)!important;margin-left:0!important}}
+@media (max-width:760px){
+ html body #fhqLockerPage,html body #turfDataPage,html body #turfOddsPage,
+ html body #turfLeaderboardPage{left:0!important;right:0!important;
+  width:100vw!important;max-width:100vw!important;margin-left:0!important;
+  overflow-x:hidden!important}
+ html body .fhq-locker-inner,html body .turf-data-shell{
+  width:100%!important;padding-left:12px!important;padding-right:12px!important}}
+/* Phone Data table (476px) scrolls inside its shell, not the page */
+html body #turfDataPage table,html body #turfOddsPage table{
+ display:block;overflow-x:auto;max-width:100%!important;
+ -webkit-overflow-scrolling:touch}
+/* Top chips must end inside the viewport on both sizes */
+html body .turf-v70b-chip{max-width:calc(100vw - 16px)!important;
+ box-sizing:border-box!important}
+</style>
+<script id="turf-v121-js">
+(()=>{if(window.__TURF_V121__)return;window.__TURF_V121__=1;
+/* Quiet geometry guard for the sweep overflow owners: legacy align
+   scripts write inline pixel widths; re-assert only when wrong. */
+const PAGES=['turfDataPage','turfOddsPage','turfLeaderboardPage','fhqLockerPage'];
+function fix(){const vw=innerWidth,phone=vw<=760;
+ const collapsed=document.body.classList.contains('v106-collapsed')
+  ||document.body.classList.contains('v107-collapsed');
+ PAGES.forEach(id=>{const e=document.getElementById(id);if(!e)return;
+  const cs=getComputedStyle(e);
+  if(cs.display==='none'||cs.visibility==='hidden')return;
+  const r=e.getBoundingClientRect();
+  if(r.width===0)return;
+  if(r.right<=vw+2&&r.left>=-2)return;
+  const left=phone?0:(collapsed?10:281);
+  const set=(p,v)=>{if(e.style.getPropertyValue(p)!==v)
+   e.style.setProperty(p,v,'important')};
+  set('left',left+'px');set('right',phone?'0px':'10px');
+  set('width','auto');set('margin-left','0px');
+  set('max-width',(vw-left-(phone?0:10))+'px');
+  set('box-sizing','border-box')})}
+let q=false;function queue(){if(q)return;q=true;
+ queueMicrotask(()=>{q=false;try{fix()}catch(e){}})}
+try{new MutationObserver(queue).observe(document.body,
+ {childList:true,subtree:true,attributes:true,
+  attributeFilter:['class','style']})}catch(e){}
+addEventListener('resize',queue);
+setInterval(()=>{try{fix()}catch(e){}},150);
+try{fix()}catch(e){}})();
 </script>
 </body>
 </html>
