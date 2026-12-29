@@ -38052,5 +38052,214 @@ try{const mo=new MutationObserver(()=>fix());
 }catch(e){}
 })();
 </script>
+
+<style id="turf-v118">
+/* Collapsed sidebar: fully hidden, no sliver can paint */
+body.v106-collapsed #fhqSidebar,body.v107-collapsed #fhqSidebar{
+ visibility:hidden!important;clip-path:inset(0 100% 0 0)!important;
+ pointer-events:none!important}
+/* Coin copy centered: balance centered under label, no right dead space */
+html body #turfTopbar .turf-top-wallet .turf-wallet-copy{
+ align-items:center!important;text-align:center!important}
+html body #turfTopbar .turf-top-wallet .turf-wallet-copy>*{
+ text-align:center!important;align-self:center!important}
+.turf-v118-modal :focus-visible{
+ outline:3px solid #22d3ee!important;outline-offset:2px!important}
+</style>
+<script id="turf-v118-js">
+(()=>{if(window.__TURF_V118__)return;window.__TURF_V118__=1;
+/* Kill legacy inert strippers at source: external 75/85/107/108 call
+   removeAttribute('inert') on sidebar/topbar/main on mutation/auth.
+   While a modal is open or sidebar collapsed, that removal is refused. */
+const MODALS=['#fhqProfileModal','#turfV85Feedback','#fhqComingModal',
+ '#fhqAccountModal','#fhqWorldModal','#v111RewardModal','#v107CashModal',
+ '.fhq-levelup-overlay','#fhqPlacementOverlay','#fhqAvatarModal'];
+const FOCUSABLE='a[href],button:not([disabled]),input:not([disabled]),'
+ +'select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+let current=null,trigger=null,triggerId=null,lastOutside=null;
+function isOpen(e){if(!e)return false;const cs=getComputedStyle(e),
+  b=e.getBoundingClientRect();
+ return cs.display!=='none'&&cs.visibility!=='hidden'
+  &&Number(cs.opacity||1)>0&&b.width>200&&b.height>150
+  &&(e.classList.contains('open')||e.classList.contains('active')
+   ||b.width>innerWidth*.4)}
+function openModal(){let found=null;
+ MODALS.forEach(sel=>{document.querySelectorAll(sel).forEach(e=>{
+  if(isOpen(e))found=e})});return found}
+function sidebarHidden(){const s=document.getElementById('fhqSidebar');
+ if(!s)return false;const b=s.getBoundingClientRect();
+ return document.body.classList.contains('v106-collapsed')
+  ||document.body.classList.contains('v107-collapsed')||b.right<=0}
+const origRemove=Element.prototype.removeAttribute;
+Element.prototype.removeAttribute=function(name){
+ if((name==='inert'||name==='aria-hidden')&&this!==current
+  &&!(current&&current.contains(this))
+  &&(current||(sidebarHidden()
+   &&(this.id==='fhqSidebar'||this.closest('#fhqSidebar')))))
+  return;
+ return origRemove.call(this,name)};
+document.addEventListener('focusin',e=>{
+ if(current&&e.target&&!current.contains(e.target)){
+  const f=focusables(current);
+  if(f.length)f[0].focus();return}
+ if(!current&&e.target&&e.target!==document.body)lastOutside=e.target},true);
+document.addEventListener('pointerdown',e=>{
+ if(!current&&e.target&&e.target.closest)
+  lastOutside=e.target.closest('button,a,[role=button],[tabindex]')||lastOutside},true);
+function focusables(m){return [...m.querySelectorAll(FOCUSABLE)].filter(e=>{
+ const b=e.getBoundingClientRect(),cs=getComputedStyle(e);
+ return b.width>0&&b.height>0&&cs.display!=='none'
+  &&cs.visibility!=='hidden'})}
+/* Tabindex-lock EVERY background focusable, not just sidebar:
+   inert alone is stripped live, tabindex=-1 is not. */
+function tabLock(on,modal){
+ const side=document.getElementById('fhqSidebar');
+ document.querySelectorAll(FOCUSABLE+',a,button,input,select,textarea')
+ .forEach(e=>{
+  const lock=on&&(modal?!modal.contains(e)
+   :!!(side&&side.contains(e)));
+  if(lock){if(e.dataset.v118tab===undefined)
+    e.dataset.v118tab=e.hasAttribute('tabindex')
+     ?e.getAttribute('tabindex'):'';
+   if(e.getAttribute('tabindex')!=='-1')
+    e.setAttribute('tabindex','-1')}
+  else if(e.dataset.v118tab!==undefined){
+   if(e.dataset.v118tab==='')e.removeAttribute('tabindex');
+   else e.setAttribute('tabindex',e.dataset.v118tab);
+   delete e.dataset.v118tab}})}
+function applyState(modal){
+ const side=document.getElementById('fhqSidebar');
+ const hideSide=sidebarHidden();
+ [...document.body.children].forEach(e=>{
+  if(/^(SCRIPT|STYLE|CANVAS|LINK)$/.test(e.tagName))return;
+  const lock=modal?!(e===modal||e.contains(modal))
+   :(e===side&&hideSide);
+  if(lock){if(!e.inert)e.inert=true;
+   if(e.getAttribute('aria-hidden')!=='true')
+    e.setAttribute('aria-hidden','true')}
+  else if(!modal||e===modal||e.contains(modal)){
+   if(e.inert)e.inert=false;
+   if(e.getAttribute('aria-hidden')==='true'
+    &&!(e===side&&hideSide))origRemove.call(e,'aria-hidden')}});
+ ['v95Burger','turfMenuBtn','v94Burger'].forEach(id=>{
+  const b=document.getElementById(id);
+  if(b&&b.inert!==!!modal)b.inert=!!modal});
+ if(side&&hideSide){if(!side.inert)side.inert=true;
+  if(side.getAttribute('aria-hidden')!=='true')
+   side.setAttribute('aria-hidden','true')}
+ tabLock(!!modal||hideSide,modal);
+ if(hideSide&&!modal&&side&&side.contains(document.activeElement)){
+  const burger=document.getElementById('v95Burger')
+   ||document.getElementById('turfMenuBtn');
+  if(burger)burger.focus()}}
+function strayAn(){
+ document.querySelectorAll('body *').forEach(el=>{
+  if(el.children.length===0
+   &&(el.textContent||'').trim()==='An'
+   &&!el.closest('script,style')
+   &&!(current&&current.contains(el)))el.remove()})}
+function coin(){
+ const wallet=document.querySelector('.turf-top-wallet');
+ if(!wallet)return;
+ const copy=wallet.querySelector('.turf-wallet-copy');
+ const orb=wallet.querySelector('.turf-coin-orb');
+ wallet.style.setProperty('box-sizing','border-box','important');
+ wallet.style.setProperty('cursor','default','important');
+ wallet.style.setProperty('flex','0 0 auto','important');
+ wallet.style.setProperty('padding-left','14px','important');
+ wallet.style.setProperty('padding-right','14px','important');
+ wallet.style.setProperty('gap','9px','important');
+ wallet.style.setProperty('justify-content','center','important');
+ if(copy){copy.style.setProperty('align-items','center','important');
+  copy.style.setProperty('text-align','center','important');
+  copy.style.setProperty('width','fit-content','important');
+  copy.style.setProperty('flex','0 0 auto','important');
+  [...copy.children].forEach(c=>{
+   c.style.setProperty('text-align','center','important');
+   c.style.setProperty('align-self','center','important');
+   c.style.setProperty('width','fit-content','important');
+   c.style.setProperty('min-width','0px','important')})}
+ if(copy&&orb){
+  const span=copy.getBoundingClientRect().right
+   -orb.getBoundingClientRect().x;
+  const w=Math.ceil(28+span);
+  wallet.style.setProperty('width',w+'px','important');
+  wallet.style.setProperty('min-width',w+'px','important');
+  wallet.style.setProperty('max-width',w+'px','important');
+  wallet.style.setProperty('flex-basis',w+'px','important')}
+ const text=(wallet.innerText||'').replace(/\s+/g,' ');
+ const bal=(text.match(/[\d,]+/)||[''])[0];
+ const label='TURF Coins'+(bal?': '+bal:'');
+ wallet.setAttribute('role','img');
+ wallet.setAttribute('aria-label',label);
+ wallet.setAttribute('title',label);
+ wallet.removeAttribute('tabindex');
+ [...wallet.children].forEach(c=>c.setAttribute('aria-hidden','true'));
+ if(orb)origRemove.call(orb,'aria-label')}
+function fix(){
+ const modal=openModal();
+ if(modal!==current){
+  if(modal){
+   const ae=document.activeElement;
+   const cand=(ae&&ae!==document.body&&!modal.contains(ae))
+    ?ae:lastOutside;
+   if(cand&&!modal.contains(cand)){trigger=cand;triggerId=cand.id||null}
+   modal.classList.add('turf-v118-modal');
+   modal.setAttribute('role','dialog');
+   modal.setAttribute('aria-modal','true');
+   applyState(modal);
+   const f=focusables(modal);
+   if(f.length)f[0].focus();
+   else{modal.setAttribute('tabindex','-1');modal.focus()}
+  }else{
+   if(current)current.classList.remove('turf-v118-modal');
+   applyState(null);
+   const savedT=trigger,savedId=triggerId;
+   const restore=()=>{if(openModal())return;
+    let t=(savedT&&document.contains(savedT))?savedT
+     :(savedId&&document.getElementById(savedId));
+    if(!t||t.getBoundingClientRect().width===0)
+     t=document.querySelector('#v95Burger,#turfProfileBtn,#turfMenuBtn');
+    if(t&&t.getBoundingClientRect().width>0
+     &&document.activeElement!==t)t.focus()};
+   restore();setTimeout(restore,150);setTimeout(restore,400);
+   trigger=null;triggerId=null}
+  current=modal;
+ }else{
+  applyState(modal);
+  if(modal&&!modal.contains(document.activeElement)){
+   const f=focusables(modal);if(f.length)f[0].focus()}}
+ strayAn();coin()}
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!current){
+  const n=document.querySelector('#turfNotifPanel,.turf-notif-panel,'
+   +'#fhqNotifPanel,[class*="notif-panel"]');
+  if(n&&isOpen(n)){n.style.setProperty('display','none','important');
+   const bell=document.querySelector('#turfBellBtn,[aria-label*="otification"]');
+   if(bell)bell.focus()}return}
+ if(e.key!=='Tab')return;
+ const modal=current&&isOpen(current)?current:openModal();
+ if(!modal)return;
+ if(modal!==current){current=modal;applyState(modal)}
+ const f=focusables(modal);
+ e.preventDefault();
+ if(!f.length)return;
+ const i=f.indexOf(document.activeElement);
+ const next=e.shiftKey
+  ?f[(i<=0?f.length:i)-1]
+  :f[(i+1)%f.length];
+ next.focus()},true);
+setInterval(()=>{try{fix()}catch(e){}},50);
+let lastFix=0;(function raf(t){requestAnimationFrame(raf);
+ if(t-lastFix>50){lastFix=t;try{fix()}catch(e){}}})(0);
+try{fix()}catch(e){}
+document.addEventListener('DOMContentLoaded',fix);
+window.addEventListener('resize',fix);
+try{const mo=new MutationObserver(()=>{try{fix()}catch(e){}});
+ mo.observe(document.body,{attributes:true,
+  attributeFilter:['class','style','inert'],childList:true,
+  subtree:true})}catch(e){}
+})();
+</script>
 </body>
 </html>
