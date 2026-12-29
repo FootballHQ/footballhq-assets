@@ -37184,5 +37184,194 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 new MutationObserver(function(){clearTimeout(window.__v106t);window.__v106t=setTimeout(sweep,80)}).observe(document.documentElement,{childList:true,subtree:true});
 setInterval(sweep,250);try{new MutationObserver(function(ms){if(ms.some(function(m){return m.target===document.body||m.target.id==='fhqSidebar'})&&true)apply(collapsed())}).observe(document.documentElement,{attributes:true,attributeFilter:['class','style'],subtree:true})}catch(e){}window.__TURF_V106_SWEEP__=sweep;})();
 </script>
+
+<style id="turf-v107">
+/* v107: burger persist (window-capture beats v97 click toggle), LIVE no-stretch,
+   Trivia/nav indent locked on hover, Cash clickable + distinct modal */
+/* --- nav rows: indent/geometry identical rest/hover/focus/active --- */
+html body #fhqSidebar .fhq-nav>*,
+html body #fhqSidebar [data-comp-game],
+html body #fhqSidebar a.turf-v66-trials,
+html body #fhqSidebar .turf-comp-nav,
+html body #fhqSidebar button.v95nav,
+html body #fhqSidebar a.v95nav{
+ box-sizing:border-box!important;margin-left:0!important;margin-right:0!important;
+ padding-left:14px!important;padding-right:12px!important;
+ transform:none!important;translate:none!important;text-indent:0!important;
+ transition:background-color .15s ease,color .15s ease!important}
+html body #fhqSidebar .fhq-nav>*:hover,html body #fhqSidebar .fhq-nav>*:focus,
+html body #fhqSidebar .fhq-nav>*:active,html body #fhqSidebar .fhq-nav>*.active,
+html body #fhqSidebar [data-comp-game]:hover,html body #fhqSidebar [data-comp-game]:focus,
+html body #fhqSidebar [data-comp-game]:active,
+html body #fhqSidebar a.turf-v66-trials:hover,html body #fhqSidebar a.turf-v66-trials:focus,
+html body #fhqSidebar button.v95nav:hover,html body #fhqSidebar a.v95nav:hover{
+ margin-left:0!important;margin-right:0!important;
+ padding-left:14px!important;padding-right:12px!important;
+ transform:none!important;translate:none!important;text-indent:0!important}
+html body #fhqSidebar [data-comp-game]>*,
+html body #fhqSidebar a.turf-v66-trials>*{
+ transform:none!important;translate:none!important;margin-top:0!important;margin-bottom:0!important}
+html body #fhqSidebar [data-comp-game]:hover>*,
+html body #fhqSidebar a.turf-v66-trials:hover>*{
+ transform:none!important;translate:none!important}
+/* Trivia label (real span or ::after): left, static, never shifts on hover */
+html body #fhqSidebar [data-comp-game="ttt"]{
+ display:flex!important;align-items:center!important;gap:10px!important;justify-content:flex-start!important}
+html body #fhqSidebar [data-comp-game="ttt"]::after{
+ position:static!important;transform:none!important;translate:none!important;
+ margin:0 auto 0 0!important;padding:0!important;text-align:left!important}
+html body #fhqSidebar [data-comp-game="ttt"]:hover::after{
+ position:static!important;transform:none!important;translate:none!important;
+ margin:0 auto 0 0!important;padding:0!important}
+/* --- Trials row + LIVE pill: one pill, fixed intrinsic size, no stretch/overlap --- */
+html body #fhqSidebar a.turf-v66-trials{
+ display:flex!important;align-items:center!important;gap:10px!important;width:100%!important;
+ overflow:hidden!important;visibility:visible!important;opacity:1!important}
+html body #fhqSidebar a.turf-v66-trials>span:not(.turf-v79-live):not(.turf-v66-live){
+ flex:0 1 auto!important;width:auto!important;min-width:max-content!important;
+ max-width:none!important;overflow:visible!important;white-space:nowrap!important}
+html body #fhqSidebar a.turf-v66-trials .turf-v79-live,
+html body #fhqSidebar a.turf-v66-trials .turf-v66-live,
+html body #fhqSidebar .turf-v79-live,html body #fhqSidebar .turf-v66-live{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ flex:0 0 auto!important;flex-grow:0!important;flex-shrink:0!important;align-self:center!important;
+ width:max-content!important;min-width:max-content!important;max-width:max-content!important;
+ height:auto!important;min-height:0!important;max-height:none!important;
+ margin:0 0 0 auto!important;padding:2px 9px!important;box-sizing:border-box!important;
+ position:static!important;inset:auto!important;transform:none!important;translate:none!important;
+ border-radius:99px!important;line-height:1.3!important;white-space:nowrap!important;
+ visibility:visible!important;opacity:1!important;overflow:visible!important}
+/* --- Cash chip clickable (container was pointer-events:none in older sheets) --- */
+html body #turfTopbar #turfV71Currencies,html body #turfTopbar #turfV70bCurrencies{pointer-events:auto!important}
+html body #turfTopbar .turf-v71-chip-cash,html body #turfTopbar .turf-v70b-chip-cash{
+ pointer-events:auto!important;cursor:pointer!important}
+html body #turfTopbar .turf-v71-chip-cash:hover,html body #turfTopbar .turf-v70b-chip-cash:hover{
+ filter:brightness(1.18)!important}
+html body #turfTopbar .turf-v71-chip-cash:focus-visible{outline:2px solid #4ade80!important;outline-offset:2px!important}
+/* --- Cash modal: distinct green real-money, NOT Training --- */
+#turfV107CashModal{position:fixed!important;inset:0!important;z-index:2147483647!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ background:rgba(2,20,10,.78)!important;padding:16px!important;box-sizing:border-box!important;
+ visibility:visible!important;opacity:1!important;pointer-events:auto!important}
+#turfV107CashModal .v107-card{position:relative!important;width:min(460px,94vw)!important;box-sizing:border-box!important;
+ background:linear-gradient(160deg,#14532d,#04150b 72%)!important;border:1.5px solid #4ade80!important;
+ border-radius:24px!important;padding:30px 26px 24px!important;text-align:center!important;
+ box-shadow:0 30px 80px rgba(0,0,0,.65),0 0 40px rgba(74,222,128,.25)!important;color:#dcfce7!important}
+#turfV107CashModal .v107-badge{display:inline-grid!important;place-items:center!important;width:58px!important;height:58px!important;
+ border-radius:50%!important;background:radial-gradient(circle at 35% 30%,#dcfce7,#22c55e 60%,#15803d)!important;
+ color:#052e16!important;font-size:30px!important;font-weight:1000!important}
+#turfV107CashModal h2{color:#fff!important;font-style:italic!important;font-size:32px!important;margin:10px 0 4px!important}
+#turfV107CashModal .v107-pill{display:inline-block!important;background:linear-gradient(90deg,#bbf7d0,#4ade80)!important;
+ color:#052e16!important;font-size:11px!important;font-weight:1000!important;letter-spacing:.1em!important;
+ border-radius:999px!important;padding:3px 10px!important;margin:2px 0 12px!important}
+#turfV107CashModal p{color:#bbf7d0!important;font-weight:700!important;line-height:1.45!important;margin:0 0 14px!important}
+#turfV107CashModal .v107-note{color:#86efac!important;font-size:13px!important}
+#turfV107CashModal .v107-ok{display:block!important;width:100%!important;box-sizing:border-box!important;
+ background:linear-gradient(90deg,#22c55e,#16a34a)!important;color:#fff!important;font-size:17px!important;
+ font-weight:1000!important;padding:14px 22px!important;border-radius:14px!important;border:2px solid #86efac!important;
+ cursor:pointer!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
+#turfV107CashModal .v107-x{position:absolute!important;top:10px!important;right:10px!important;width:38px!important;height:38px!important;
+ padding:0!important;border-radius:50%!important;border:1px solid #4ade80!important;background:#052e16!important;
+ color:#fff!important;font-size:19px!important;font-weight:900!important;cursor:pointer!important;z-index:6!important;
+ visibility:visible!important;opacity:1!important;pointer-events:auto!important}
+</style>
+<script id="turf-v107-js">
+(function(){'use strict';if(window.__TURF_V107__)return;window.__TURF_V107__=1;
+var KEY='turfSidebarCollapsedV106';
+function read(){try{var v=sessionStorage.getItem(KEY);if(v!==null)return v==='1';
+ v=localStorage.getItem(KEY);if(v!==null)return v==='1'}catch(e){}
+ var m=document.cookie.match(/(?:^|;\s*)turfSidebarCollapsed=([01])/);return m?m[1]==='1':false}
+function store(on){try{localStorage.setItem(KEY,on?'1':'0');sessionStorage.setItem(KEY,on?'1':'0')}catch(e){}
+ try{document.cookie='turfSidebarCollapsed='+(on?'1':'0')+';path=/;max-age=31536000;SameSite=Lax'}catch(e){}}
+function apply(on){if(!document.body)return;
+ ['v107-collapsed','v106-collapsed','v97-collapsed','v96-collapsed','v94-collapsed'].forEach(function(c){
+  document.body.classList.toggle(c,on)});
+ var sb=document.getElementById('fhqSidebar');
+ if(sb){sb.style.setProperty('transform',on?'translateX(-105%)':'none','important');
+  sb.style.setProperty('visibility',on?'hidden':'visible','important');
+  sb.style.setProperty('pointer-events',on?'none':'auto','important');
+  if(!on)sb.style.setProperty('left','0px','important')}
+ if(window.innerWidth>760)document.querySelectorAll('main,#fhqHome,[id$="Page"],#turfLeaderboardPage,#turfDataPage,#turfOddsPage').forEach(function(el){
+  el.style.setProperty('margin-left',on?'0px':'281px','important');
+  el.style.setProperty('width',on?'100vw':'calc(100vw - 281px)','important');
+  el.style.setProperty('max-width',on?'100vw':'calc(100vw - 281px)','important');
+  el.style.setProperty('box-sizing','border-box','important')});
+ var b=document.getElementById('v95Burger');if(b)b.setAttribute('aria-expanded',String(!on))}
+function set(on){store(on);apply(on)}
+/* Burger: WINDOW capture runs before v97's document-capture click toggle and
+   v95/v96 onclick, so one toggle + persist per activation. Pointerdown and the
+   following click are one activation (dedupe); synthetic .click() and keyboard
+   click (no pointerdown) still toggle + persist. */
+var lastToggle=0;
+function burgerHit(e){var t=e.target;return t&&t.closest?t.closest('#v95Burger'):null}
+function onBurger(e){if(!burgerHit(e))return;
+ e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+ var now=Date.now();if(now-lastToggle<700)return;lastToggle=now;set(!read())}
+window.addEventListener('pointerdown',onBurger,true);
+window.addEventListener('click',onBurger,true);
+/* Cash modal (distinct from Training) */
+function closeCash(){var m=document.getElementById('turfV107CashModal');if(m)m.remove()}
+function openCash(){closeCash();var m=document.createElement('div');m.id='turfV107CashModal';
+ m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');m.setAttribute('aria-label','TURF Cash coming soon');
+ m.innerHTML='<div class="v107-card"><button class="v107-x" aria-label="Close">×</button>'
+  +'<div class="v107-badge" aria-hidden="true">$</div><h2>TURF Cash</h2>'
+  +'<div class="v107-pill">REAL $ · COMING SOON</div>'
+  +'<p>TURF Cash is the real-money currency for premium packs, titles and avatars.</p>'
+  +'<p class="v107-note">Not purchasable yet — no charges, no balance to spend. '
+  +'TURF Coins you earn by playing stay free. We\'ll announce Cash here before it goes live.</p>'
+  +'<button class="v107-ok">Got it</button></div>';
+ m.addEventListener('click',function(e){if(e.target===m||e.target.closest('.v107-x,.v107-ok'))closeCash()});
+ m.addEventListener('keydown',function(e){if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeCash()}},true);
+ m.tabIndex=-1;document.body.appendChild(m);m.focus()}
+window.addEventListener('click',function(e){var t=e.target;if(!t||!t.closest)return;
+ if(t.closest('#turfV107CashModal'))return;
+ if(t.closest('#turfTopbar .turf-v71-chip-cash,#turfTopbar .turf-v70b-chip-cash')){
+  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();openCash()}},true);
+function onKey(e){
+ if(e.key==='Escape'){closeCash();return}
+ var t=e.target;
+ if((e.key==='Enter'||e.key===' ')&&t&&t.closest&&t.closest('#turfTopbar .turf-v71-chip-cash,#turfTopbar .turf-v70b-chip-cash')){
+  e.preventDefault();e.stopPropagation();openCash()}}
+window.addEventListener('keydown',onKey,true);
+document.addEventListener('keydown',onKey,true);
+window.addEventListener('keyup',function(e){if(e.key==='Escape'||e.keyCode===27)closeCash()},true);
+function sweep(){apply(read());
+ var cm=document.getElementById('turfV107CashModal');
+ if(cm&&(cm.getAttribute('aria-hidden')==='true'||getComputedStyle(cm).display==='none'))cm.remove();
+ /* one LIVE pill only: drop duplicates (v66 + v79 both rendered) */
+ document.querySelectorAll('#fhqSidebar a.turf-v66-trials').forEach(function(row){
+  var pills=[].slice.call(row.querySelectorAll('.turf-v79-live,.turf-v66-live'))
+   .sort(function(a,b){return (b.classList.contains('turf-v79-live')?1:0)-(a.classList.contains('turf-v79-live')?1:0)});
+  pills.forEach(function(pl,i){
+   if(i>0){pl.remove();return}
+   if(pl.textContent.trim()!=='LIVE')pl.textContent='LIVE';
+   pl.classList.remove('turf-v66-live');pl.classList.add('turf-v79-live');
+   pl.style.setProperty('display','inline-flex','important');
+   pl.style.setProperty('visibility','visible','important');
+   pl.style.setProperty('opacity','1','important');
+   pl.style.setProperty('flex','0 0 auto','important');
+   pl.style.setProperty('width','max-content','important');
+   pl.style.setProperty('min-width','max-content','important');
+   pl.style.setProperty('max-width','max-content','important');
+   pl.style.setProperty('margin-left','auto','important');
+   pl.style.setProperty('position','static','important');
+   pl.style.setProperty('transform','none','important');
+   if(i>0)pl.remove()});
+  if(!pills.length){var sp=document.createElement('span');sp.className='turf-v79-live';
+   sp.textContent='LIVE';row.appendChild(sp)}});
+ /* Cash chip keyboard/click affordance */
+ document.querySelectorAll('#turfTopbar .turf-v71-chip-cash,#turfTopbar .turf-v70b-chip-cash').forEach(function(chip){
+  chip.setAttribute('role','button');chip.setAttribute('tabindex','0');
+  chip.setAttribute('aria-label','TURF Cash, real money, coming soon');
+  chip.style.setProperty('pointer-events','auto','important');
+  chip.style.setProperty('cursor','pointer','important')});
+ var cur=document.getElementById('turfV71Currencies')||document.getElementById('turfV70bCurrencies');
+ if(cur)cur.style.setProperty('pointer-events','auto','important')}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',sweep);else sweep();
+new MutationObserver(function(){clearTimeout(window.__v107t);
+ window.__v107t=setTimeout(sweep,80)}).observe(document.documentElement,{childList:true,subtree:true});
+setInterval(sweep,400);
+window.__TURF_V107_SWEEP__=sweep;window.__TURF_V107_SET__=set;window.__TURF_V107_CASH__=openCash})();
+</script>
 </body>
 </html>
