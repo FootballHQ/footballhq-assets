@@ -486,6 +486,166 @@ html body .fhq-risk-pill,html body [class*="risk"]{font-size:11px!important}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',apply);else apply();
 })();
 </script>
+<style id="turf-v73-early">
+/* sidebar comp nav single label + icon */
+html body .turf-comp-nav{display:flex!important;align-items:center!important;gap:10px!important;white-space:nowrap!important;overflow:hidden!important}
+html body .turf-comp-nav svg{width:20px!important;height:20px!important;flex:0 0 20px!important;display:block!important;visibility:visible!important;opacity:1!important}
+/* modals above sidebar/topbar, narrow-safe */
+html body #fhqLevelUpOverlay,html body .fhq-levelup-overlay,html body [class*="result-modal"],html body [id*="ResultModal"]{z-index:2147483500!important}
+@media(max-width:1024px){html body.turf-v73-modal #fhqSidebar{pointer-events:none!important;filter:brightness(.55)!important}}
+/* pass reward cards: shield fits, name visible */
+html body .turf-v73-passcard{overflow:visible!important;min-height:118px!important}
+html body .turf-v73-passcard img,html body .turf-v73-passcard svg{max-width:56px!important;max-height:56px!important;width:auto!important;height:auto!important;object-fit:contain!important}
+html body .turf-v73-passname{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.15!important;display:block!important}
+/* odds narrow */
+html body input{max-width:100%!important;box-sizing:border-box!important}
+@media(max-width:760px){html body #turfOddsPage input,html body [id*="odds" i] input{width:100%!important}html body #fhqOddsTitle{font-size:30px!important;padding-right:52px!important;white-space:normal!important}}
+/* header no overlap */
+html body #turfTopbar{overflow:hidden!important}
+html body #turfTopbar .turf-v71-chip{flex:0 1 auto!important;min-width:0!important}
+@media(max-width:900px){html body #turfTopbar .turf-v71-copy small{display:none!important}}
+/* collections images paint fast */
+html body img{content-visibility:auto}
+</style>
+<script id="turf-v73-guard">
+(function(){if(window.__TURF_V73__)return;window.__TURF_V73__=1;
+ var prevNav='home',curNav='home';
+ document.addEventListener('click',function(e){var n=e.target.closest&&e.target.closest('[data-fhq-nav]');
+  if(n){var v=n.dataset.fhqNav;if(v&&v!==curNav){prevNav=curNav;curNav=v}
+   if(v!=='odds')document.querySelectorAll('#turfOddsPage,#fhqOddsOverlay').forEach(function(x){x.style.setProperty('display','none','important')})}
+  var oc=e.target.closest&&e.target.closest('#fhqOddsClose,.fhq-odds-close');
+  if(oc){e.preventDefault();e.stopPropagation();
+   document.querySelectorAll('#turfOddsPage,#fhqOddsOverlay').forEach(function(x){x.style.setProperty('display','none','important')});
+   var back=prevNav&&prevNav!=='odds'?prevNav:'rankings';curNav=back;
+   setTimeout(function(){document.querySelector('[data-fhq-nav="'+back+'"]')?.click()},60)}},true);
+ function vis(e){var r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).display!=='none'&&getComputedStyle(e).visibility!=='hidden'}
+ function hide(e){e.style.setProperty('display','none','important');e.setAttribute('aria-hidden','true')}
+ /* Escape closes ONE topmost modal */
+ document.addEventListener('keydown',function(e){if(e.key!=='Escape')return;
+  var cands=[...document.querySelectorAll('#fhqLevelUpOverlay,.fhq-levelup-overlay,[class*="modal"],[id*="Modal"],[class*="overlay"]')]
+   .filter(x=>vis(x)&&x.id!=='fhqHome'&&x.id!=='footballGameOverlay'&&!/games/i.test(x.id))
+   .sort((a,b)=>(+getComputedStyle(b).zIndex||0)-(+getComputedStyle(a).zIndex||0));
+  var m=cands.find(x=>/LEVEL UP|RESULT|COMING SOON|PROFILE|ODDS/i.test(x.innerText||''));
+  if(m){e.preventDefault();e.stopPropagation();hide(m);document.body.classList.remove('turf-v73-modal');
+   if(/LEVEL UP/i.test(m.innerText||''))try{sessionStorage.setItem('turfV73LevelSeen','1')}catch(_){}}},true);
+ /* Chameleon: preload gate so timer doesn't run before scene; wrong achievement toasts hidden while open */
+ var chamGate=0;
+ document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('button');
+  if(t&&/Chameleon/.test(t.innerText||'')&&Date.now()>chamGate){e.preventDefault();e.stopPropagation();chamGate=Date.now()+900;
+   setTimeout(function(){chamGate=Date.now()+400;t.click()},650)}},true);
+ /* Higher/Lower PLAY reroll + no repeat matchup */
+ var hlPrev='';
+ document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('button');
+  if(t&&t.innerText.trim()==='PLAY'&&/HIGHER \/ LOWER/.test(document.body.innerText)){
+   var before=hlNames();setTimeout(function(){if(hlNames()===before)rerollHL()},350)}},true);
+ function hlNames(){var m=document.body.innerText.match(/Who has MORE[^\n]*\n([^\n]+)/);return m?m[1]:''}
+ function rerollHL(){var d=[...document.querySelectorAll('button')].find(x=>x.innerText.trim()==='DEFENSE'&&vis(x));
+  var o=[...document.querySelectorAll('button')].find(x=>x.innerText.trim()==='OFFENSE'&&vis(x));
+  if(d&&o){d.click();setTimeout(()=>o.click(),120)}}
+ /* Depth submit: immediate checking + result front/visible */
+ document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('button');
+  if(t&&/SUBMIT ORDER/.test(t.innerText||'')){t.textContent='CHECKING…';
+   var iv=setInterval(function(){var r=[...document.querySelectorAll('div,section')].find(x=>vis(x)&&/TURF RESULT|GAME OVER/.test(x.innerText||'')&&(x.innerText||'').length<900);
+    if(r){r.style.setProperty('z-index','2147483500','important');r.scrollIntoView({block:'center'});clearInterval(iv)}},150);
+   setTimeout(()=>clearInterval(iv),6000)}},true);
+ function points(){var mx=0;try{var p=JSON.parse(localStorage.getItem('turfAuthCachedProfileV1')||'{}');
+   mx=Math.max(mx,+p.points||0,+p.xp||0)}catch(_){}
+  document.querySelectorAll('*').forEach(function(e){if(e.children.length===0&&/TURF POINTS \/ XP|Level \d+/.test(e.textContent||''))return});
+  var m=document.body.innerText.match(/(\d+)\s*\n?TURF POINTS \/ XP/i);if(m)mx=Math.max(mx,+m[1]);
+  return mx}
+ function collection(){var out={};
+  try{var p=JSON.parse(localStorage.getItem('turfAuthCachedProfileV1')||'{}');
+   (p.collection||[]).forEach(c=>{var n=c.name||c.id;if(n)out[n]=(out[n]||0)+(c.count||1)})}catch(_){}
+  try{var cc=JSON.parse(localStorage.getItem('turfCardCounts')||'{}');
+   Object.keys(cc).forEach(k=>{if(cc[k]>0&&!out[k])out[k]=cc[k]})}catch(_){}
+  for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);
+   if(/^turfPackCollectionV1:/.test(k)){try{var v=JSON.parse(localStorage.getItem(k)||'{}');
+    var arr=Array.isArray(v)?v:(v.cards||[]);arr.forEach(c=>{var n=c.name||c.id;if(n&&!out[n])out[n]=c.count||1});
+    if(v&&!Array.isArray(v)&&v.counts)Object.keys(v.counts).forEach(n=>{if(!out[n])out[n]=v.counts[n]})}catch(_){}}}
+  return out}
+ var PRICE={'Rookie Pack':75,'Gridiron Pack':225,'Sideline Pack':350,'Touchdown Pack':525,'Hail Mary Pack':700,'Primetime Pack':1000};
+ function apply(){if(!document.body)return;
+  /* sidebar comp dedupe + icon */
+  document.querySelectorAll('.turf-comp-nav').forEach(function(b){
+   var label=/Cases/.test(b.innerText)?'Cases':/Trivia/.test(b.innerText)?'Trivia Tac Toe':/4 in a Row/.test(b.innerText)?'4 in a Row':'';
+   if(!label)return;
+   [...b.querySelectorAll('span')].forEach(function(sp,i){if(/Cases|Trivia|4 in a Row/.test(sp.textContent)){if(sp.dataset.v73)sp.textContent=label;else if(i>0&&b.querySelector('[data-v73]'))hide(sp);else{sp.dataset.v73='1';sp.textContent=label}}});
+   if(!b.querySelector('svg')){var s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 24 24');
+    s.innerHTML='<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 3" stroke="currentColor" fill="none" stroke-width="2"/>';b.prepend(s)}
+   b.querySelectorAll('svg').forEach(s=>{s.style.cssText='width:20px;height:20px;flex:0 0 20px;display:block;visibility:visible;opacity:1'})});
+  /* header duplicate chips/labels, ghost toast */
+  var seen={};document.querySelectorAll('#turfTopbar .turf-v71-chip,#turfTopbar [class*="chip"]').forEach(function(c){
+   var k=/Training/i.test(c.innerText)?'training':/Cash/i.test(c.innerText)?'cash':'';if(!k)return;
+   if(seen[k])hide(c);else seen[k]=c});
+  document.querySelectorAll('#turfTopbar *').forEach(function(e){if(e.children.length===0&&/^(TRAINING|MONEY)$/.test(e.textContent.trim()))hide(e)});
+  document.querySelectorAll('body>*').forEach(function(e){var r=e.getBoundingClientRect(),st=getComputedStyle(e);
+   if(st.position==='fixed'&&r.width>50&&r.height>12&&r.top<140&&!(e.innerText||'').trim()&&!e.querySelector('button,input,img,svg'))hide(e)});
+  /* level-up once per session + modal body class */
+  var lu=document.getElementById('fhqLevelUpOverlay');
+  if(lu&&vis(lu)){try{if(sessionStorage.getItem('turfV73LevelSeen'))hide(lu)}catch(_){}}
+  var anyModal=[...document.querySelectorAll('#fhqLevelUpOverlay,[class*="modal"]')].some(x=>vis(x)&&/LEVEL UP|RESULT|COMING SOON/.test(x.innerText||''));
+  document.body.classList.toggle('turf-v73-modal',anyModal);
+  /* chameleon wrong achievement */
+  if(/CHAMELEON/.test(document.body.innerText)&&document.querySelector('.turf-cham-scene')){
+   document.querySelectorAll('[class*="toast"],[class*="achievement"]').forEach(function(t){
+    if(vis(t)&&!/chameleon/i.test(t.innerText||''))hide(t)})}
+  /* HL repeat matchup auto-reroll once */
+  var hn=hlNames();if(hn&&hlPrev&&hn===hlPrev&&!window.__v73hl){window.__v73hl=1;rerollHL();setTimeout(()=>window.__v73hl=0,1500)}
+  if(hn)hlPrev=hn;
+  /* Pass cards */
+  document.querySelectorAll('div,article,section').forEach(function(c){
+   if(c.children.length&&c.children.length<8&&/^LEVEL \d+/.test((c.innerText||'').trim())&&(c.innerText||'').length<160){
+    c.classList.add('turf-v73-passcard');
+    c.querySelectorAll('div,span,p').forEach(function(n){if(n.children.length===0&&n.textContent.trim().length>3&&!/^LEVEL|XP$|UNLOCKED|YOU/.test(n.textContent.trim()))n.classList.add('turf-v73-passname')})}});
+  /* Locker cards render from stores */
+  if(/CARDS \/ CARD INVENTORY/.test(document.body.innerText)){
+   var empty=[...document.querySelectorAll('div,p,section')].filter(e=>/No cards yet/.test(e.innerText||'')).sort((a,b)=>(a.innerText||'').length-(b.innerText||'').length)[0];
+   var col=collection(),names=Object.keys(col);
+   var cardsActive=[...document.querySelectorAll('button')].some(b=>/CARDS/.test(b.innerText||'')&&(/active|selected/.test(b.className)||b.getAttribute('aria-selected')==='true'));
+   if(names.length&&document.getElementById('turfV73Cards')&&empty)hide(empty);
+   if(names.length&&!document.getElementById('turfV73Cards')&&(empty||cardsActive)){
+    var g=document.createElement('div');g.id='turfV73Cards';
+    g.style.cssText='display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;padding:16px';
+    g.innerHTML=names.map(n=>'<div style="background:#0b2239;border:1px solid #1e4a6b;border-radius:14px;padding:16px;color:#fff"><b>'+n.replace(/</g,'&lt;')+'</b><div style="color:#9fc7e8;margin-top:6px">×'+col[n]+'</div></div>').join('');
+    if(empty)empty.replaceWith(g);else{var lk=[...document.querySelectorAll('section,div')].find(e=>/^LOCKER/.test((e.innerText||'').trim()));(lk||document.body).appendChild(g)}}}
+  /* Locker duplicate wallet */
+  if(/LOCKER/.test(document.body.innerText))document.querySelectorAll('div,section').forEach(function(e){
+   if(!e.closest('#turfTopbar')&&/^TURF Coins\s*\d/.test((e.innerText||'').trim())&&(e.innerText||'').length<40&&e.getBoundingClientRect().width>80)hide(e)});
+  /* Rankings dedupe + Not rated variants */
+  document.querySelectorAll('button,span,div,td').forEach(function(e){
+   if(e.children.length===0&&/^(Not rated|NR|Unrated)$/i.test(e.textContent.trim()))e.textContent='—'});
+  var seenRow={};document.querySelectorAll('tr').forEach(function(tr){
+   var cells=[...tr.querySelectorAll('td')];if(cells.length<3)return;
+   var name=(cells[1].innerText||'').trim();if(!name)return;
+   if(seenRow[name])hide(tr);else seenRow[name]=1});
+  /* Odds inputs + close returns previous */
+  document.querySelectorAll('input').forEach(function(i){i.style.setProperty('max-width','100%','important');i.style.setProperty('box-sizing','border-box','important')});
+  /* Leaderboard points sync */
+  var pts=points();
+  if(pts>0&&/Leaderboard|LEADERBOARD/.test(document.body.innerText)){
+   document.querySelectorAll('tr,div').forEach(function(r){if(/\bYOU\b/.test(r.innerText||'')&&(r.innerText||'').length<200){
+    r.querySelectorAll('td,span,div').forEach(function(c){if(c.children.length===0){
+     if(c.textContent.trim()==='0')c.textContent=String(pts);
+     else if(/^0 pts/.test(c.textContent.trim()))c.textContent=c.textContent.replace(/^0 pts/,pts+' pts')}})}})}
+  /* Collections images fast */
+  var imgs=[...document.querySelectorAll('img')].filter(vis);
+  imgs.slice(0,6).forEach(function(im){im.loading='eager';im.decoding='async';try{im.fetchPriority='high'}catch(_){}});
+  imgs.slice(6).forEach(function(im){if(!im.loading)im.loading='lazy';im.decoding='async'});
+  /* Shop canonical prices by pack name (never 10-100) */
+  document.querySelectorAll('article,div').forEach(function(c){
+   var t=c.innerText||'';if(t.length>500)return;
+   for(var name in PRICE){if(t.includes(name)){
+    c.querySelectorAll('span,div,button').forEach(function(e){
+     if(e.children.length===0&&/^\d{1,3}$/.test(e.textContent.trim())&&+e.textContent!==PRICE[name]&&e.closest('article,div')===c)
+      e.textContent=String(PRICE[name])});break}}});
+ }
+ var last=0;function queue(){var n=Date.now();if(n-last<300)return;last=n;try{apply()}catch(e){window.__TURF_V73_ERR__=String(e)}}
+ new MutationObserver(queue).observe(document.documentElement,{childList:true,subtree:true});
+ document.addEventListener('click',function(){last=0;setTimeout(queue,60)},true);
+ setInterval(function(){last=0;queue()},2500);
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',apply);else apply();
+})();
+</script>
 
 
 
