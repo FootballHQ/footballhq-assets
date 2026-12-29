@@ -320,6 +320,132 @@ html body .turf-v75-dup{display:none!important;visibility:hidden!important}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',apply);else apply();
 })();
 </script>
+<style id="turf-v76-early">
+/* v76: no pseudo-label on comp button or ANY child (v75 only covered span:last-child;
+   live state can put label in bare text + span, or ::after on button/first span) */
+html body #fhqSidebar#fhqSidebar #turfTrialsCompetitiveLinks#turfTrialsCompetitiveLinks [data-comp-game]::before,
+html body #fhqSidebar#fhqSidebar #turfTrialsCompetitiveLinks#turfTrialsCompetitiveLinks [data-comp-game]::after,
+html body #fhqSidebar#fhqSidebar #turfTrialsCompetitiveLinks#turfTrialsCompetitiveLinks [data-comp-game] *::before,
+html body #fhqSidebar#fhqSidebar #turfTrialsCompetitiveLinks#turfTrialsCompetitiveLinks [data-comp-game] *::after{content:none!important;display:none!important}
+html body .turf-v76-dup{display:none!important;visibility:hidden!important}
+</style>
+<script id="turf-v76-fix">
+(function(){if(window.__TURF_V76__)return;window.__TURF_V76__=1;
+ var NAMES={deal:'Cases',ttt:'Trivia Tac Toe',connect4:'4 in a Row'};
+ function vis(e){if(!e)return false;var r=e.getBoundingClientRect(),c=getComputedStyle(e);
+  return r.width>0&&r.height>0&&c.display!=='none'&&c.visibility!=='hidden'}
+ function txt(e){return String(e&&e.textContent||'').replace(/\s+/g,' ').trim()}
+
+ /* ---- Escape: ANY competitive chooser, whichever builder won the click ----
+    70=#turf8924Overlay, 71=#t8925, 73=#t8927, 74=#t8928; live state decides
+    which one opens, so v75's t8928-only handler missed Cases/4-in-a-Row. */
+ var CHOOSERS=['t8928','t8927','t8925','turf8924Overlay','t8924'];
+ function chooserEl(){
+  for(var i=0;i<CHOOSERS.length;i++){var e=document.getElementById(CHOOSERS[i]);
+   if(e&&vis(e))return e}
+  /* generic: fixed overlay chooser by copy, outermost body-level node */
+  var hits=[].slice.call(document.querySelectorAll('body > div')).filter(function(e){
+   if(!vis(e)||getComputedStyle(e).position!=='fixed')return false;
+   var t=txt(e);
+   return /Choose how to play|Choose difficulty|Searching for player/i.test(t)
+     && /(Cases|Trivia Tac Toe|4 in a Row)/.test(t)});
+  return hits.length?hits[hits.length-1]:null}
+ function onEsc(e){
+  if(e.key!=='Escape'&&e.keyCode!==27)return;
+  var m=chooserEl();if(!m)return;
+  e.preventDefault();e.stopPropagation();if(e.stopImmediatePropagation)e.stopImmediatePropagation();
+  m.remove();
+  ['__t8927Clock','__t8928Clock','__t8925Clock','__t8924Clock'].forEach(function(k){
+   try{clearInterval(window[k])}catch(_){}})}
+ window.addEventListener('keydown',onEsc,true);
+ document.addEventListener('keydown',onEsc,true);
+ window.addEventListener('keyup',onEsc,true);
+
+ /* ---- Comp nav canonical: icon + ONE label span, nothing else ----
+    Duplicate source: builder A leaves bare text node, builder B appends a
+    label span (or vice versa); span-count dedupe never sees the text node. */
+ function canonical(btn,key){
+  var label=btn.querySelector(':scope > span.turf-v76-label');
+  var kids=[].slice.call(btn.childNodes);
+  var ok=label&&label.textContent===NAMES[key]&&kids.length===2
+    &&kids[0].nodeType===1&&kids[0].classList.contains('turf-comp-icon')&&kids[1]===label;
+  btn.removeAttribute('data-label');btn.removeAttribute('data-name');
+  if(ok)return;
+  var icon=btn.querySelector('.turf-comp-icon');
+  var iconCopy=icon?icon.cloneNode(true):null;
+  btn.innerHTML='';
+  if(iconCopy)btn.appendChild(iconCopy);
+  else{var ic=document.createElement('span');ic.className='turf-comp-icon';
+   ic.setAttribute('aria-hidden','true');btn.appendChild(ic)}
+  var lab=document.createElement('span');lab.className='turf-v76-label';
+  lab.textContent=NAMES[key];btn.appendChild(lab);
+  btn.setAttribute('aria-label',NAMES[key]);btn.setAttribute('title',NAMES[key])}
+ function compNav(){
+  var side=document.getElementById('fhqSidebar');if(!side)return;
+  var wraps=[].slice.call(side.querySelectorAll(
+   '#turfTrialsCompetitiveLinks,#turfCompetitiveGames,#turfCompetitiveSubnav,[data-turf-competitive-games]'));
+  if(!wraps.length)return;
+  var wrap=wraps[0];
+  wraps.slice(1).forEach(function(w){w.remove()});
+  /* stray duplicate comp buttons elsewhere in sidebar (finalizer renames) */
+  [].slice.call(side.querySelectorAll('[data-comp-game]')).forEach(function(b){
+   if(!wrap.contains(b))b.remove()});
+  [].slice.call(side.querySelectorAll('button,a,[role="button"]')).forEach(function(b){
+   if(wrap.contains(b))return;
+   var t=txt(b);
+   if(/^(Cases|Trivia Tac Toe|Trivia Tic-Tac-Toe|4 in a Row|4 In A Row)$/.test(t)
+      &&!b.hasAttribute('data-fhq-nav'))b.remove()});
+  var seen={};
+  [].slice.call(wrap.querySelectorAll('[data-comp-game]')).forEach(function(b){
+   var k=b.getAttribute('data-comp-game');
+   if(!NAMES[k]||seen[k]){b.remove();return}
+   seen[k]=1;canonical(b,k)})}
+
+ /* ---- Rankings honest count + positional renumber ----
+    Header counted players.length (500) while dedupe hid dup rows (484
+    visible) leaving rank gaps. Count/renumber what is actually shown. */
+ function rankings(){
+  var body=document.getElementById('rankingsBody');if(!body)return;
+  var rows=[].slice.call(body.querySelectorAll('tr')).filter(function(tr){
+   return tr.querySelectorAll('td').length>=3&&vis(tr)});
+  if(rows.length<10)return;
+  var search=document.getElementById('searchInput');
+  var filtering=!!(search&&search.value.trim())
+   ||!!document.querySelector('.filter-btn.active:not([data-position="all"])');
+  if(!filtering)rows.forEach(function(tr,i){
+   var cell=tr.querySelectorAll('td')[0];if(!cell)return;
+   var want=String(i+1);
+   var node=[].slice.call(cell.childNodes).find(function(n){
+    return n.nodeType===3&&/\d/.test(n.nodeValue)});
+   if(node){if(node.nodeValue.replace(/\d+/,'#')!==want.replace(/\d+/,'#')||node.nodeValue.trim()!==want)
+     node.nodeValue=node.nodeValue.replace(/\d+/,want)}
+   else if(!cell.querySelector('button,input,select')&&txt(cell)!==want)cell.textContent=want});
+  var n=rows.length;
+  var count=document.getElementById('fhqRankingsCount');
+  if(count){var want=n+' players';if(count.textContent!==want)count.textContent=want}
+  var bar=document.getElementById('fhqRankingsDetailbar');
+  if(bar)[].slice.call(bar.querySelectorAll('span')).forEach(function(e){
+   if(/\b\d+ PLAYER BOARD\b/.test(e.textContent||''))
+    e.textContent=e.textContent.replace(/\b\d+ PLAYER BOARD\b/,n+' PLAYER BOARD')});
+  var status=document.getElementById('rankingsStandaloneStatus');
+  if(status)[].slice.call(status.querySelectorAll('span,div,small,p')).forEach(function(e){
+   if(e.children.length===0&&/\b500\b/.test(e.textContent||''))
+    e.textContent=e.textContent.replace(/\b500\b/g,String(n))
+     .replace(/\s*•\s*loading Top \d+…?/i,'')})}
+
+ function apply(){if(!document.body)return;
+  try{compNav()}catch(e){window.__TURF_V76_ERR__='comp:'+e}
+  try{rankings()}catch(e){window.__TURF_V76_ERR__='rank:'+e}}
+ var queued=false,last=0;
+ function queue(){if(queued)return;queued=true;
+  requestAnimationFrame(function(){queued=false;
+   var n=Date.now();if(n-last<200){setTimeout(queue,210);return}last=n;apply()})}
+ new MutationObserver(queue).observe(document.documentElement,{childList:true,subtree:true});
+ document.addEventListener('click',function(){last=0;setTimeout(queue,60)},true);
+ setInterval(function(){last=0;queue()},2500);
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',apply);else apply();
+})();
+</script>
 
 
 
