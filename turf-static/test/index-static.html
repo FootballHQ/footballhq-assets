@@ -3,6 +3,142 @@
 <!-- TURF V88.30 - INTERACTIVE MADDEN-STYLE PACKS + SHOP POLISH -->
 <html lang="en">
 <head>
+<style id="turf-v68-early">
+/* v68: profile panel starts BELOW the utility bar; avatar/Guest/X never clipped.
+   Root cause: #turfTopbar z-index 2147481000 > modal 999995 and modal padding
+   was only 16px under a 78px (62px mobile) utility bar. */
+html body #fhqProfileModal#fhqProfileModal.turf-v66-open,
+html body #fhqProfileModal#fhqProfileModal.open,
+html body #fhqProfileModal#fhqProfileModal.show,
+html body #fhqProfileModal#fhqProfileModal.active,
+html body #fhqProfileModal#fhqProfileModal[aria-hidden="false"]{
+ position:fixed!important;inset:0!important;top:0!important;left:0!important;right:0!important;bottom:0!important;
+ display:flex!important;align-items:flex-start!important;justify-content:center!important;
+ overflow-y:auto!important;overflow-x:hidden!important;box-sizing:border-box!important;
+ padding:calc(var(--turf-top-h,78px) + 8px) 16px 16px!important;
+ z-index:2147483647!important;background:rgba(2,8,16,.82)!important;
+ visibility:visible!important;opacity:1!important;pointer-events:auto!important;transform:none!important}
+html body #fhqProfileModal#fhqProfileModal .fhq-profile-dialog{
+ position:relative!important;top:auto!important;left:auto!important;right:auto!important;bottom:auto!important;
+ transform:none!important;margin:8px auto 16px!important;width:min(760px,100%)!important;max-width:100%!important;
+ max-height:calc(100dvh - var(--turf-top-h,78px) - 32px)!important;overflow-y:auto!important;overflow-x:hidden!important;
+ box-sizing:border-box!important;padding-top:18px!important;visibility:visible!important;opacity:1!important;z-index:1!important}
+html body #fhqProfileModal#fhqProfileModal .fhq-profile-head{
+ box-sizing:border-box!important;padding-right:64px!important;margin-top:0!important;overflow:visible!important}
+html body #fhqProfileModal#fhqProfileModal #fhqProfileClose,
+html body #fhqProfileModal#fhqProfileModal .fhq-profile-close{
+ position:sticky!important;top:12px!important;left:auto!important;right:auto!important;bottom:auto!important;
+ float:none!important;transform:none!important;margin:0 12px -44px auto!important;
+ width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;
+ display:grid!important;place-items:center!important;visibility:visible!important;opacity:1!important;
+ pointer-events:auto!important;z-index:5!important;border-radius:50%!important;
+ background:#071a2e!important;color:#dff4ff!important;border:1px solid #2b6f96!important;
+ font-size:24px!important;line-height:1!important;cursor:pointer!important;box-sizing:border-box!important}
+html body #fhqProfileModal#fhqProfileModal #fhqProfileAvatarLarge,
+html body #fhqProfileModal#fhqProfileModal .fhq-profile-avatar-large,
+html body #fhqProfileModal#fhqProfileModal #fhqProfileName{
+ visibility:visible!important;opacity:1!important;transform:none!important;overflow:visible!important}
+</style>
+<script>window.__TURF_V68_CSS__="\n/* v68: profile panel starts BELOW the utility bar; avatar/Guest/X never clipped.\n   Root cause: #turfTopbar z-index 2147481000 > modal 999995 and modal padding\n   was only 16px under a 78px (62px mobile) utility bar. */\nhtml body #fhqProfileModal#fhqProfileModal.turf-v66-open,\nhtml body #fhqProfileModal#fhqProfileModal.open,\nhtml body #fhqProfileModal#fhqProfileModal.show,\nhtml body #fhqProfileModal#fhqProfileModal.active,\nhtml body #fhqProfileModal#fhqProfileModal[aria-hidden=\"false\"]{\n position:fixed!important;inset:0!important;top:0!important;left:0!important;right:0!important;bottom:0!important;\n display:flex!important;align-items:flex-start!important;justify-content:center!important;\n overflow-y:auto!important;overflow-x:hidden!important;box-sizing:border-box!important;\n padding:calc(var(--turf-top-h,78px) + 8px) 16px 16px!important;\n z-index:2147483647!important;background:rgba(2,8,16,.82)!important;\n visibility:visible!important;opacity:1!important;pointer-events:auto!important;transform:none!important}\nhtml body #fhqProfileModal#fhqProfileModal .fhq-profile-dialog{\n position:relative!important;top:auto!important;left:auto!important;right:auto!important;bottom:auto!important;\n transform:none!important;margin:8px auto 16px!important;width:min(760px,100%)!important;max-width:100%!important;\n max-height:calc(100dvh - var(--turf-top-h,78px) - 32px)!important;overflow-y:auto!important;overflow-x:hidden!important;\n box-sizing:border-box!important;padding-top:18px!important;visibility:visible!important;opacity:1!important;z-index:1!important}\nhtml body #fhqProfileModal#fhqProfileModal .fhq-profile-head{\n box-sizing:border-box!important;padding-right:64px!important;margin-top:0!important;overflow:visible!important}\nhtml body #fhqProfileModal#fhqProfileModal #fhqProfileClose,\nhtml body #fhqProfileModal#fhqProfileModal .fhq-profile-close{\n position:sticky!important;top:12px!important;left:auto!important;right:auto!important;bottom:auto!important;\n float:none!important;transform:none!important;margin:0 12px -44px auto!important;\n width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;\n display:grid!important;place-items:center!important;visibility:visible!important;opacity:1!important;\n pointer-events:auto!important;z-index:5!important;border-radius:50%!important;\n background:#071a2e!important;color:#dff4ff!important;border:1px solid #2b6f96!important;\n font-size:24px!important;line-height:1!important;cursor:pointer!important;box-sizing:border-box!important}\nhtml body #fhqProfileModal#fhqProfileModal #fhqProfileAvatarLarge,\nhtml body #fhqProfileModal#fhqProfileModal .fhq-profile-avatar-large,\nhtml body #fhqProfileModal#fhqProfileModal #fhqProfileName{\n visibility:visible!important;opacity:1!important;transform:none!important;overflow:visible!important}\n";</script>
+<script id="turf-v68-guard">
+(function(){'use strict';
+var stats={runs:0,fixed:0,errors:[]};
+window.__TURF_V68__=stats;
+function imp(e,p,v){try{if(e&&e.style&&(e.style.getPropertyValue(p)!==v||e.style.getPropertyPriority(p)!=='important')){e.style.setProperty(p,v,'important');stats.fixed++}}catch(e){}}
+function visible(e){if(!e)return false;try{var c=getComputedStyle(e);
+ if(c.display==='none'||c.visibility==='hidden'||+c.opacity===0)return false;
+ var r=e.getBoundingClientRect();return r.width>0&&r.height>0}catch(e){return false}}
+function profile(){
+ var m=document.getElementById('fhqProfileModal');if(!m)return;
+ var cs;try{cs=getComputedStyle(m)}catch(e){return}
+ /* never resurrect a closed/suppressed modal (v67 Escape owns closing) */
+ if(cs.display==='none'||cs.visibility==='hidden')return;
+ var open=m.classList.contains('open')||m.classList.contains('show')||
+          m.classList.contains('active')||m.classList.contains('turf-v66-open')||
+          (m.getAttribute('aria-hidden')!=='true'&&visible(m));
+ if(!open||!visible(m))return;
+ /* measure the real utility bar bottom; fall back to the CSS var height */
+ var bar=document.getElementById('turfTopbar'),barBottom=0;
+ if(bar&&visible(bar)){var br=bar.getBoundingClientRect();
+  if(br.top<=4&&br.bottom>0&&br.bottom<220)barBottom=Math.round(br.bottom)}
+ if(!barBottom){var v=parseFloat(getComputedStyle(document.documentElement)
+   .getPropertyValue('--turf-top-h'));barBottom=(v>30&&v<160)?Math.round(v):78}
+ /* cap the bar under the modal while profile is open (design z, not max) */
+ if(bar)imp(bar,'z-index','2147481000');
+ imp(m,'position','fixed');imp(m,'inset','0');imp(m,'top','0');imp(m,'left','0');
+ imp(m,'right','0');imp(m,'bottom','0');imp(m,'display','flex');
+ imp(m,'align-items','flex-start');imp(m,'justify-content','center');
+ imp(m,'overflow-y','auto');imp(m,'overflow-x','hidden');imp(m,'box-sizing','border-box');
+ imp(m,'padding-top',(barBottom+8)+'px');imp(m,'padding-right','16px');
+ imp(m,'padding-bottom','16px');imp(m,'padding-left','16px');
+ imp(m,'z-index','2147483647');imp(m,'transform','none');
+ imp(m,'visibility','visible');imp(m,'opacity','1');imp(m,'pointer-events','auto');
+ var d=m.querySelector('.fhq-profile-dialog');
+ if(d){
+  imp(d,'position','relative');imp(d,'top','auto');imp(d,'left','auto');
+  imp(d,'right','auto');imp(d,'bottom','auto');imp(d,'transform','none');
+  imp(d,'margin-top','8px');imp(d,'margin-right','auto');
+  imp(d,'margin-bottom','16px');imp(d,'margin-left','auto');
+  imp(d,'width','min(760px,100%)');imp(d,'max-width','100%');
+  imp(d,'max-height','calc(100dvh - '+(barBottom+32)+'px)');
+  imp(d,'overflow-y','auto');imp(d,'overflow-x','hidden');
+  imp(d,'box-sizing','border-box');imp(d,'padding-top','18px');
+  imp(d,'visibility','visible');imp(d,'opacity','1');imp(d,'z-index','1');
+ }
+ var head=m.querySelector('.fhq-profile-head');
+ if(head){imp(head,'box-sizing','border-box');imp(head,'padding-right','64px');
+  imp(head,'margin-top','0');imp(head,'overflow','visible');imp(head,'transform','none')}
+ var x=m.querySelector('#fhqProfileClose,.fhq-profile-close');
+ if(x){
+  imp(x,'position','sticky');imp(x,'top','12px');imp(x,'left','auto');
+  imp(x,'right','auto');imp(x,'bottom','auto');imp(x,'float','none');
+  imp(x,'transform','none');imp(x,'margin-top','0');imp(x,'margin-right','12px');
+  imp(x,'margin-bottom','-44px');imp(x,'margin-left','auto');
+  imp(x,'width','44px');imp(x,'height','44px');imp(x,'min-width','44px');
+  imp(x,'min-height','44px');imp(x,'display','grid');imp(x,'place-items','center');
+  imp(x,'visibility','visible');imp(x,'opacity','1');imp(x,'pointer-events','auto');
+  imp(x,'z-index','5');imp(x,'box-sizing','border-box');imp(x,'line-height','1');
+ }
+ ['#fhqProfileAvatarLarge','.fhq-profile-avatar-large','#fhqProfileName'].forEach(function(sel){
+  var e=m.querySelector(sel);if(!e)return;
+  imp(e,'visibility','visible');imp(e,'opacity','1');imp(e,'transform','none');imp(e,'overflow','visible')});
+}
+var running=false,obs=null;
+function run(){if(running)return;running=true;
+ if(obs)try{obs.disconnect()}catch(e){}
+ try{
+  var st=document.getElementById('turf-v68-early');
+  if(!st&&document.head){st=document.createElement('style');st.id='turf-v68-early';
+   st.textContent=window.__TURF_V68_CSS__||'';
+   document.head.insertBefore(st,document.head.firstChild)}
+  profile();stats.runs++;
+ }catch(e){stats.errors.push(e&&e.message)}
+ running=false;
+ if(obs)try{obs.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style','aria-hidden']})}catch(e){}}
+window.__TURF_V68_RUN__=run;
+var lastRun=0,pending=null;
+try{obs=new MutationObserver(function(recs){
+  for(var i=0;i<recs.length;i++){var t=recs[i].target;
+   if(t&&t.closest&&(t.closest('#fhqProfileModal')||t.closest('#turfTopbar')||t.id==='turf-v68-early')){
+    var now=Date.now();
+    if(now-lastRun>=30){lastRun=now;run()}
+    else if(!pending)pending=setTimeout(function(){pending=null;lastRun=Date.now();run()},35);
+    return}}
+ });
+ obs.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style','aria-hidden']})}catch(e){}
+document.addEventListener('click',function(ev){
+ var t=ev.target;if(!t||!t.closest)return;
+ if(t.closest('#fhqProfileButton,#turfProfileBtn,[data-profile-open],#turfAchievementsBtn')){
+  setTimeout(run,0);setTimeout(run,80);setTimeout(run,350)}
+},true);
+window.addEventListener('resize',run);
+document.addEventListener('DOMContentLoaded',run);
+window.addEventListener('load',run);
+run();setInterval(run,60);
+})();
+</script>
+
+
 <style id="turf-v67-early">
 /* v67: sidebar nav never overflows right edge; badges (LIVE/PASS) stay inside */
 html body #fhqSidebar#fhqSidebar{box-sizing:border-box!important;overflow-x:hidden!important}
@@ -142,11 +278,11 @@ a.turf-v66-trials svg{width:22px!important;height:22px!important;flex:0 0 22px!i
 .fhq-coin-icon::after,.fhq-dup-coin::after,[class*="coin-icon"]::after{content:"T"!important;color:#04101e!important;font-weight:1000!important}
 .fhq-coin-icon,[class*="coin-icon"]{background:radial-gradient(circle at 34% 30%,#fff3c4,#f5c542 55%,#b8860b)!important;color:#04101e!important}
 /* profile / achievements overlay: never clipped, X always reachable */
-#fhqProfileModal.turf-v66-open{position:fixed!important;inset:0!important;top:0!important;left:0!important;right:0!important;bottom:0!important;display:flex!important;align-items:flex-start!important;justify-content:center!important;overflow-y:auto!important;padding:16px!important;box-sizing:border-box!important;z-index:999995!important;background:rgba(2,8,16,.82)!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
+#fhqProfileModal.turf-v66-open{position:fixed!important;inset:0!important;top:0!important;left:0!important;right:0!important;bottom:0!important;display:flex!important;align-items:flex-start!important;justify-content:center!important;overflow-y:auto!important;padding:16px!important;box-sizing:border-box!important;z-index:2147483647!important;background:rgba(2,8,16,.82)!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
 #fhqProfileModal.turf-v66-open .fhq-profile-dialog{position:relative!important;top:auto!important;left:auto!important;transform:none!important;margin:0 auto!important;width:min(760px,100%)!important;max-height:calc(100dvh - 32px)!important;overflow-y:auto!important;box-sizing:border-box!important;visibility:visible!important;opacity:1!important}
 #fhqProfileModal.turf-v66-open #fhqProfileClose,#fhqProfileModal.turf-v66-open .fhq-profile-close{position:sticky!important;top:10px!important;float:right!important;right:10px!important;width:44px!important;height:44px!important;min-width:44px!important;display:grid!important;place-items:center!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;z-index:60!important;border-radius:50%!important;background:#071a2e!important;color:#dff4ff!important;border:1px solid #2b6f96!important;font-size:24px!important;cursor:pointer!important}
 </style>
-<script>window.__TURF_V66_CSS__="\n/* sidebar categories + Trials (DOM-positioned, forced visible) */\n#fhqSidebar .fhq-nav{display:flex!important;flex-direction:column!important;gap:4px!important}\n.turf-v66-cat{display:block!important;visibility:visible!important;opacity:1!important;pointer-events:none!important;margin:14px 10px 4px!important;padding:0 2px 5px!important;font-size:10px!important;font-weight:1000!important;letter-spacing:.24em!important;color:#5f93b5!important;text-transform:uppercase!important;border-bottom:1px solid rgba(56,189,248,.16)!important;height:auto!important;min-height:14px!important}\na.turf-v66-trials{display:flex!important;visibility:visible!important;opacity:1!important;align-items:center!important;gap:10px!important;margin:2px 0!important;padding:12px 14px!important;border-radius:14px!important;text-decoration:none!important;color:#04101e!important;font-weight:1000!important;letter-spacing:.04em!important;background:linear-gradient(135deg,#38bdf8,#22c55e)!important;height:auto!important;min-height:44px!important}\na.turf-v66-trials .turf-v66-live{margin-left:auto!important;font-size:9px!important;font-weight:1000!important;letter-spacing:.16em!important;background:#04101e!important;color:#7ee2a8!important;border-radius:999px!important;padding:3px 8px!important}\na.turf-v66-trials svg{width:22px!important;height:22px!important;flex:0 0 22px!important}\n#turfTrialsFloat,.turf-trials-fab{display:none!important;visibility:hidden!important;pointer-events:none!important}\n/* coin icons: gold T, never HQ */\n.fhq-coin-icon::after,.fhq-dup-coin::after,[class*="coin-icon"]::after{content:"T"!important;color:#04101e!important;font-weight:1000!important}\n.fhq-coin-icon,[class*="coin-icon"]{background:radial-gradient(circle at 34% 30%,#fff3c4,#f5c542 55%,#b8860b)!important;color:#04101e!important}\n/* profile / achievements overlay: never clipped, X always reachable */\n#fhqProfileModal.turf-v66-open{position:fixed!important;inset:0!important;top:0!important;left:0!important;right:0!important;bottom:0!important;display:flex!important;align-items:flex-start!important;justify-content:center!important;overflow-y:auto!important;padding:16px!important;box-sizing:border-box!important;z-index:999995!important;background:rgba(2,8,16,.82)!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}\n#fhqProfileModal.turf-v66-open .fhq-profile-dialog{position:relative!important;top:auto!important;left:auto!important;transform:none!important;margin:0 auto!important;width:min(760px,100%)!important;max-height:calc(100dvh - 32px)!important;overflow-y:auto!important;box-sizing:border-box!important;visibility:visible!important;opacity:1!important}\n#fhqProfileModal.turf-v66-open #fhqProfileClose,#fhqProfileModal.turf-v66-open .fhq-profile-close{position:sticky!important;top:10px!important;float:right!important;right:10px!important;width:44px!important;height:44px!important;min-width:44px!important;display:grid!important;place-items:center!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;z-index:60!important;border-radius:50%!important;background:#071a2e!important;color:#dff4ff!important;border:1px solid #2b6f96!important;font-size:24px!important;cursor:pointer!important}\n";</script>
+<script>window.__TURF_V66_CSS__="\n/* sidebar categories + Trials (DOM-positioned, forced visible) */\n#fhqSidebar .fhq-nav{display:flex!important;flex-direction:column!important;gap:4px!important}\n.turf-v66-cat{display:block!important;visibility:visible!important;opacity:1!important;pointer-events:none!important;margin:14px 10px 4px!important;padding:0 2px 5px!important;font-size:10px!important;font-weight:1000!important;letter-spacing:.24em!important;color:#5f93b5!important;text-transform:uppercase!important;border-bottom:1px solid rgba(56,189,248,.16)!important;height:auto!important;min-height:14px!important}\na.turf-v66-trials{display:flex!important;visibility:visible!important;opacity:1!important;align-items:center!important;gap:10px!important;margin:2px 0!important;padding:12px 14px!important;border-radius:14px!important;text-decoration:none!important;color:#04101e!important;font-weight:1000!important;letter-spacing:.04em!important;background:linear-gradient(135deg,#38bdf8,#22c55e)!important;height:auto!important;min-height:44px!important}\na.turf-v66-trials .turf-v66-live{margin-left:auto!important;font-size:9px!important;font-weight:1000!important;letter-spacing:.16em!important;background:#04101e!important;color:#7ee2a8!important;border-radius:999px!important;padding:3px 8px!important}\na.turf-v66-trials svg{width:22px!important;height:22px!important;flex:0 0 22px!important}\n#turfTrialsFloat,.turf-trials-fab{display:none!important;visibility:hidden!important;pointer-events:none!important}\n/* coin icons: gold T, never HQ */\n.fhq-coin-icon::after,.fhq-dup-coin::after,[class*="coin-icon"]::after{content:"T"!important;color:#04101e!important;font-weight:1000!important}\n.fhq-coin-icon,[class*="coin-icon"]{background:radial-gradient(circle at 34% 30%,#fff3c4,#f5c542 55%,#b8860b)!important;color:#04101e!important}\n/* profile / achievements overlay: never clipped, X always reachable */\n#fhqProfileModal.turf-v66-open{position:fixed!important;inset:0!important;top:0!important;left:0!important;right:0!important;bottom:0!important;display:flex!important;align-items:flex-start!important;justify-content:center!important;overflow-y:auto!important;padding:16px!important;box-sizing:border-box!important;z-index:2147483647!important;background:rgba(2,8,16,.82)!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}\n#fhqProfileModal.turf-v66-open .fhq-profile-dialog{position:relative!important;top:auto!important;left:auto!important;transform:none!important;margin:0 auto!important;width:min(760px,100%)!important;max-height:calc(100dvh - 32px)!important;overflow-y:auto!important;box-sizing:border-box!important;visibility:visible!important;opacity:1!important}\n#fhqProfileModal.turf-v66-open #fhqProfileClose,#fhqProfileModal.turf-v66-open .fhq-profile-close{position:sticky!important;top:10px!important;float:right!important;right:10px!important;width:44px!important;height:44px!important;min-width:44px!important;display:grid!important;place-items:center!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;z-index:60!important;border-radius:50%!important;background:#071a2e!important;color:#dff4ff!important;border:1px solid #2b6f96!important;font-size:24px!important;cursor:pointer!important}\n";</script>
 <script id="turf-v66-guard">
 (function(){'use strict';
 var stats={runs:0,hq:0,packs:0,cats:0,trials:0,profileFix:0,esc:0,resync:0,errors:[]};
@@ -267,13 +403,13 @@ function profile(){
  if(open&&!wasOpen&&!snapshot)takeSnapshot();
  if(open){wasOpen=true;m.classList.add('turf-v66-open');m.removeAttribute('aria-hidden');
   m.style.removeProperty('display');
-  imp(m,'position','fixed');imp(m,'top','0');imp(m,'left','0');imp(m,'right','0');imp(m,'bottom','0');imp(m,'inset','0');imp(m,'overflow-y','auto');imp(m,'z-index','999995');
+  imp(m,'position','fixed');imp(m,'top','0');imp(m,'left','0');imp(m,'right','0');imp(m,'bottom','0');imp(m,'inset','0');imp(m,'overflow-y','auto');imp(m,'z-index','2147483647');
   var d=m.querySelector('.fhq-profile-dialog');
   if(d){imp(d,'position','relative');imp(d,'top','auto');imp(d,'transform','none');
-   imp(d,'max-height','calc(100dvh - 32px)');imp(d,'overflow-y','auto');imp(d,'margin','0 auto')}
+   imp(d,'max-height','calc(100dvh - var(--turf-top-h,78px) - 32px)');imp(d,'overflow-y','auto');imp(d,'margin','8px auto 16px')}
   var x=m.querySelector('#fhqProfileClose,.fhq-profile-close');
-  if(x){imp(x,'position','sticky');imp(x,'top','10px');imp(x,'display','grid');
-   imp(x,'visibility','visible');imp(x,'opacity','1');imp(x,'pointer-events','auto');imp(x,'z-index','60')}
+  if(x){imp(x,'position','sticky');imp(x,'top','12px');imp(x,'display','grid');
+   imp(x,'visibility','visible');imp(x,'opacity','1');imp(x,'pointer-events','auto');imp(x,'z-index','5')}
   stats.profileFix++}
  else if(wasOpen){wasOpen=false;resync()}
 }
