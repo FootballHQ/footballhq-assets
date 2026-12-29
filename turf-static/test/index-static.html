@@ -3,6 +3,85 @@
 <!-- TURF V88.30 - INTERACTIVE MADDEN-STYLE PACKS + SHOP POLISH -->
 <html lang="en">
 <head>
+<script id="turf-v78-governor">
+(function(){'use strict';
+/* v78 permanent lag governor. See patch-v78.py for measured root cause. */
+var stats={moWrapped:0,moDelivered:0,moCoalesced:0,siFloored:0,siExempt:0,scrollDeferred:0,errors:[]};
+window.__TURF_V78__=stats;
+function gameOpen(){
+ try{
+  var sels=['#footballGameOverlay','#turfAPModal','#t8928','#t8927','#t8925','#turf8924Overlay'];
+  for(var i=0;i<sels.length;i++){var e=document.querySelector(sels[i]);
+   if(e&&e.getBoundingClientRect().width>0&&getComputedStyle(e).display!=='none'&&
+      getComputedStyle(e).visibility!=='hidden'&&e.getAttribute('aria-hidden')!=='true')return true}
+ }catch(e){}
+ return false}
+var lastScroll=0;
+document.addEventListener('scroll',function(){lastScroll=Date.now()},{capture:true,passive:true});
+
+/* ---- MutationObserver: global budget + per-observer coalescing ---- */
+try{
+ var NativeMO=window.MutationObserver;
+ var queue=[],tokens=20,lastRefill=Date.now(),pumpTimer=null;
+ function refill(){var n=Date.now();tokens=Math.min(20,tokens+(n-lastRefill)/50);lastRefill=n}
+ function pump(){
+  pumpTimer=null;refill();
+  while(queue.length&&tokens>=1){
+   var item=queue.shift();tokens--;stats.moDelivered++;
+   item.obs._last=Date.now();
+   var recs=item.obs._pending;item.obs._pending=[];
+   try{item.obs._cb(recs,item.obs)}catch(e){stats.errors.push('mo:'+(e&&e.message))}
+  }
+  if(queue.length&&!pumpTimer)pumpTimer=setTimeout(pump,60);
+ }
+ function schedule(obs){
+  if(obs._queued)return;obs._queued=true;
+  var minGap=obs._fast?50:250;
+  var wait=Math.max(0,minGap-(Date.now()-(obs._last||0)));
+  setTimeout(function(){obs._queued=false;queue.push({obs:obs});
+   if(!pumpTimer)pumpTimer=setTimeout(pump,0)},wait);
+ }
+ function GovernedMO(cb){
+  stats.moWrapped++;
+  var self=this;self._cb=cb;self._pending=[];self._last=0;self._queued=false;self._fast=false;
+  self._native=new NativeMO(function(records){
+   stats.moCoalesced++;
+   self._pending=self._pending.concat(records);
+   if(self._pending.length>400)self._pending=self._pending.slice(-400);
+   schedule(self);
+  });
+ }
+ GovernedMO.prototype.observe=function(t,o){
+  try{if(t&&t.nodeType===1&&t.closest&&
+     t.closest('#footballGameOverlay,#turfAPModal'))this._fast=true}catch(e){}
+  return this._native.observe(t,o)};
+ GovernedMO.prototype.disconnect=function(){this._pending=[];return this._native.disconnect()};
+ GovernedMO.prototype.takeRecords=function(){var r=this._pending;this._pending=[];
+  return r.concat(this._native.takeRecords())};
+ GovernedMO.__turfV78=true;
+ window.MutationObserver=GovernedMO;
+}catch(e){stats.errors.push('mowrap:'+(e&&e.message))}
+
+/* ---- setInterval: permanent floor, gameplay exempt, scroll deferral ---- */
+try{
+ var nativeSI=window.setInterval;
+ window.setInterval=function(fn,ms){
+  var args=Array.prototype.slice.call(arguments,2);
+  if(typeof fn==='function'&&typeof ms==='number'&&ms<900){
+   if(gameOpen()){stats.siExempt++;if(ms<50)ms=50}
+   else{ms=900;stats.siFloored++;
+    var orig=fn;
+    fn=function(){var self=this,a=arguments,since=Date.now();
+     (function attempt(){
+       var idle=Date.now()-lastScroll;
+       if(idle<300&&Date.now()-since<2000&&!gameOpen()){
+        stats.scrollDeferred++;setTimeout(attempt,300-idle);return}
+       orig.apply(self,a)})()}}}
+  return nativeSI.apply(window,[fn,ms].concat(args))};
+}catch(e){stats.errors.push('si:'+(e&&e.message))}
+})();
+</script>
+
 <style id="turf-v74-early">
 /* Pass locked names readable (locked look = badge/border, not dim text) */
 html body .turf-v74-passcard{opacity:1!important;filter:none!important}
@@ -4133,68 +4212,7 @@ html body #fhqGamesHub#fhqGamesHub#fhqGamesHub#fhqGamesHub#fhqGamesHub::-webkit-
 html body #fhqGamesHub#fhqGamesHub#fhqGamesHub#fhqGamesHub#fhqGamesHub::-webkit-scrollbar-thumb:hover{background:#2a4d6e!important}
 html body #fhqGamesHub#fhqGamesHub#fhqGamesHub#fhqGamesHub#fhqGamesHub::-webkit-scrollbar-corner{background:#071521!important}
 </style>
-<script id="turf-audit9-guard">
-(function(){'use strict';
-var stats={scrollFixed:0,styleRestored:0,runs:0,errors:[]};
-window.__TURF_AUDIT9__=stats;
-function qa(sel,root){return Array.prototype.slice.call((root||document).querySelectorAll(sel))}
-function setImp(el,prop,val){
- if(!el||!el.style)return 0;
- var cur=el.style.getPropertyValue(prop);
- if(prop==='scrollbar-color'&&
-    cur.replace(/\s+/g,' ')==='rgb(30, 58, 82) rgb(7, 21, 33)')cur=val;
- if(cur===val&&el.style.getPropertyPriority(prop)==='important')return 0;
- el.style.setProperty(prop,val,'important');return 1}
-function hiddenBar(el){
- return el.classList&&(el.classList.contains('fhq-nav')||
-  el.classList.contains('best-fit-recommendations')||
-  el.classList.contains('recent-picks-inline')||
-  (el.classList.contains('fhq-daily-scroll')&&document.body&&
-   document.body.classList.contains('fhq-mobile-device')))}
-function scrollGuard(){
- var seen=[],targets=[document.documentElement,document.body];
- /* every hub node (duplicates/clones included), not just first by id */
- qa('#fhqGamesHub').forEach(function(el){targets.push(el)});
- /* every element that actually scrolls right now */
- if(document.body)qa('body *').forEach(function(el){
-  try{var cs=getComputedStyle(el);
-   if(el.getBoundingClientRect().width>0&&
-      ((/(auto|scroll)/.test(cs.overflowY)&&el.scrollHeight>el.clientHeight+2)||
-       (/(auto|scroll)/.test(cs.overflowX)&&el.scrollWidth>el.clientWidth+2)))
-    targets.push(el)}catch(e){}});
- qa('[style*="scrollbar"]').forEach(function(el){targets.push(el)});
- targets.forEach(function(el){
-  if(!el||seen.indexOf(el)>-1)return;seen.push(el);
-  if(hiddenBar(el)){
-   stats.scrollFixed+=setImp(el,'scrollbar-width','none');return}
-  stats.scrollFixed+=setImp(el,'scrollbar-color','#1e3a52 #071521');
-  stats.scrollFixed+=setImp(el,'scrollbar-width','thin')})}
-function styleGuard(){
- var st=document.getElementById('turf-audit9-early');
- if(!st){st=document.createElement('style');st.id='turf-audit9-early';
-  st.textContent="\n/* Hub scroller (#fhqGamesHub, fixed right edge) scrollbar: dark thin.\n   Repeated-ID specificity so no ID-level external !important rule wins. */\nhtml body #fhqGamesHub#fhqGamesHub#fhqGamesHub#fhqGamesHub#fhqGamesHub{\n scrollbar-width:thin!important;scrollbar-color:#1e3a52 #071521!important}\nhtml body #fhqGamesHub#fhqGamesHub#fhqGamesHub#fhqGamesHub#fhqGamesHub::-webkit-scrollbar{width:8px!important;height:8px!important}\nhtml body #fhqGamesHub#fhqGamesHub#fhqGamesHub#fhqGamesHub#fhqGamesHub::-webkit-scrollbar-track{background:#071521!important}\nhtml body #fhqGamesHub#fhqGamesHub#fhqGamesHub#fhqGamesHub#fhqGamesHub::-webkit-scrollbar-thumb{\n background:#1e3a52!important;background-color:#1e3a52!important;\n border-radius:8px!important;border:none!important}\nhtml body #fhqGamesHub#fhqGamesHub#fhqGamesHub#fhqGamesHub#fhqGamesHub::-webkit-scrollbar-thumb:hover{background:#2a4d6e!important}\nhtml body #fhqGamesHub#fhqGamesHub#fhqGamesHub#fhqGamesHub#fhqGamesHub::-webkit-scrollbar-corner{background:#071521!important}\n";stats.styleRestored++}
- /* keep ours the LAST style in head so order also favors it over any
-    external/injected sheet added later */
- var head=document.head||document.documentElement;
- if(st.parentNode!==head||head.lastElementChild!==st)head.appendChild(st)}
-var queued=false,lastRun=0;
-function run(){if(window.__TURF_REVEAL_QUIET__&&window.__TURF_REVEAL_QUIET__())return;
- if(queued)return;queued=true;
- var wait=Math.max(0,60-(Date.now()-lastRun));
- setTimeout(function(){queued=false;lastRun=Date.now();stats.runs++;
-  try{styleGuard()}catch(e){stats.errors.push('style:'+(e&&e.message))}
-  try{scrollGuard()}catch(e){stats.errors.push('scroll:'+(e&&e.message))}
-  if(stats.errors.length>20)stats.errors=stats.errors.slice(-20);
- },wait)}
-window.__TURF_AUDIT9_RUN__=run;
-try{new MutationObserver(run).observe(document.documentElement,
- {childList:true,subtree:true,attributes:true,
-  attributeFilter:['style','class']})}
-catch(e){stats.errors.push('observer:'+(e&&e.message))}
-document.addEventListener('DOMContentLoaded',run);
-window.addEventListener('load',run);run();
-})();
-</script>
+<!-- v78 retired superseded guard: turf-audit9-guard -->
 <style id="turf-audit8-early">
 /* Global dark thin scrollbars (main page scroller is #fhqGamesHub, an
    inner div -- html/body rules alone never reached it) */
@@ -4223,93 +4241,7 @@ html body .recent-picks-inline::-webkit-scrollbar,
 html body.fhq-mobile-device .fhq-daily-scroll::-webkit-scrollbar{
  display:none!important;width:0!important;height:0!important}
 </style>
-<script id="turf-audit8-guard">
-(function(){'use strict';
-var stats={scrollFixed:0,copyFixed:0,styleRestored:0,runs:0,errors:[]};
-window.__TURF_AUDIT8__=stats;
-var WANT='Guess the retired pro football legend in 8 guesses.';
-function q(sel,root){return (root||document).querySelector(sel)}
-function qa(sel,root){return Array.prototype.slice.call((root||document).querySelectorAll(sel))}
-function txt(el){return el?(el.textContent||'').replace(/\s+/g,' ').trim():''}
-function setImp(el,prop,val){
- if(!el||!el.style)return 0;
- var cur=el.style.getPropertyValue(prop);
- /* browsers serialize #1e3a52 #071521 back as rgb(...) rgb(...);
-    treat as equal or the guard rewrites (and re-triggers) every run */
- if(prop==='scrollbar-color'&&
-    cur.replace(/\s+/g,' ')==='rgb(30, 58, 82) rgb(7, 21, 33)')cur=val;
- if(cur===val&&el.style.getPropertyPriority(prop)==='important')return 0;
- el.style.setProperty(prop,val,'important');return 1}
-function hiddenBar(el){
- return el.classList&&(el.classList.contains('fhq-nav')||
-  el.classList.contains('best-fit-recommendations')||
-  el.classList.contains('recent-picks-inline')||
-  (el.classList.contains('fhq-daily-scroll')&&document.body&&
-   document.body.classList.contains('fhq-mobile-device')))}
-function scrollGuard(){
- var seen=[],targets=[document.documentElement,document.body,
-  document.getElementById('fhqGamesHub'),document.getElementById('fhqSidebar'),
-  document.getElementById('footballGameOverlay')];
- /* plus anything external code gave an inline scrollbar style */
- qa('[style*="scrollbar"]').forEach(function(el){targets.push(el)});
- targets.forEach(function(el){
-  if(!el||seen.indexOf(el)>-1)return;seen.push(el);
-  if(hiddenBar(el)){
-   stats.scrollFixed+=setImp(el,'scrollbar-width','none');return}
-  stats.scrollFixed+=setImp(el,'scrollbar-color','#1e3a52 #071521');
-  stats.scrollFixed+=setImp(el,'scrollbar-width','thin')})}
-function copyGuard(){
- /* Legends tile copy on the hub */
- qa('[data-game-open="legends"] *,[data-game="legends"] *').forEach(function(el){
-  if(el.children.length)return;
-  var t=el.textContent||'';
-  if(/retired NFL (player|legend)/i.test(t)){
-   el.textContent=t.replace(/retired NFL (player|legend)/gi,
-    'retired pro football legend');stats.copyFixed++}});
- var o=document.getElementById('footballGameOverlay');if(!o)return;
- var open=false;
- try{open=o.classList.contains('open')||o.classList.contains('turf-audit-open')||
-  (getComputedStyle(o).display!=='none'&&o.getBoundingClientRect().width>200)}
- catch(e){open=true}
- if(!open)return;
- var m=q('.fg-mode.active',o);
- var legends=(m&&m.dataset.fgMode)?m.dataset.fgMode==='legends'
-  :/LEGEND/.test(txt(q('.fg-title',o)).toUpperCase());
- if(!legends)return;
- [q('.fg-sub',o),q('.fg-game-sub',o)].forEach(function(el){
-  if(el&&/guess the retired/i.test(txt(el))&&txt(el)!==WANT){
-   el.textContent=WANT;stats.copyFixed++}});
- qa('*',o).forEach(function(el){
-  if(el.children.length)return;
-  var t=el.textContent||'';
-  if(/guess the retired NFL (player|legend)/i.test(t)&&txt(el)!==WANT){
-   el.textContent=t.replace(/guess the retired NFL (player|legend)/gi,
-    'Guess the retired pro football legend');stats.copyFixed++}})}
-function styleGuard(){
- if(document.getElementById('turf-audit8-early'))return;
- var st=document.createElement('style');st.id='turf-audit8-early';
- st.textContent="\n/* Global dark thin scrollbars (main page scroller is #fhqGamesHub, an\n   inner div -- html/body rules alone never reached it) */\nhtml{color-scheme:dark}\nhtml,html body,html body *{\n scrollbar-width:thin!important;scrollbar-color:#1e3a52 #071521!important}\nhtml::-webkit-scrollbar,body::-webkit-scrollbar,body *::-webkit-scrollbar{\n width:8px!important;height:8px!important}\nhtml::-webkit-scrollbar-track,body::-webkit-scrollbar-track,\nbody *::-webkit-scrollbar-track{background:#071521!important}\nhtml::-webkit-scrollbar-thumb,body::-webkit-scrollbar-thumb,\nbody *::-webkit-scrollbar-thumb{\n background:#1e3a52!important;border-radius:8px!important;border:none!important}\nhtml::-webkit-scrollbar-thumb:hover,body::-webkit-scrollbar-thumb:hover,\nbody *::-webkit-scrollbar-thumb:hover{background:#2a4d6e!important}\nhtml::-webkit-scrollbar-corner,body::-webkit-scrollbar-corner,\nbody *::-webkit-scrollbar-corner{background:#071521!important}\n/* Intentionally hidden scrollbars stay hidden */\nhtml body .fhq-nav,html body .best-fit-recommendations,\nhtml body .recent-picks-inline,\nhtml body.fhq-mobile-device .fhq-daily-scroll{\n scrollbar-width:none!important}\nhtml body .fhq-nav::-webkit-scrollbar,\nhtml body .best-fit-recommendations::-webkit-scrollbar,\nhtml body .recent-picks-inline::-webkit-scrollbar,\nhtml body.fhq-mobile-device .fhq-daily-scroll::-webkit-scrollbar{\n display:none!important;width:0!important;height:0!important}\n";
- (document.head||document.documentElement).appendChild(st);
- stats.styleRestored++}
-var queued=false,lastRun=0;
-function run(){if(window.__TURF_REVEAL_QUIET__&&window.__TURF_REVEAL_QUIET__())return;
- if(queued)return;queued=true;
- var wait=Math.max(0,60-(Date.now()-lastRun));
- setTimeout(function(){queued=false;lastRun=Date.now();stats.runs++;
-  try{styleGuard()}catch(e){stats.errors.push('style:'+(e&&e.message))}
-  try{scrollGuard()}catch(e){stats.errors.push('scroll:'+(e&&e.message))}
-  try{copyGuard()}catch(e){stats.errors.push('copy:'+(e&&e.message))}
-  if(stats.errors.length>20)stats.errors=stats.errors.slice(-20);
- },wait)}
-window.__TURF_AUDIT8_RUN__=run;
-try{new MutationObserver(run).observe(document.documentElement,
- {childList:true,subtree:true,characterData:true,attributes:true,
-  attributeFilter:['style','class']})}
-catch(e){stats.errors.push('observer:'+(e&&e.message))}
-document.addEventListener('DOMContentLoaded',run);
-window.addEventListener('load',run);run();
-})();
-</script>
+<!-- v78 retired superseded guard: turf-audit8-guard -->
 <style id="turf-audit4-early">
 /* Games hub: field graphic / Hidden TURF T block never on hub */
 html body #fhqGamesHub#fhqGamesHub .turf-cham-scene,
@@ -4344,119 +4276,7 @@ html body #fhqSidebar#fhqSidebar [data-fhq-nav="pass"]:not(.active):focus,
 html body #fhqSidebar#fhqSidebar [data-fhq-nav="pass"]:not(.active):focus-visible{
  outline:none!important;box-shadow:none!important}
 </style>
-<script id="turf-audit4-first">
-/* Registered FIRST (head, before external scripts): observer wins the
-   inline-!important fight because it reasserts on every external write,
-   writing only when a value is actually wrong (no self-loop). */
-(function(){'use strict';if(window.__TURF_AUDIT4__)return;
-window.__TURF_AUDIT4_CSS__="\n/* Games hub: field graphic / Hidden TURF T block never on hub */\nhtml body #fhqGamesHub#fhqGamesHub .turf-cham-scene,\nhtml body #fhqGamesHub#fhqGamesHub .turf-cham-t,\nhtml body #fhqGamesHub#fhqGamesHub [aria-label=\"Hidden TURF T\"]{\n display:none!important;visibility:hidden!important;min-height:0!important;height:0!important}\n/* Stat fallback: legacy guess strip / score strip / empty boxes hidden */\nhtml body #footballGameOverlay#footballGameOverlay:has(.turf-audit-statline) #fgSearchArea,\nhtml body #footballGameOverlay#footballGameOverlay:has(.turf-audit-statline) .fg-score-strip:not(.turf-audit-statline .fg-score-strip),\nhtml body #footballGameOverlay#footballGameOverlay:has(.turf-audit-statline) #fgWeddleWrap:empty,\nhtml body #footballGameOverlay#footballGameOverlay:has(.turf-audit-statline) #fgGrid:empty,\nhtml body #footballGameOverlay#footballGameOverlay:has(.turf-audit-statline) #fgGridGame:empty{\n display:none!important;visibility:hidden!important}\n/* Legends/game head: kicker-title-sub gap, never jammed */\nhtml body #footballGameOverlay#footballGameOverlay .fg-head{\n display:flex!important;flex-wrap:wrap!important;align-items:baseline!important;\n gap:6px 16px!important;column-gap:16px!important;row-gap:6px!important}\nhtml body #footballGameOverlay#footballGameOverlay .fg-head .fg-kicker,\nhtml body #footballGameOverlay#footballGameOverlay .fg-head .fg-title,\nhtml body #footballGameOverlay#footballGameOverlay .fg-head .fg-sub{margin:0!important}\n/* Category modes: wrap, no clip, dark scrollbar */\nhtml body #footballGameOverlay#footballGameOverlay .fg-modes{\n display:flex!important;flex-wrap:wrap!important;overflow:visible!important;\n overflow-x:visible!important;justify-content:center!important;gap:8px!important;\n scrollbar-width:thin!important;scrollbar-color:#1e3a52 #071521!important}\nhtml body #footballGameOverlay#footballGameOverlay .fg-modes::-webkit-scrollbar{height:8px;width:8px}\nhtml body #footballGameOverlay#footballGameOverlay .fg-modes::-webkit-scrollbar-track{background:#071521}\nhtml body #footballGameOverlay#footballGameOverlay .fg-modes::-webkit-scrollbar-thumb{background:#1e3a52;border-radius:8px}\n/* Pass outline only when active */\nhtml body #fhqSidebar#fhqSidebar [data-fhq-nav=\"pass\"]:not(.active),\nhtml body #fhqSidebar#fhqSidebar [data-fhq-nav=\"pass\"]:not(.active):focus,\nhtml body #fhqSidebar#fhqSidebar [data-fhq-nav=\"pass\"]:not(.active):focus-visible{\n outline:none!important;box-shadow:none!important}\n";
-var stats={sceneRemoved:0,statHidden:0,headFixed:0,modesFixed:0,passFixed:0,
- styleRestored:0,runs:0,errors:[]};
-window.__TURF_AUDIT4__=stats;
-function qa(s,r){return r?[].slice.call(r.querySelectorAll(s)):[]}
-function txt(el){return ((el&&el.textContent)||'').replace(/\s+/g,' ').trim()}
-var __EQ4={'#35414a':'rgb(53, 65, 74)','#1d252b':'rgb(29, 37, 43)',
- '#1e3a52 #071521':'rgb(30, 58, 82) rgb(7, 21, 33)'};
-function setImp(el,prop,val){
- if(!el||!el.style)return 0;
- var cur=el.style.getPropertyValue(prop);
- if((cur===val||cur===__EQ4[val])&&
-    el.style.getPropertyPriority(prop)==='important')return 0;
- el.style.setProperty(prop,val,'important');return 1}
-function hideImp(el){return setImp(el,'display','none')+setImp(el,'visibility','hidden')}
-
-function gamesGuard(){
- var hub=document.getElementById('fhqGamesHub');if(!hub)return;
- qa('.turf-cham-scene,.turf-cham-t,[aria-label="Hidden TURF T"]',hub).forEach(function(el){
-  /* block audit casual enhancer re-adding to this hub root */
-  var root=el.closest&&el.closest('[id*="turfV891"],[id*="turf892"],.turf-casual-modal');
-  if(root&&root!==hub)root.dataset.auditCasual='hub-blocked';
-  el.remove();stats.sceneRemoved++;});
-}
-function statGuard(o){
- if(!o.querySelector('.turf-audit-statline'))return;
- var search=o.querySelector('#fgSearchArea');
- if(search)stats.statHidden+=hideImp(search)?1:0;
- qa('.fg-score-strip',o).forEach(function(el){
-  if(!el.closest('.turf-audit-statline'))stats.statHidden+=hideImp(el)?1:0;});
- qa('#fgWeddleWrap,#fgGrid,#fgGridGame',o).forEach(function(el){
-  if(!txt(el))stats.statHidden+=hideImp(el)?1:0;});
- /* empty dashed box (legacy guess area shell) */
- qa('div,section',o).forEach(function(el){
-  if(el.children.length||txt(el)||el.closest('.turf-audit-statline'))return;
-  if(el.style.display==='none')return;
-  var cs;try{cs=getComputedStyle(el)}catch(e){return}
-  if(!/dashed/.test(cs.borderTopStyle+cs.borderLeftStyle))return;
-  var r=el.getBoundingClientRect();
-  if(r.height>24&&r.width>200)stats.statHidden+=hideImp(el)?1:0;});
- /* Higher/Lower remnants */
- qa('div,p,span',o).forEach(function(el){
-  if(el.children.length||el.closest('.turf-audit-statline'))return;
-  if(/Three lives|longest streak|ROUND \d|HIGH \d/i.test(el.textContent||''))
-   stats.statHidden+=hideImp(el)?1:0;});
-}
-function headModesGuard(o){
- qa('.fg-head',o).forEach(function(h){
-  stats.headFixed+=setImp(h,'display','flex')+setImp(h,'flex-wrap','wrap')+
-   setImp(h,'align-items','baseline')+setImp(h,'column-gap','16px')+
-   setImp(h,'row-gap','6px');
-  qa('.fg-kicker,.fg-title,.fg-sub',h).forEach(function(c){
-   stats.headFixed+=setImp(c,'margin','0');});});
- qa('.fg-modes',o).forEach(function(m){
-  var _sh=window.innerHeight<=760;stats.modesFixed+=setImp(m,'display','flex')+setImp(m,'flex-wrap',_sh?'nowrap':'wrap')+
-   setImp(m,'overflow',_sh?'hidden':'visible')+setImp(m,'overflow-x',_sh?'auto':'visible')+
-   setImp(m,'justify-content',_sh?'flex-start':'center')+
-   setImp(m,'scrollbar-color','#1e3a52 #071521')+
-   setImp(m,'scrollbar-width','thin');});
-}
-function passGuard(){
- var pass=document.querySelector('#fhqSidebar [data-fhq-nav="pass"]');
- if(!pass)return;
- if(!pass.classList.contains('active')){
-  stats.passFixed+=setImp(pass,'outline','none')+setImp(pass,'box-shadow','none')+setImp(pass,'border-color',pass.matches(':hover')?'#35414a':'transparent')+setImp(pass,'background-color',pass.matches(':hover')?'#1d252b':'transparent')+setImp(pass,'background-image','none');
- }else{ /* active: clear our suppression so active styling can show */
-  if(pass.style.getPropertyValue('outline')==='none')pass.style.removeProperty('outline');
-  if(pass.style.getPropertyValue('box-shadow')==='none')pass.style.removeProperty('box-shadow');
- }
-}
-function styleGuard(){
- if(document.getElementById('turf-audit4-early'))return;
- var st=document.createElement('style');st.id='turf-audit4-early';
- st.textContent=window.__TURF_AUDIT4_CSS__||'';
- (document.head||document.documentElement).appendChild(st);stats.styleRestored++;
-}
-var queued=false,lastRun=0;
-function run(){if(window.__TURF_REVEAL_QUIET__&&window.__TURF_REVEAL_QUIET__())return;
- if(queued)return;queued=true;
- var wait=Math.max(0,50-(Date.now()-lastRun));
- setTimeout(function(){queued=false;lastRun=Date.now();stats.runs++;
-  [['games',gamesGuard],['pass',passGuard],['style',styleGuard]].forEach(function(pair){
-   try{pair[1]()}catch(e){stats.errors.push(pair[0]+':'+(e&&e.message))}});
-  var o=document.getElementById('footballGameOverlay');
-  var oOpen=false;
-  if(o){try{oOpen=o.classList.contains('open')||o.classList.contains('turf-audit-open')||
-   (getComputedStyle(o).display!=='none'&&o.getBoundingClientRect().width>200)}
-   catch(e){oOpen=true}}
-  if(o&&oOpen){
-   try{headModesGuard(o)}catch(e){stats.errors.push('head:'+(e&&e.message))}
-   try{statGuard(o)}catch(e){stats.errors.push('stat:'+(e&&e.message))}
-  }
-  /* keep audit3 alive: an error in it must not stop these guards */
-  try{if(window.__TURF_AUDIT3_RUN__)window.__TURF_AUDIT3_RUN__()}
-  catch(e){stats.errors.push('audit3:'+(e&&e.message))}
-  if(stats.errors.length>20)stats.errors=stats.errors.slice(-20);
- },wait);
-}
-window.__TURF_AUDIT4_RUN__=run;
-try{
- new MutationObserver(run).observe(document.documentElement,
-  {childList:true,subtree:true,attributes:true,attributeFilter:['style','class']});
-}catch(e){stats.errors.push('observer:'+(e&&e.message))}
-document.addEventListener('DOMContentLoaded',run);
-window.addEventListener('load',run);
-run();
-})();
-</script>
+<!-- v78 retired superseded guard: turf-audit4-first -->
 
 <style id="turf-audit5-early">
 /* Inactive TURF Pass == every other inactive nav item.
@@ -4493,148 +4313,7 @@ html::-webkit-scrollbar-thumb,body::-webkit-scrollbar-thumb,
 #footballGameOverlay .fg-modes::-webkit-scrollbar-thumb,
 #footballGameOverlay .fg-body::-webkit-scrollbar-thumb{background:#1e3a52;border-radius:8px}
 </style>
-<script id="turf-audit5-first">
-/* Head guard (before external scripts): reasserts on every external write,
-   writing only when a value is actually wrong (no self-loop). */
-(function(){'use strict';if(window.__TURF_AUDIT5__)return;
-window.__TURF_AUDIT5_CSS__="\n/* Inactive TURF Pass == every other inactive nav item.\n   External V72 CSS gives Pass a permanent gradient + #355a71 border;\n   audit3/4 only cleared outline/box-shadow, so the box persisted. */\nhtml body #fhqSidebar#fhqSidebar .fhq-nav button[data-fhq-nav=\"pass\"]:not(.active){\n border:1px solid transparent!important;border-color:transparent!important;\n background:transparent!important;background-color:transparent!important;\n background-image:none!important;box-shadow:none!important;outline:none!important}\nhtml body #fhqSidebar#fhqSidebar .fhq-nav button[data-fhq-nav=\"pass\"]:not(.active):hover{\n border:1px solid #35414a!important;border-color:#35414a!important;\n background:#1d252b!important;background-color:#1d252b!important;\n background-image:none!important;box-shadow:none!important;outline:none!important}\n/* Dark scrollbars everywhere the game/sidebar/page can scroll */\nhtml{color-scheme:dark}\nhtml,html body,html body #fhqSidebar,html body #footballGameOverlay,\nhtml body #footballGameOverlay .football-game-shell,\nhtml body #footballGameOverlay .fg-modes,\nhtml body #footballGameOverlay .fg-body{\n scrollbar-width:thin!important;scrollbar-color:#1e3a52 #071521!important}\nhtml::-webkit-scrollbar,body::-webkit-scrollbar,\n#fhqSidebar::-webkit-scrollbar,#footballGameOverlay::-webkit-scrollbar,\n#footballGameOverlay .football-game-shell::-webkit-scrollbar,\n#footballGameOverlay .fg-modes::-webkit-scrollbar,\n#footballGameOverlay .fg-body::-webkit-scrollbar{height:8px;width:8px}\nhtml::-webkit-scrollbar-track,body::-webkit-scrollbar-track,\n#fhqSidebar::-webkit-scrollbar-track,#footballGameOverlay::-webkit-scrollbar-track,\n#footballGameOverlay .football-game-shell::-webkit-scrollbar-track,\n#footballGameOverlay .fg-modes::-webkit-scrollbar-track,\n#footballGameOverlay .fg-body::-webkit-scrollbar-track{background:#071521}\nhtml::-webkit-scrollbar-thumb,body::-webkit-scrollbar-thumb,\n#fhqSidebar::-webkit-scrollbar-thumb,#footballGameOverlay::-webkit-scrollbar-thumb,\n#footballGameOverlay .football-game-shell::-webkit-scrollbar-thumb,\n#footballGameOverlay .fg-modes::-webkit-scrollbar-thumb,\n#footballGameOverlay .fg-body::-webkit-scrollbar-thumb{background:#1e3a52;border-radius:8px}\n";
-var stats={passFixed:0,passCleared:0,deduped:0,restored:0,seasonFixed:0,
- scrollbarFixed:0,styleRestored:0,runs:0,errors:[]};
-window.__TURF_AUDIT5__=stats;
-function q(s,r){return (r||document).querySelector(s)}
-function qa(s,r){return [].slice.call((r||document).querySelectorAll(s))}
-function txt(el){return ((el&&el.textContent)||'').replace(/\s+/g,' ').trim()}
-var EQ={'#35414a':'rgb(53, 65, 74)','#1d252b':'rgb(29, 37, 43)',
- '#1e3a52 #071521':'rgb(30, 58, 82) rgb(7, 21, 33)'};
-function setImp(el,prop,val){
- if(!el||!el.style)return 0;
- var cur=el.style.getPropertyValue(prop);
- if((cur===val||cur===EQ[val])&&
-    el.style.getPropertyPriority(prop)==='important')return 0;
- el.style.setProperty(prop,val,'important');return 1}
-
-/* ---- Pass: inactive == other nav; active suppression cleared ---- */
-var PASS_PROPS=['border-width','border-style','border-color','background-color',
- 'background-image','box-shadow','outline'];
-function passGuard(){
- var pass=q('#fhqSidebar [data-fhq-nav="pass"]');if(!pass)return;
- if(pass.classList.contains('active')){
-  PASS_PROPS.forEach(function(prop){
-   var v=pass.style.getPropertyValue(prop);
-   if(v&&pass.dataset.audit5Pass==='1'){pass.style.removeProperty(prop);stats.passCleared++}});
-  delete pass.dataset.audit5Pass;return;
- }
- var hover=false;try{hover=pass.matches(':hover')}catch(e){}
- pass.dataset.audit5Pass='1';
- stats.passFixed+=
-  setImp(pass,'border-width','1px')+setImp(pass,'border-style','solid')+
-  setImp(pass,'border-color',hover?'#35414a':'transparent')+
-  setImp(pass,'background-color',hover?'#1d252b':'transparent')+
-  setImp(pass,'background-image','none')+
-  setImp(pass,'box-shadow','none')+setImp(pass,'outline','none');
-}
-
-/* ---- Dark scrollbars ---- */
-function scrollbarGuard(){
- var els=[document.documentElement,document.body,
-  document.getElementById('fhqSidebar'),
-  document.getElementById('footballGameOverlay')];
- var o=els[3];
- if(o)els=els.concat(qa('.football-game-shell,.fg-modes,.fg-body',o));
- els.forEach(function(el){
-  if(!el)return;
-  stats.scrollbarFixed+=setImp(el,'scrollbar-color','#1e3a52 #071521')+
-   setImp(el,'scrollbar-width','thin');});
-}
-
-/* ---- Stat / Legends: one instruction line, Stat season 2024 ---- */
-function modeOf(o){
- var m=q('.fg-mode.active',o);if(m&&m.dataset.fgMode)return m.dataset.fgMode;
- var t=txt(q('.fg-title',o)).toUpperCase();
- if(/STAT/.test(t))return 'statline';if(/LEGEND/.test(t))return 'legends';return '';
-}
-function hideDupe(el){
- if(!el)return;
- el.dataset.audit5Deduped='1';
- stats.deduped+=setImp(el,'display','none')+setImp(el,'visibility','hidden');
-}
-function restoreLine(el){
- if(!el||el.dataset.audit5Deduped!=='1')return;
- delete el.dataset.audit5Deduped;
- if(el.style.getPropertyValue('display')==='none')el.style.removeProperty('display');
- if(el.style.getPropertyValue('visibility')==='hidden')el.style.removeProperty('visibility');
- stats.restored++;
-}
-function seasonGuard(o){
- qa('.fg-sub,#fgPrompt,#fgHelp,.fg-help,#fgMessage,.turf-audit-statline p',o)
- .forEach(function(el){
-  var t=el.textContent||'';
-  if(/(stat line|season)/i.test(t)&&/20(25|26)/.test(t)){
-   el.textContent=t.replace(/20(25|26)/g,'2024');stats.seasonFixed++;}});
-}
-function dedupeGuard(o){
- var mode=modeOf(o);
- if(mode!=='statline'&&mode!=='legends')return;
- var sub=q('.fg-sub',o),prompt=q('#fgPrompt',o),help=q('#fgHelp',o)||q('.fg-help',o);
- if(mode==='legends'&&sub&&/guess the retired/i.test(txt(sub))&&
-    txt(sub)!=='Guess the retired pro football legend in 8 guesses.')
-  sub.textContent='Guess the retired pro football legend in 8 guesses.';
- if(mode==='statline'&&sub&&/identify the .*stat line/i.test(txt(sub))&&
-    txt(sub)!=='Identify the player from his 2024 stat line.')
-  sub.textContent='Identify the player from his 2024 stat line.';
- seasonGuard(o);
- var subTxt=txt(sub).toLowerCase();
- [prompt,help].forEach(function(el){
-  if(!el)return;
-  var t=txt(el),low=t.toLowerCase(),dupe=false;
-  if(t&&low===subTxt)dupe=true;                       /* exact duplicate */
-  if(mode==='legends'&&
-     /^guess the retired (nfl |pro football )?legend( in 8 guesses)?\.?$/i.test(t))dupe=true;
-  if(mode==='statline'&&(
-     /identify the (current )?(nfl |pro football )?player from (his|the) 20\d\d stat line/i.test(t)||
-     /^guess the (current )?(pro football |nfl )?(fantasy )?player\.?$/i.test(t)||
-     /guess the player from the stat line/i.test(t)))dupe=true;
-  if(dupe)hideDupe(el);else restoreLine(el);
- });
-}
-
-function styleGuard(){
- if(document.getElementById('turf-audit5-early'))return;
- var st=document.createElement('style');st.id='turf-audit5-early';
- st.textContent=window.__TURF_AUDIT5_CSS__||'';
- (document.head||document.documentElement).appendChild(st);stats.styleRestored++;
-}
-var queued=false,lastRun=0;
-function run(){if(window.__TURF_REVEAL_QUIET__&&window.__TURF_REVEAL_QUIET__())return;
- if(queued)return;queued=true;
- var wait=Math.max(0,50-(Date.now()-lastRun));
- setTimeout(function(){queued=false;lastRun=Date.now();stats.runs++;
-  [['pass',passGuard],['scrollbar',scrollbarGuard],['style',styleGuard]]
-  .forEach(function(pair){
-   try{pair[1]()}catch(e){stats.errors.push(pair[0]+':'+(e&&e.message))}});
-  var o=document.getElementById('footballGameOverlay'),open=false;
-  if(o){try{open=o.classList.contains('open')||o.classList.contains('turf-audit-open')||
-   (getComputedStyle(o).display!=='none'&&o.getBoundingClientRect().width>200)}
-   catch(e){open=true}}
-  if(o&&open)try{dedupeGuard(o)}catch(e){stats.errors.push('dedupe:'+(e&&e.message))}
-  if(stats.errors.length>20)stats.errors=stats.errors.slice(-20);
- },wait);
-}
-window.__TURF_AUDIT5_RUN__=run;
-try{
- new MutationObserver(run).observe(document.documentElement,
-  {childList:true,subtree:true,characterData:true,attributes:true,
-   attributeFilter:['style','class']});
-}catch(e){stats.errors.push('observer:'+(e&&e.message))}
-document.addEventListener('mouseover',function(e){
- if(e.target&&e.target.closest&&e.target.closest('[data-fhq-nav="pass"]'))run()},true);
-document.addEventListener('mouseout',function(e){
- if(e.target&&e.target.closest&&e.target.closest('[data-fhq-nav="pass"]'))run()},true);
-document.addEventListener('DOMContentLoaded',run);
-window.addEventListener('load',run);
-run();
-})();
-</script>
+<!-- v78 retired superseded guard: turf-audit5-first -->
 <style id="turf-audit7-early">
 /* Dark scrollbars everywhere in the game modal (kill bright blue/default) */
 html body #footballGameOverlay#footballGameOverlay#footballGameOverlay,
@@ -4678,80 +4357,7 @@ html body #footballGameOverlay#footballGameOverlay#footballGameOverlay #fgInput{
   padding:8px 14px!important}
 }
 </style>
-<script id="turf-audit7-guard">
-(function(){'use strict';
-var stats={counterFixed:0,threeFixed:0,scrollFixed:0,runs:0,errors:[]};
-window.__TURF_AUDIT7__=stats;
-function q(sel,root){return (root||document).querySelector(sel)}
-function qa(sel,root){return Array.prototype.slice.call((root||document).querySelectorAll(sel))}
-function txt(el){return el?(el.textContent||'').replace(/\s+/g,' ').trim():''}
-function setImp(el,prop,val){
- if(!el||!el.style)return 0;
- if(el.style.getPropertyValue(prop)===val&&
-    el.style.getPropertyPriority(prop)==='important')return 0;
- el.style.setProperty(prop,val,'important');return 1}
-function isLegends(o){
- var m=q('.fg-mode.active',o);
- if(m&&m.dataset.fgMode)return m.dataset.fgMode==='legends';
- return /LEGEND/.test(txt(q('.fg-title',o)).toUpperCase())}
-function counterGuard(o){
- if(!isLegends(o))return;
- /* legacy/hostile 'Guesses N/3' anywhere in Legends reads /8 */
- qa('*',o).forEach(function(el){
-  if(el.children.length)return;
-  var t=el.textContent||'';
-  if(/guess/i.test(t)&&/\d+\s*\/\s*3(?!\d)/.test(t)){
-   el.textContent=t.replace(/(\d+\s*\/\s*)3(?!\d)/g,'$18');
-   stats.threeFixed++}});
- /* canonical counter counts the real guess rows */
- var g=q('.turf-audit6-guesses',o)||q('.turf-audit7-guesses',o);
- if(!g)return;
- var rows=qa('#fgGrid .fg-row:not(.fg-header),.fg-history-row,.fg-guess-row',o)
-  .filter(function(r){return r.getBoundingClientRect().height>0&&txt(r)}).length;
- var want='Guesses '+Math.min(rows,8)+'/8';
- if(g.textContent!==want){g.textContent=want;stats.counterFixed++}
- setImp(g,'display','block');setImp(g,'visibility','visible')}
-function modesGuard(o){
- var short=window.innerHeight<=760;
- qa('.fg-modes',o).forEach(function(m){
-  setImp(m,'flex-wrap',short?'nowrap':'wrap');
-  setImp(m,'overflow-x',short?'auto':'visible');
-  setImp(m,'overflow-y',short?'hidden':'visible');
-  setImp(m,'justify-content',short?'flex-start':'center')})}
-function scrollGuard(o){
- qa('.football-game-shell,#fgWeddleWrap,.fg-modes,.fg-grid-wrap',o)
- .concat([o]).forEach(function(el){
-  stats.scrollFixed+=setImp(el,'scrollbar-color','#1e3a52 #071521');
-  stats.scrollFixed+=setImp(el,'scrollbar-width','thin')})}
-function styleGuard(){
- if(document.getElementById('turf-audit7-early'))return;
- var st=document.createElement('style');st.id='turf-audit7-early';
- st.textContent="\n/* Dark scrollbars everywhere in the game modal (kill bright blue/default) */\nhtml body #footballGameOverlay#footballGameOverlay#footballGameOverlay,\nhtml body #footballGameOverlay#footballGameOverlay#footballGameOverlay *{\n scrollbar-width:thin!important;scrollbar-color:#1e3a52 #071521!important}\nhtml body #footballGameOverlay#footballGameOverlay#footballGameOverlay::-webkit-scrollbar,\nhtml body #footballGameOverlay#footballGameOverlay#footballGameOverlay *::-webkit-scrollbar{\n width:8px!important;height:8px!important}\nhtml body #footballGameOverlay#footballGameOverlay#footballGameOverlay::-webkit-scrollbar-track,\nhtml body #footballGameOverlay#footballGameOverlay#footballGameOverlay *::-webkit-scrollbar-track{\n background:#071521!important}\nhtml body #footballGameOverlay#footballGameOverlay#footballGameOverlay::-webkit-scrollbar-thumb,\nhtml body #footballGameOverlay#footballGameOverlay#footballGameOverlay *::-webkit-scrollbar-thumb{\n background:#1e3a52!important;border-radius:8px!important;border:none!important}\nhtml body #footballGameOverlay#footballGameOverlay#footballGameOverlay::-webkit-scrollbar-thumb:hover,\nhtml body #footballGameOverlay#footballGameOverlay#footballGameOverlay *::-webkit-scrollbar-thumb:hover{\n background:#2a4d6e!important}\nhtml body #footballGameOverlay#footballGameOverlay#footballGameOverlay::-webkit-scrollbar-corner,\nhtml body #footballGameOverlay#footballGameOverlay#footballGameOverlay *::-webkit-scrollbar-corner{\n background:#071521!important}\n/* Guess input: sticky inside the shell so it never scrolls out of view */\nhtml body #footballGameOverlay#footballGameOverlay#footballGameOverlay #fgSearchArea{\n position:sticky!important;top:0!important;z-index:30!important;\n background:#081a2c!important;padding:8px 0!important}\nhtml body #footballGameOverlay#footballGameOverlay#footballGameOverlay .fg-search-row{\n display:flex!important;gap:8px!important;width:100%!important}\nhtml body #footballGameOverlay#footballGameOverlay#footballGameOverlay #fgInput{\n flex:1 1 auto!important;min-width:0!important}\n/* Short viewport: compact head/modes so input starts inside the modal */\n@media (max-height:760px){\n html body #footballGameOverlay#footballGameOverlay#footballGameOverlay .football-game-shell{\n  max-height:calc(100dvh - 108px)!important;padding:14px 18px!important}\n html body #footballGameOverlay#footballGameOverlay#footballGameOverlay .fg-title{\n  font-size:30px!important;line-height:1.05!important}\n html body #footballGameOverlay#footballGameOverlay#footballGameOverlay .fg-modes{\n  flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;\n  justify-content:flex-start!important;padding-bottom:6px!important;margin:8px 0!important}\n html body #footballGameOverlay#footballGameOverlay#footballGameOverlay .fg-mode{\n  flex:0 0 auto!important;padding:8px 12px!important;font-size:13px!important}\n html body #footballGameOverlay#footballGameOverlay#footballGameOverlay .fg-playtype{\n  padding:8px 14px!important}\n}\n";
- (document.head||document.documentElement).appendChild(st)}
-var queued=false,lastRun=0;
-function run(){if(window.__TURF_REVEAL_QUIET__&&window.__TURF_REVEAL_QUIET__())return;
- if(queued)return;queued=true;
- var wait=Math.max(0,50-(Date.now()-lastRun));
- setTimeout(function(){queued=false;lastRun=Date.now();stats.runs++;
-  try{styleGuard()}catch(e){stats.errors.push('style:'+(e&&e.message))}
-  var o=document.getElementById('footballGameOverlay'),open=false;
-  if(o){try{open=o.classList.contains('open')||
-   o.classList.contains('turf-audit-open')||
-   (getComputedStyle(o).display!=='none'&&o.getBoundingClientRect().width>200)}
-   catch(e){open=true}}
-  if(o&&open){
-   try{counterGuard(o)}catch(e){stats.errors.push('counter:'+(e&&e.message))}
-   try{scrollGuard(o);modesGuard(o)}catch(e){stats.errors.push('scroll:'+(e&&e.message))}}
-  if(stats.errors.length>20)stats.errors=stats.errors.slice(-20);
- },wait)}
-window.__TURF_AUDIT7_RUN__=run;
-try{new MutationObserver(run).observe(document.documentElement,
- {childList:true,subtree:true,characterData:true,attributes:true,
-  attributeFilter:['style','class']})}catch(e){stats.errors.push('observer:'+(e&&e.message))}
-document.addEventListener('DOMContentLoaded',run);
-window.addEventListener('load',run);run();
-})();
-</script>
+<!-- v78 retired superseded guard: turf-audit7-guard -->
 <style id="turf-audit6-early">
 html body #fhqSidebar#fhqSidebar .fhq-nav button[data-fhq-nav="pass"]:not(.active){
  border:1px solid transparent!important;background:transparent!important;
@@ -4759,135 +4365,7 @@ html body #fhqSidebar#fhqSidebar .fhq-nav button[data-fhq-nav="pass"]:not(.activ
 #footballGameOverlay .turf-audit6-guesses{color:#9fc7e8;font:700 13px/1.4 system-ui;
  letter-spacing:.08em;text-transform:uppercase;margin-top:4px}
 </style>
-<script id="turf-audit6-guard">
-(function(){'use strict';
-var stats={passCopied:0,deduped:0,seasonFixed:0,guessesFixed:0,restored:0,runs:0,errors:[]};
-window.__TURF_AUDIT6__=stats;
-function q(sel,root){return (root||document).querySelector(sel)}
-function qa(sel,root){return Array.prototype.slice.call((root||document).querySelectorAll(sel))}
-function txt(el){return el?(el.textContent||'').replace(/\s+/g,' ').trim():''}
-function setImp(el,prop,val){
- if(!el||!el.style)return 0;
- if(el.style.getPropertyValue(prop)===val&&
-    el.style.getPropertyPriority(prop)==='important')return 0;
- el.style.setProperty(prop,val,'important');return 1}
-/* Pass inactive := Shop computed, copied live (not hardcoded). */
-var PROPS=['border-top-width','border-top-style','border-top-color',
- 'border-right-width','border-right-style','border-right-color',
- 'border-bottom-width','border-bottom-style','border-bottom-color',
- 'border-left-width','border-left-style','border-left-color',
- 'background-color','background-image','box-shadow',
- 'outline-style','outline-width','outline-color','outline-offset'];
-function passGuard(){
- var pass=q('#fhqSidebar [data-fhq-nav="pass"]'),
-     shop=q('#fhqSidebar [data-fhq-nav="shop"]');
- if(!pass||!shop)return;
- if(pass.classList.contains('active')){
-  if(pass.dataset.audit6Pass==='1'){PROPS.forEach(function(k){
-   pass.style.removeProperty(k)});delete pass.dataset.audit6Pass}
-  return}
- var hover=false;try{hover=pass.matches(':hover')}catch(e){}
- var cs=getComputedStyle(shop);
- pass.dataset.audit6Pass='1';
- PROPS.forEach(function(k){
-  var v=cs.getPropertyValue(k);
-  if(k==='background-image')v='none';
-  if(k==='box-shadow'||k==='outline-style')v='none';
-  if(hover&&k==='background-color')v='rgb(29, 37, 43)';
-  if(hover&&/border-.*-color/.test(k))v='rgb(53, 65, 74)';
-  stats.passCopied+=setImp(pass,k,v)});
-}
-function modeOf(o){
- var m=q('.fg-mode.active',o);if(m&&m.dataset.fgMode)return m.dataset.fgMode;
- var t=txt(q('.fg-title',o)).toUpperCase();
- if(/STAT/.test(t))return 'statline';if(/LEGEND/.test(t))return 'legends';return ''}
-var CANON={statline:'Identify the player from his 2024 stat line.',
- legends:'Guess the retired pro football legend in 8 guesses.'};
-function isInstruction(t,mode){
- if(!t||t.length>140)return false;
- if(mode==='legends')return /guess the retired (nfl |pro football )?legend/i.test(t)||
-   /^guess the legend/i.test(t);
- return /identify the (current )?(nfl |pro football )?player from (his|the) 20\d\d stat line/i.test(t)||
-  /^guess the (current )?(pro football |nfl )?(fantasy )?player\.?$/i.test(t)||
-  /guess the player from the stat line/i.test(t)||
-  /identify the player from his stat line/i.test(t)}
-function dedupeGuard(o){
- var mode=modeOf(o);if(!CANON[mode])return;
- var subs=qa('.fg-sub',o),sub=subs[0]||null;
- if(sub&&txt(sub)!==CANON[mode]&&isInstruction(txt(sub),mode)||
-    sub&&mode==='statline'&&/stat line/i.test(txt(sub))&&txt(sub)!==CANON[mode])
-  sub.textContent=CANON[mode];
- /* season 2024 everywhere in overlay copy */
- qa('*',o).forEach(function(el){
-  if(el.children.length)return;
-  var t=el.textContent||'';
-  if(/(stat line|season)/i.test(t)&&/20(25|26)/.test(t)){
-   el.textContent=t.replace(/20(25|26)/g,'2024');stats.seasonFixed++}});
- /* hide ALL instruction duplicates except canonical first .fg-sub */
- qa('*',o).forEach(function(el){
-  if(el===sub||el.classList.contains('turf-audit6-guesses'))return;
-  if(el.closest&&el.closest('.turf-audit-statline')&&mode==='statline'&&
-     !isInstruction(txt(el),mode))return;
-  var own=txt(el);
-  var leaf=!el.children.length;
-  var dupe=(leaf||/fg-(help|instructions|sub)/.test(el.className||''))&&
-    isInstruction(own,mode)&&
-    !(el.contains(sub));
-  /* extra .fg-sub clones are duplicates even if text drifted */
-  if(subs.indexOf(el)>0)dupe=true;
-  if(dupe){el.dataset.audit6Deduped='1';
-   stats.deduped+=setImp(el,'display','none')+setImp(el,'visibility','hidden')}
-  else if(el.dataset.audit6Deduped==='1'&&!isInstruction(own,mode)){
-   delete el.dataset.audit6Deduped;
-   if(el.style.getPropertyValue('display')==='none')el.style.removeProperty('display');
-   if(el.style.getPropertyValue('visibility')==='hidden')el.style.removeProperty('visibility');
-   stats.restored++}});
- /* guesses counter x/8: Legends only (other games show their own
-    0/3, 0/6, guesses-left counters; a generic /8 header contradicts) */
- if(sub&&sub.parentNode&&mode!=='legends'){
-  var stale=q('.turf-audit6-guesses',o);
-  if(stale){stale.textContent='';setImp(stale,'display','none')}}
- if(sub&&sub.parentNode&&mode==='legends'){
-  var g=q('.turf-audit6-guesses',o);
-  if(!g){g=document.createElement('div');g.className='turf-audit6-guesses';
-   sub.parentNode.insertBefore(g,sub.nextSibling)}
-  var rows=qa('#fgGrid .fg-row:not(.fg-header),.fg-history-row,.fg-guess-row',o).filter(function(r){
-   return r.getBoundingClientRect().height>0&&txt(r)}).length;
-  var want='Guesses '+Math.min(rows,8)+'/8';
-  if(g.textContent!==want){g.textContent=want;stats.guessesFixed++}
-  setImp(g,'display','block');setImp(g,'visibility','visible')}
-}
-function styleGuard(){
- if(document.getElementById('turf-audit6-early'))return;
- var st=document.createElement('style');st.id='turf-audit6-early';
- st.textContent='html body #fhqSidebar#fhqSidebar .fhq-nav button[data-fhq-nav="pass"]:not(.active){border:1px solid transparent!important;background:transparent!important;background-image:none!important;box-shadow:none!important;outline:none!important}';
- (document.head||document.documentElement).appendChild(st)}
-var queued=false,lastRun=0;
-function run(){if(window.__TURF_REVEAL_QUIET__&&window.__TURF_REVEAL_QUIET__())return;
- if(queued)return;queued=true;
- var wait=Math.max(0,50-(Date.now()-lastRun));
- setTimeout(function(){queued=false;lastRun=Date.now();stats.runs++;
-  [['pass',passGuard],['style',styleGuard]].forEach(function(pair){
-   try{pair[1]()}catch(e){stats.errors.push(pair[0]+':'+(e&&e.message))}});
-  var o=document.getElementById('footballGameOverlay'),open=false;
-  if(o){try{open=o.classList.contains('open')||o.classList.contains('turf-audit-open')||
-   (getComputedStyle(o).display!=='none'&&o.getBoundingClientRect().width>200)}
-   catch(e){open=true}}
-  if(o&&open)try{dedupeGuard(o)}catch(e){stats.errors.push('dedupe:'+(e&&e.message))}
-  if(stats.errors.length>20)stats.errors=stats.errors.slice(-20);
- },wait)}
-window.__TURF_AUDIT6_RUN__=run;
-try{new MutationObserver(run).observe(document.documentElement,
- {childList:true,subtree:true,characterData:true,attributes:true,
-  attributeFilter:['style','class']})}catch(e){stats.errors.push('observer:'+(e&&e.message))}
-document.addEventListener('mouseover',function(e){
- if(e.target&&e.target.closest&&e.target.closest('[data-fhq-nav="pass"]'))run()},true);
-document.addEventListener('mouseout',function(e){
- if(e.target&&e.target.closest&&e.target.closest('[data-fhq-nav="pass"]'))run()},true);
-document.addEventListener('DOMContentLoaded',run);
-window.addEventListener('load',run);run();
-})();
-</script>
+<!-- v78 retired superseded guard: turf-audit6-guard -->
 <script id="turf-early-intercept">
 /* EARLIEST capture intercept (first in head, before all external/legacy
    scripts): window-capture listeners run in registration order, so the
@@ -28991,47 +28469,7 @@ var i=0,t=setInterval(function(){fix();if(++i>6)clearInterval(t)},2000);fix();wi
 #turfOddsModal p{line-height:1.55;color:#c9dcea}
 #turfOddsModal button{margin-top:14px;padding:10px 18px;border-radius:10px;border:0;background:#1f76a5;color:#fff;font-weight:900;cursor:pointer}
 </style>
-<script id="turf-shopfix">
-(function(){'use strict';if(window.__TURF_SHOPFIX__)return;window.__TURF_SHOPFIX__=true;
-var PACKS=[
-{id:'rookie',name:'Rookie Pack',price:75,cards:2,rarity:'Common+',odds:'70% Common / 25% Rare / 5% Epic',art:'pack-art/pack-rookie.webp'},
-{id:'gridiron',name:'Gridiron Pack',price:225,cards:3,rarity:'Rare+',odds:'60% Rare / 30% Epic / 10% Legendary',art:'pack-art/pack-gridiron.webp'},
-{id:'sideline',name:'Sideline Pack',price:350,cards:3,rarity:'Rare+',odds:'50% Rare / 35% Epic / 15% Legendary',art:'pack-art/pack-sideline.webp'},
-{id:'touchdown',name:'Touchdown Pack',price:525,cards:4,rarity:'Epic+',odds:'70% Epic / 25% Legendary / 5% Mythic',art:'pack-art/pack-touchdown.webp'},
-{id:'hailmary',name:'Hail Mary Pack',price:700,cards:4,rarity:'Legendary Chance',odds:'50% Epic / 40% Legendary / 10% Mythic',art:'pack-art/pack-hailmary.webp'},
-{id:'primetime',name:'Primetime Pack',price:1000,cards:5,rarity:'Legendary+',odds:'80% Legendary / 20% Mythic',art:'pack-art/pack-primetime.webp'}];
-var applying=false,queued=false;
-function modal(){var m=document.getElementById('turfOddsModal');if(m)return m;m=document.createElement('div');m.id='turfOddsModal';m.innerHTML='<div class="turf-odds-card" role="dialog" aria-modal="true"><h3></h3><p></p><button type="button">Close</button></div>';document.body.appendChild(m);m.addEventListener('click',function(e){if(e.target===m||e.target.tagName==='BUTTON')m.classList.remove('open')});return m}
-function showOdds(pk){var m=modal();m.querySelector('h3').textContent=pk.name+' Odds';m.querySelector('p').innerHTML='<b>'+pk.price.toLocaleString()+' TURF Coins</b> · '+pk.cards+' cards<br>'+pk.odds.replace(/ \/ /g,'<br>');m.classList.add('open')}
-function gridDone(grid){var arts=[].slice.call(grid.querySelectorAll('article[data-turf-pack]')).filter(function(a){return a.offsetWidth||a.offsetHeight});
- if(arts.length!==6||!grid.querySelector('[data-turf-shopfix-sentinel]'))return false;
- return arts.every(function(a,i){var pk=PACKS[i];var img=a.querySelector('img');var h=a.querySelector('h3,h2');
-  return a.getAttribute('data-turf-pack')===pk.id&&h&&h.textContent===pk.name&&img&&(img.getAttribute('src')||'').indexOf(pk.art)>=0;});}
-function apply(){if(applying)return;var grid=document.getElementById('fhqShopGrid');if(!grid||gridDone(grid))return;applying=true;try{
- var arts=[].slice.call(grid.querySelectorAll('article[data-shop-pack-card]')).filter(function(a){var id=a.getAttribute('data-shop-pack-card');return id!=='primetime_pack'&&id!=='overtime_pack'&&id!=='avatar_pack'});
- arts.slice(6).forEach(function(a){a.remove()});
- arts.slice(0,6).forEach(function(a,i){var pk=PACKS[i];a.style.display='';a.classList.remove('turf-six-hidden');a.setAttribute('data-turf-pack',pk.id);a.setAttribute('data-fhq-v8853-pack',pk.id);
-  var img=a.querySelector('img');if(img){if(!img.getAttribute('src')||img.getAttribute('src').indexOf(pk.art)===-1)img.src=pk.art;img.alt=pk.name;img.className='turf-pack-art-img'}
-  var h=a.querySelector('h3,h2');if(h&&h.textContent!==pk.name)h.textContent=pk.name;
-  var meta=a.querySelector('.fhq-v8831-pack-meta');if(meta&&meta.textContent!==pk.cards+' '+pk.rarity.toUpperCase()+' CARDS')meta.textContent=pk.cards+' '+pk.rarity.toUpperCase()+' CARDS';
-  var desc=a.querySelector('p');if(desc&&desc.textContent!==pk.cards+' cards · '+pk.rarity+' · '+pk.odds)desc.textContent=pk.cards+' cards · '+pk.rarity+' · '+pk.odds;
-  var buySpan=a.querySelector('.fhq-shop-buy>span');
-  if(buySpan){[].slice.call(buySpan.childNodes).forEach(function(n){if(n.nodeType===3&&/\d/.test(n.textContent)&&n.textContent!==' '+pk.price.toLocaleString()+' ')n.textContent=' '+pk.price.toLocaleString()+' '});
-   var coin=buySpan.querySelector('.fhq-coin-icon');if(coin){coin.setAttribute('aria-label','TURF Coin');coin.title='TURF Coins'}}
-  var info=a.querySelector('[data-pack-odds]');if(info){info.setAttribute('data-turf-odds',pk.id);info.title=pk.name+' odds: '+pk.odds;info.setAttribute('aria-label',pk.name+' odds')}
-  a.querySelectorAll('[data-pack-buy]').forEach(function(b){b.setAttribute('data-turf-price',pk.price)});
- });
- if(!grid.querySelector('[data-turf-shopfix-sentinel]')){var sen=document.createElement('article');sen.setAttribute('data-turf-shopfix-sentinel','1');sen.setAttribute('data-fhq-v8853-pack','primetime_pack');sen.style.display='none';sen.setAttribute('aria-hidden','true');grid.appendChild(sen)}
- var head=grid.querySelector('.fhq-v8831-shop-heading p');if(head&&head.textContent!=='Six current card packs in rotation.')head.textContent='Six current card packs in rotation.';
-}catch(e){}finally{applying=false}}
-function schedule(){if(queued)return;queued=true;requestAnimationFrame(function(){queued=false;apply()})}
-document.addEventListener('click',function(e){var info=e.target.closest&&e.target.closest('#fhqShopGrid [data-pack-odds]');if(info){var pk=PACKS.filter(function(x){return x.id===info.getAttribute('data-turf-odds')})[0];if(pk){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();showOdds(pk);return}}
- if(e.target.closest&&e.target.closest('[data-fhq-nav="shop"],[data-shop-filter]'))[80,300,800,1800].forEach(function(ms){setTimeout(apply,ms)})},true);
-function watch(){var grid=document.getElementById('fhqShopGrid');if(grid&&!grid.__turfShopfixWatched){grid.__turfShopfixWatched=true;new MutationObserver(function(){if(!applying)schedule()}).observe(grid,{childList:true,subtree:false})}apply()}
-[0,300,1000,2500,5000].forEach(function(ms){setTimeout(watch,ms)});
-window.__TURF_SHOPFIX_APPLY__=apply;window.TURF_PACKS=PACKS;
-})();
-</script>
+<!-- v78 retired superseded guard: turf-shopfix -->
 <style id="turf-shopfix2-style">
 /* Shopfix2: out-specify v8853 adapter (article[data-fhq-v8853-pack]{display:flex!important},
    .fhq-v8853-art img{width:250px;height:292px;object-fit:contain!important}) */
@@ -29053,94 +28491,7 @@ body #fhqShopGrid .fhq-shop-buy .fhq-coin-icon,
 body .fhq-coin-icon{background:radial-gradient(circle at 34% 30%,#fff3b0 0 8%,#ffd34d 9% 38%,#b8860b 39% 68%,#6b4e00 69%)!important;border-color:#ffe27a!important}
 .turf-coin-icon{display:inline-grid!important;place-items:center!important;width:18px!important;height:18px!important;border-radius:50%!important;background:radial-gradient(circle at 34% 30%,#fff3b0 0 8%,#ffd34d 9% 38%,#b8860b 39% 68%,#6b4e00 69%)!important;border:2px solid #ffe27a!important;color:#fff8dc!important;font-size:11px!important;font-weight:1000!important;vertical-align:middle!important;box-sizing:border-box!important}
 </style>
-<script id="turf-shopfix2">
-(function(){'use strict';if(window.__TURF_SHOPFIX2__)return;window.__TURF_SHOPFIX2__=true;
-var PACKS=[
-{id:'rookie',name:'Rookie Pack',price:75,cards:2,rarity:'Common+',odds:'70% Common / 25% Rare / 5% Epic',art:'pack-art/pack-rookie.webp'},
-{id:'gridiron',name:'Gridiron Pack',price:225,cards:3,rarity:'Rare+',odds:'60% Rare / 30% Epic / 10% Legendary',art:'pack-art/pack-gridiron.webp'},
-{id:'sideline',name:'Sideline Pack',price:350,cards:3,rarity:'Rare+',odds:'50% Rare / 35% Epic / 15% Legendary',art:'pack-art/pack-sideline.webp'},
-{id:'touchdown',name:'Touchdown Pack',price:525,cards:4,rarity:'Epic+',odds:'70% Epic / 25% Legendary / 5% Mythic',art:'pack-art/pack-touchdown.webp'},
-{id:'hailmary',name:'Hail Mary Pack',price:700,cards:4,rarity:'Legendary Chance',odds:'50% Epic / 40% Legendary / 10% Mythic',art:'pack-art/pack-hailmary.webp'},
-{id:'primetime',name:'Primetime Pack',price:1000,cards:5,rarity:'Legendary+',odds:'80% Legendary / 20% Mythic',art:'pack-art/pack-primetime.webp'}];
-function imp(el,prop,val){try{el.style.setProperty(prop,val,'important')}catch(e){}}
-function isLegacy(a){
- var id=a.getAttribute('data-shop-pack-card')||'';
- if(id==='primetime_pack'||id==='overtime_pack'||id==='avatar_pack')return true;
- var t=(a.textContent||'').replace(/\s+/g,' ');
- if(/Overtime Pack/i.test(t))return true;
- if(/\b850\b/.test(t))return true;
- if(/Primetime Pack/i.test(t)&&a.getAttribute('data-turf-pack')!=='primetime'&&!/1,?000/.test(t))return true;
- return false;
-}
-function hide(a){a.classList.add('turf-legacy-hidden');a.setAttribute('aria-hidden','true');
- imp(a,'display','none');imp(a,'visibility','hidden');imp(a,'position','absolute');imp(a,'width','0');imp(a,'height','0');imp(a,'overflow','hidden');imp(a,'pointer-events','none');}
-function forceArt(a,pk){
- var prev=a.querySelector('.fhq-shop-preview');
- if(prev){imp(prev,'padding','0');imp(prev,'overflow','visible');imp(prev,'min-height','0');imp(prev,'max-height','none');imp(prev,'height','auto');imp(prev,'aspect-ratio','720/1040');imp(prev,'display','block');}
- a.querySelectorAll('.fhq-v8853-art-bg,.fhq-v8853-art-shade').forEach(function(n){imp(n,'display','none')});
- a.querySelectorAll('.fhq-v8853-art,.fhq-v8849-pack-art,.turf-pack-wrap').forEach(function(n){
-  imp(n,'width','100%');imp(n,'height','100%');imp(n,'min-width','0');imp(n,'min-height','0');imp(n,'max-width','none');imp(n,'max-height','none');imp(n,'display','block');imp(n,'overflow','hidden');});
- var img=a.querySelector('.fhq-v8853-art img,.fhq-v8849-pack-art img,.fhq-shop-preview img');
- if(img){if((img.getAttribute('src')||'').indexOf(pk.art)===-1)img.src=pk.art;img.alt=pk.name;img.classList.add('turf-pack-art-img');
-  imp(img,'width','100%');imp(img,'height','100%');imp(img,'min-width','0');imp(img,'min-height','0');imp(img,'max-width','none');imp(img,'max-height','none');imp(img,'object-fit','contain');imp(img,'object-position','center top');imp(img,'height','auto');imp(img,'aspect-ratio','720/1040');imp(img,'display','block');imp(img,'filter','none');}
-}
-function rewordHQ(root){
- root.querySelectorAll('.fhq-coin-icon').forEach(function(c){
-  c.classList.remove('fhq-coin-icon');c.classList.add('turf-coin-icon');
-  if(c.textContent!=='T')c.textContent='T';
-  c.setAttribute('aria-label','TURF Coin');c.title='TURF Coins';
-  imp(c,'display','inline-grid');imp(c,'place-items','center');imp(c,'width','18px');imp(c,'height','18px');
-  imp(c,'border-radius','50%');imp(c,'background','radial-gradient(circle at 34% 30%,#fff3b0 0 8%,#ffd34d 9% 38%,#b8860b 39% 68%,#6b4e00 69%)');
-  imp(c,'border','2px solid #ffe27a');imp(c,'color','#fff8dc');imp(c,'font-size','11px');imp(c,'font-weight','1000');
-  imp(c,'vertical-align','middle');imp(c,'box-sizing','border-box');});
- var walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);var n;
- while(n=walker.nextNode()){var par=n.parentNode;if(par&&(par.tagName==='SCRIPT'||par.tagName==='STYLE'))continue;
-  var v=n.nodeValue;if(!/HQ/.test(v))continue;
-  var nv=v.replace(/\bTURF Coins\b/gi,'TURF Coins').replace(/\bTURF Coin\b/gi,'TURF Coin').replace(/\bHQCoins\b/gi,'TURF Coins');
-  if(/^\s*HQ\s*$/.test(nv))nv=nv.replace('HQ','T');
-  if(nv!==v)n.nodeValue=nv;}
- root.querySelectorAll('[title*="TURF Coin"],[aria-label*="TURF Coin"],[alt*="TURF Coin"],[placeholder*="TURF Coin"]').forEach(function(el){
-  ['title','aria-label','alt','placeholder'].forEach(function(at){var v=el.getAttribute(at);
-   if(v&&/TURF Coin/i.test(v))el.setAttribute(at,v.replace(/\bTURF Coins\b/gi,'TURF Coins').replace(/\bTURF Coin\b/gi,'TURF Coin'));});});
-}
-function fixCoins(root){rewordHQ(root)}
-var applying=false;
-function gridDone2(grid){var arts=[].slice.call(grid.querySelectorAll('article[data-turf-pack]')).filter(function(a){return a.offsetWidth||a.offsetHeight});
- if(arts.length!==6||!grid.querySelector('[data-turf-shopfix-sentinel]'))return false;
- return arts.every(function(a,i){var pk=PACKS[i];var img=a.querySelector('img');var h=a.querySelector('h3,h2');
-  return a.getAttribute('data-turf-pack')===pk.id&&h&&h.textContent===pk.name&&img&&(img.getAttribute('src')||'').indexOf(pk.art)>=0;});}
-function apply(){if(applying)return;var grid=document.getElementById('fhqShopGrid');if(!grid||gridDone2(grid))return;try{rewordHQ(grid);var tb=document.getElementById('turfTopbar');if(tb)rewordHQ(tb);}catch(e){}applying=true;try{
- var arts=[].slice.call(grid.querySelectorAll('article'));
- var keep=[];
- arts.forEach(function(a){if(a.hasAttribute('data-turf-shopfix-sentinel')){hide(a);return}
-  if(isLegacy(a))hide(a);else keep.push(a);});
- keep.slice(6).forEach(hide);
- keep.slice(0,6).forEach(function(a,i){var pk=PACKS[i];
-  a.classList.remove('turf-legacy-hidden','turf-six-hidden');a.removeAttribute('aria-hidden');
-  imp(a,'display','flex');imp(a,'visibility','visible');imp(a,'position','relative');imp(a,'width','auto');imp(a,'height','auto');imp(a,'pointer-events','auto');
-  a.setAttribute('data-turf-pack',pk.id);a.setAttribute('data-fhq-v8853-pack',pk.id);
-  var h=a.querySelector('h3,h2');if(h&&h.textContent!==pk.name)h.textContent=pk.name;
-  var meta=a.querySelector('.fhq-v8831-pack-meta');if(meta&&meta.textContent!==pk.cards+' '+pk.rarity.toUpperCase()+' CARDS')meta.textContent=pk.cards+' '+pk.rarity.toUpperCase()+' CARDS';
-  var desc=a.querySelector('p');if(desc&&desc.textContent!==pk.cards+' cards · '+pk.rarity+' · '+pk.odds)desc.textContent=pk.cards+' cards · '+pk.rarity+' · '+pk.odds;
-  var buySpan=a.querySelector('.fhq-shop-buy>span');
-  if(buySpan){[].slice.call(buySpan.childNodes).forEach(function(nd){if(nd.nodeType===3&&/\d/.test(nd.textContent)&&nd.textContent!==' '+pk.price.toLocaleString()+' ')nd.textContent=' '+pk.price.toLocaleString()+' ';});}
-  var info=a.querySelector('[data-pack-odds]');if(info){info.setAttribute('data-turf-odds',pk.id);info.title=pk.name+' odds: '+pk.odds;info.setAttribute('aria-label',pk.name+' odds');}
-  a.querySelectorAll('[data-pack-buy]').forEach(function(b){b.setAttribute('data-turf-price',pk.price)});
-  forceArt(a,pk);
- });
- if(!grid.querySelector('[data-turf-shopfix-sentinel]')){var sen=document.createElement('article');sen.setAttribute('data-turf-shopfix-sentinel','1');sen.setAttribute('data-fhq-v8853-pack','primetime_pack');grid.appendChild(sen);hide(sen);}
-}catch(e){}finally{applying=false}}
-var queued=false;
-function schedule(){if(queued)return;queued=true;requestAnimationFrame(function(){queued=false;apply()})}
-function watch(){var grid=document.getElementById('fhqShopGrid');
- if(grid&&!grid.__turfShopfix2Watched){grid.__turfShopfix2Watched=true;
-  new MutationObserver(function(){if(!applying)schedule()}).observe(grid,{childList:true,subtree:true});}
- apply();}
-document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('[data-fhq-nav="shop"],[data-shop-filter]'))[50,200,500,1200,2500].forEach(function(ms){setTimeout(apply,ms)})},true);
-[0,200,600,1500,3000].forEach(function(ms){setTimeout(watch,ms)});
-window.__TURF_SHOPFIX2_APPLY__=apply;
-})();
-</script>
+<!-- v78 retired superseded guard: turf-shopfix2 -->
 
 <style id="turf-shopfix3-style">
 /* Clean dark stadium background, sitewide: gradient + subtle field lines, no random shapes */
@@ -29166,30 +28517,7 @@ body #fhqShopGrid article .fhq-shop-preview{aspect-ratio:720/1040!important;heig
 body #fhqShopGrid article .fhq-v8853-art,body #fhqShopGrid article .fhq-v8849-pack-art,body #fhqShopGrid article .turf-pack-wrap{width:100%!important;height:100%!important;display:block!important;overflow:hidden!important}
 body #fhqShopGrid article .fhq-shop-preview img{width:100%!important;height:100%!important;object-fit:contain!important;object-position:center top!important;display:block!important}
 </style>
-<script id="turf-shopfix3">
-(function(){'use strict';if(window.__TURF_SHOPFIX3__)return;window.__TURF_SHOPFIX3__=true;
-var BAD=/Google linked|AFTER the handshake|handshake fix|already-loaded page|still shows 0 coins|={10,}\s*-->/i;
-function imp(el,prop,val){try{el.style.setProperty(prop,val,'important')}catch(e){}}
-function cleanStray(){
- var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),nodes=[],n;
- while(n=walker.nextNode()){var par=n.parentNode;if(par&&(par.tagName==='SCRIPT'||par.tagName==='STYLE'))continue;
-  if(BAD.test(n.nodeValue||''))nodes.push(n);}
- nodes.forEach(function(node){node.nodeValue='';var el=node.parentElement;
-  if(el&&el!==document.body&&!el.children.length&&!(el.textContent||'').trim()&&!/^(ARTICLE|SECTION|MAIN|HEADER|NAV)$/.test(el.tagName))el.remove();});
-}
-function apply(){
- cleanStray();
- document.querySelectorAll('#fhqShopPage .fhq-shop-wallet').forEach(function(w){imp(w,'display','none');imp(w,'visibility','hidden');w.setAttribute('aria-hidden','true');});
- document.querySelectorAll('#fhqShopGrid article .fhq-shop-preview').forEach(function(prev){
-  imp(prev,'aspect-ratio','720/1040');imp(prev,'height','auto');imp(prev,'min-height','0');imp(prev,'max-height','none');imp(prev,'padding','0');imp(prev,'overflow','visible');
-  prev.querySelectorAll('img').forEach(function(img){imp(img,'width','100%');imp(img,'height','100%');imp(img,'object-fit','contain');imp(img,'object-position','center top');imp(img,'display','block');});
- });
-}
-document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('[data-fhq-nav]'))[300,1200].forEach(function(ms){setTimeout(apply,ms)})},true);
-[0,200,600,1500,3000].forEach(function(ms){setTimeout(apply,ms)});
-window.__TURF_SHOPFIX3_APPLY__=apply;
-})();
-</script>
+<!-- v78 retired superseded guard: turf-shopfix3 -->
 
 <style id="turf-shopfix4-style">
 /* Clean background, final authority: plain dark gradient, no lightning/sludge art */
@@ -29201,44 +28529,7 @@ html body .fhq-main,html body main,html body #fhqApp,html body .fhq-app,html bod
  background-repeat:no-repeat!important;background-size:auto!important;background-position:center top!important;background-attachment:fixed!important;
 }
 </style>
-<script id="turf-shopfix4">
-(function(){'use strict';if(window.__TURF_SHOPFIX4__)return;window.__TURF_SHOPFIX4__=true;
-var BAD=/Google linked|already-loaded page|still shows 0 coins|AFTER the handshake|DO NOT REPLACE THE REST|AFTER the Batch 1B login gate|^\s*-->\s*$/i;
-var BG='radial-gradient(ellipse 90% 42% at 50% -8%,rgba(56,189,248,.14),transparent 62%),linear-gradient(180deg,#071a2e 0%,#04101e 46%,#030b16 100%)';
-function imp(el,prop,val){try{el.style.setProperty(prop,val,'important')}catch(e){}}
-function cleanBg(el){imp(el,'background-color','#04101e');imp(el,'background-image',BG);imp(el,'background-repeat','no-repeat');imp(el,'background-attachment','fixed')}
-function apply(){
- if(!document.body)return;
- cleanBg(document.body);
- document.querySelectorAll('#fhqHome,#fhqShopPage,#fhqGamesHub,.fhq-page,.fhq-leader-page,.fhq-rankings-page,.fhq-shop-page,#fhqMain,.fhq-main,main,#fhqApp,.fhq-app,#turfApp').forEach(cleanBg);
- /* Any large element still painting svg/url art (external scripts) gets clean gradient */
- document.querySelectorAll('div,section').forEach(function(el){
-  if(el.closest&&el.closest('#fhqShopGrid,article,.fhq-card,#fhqSidebar,#turfTopbar'))return;
-  var r=el.getBoundingClientRect();if(r.width<400||r.height<250)return;
-  var bi='';try{bi=getComputedStyle(el).backgroundImage||''}catch(e){}
-  if(bi.indexOf('data:image/svg')>=0||bi.indexOf('url(')>=0)cleanBg(el);
- });
- /* Decorative lightning/electric overlays */
- document.querySelectorAll('[class*="lightning"],[id*="lightning"],[class*="electric-bg"],[class*="bolt-bg"]').forEach(function(el){
-  if(el.closest&&el.closest('button,a,nav,#fhqSidebar'))return;
-  imp(el,'display','none');imp(el,'visibility','hidden');
- });
- /* Stray developer text: remove node, hide containing element */
- var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),nodes=[],n;
- while(n=walker.nextNode()){var par=n.parentNode;if(!par||par.tagName==='SCRIPT'||par.tagName==='STYLE')continue;
-  if(BAD.test(n.nodeValue||''))nodes.push(n);}
- nodes.forEach(function(node){node.nodeValue='';var el=node.parentElement;
-  if(el&&el!==document.body&&!el.querySelector('article,#fhqShopGrid,nav')){imp(el,'display','none');imp(el,'visibility','hidden');}});
- document.querySelectorAll('div,p,span,section').forEach(function(el){
-  if(el.children.length>3)return;
-  if(BAD.test(el.textContent||'')&&!(el.closest&&el.closest('#fhqShopGrid,article,nav'))){imp(el,'display','none');imp(el,'visibility','hidden');}
- });
-}
-document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('[data-fhq-nav]'))[300,1200].forEach(function(ms){setTimeout(apply,ms)})},true);
-[0,200,600,1500,3000].forEach(function(ms){setTimeout(apply,ms)});
-window.__TURF_SHOPFIX4_APPLY__=apply;
-})();
-</script>
+<!-- v78 retired superseded guard: turf-shopfix4 -->
 <style id="turf-shopfix5-style">
 /* Packs: full art, top never clipped, any width/zoom */
 body #fhqShopGrid article,body #fhqShopGrid article .fhq-shop-preview,
@@ -29251,44 +28542,7 @@ body #fhqShopGrid article .fhq-shop-preview img,body #fhqShopGrid article img.tu
  display:block!important;position:static!important;transform:none!important;margin:0!important;clip-path:none!important}
 html.turf-authed #turfAuthGate{display:none!important;visibility:hidden!important;pointer-events:none!important}
 </style>
-<script id="turf-shopfix5">
-(function(){'use strict';if(window.__TURF_SHOPFIX5__)return;window.__TURF_SHOPFIX5__=true;
-var BAD=/Google linked|already-loaded page|still shows 0 coins|0 coins \/ YOU|handshake fix|AFTER the handshake|DO NOT REPLACE THE REST|AFTER the Batch 1B/i;
-function imp(el,prop,val){try{el.style.setProperty(prop,val,'important')}catch(e){}}
-function apply(){
- /* gate: remove whenever recreated, unlock scroll */
- if(window.__TURF_AUTH_MODE__!=='login'){document.querySelectorAll('#turfAuthGate').forEach(function(g){g.remove()});document.documentElement.classList.remove('turf-auth-locked');document.documentElement.classList.add('turf-parent-auth');}
- if(document.body){imp(document.body,'overflow','auto');imp(document.body,'overflow-y','auto');}
- /* stray developer text anywhere */
- if(document.body){
-  var walker=document.createTreeWalker(document.documentElement,NodeFilter.SHOW_TEXT),nodes=[],n;
-  while(n=walker.nextNode()){var par=n.parentNode;
-   if(!par||par.tagName==='SCRIPT'||par.tagName==='STYLE')continue;
-   var v=n.nodeValue||'';
-   if(BAD.test(v)||(v.length>40&&v.indexOf('-->')>=0))nodes.push(n);}
-  nodes.forEach(function(node){node.nodeValue='';
-   var el=node.parentElement;
-   if(el&&el!==document.body&&!el.querySelector('article,nav,#fhqShopGrid,#fhqSidebar')&&!(el.textContent||'').trim())el.remove();});
- }
- /* packs uncropped */
- document.querySelectorAll('#fhqShopGrid article').forEach(function(a){
-  imp(a,'overflow','visible');imp(a,'max-height','none');
-  a.querySelectorAll('.fhq-shop-preview,.fhq-v8853-art,.fhq-v8849-pack-art,.turf-pack-wrap').forEach(function(el){
-   imp(el,'overflow','visible');imp(el,'max-height','none');imp(el,'min-height','0');});
-  var prev=a.querySelector('.fhq-shop-preview');
-  if(prev){imp(prev,'height','auto');imp(prev,'aspect-ratio','720/1040');imp(prev,'padding','0');imp(prev,'display','block');}
-  a.querySelectorAll('.fhq-shop-preview img,img.turf-pack-art-img').forEach(function(img){
-   imp(img,'width','100%');imp(img,'height','auto');imp(img,'min-height','0');imp(img,'max-height','none');
-   imp(img,'aspect-ratio','720/1040');imp(img,'object-fit','contain');imp(img,'object-position','center top');
-   imp(img,'display','block');imp(img,'position','static');imp(img,'transform','none');
-   imp(img,'margin','0');imp(img,'clip-path','none');});
- });
-}
-document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('[data-fhq-nav]'))[300,1200].forEach(function(ms){setTimeout(apply,ms)})},true);
-[0,150,400,1000,2500].forEach(function(ms){setTimeout(apply,ms)});
-window.__TURF_SHOPFIX5_APPLY__=apply;
-})();
-</script>
+<!-- v78 retired superseded guard: turf-shopfix5 -->
 
 <style id="turf-shopfix6-style">
 html.turf-login #turfAuthGate{position:fixed!important;inset:0!important;display:flex!important;align-items:center!important;justify-content:center!important;visibility:visible!important;pointer-events:auto!important;z-index:2147483646!important;background:radial-gradient(circle at 50% 18%,rgba(13,147,213,.18),transparent 35%),linear-gradient(145deg,#03101a,#051927 50%,#020b12)!important}
@@ -32487,204 +31741,7 @@ html body #footballGameOverlay .fg-toolbar{display:flex!important;flex-wrap:wrap
 html body #fhqSidebar [data-fhq-nav="pass"]:focus:not(:focus-visible){
  outline:none!important;box-shadow:none!important}
 </style>
-<script id="turf-audit2">
-(function(){'use strict';if(window.__TURF_AUDIT2__)return;
-var stats={adminHidden:0,statInjected:0,leftoverRemoved:0,revealDeduped:0,
- copyFixed:0,passBlurred:0,activeFixed:0};
-window.__TURF_AUDIT2__=stats;
-function q(s,r){return (r||document).querySelector(s)}
-function qa(s,r){return [].slice.call((r||document).querySelectorAll(s))}
-function vis(el){if(!el)return false;var r=el.getBoundingClientRect(),c=getComputedStyle(el);
- return r.width>0&&r.height>0&&c.display!=='none'&&c.visibility!=='hidden'&&+c.opacity>0}
-function txt(el){return ((el&&el.textContent)||'').replace(/\s+/g,' ').trim()}
-
-/* ---- Admin: any sidebar/nav node whose text is Admin ---- */
-function hideAdmin(){
- var roots=qa('#fhqSidebar,.fhq-sidebar,nav,[class*="sidebar" i]');
- var seen=[];
- roots.forEach(function(root){
-  qa('button,a,[data-fhq-nav],[role="button"],li,div,span',root).forEach(function(el){
-   if(seen.indexOf(el)>-1)return;seen.push(el);
-   var t=txt(el).replace(/^[⚙🛠🔧\s]+/,'');
-   var isAdmin=el.getAttribute('data-fhq-nav')==='admin'||
-    /(^|\s)admin-nav(\s|$)/.test(String(el.className||''))||/^admin$/i.test(t);
-   if(!isAdmin)return;
-   /* hide the clickable row, not a huge container */
-   var row=el.closest?el.closest('button,a,[data-fhq-nav],li'):el;
-   row=row||el;
-   if(txt(row).length>24&&row.getAttribute('data-fhq-nav')!=='admin')row=el;
-   if(row.dataset.audit2Admin!=='1'||vis(row))stats.adminHidden++;
-   row.dataset.audit2Admin='1';
-   row.style.setProperty('display','none','important');
-   row.style.setProperty('visibility','hidden','important');
-   row.setAttribute('aria-hidden','true');row.setAttribute('tabindex','-1');
-  });});
- /* floating Admin buttons anywhere outside the admin page itself */
- qa('button,a,[role="button"]').forEach(function(el){
-  if(el.closest&&el.closest('#fhqAdminPage'))return;
-  if(/^admin$/i.test(txt(el).replace(/^[⚙🛠🔧\s]+/,''))){
-   el.dataset.audit2Admin='1';
-   el.style.setProperty('display','none','important');
-   el.setAttribute('aria-hidden','true');
-  }});
- var page=document.getElementById('fhqAdminPage');
- if(page&&vis(page))page.style.setProperty('display','none','important');
-}
-
-/* ---- 12 -> 16 games/challenges copy, live text nodes ---- */
-function fixCopy(){
- var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
- var nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
- nodes.forEach(function(n){
-  var v=n.nodeValue;if(!v||v.indexOf('12')<0)return;
-  var nv=v
-   .replace(/\b12\s+DAILY\s+CHALLENGES\b/gi,'16 GAMES')
-   .replace(/\b12\s+daily\s+(games|challenges)\b/gi,'16 games')
-   .replace(/\b12\s+(games|challenges)\b/gi,'16 $1')
-   .replace(/\b12\s+DAILY\b/gi,'16 GAMES');
-  if(nv!==v){n.nodeValue=nv;stats.copyFixed++;}
- });
- ['fhqDashProgress','turfProFocusDaily'].forEach(function(id){
-  var el=document.getElementById(id);
-  if(el&&/\/\s*12\b/.test(el.textContent)){
-   el.textContent=el.textContent.replace(/\/\s*12\b/,'/ 16');stats.copyFixed++;}
- });
-}
-
-/* ---- Duplicate REVEAL buttons / audit bars, continuously ---- */
-function dedupeReveal(){
- var o=document.getElementById('footballGameOverlay');if(!o)return;
- qa('.turf-audit-bar',o).slice(1).forEach(function(b){b.remove();stats.revealDeduped++});
- var seen={};
- qa('button',o).forEach(function(b){
-  var t=txt(b).toUpperCase();
-  if(!/^(REVEAL\b|REVEAL NEXT|SHOW HINT|NEXT HINT|SHOW CLUE|NEXT CLUE)/.test(t))return;
-  if(seen[t]){b.remove();stats.revealDeduped++;}
-  else seen[t]=b;
- });
-}
-
-/* ---- Stat Line: playable fallback + leftover removal ---- */
-var LEFTOVER=/Loading[^…]*stats|Find the four NFL connections|Select exactly four cards|four NFL connections/i;
-function statOpen(o){
- if(!o||!o.classList.contains('open'))return false;
- var title=txt(q('.fg-title',o)).toUpperCase();
- var mode=q('.fg-mode.active',o);
- return /STAT/.test(title)||(mode&&mode.dataset.fgMode==='statline');
-}
-function statGuard(){
- var o=document.getElementById('footballGameOverlay');
- if(!statOpen(o))return;
- /* remove leftover loading / Connections copy wherever external put it */
- qa('*',o).forEach(function(el){
-  if(el.closest&&el.closest('.turf-audit-statline'))return;
-  if(el.children.length===0&&LEFTOVER.test(el.textContent||'')){
-   el.textContent='';el.style.setProperty('display','none','important');
-   stats.leftoverRemoved++;
-  }});
- var prompt=q('#fgPrompt',o);
- if(prompt&&LEFTOVER.test(prompt.textContent||'')){
-  prompt.textContent='';stats.leftoverRemoved++;}
- /* dedupe fallback, inject one playable if missing */
- qa('.turf-audit-statline',o).slice(1).forEach(function(d){d.remove()});
- if(q('.turf-audit-statline',o))return;
- /* only inject when legacy game is stuck/empty, not over a working game */
- var special=q('#fgSpecialGame',o);
- var bodyTxt=txt(special||q('.fg-body',o));
- var playable=!!q('#fgSpecialGame button, #fgSpecialGame input',o);
- if(playable&&bodyTxt.length>40&&!/loading/i.test(bodyTxt))return;
- var host=special||q('.fg-body',o);if(!host)return;
- stats.statInjected++;
- var d=document.createElement('div');
- d.className='turf-audit-fallback turf-audit-statline';
- d.innerHTML='<h3>Stat Line</h3><p>2024 season: 3,731 passing yards · 28 passing TD · '+
-  '483 rushing yards · 12 rushing TD. Who is it?</p>'+
-  '<div class="turf-audit-choices"></div>'+
-  '<p class="turf-audit-msg" aria-live="polite"></p>';
- var wrap=d.querySelector('.turf-audit-choices'),msg=d.querySelector('.turf-audit-msg');
- ['Josh Allen','Patrick Mahomes','Joe Burrow','Lamar Jackson'].forEach(function(name){
-  var b=document.createElement('button');b.type='button';b.textContent=name;
-  b.addEventListener('click',function(){
-   if(name==='Josh Allen'){msg.textContent='✅ Correct — Josh Allen!';
-     try{var dk=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles',
-      year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
-      localStorage.setItem('footballDailyV9:'+dk+':statline',JSON.stringify(
-       {mode:'statline',finished:true,gameWon:true,dailyAttempted:true,
-        guesses:[],specialState:{done:true,won:true}}));}catch(e){}}
-    else msg.textContent='❌ Not quite — try again.';});
-  wrap.appendChild(b);});
- host.appendChild(d);
-}
-
-/* ---- Header: active mode tab scrolled into view, no clip ---- */
-function headerGuard(){
- var o=document.getElementById('footballGameOverlay');
- if(!o||!o.classList.contains('open'))return;
- var modes=q('.fg-modes',o);if(!modes)return;
- var _sh2=window.innerHeight<=760;modes.style.setProperty('overflow-x',_sh2?'auto':'visible','important');
- modes.style.setProperty('flex-wrap',_sh2?'nowrap':'wrap','important');
- var active=q('.fg-mode.active',modes);
- if(active&&modes.scrollWidth>modes.clientWidth){
-  var target=active.offsetLeft-(modes.clientWidth-active.offsetWidth)/2;
-  if(Math.abs(modes.scrollLeft-target)>4)modes.scrollLeft=Math.max(0,target);
- }
-}
-
-/* ---- TURF Pass focus blur + single active nav ---- */
-var lastNav=null;
-window.addEventListener('click',function(e){
- var nav=e.target.closest&&e.target.closest('[data-fhq-nav]');
- if(!nav)return;
- lastNav=nav.dataset.fhqNav;
- if(lastNav==='pass'){
-  [0,60,250].forEach(function(ms){setTimeout(function(){
-   if(document.activeElement===nav){nav.blur();stats.passBlurred++;}
-   singleActive('pass');},ms)});
- }else if(lastNav!=='coming'){
-  setTimeout(function(){singleActive(lastNav)},60);
- }
-},true);
-function singleActive(want){
- if(!want||want==='coming')return;
- var navs=qa('#fhqSidebar [data-fhq-nav]').filter(function(n){
-  return n.dataset.fhqNav!=='admin'});
- var changed=false;
- navs.forEach(function(n){
-  var on=n.dataset.fhqNav===want;
-  if(n.classList.contains('active')!==on){n.classList.toggle('active',on);changed=true;}
- });
- if(changed)stats.activeFixed++;
-}
-function passGuard(){
- var pass=q('#fhqSidebar [data-fhq-nav="pass"]');
- if(pass&&document.activeElement===pass&&lastNav==='pass'){
-  pass.blur();stats.passBlurred++;}
- if(document.body&&document.body.classList.contains('turf-lb-open'))singleActive('leaderboard');
- else if(document.body&&document.body.classList.contains('turf-ap-open'))singleActive('games');
- else if(lastNav&&lastNav!=='coming')singleActive(lastNav);
-}
-
-/* ---- Run continuously vs external re-adds ---- */
-var queued=false;
-function run(){if(window.__TURF_REVEAL_QUIET__&&window.__TURF_REVEAL_QUIET__())return;
- if(queued)return;queued=true;
- requestAnimationFrame(function(){queued=false;
-  try{hideAdmin()}catch(e){}
-  try{fixCopy()}catch(e){}
-  try{dedupeReveal()}catch(e){}
-  try{statGuard()}catch(e){}
-  try{headerGuard()}catch(e){}
-  try{passGuard()}catch(e){}
- });
-}
-window.__TURF_AUDIT2_RUN__=run;
-new MutationObserver(run).observe(document.documentElement,
- {childList:true,subtree:true,characterData:true,attributes:true,
-  attributeFilter:['class','style','aria-hidden']});
-setInterval(run,300);
-run();
-})();
-</script>
+<!-- v78 retired superseded guard: turf-audit2 -->
 
 
 <style id="turf-audit3-style">
@@ -32712,150 +31769,25 @@ html body #fhqSidebar [data-fhq-nav="pass"]:not(.active):focus,
 html body #fhqSidebar [data-fhq-nav="pass"]:not(.active):focus-visible{
  outline:none!important;box-shadow:none!important}
 </style>
-<script id="turf-audit3">
-(function(){'use strict';if(window.__TURF_AUDIT3__)return;
-var stats={sceneRemoved:0,statCleaned:0,seasonFixed:0,legendsCopy:0,passOutline:0,modesFixed:0};
-window.__TURF_AUDIT3__=stats;
-function q(s,r){return (r||document).querySelector(s)}
-function qa(s,r){return [].slice.call((r||document).querySelectorAll(s))}
-function txt(el){return ((el&&el.textContent)||'').replace(/\s+/g,' ').trim()}
-function hide(el){if(el&&el.style.display!=='none'){el.style.setProperty('display','none','important');return 1}return 0}
-
-function gamesGuard(){
- qa('#fhqGamesHub .turf-cham-scene').forEach(function(el){el.remove();stats.sceneRemoved++});
-}
-function modeOf(o){
- var m=q('.fg-mode.active',o);if(m&&m.dataset.fgMode)return m.dataset.fgMode;
- var t=txt(q('.fg-title',o)).toUpperCase();
- if(/STAT/.test(t))return 'statline';if(/LEGEND/.test(t))return 'legends';return '';
-}
-function statGuard(o){
- /* season copy consistent: fallback stats are 2024 */
- qa('.fg-sub,.fg-prompt,.fg-help,#fgMessage',o).forEach(function(el){
-  if(/2025/.test(el.textContent)){el.textContent=el.textContent.replace(/2025/g,'2024');stats.seasonFixed++}});
- /* Higher/Lower remnants: streak/lives copy + score strip */
- qa('*',o).forEach(function(el){
-  if(el.closest&&el.closest('.turf-audit-statline'))return;
-  if(el.children.length===0&&/Three lives|longest streak|ROUND \d|🔥|HIGH \d/i.test(el.textContent||''))
-   stats.statCleaned+=hide(el);});
- qa('.fg-score-strip',o).forEach(function(el){
-  if(!el.closest('.turf-audit-statline'))stats.statCleaned+=hide(el);});
- /* legacy guess strip + empty dashed box when fallback is the game */
- if(q('.turf-audit-statline',o)){
-  stats.statCleaned+=hide(q('#fgSearchArea',o));
-  var msg=q('#fgMessage',o);
-  if(msg&&/Three lives|streak/i.test(msg.textContent))stats.statCleaned+=hide(msg);
-  qa('#fgWeddleWrap,#fgGrid,#fgGridGame',o).forEach(function(el){
-   if(!txt(el))stats.statCleaned+=hide(el);});
-  qa('*',o).forEach(function(el){
-   if(el.children.length||txt(el))return;
-   var cs=getComputedStyle(el),r=el.getBoundingClientRect();
-   if(/dashed/.test(cs.borderTopStyle)&&r.height>24&&r.width>200)
-    stats.statCleaned+=hide(el);});
- }
-}
-function legendsGuard(o){
- var want='Guess the retired pro football legend in 8 guesses.';
- [q('.fg-sub',o),q('#fgPrompt',o)].forEach(function(el){
-  if(el&&/^Guess the retired (NFL |pro football )?legend\.?$/i.test(txt(el))){
-   el.textContent=want;stats.legendsCopy++;}});
-}
-function headerGuard(o){
- var modes=q('.fg-modes',o);if(!modes)return;
- var _sh3=window.innerHeight<=760;if(modes.style.flexWrap!==(_sh3?'nowrap':'wrap')||modes.style.overflowX!==(_sh3?'auto':'visible')){
-  modes.style.setProperty('flex-wrap',_sh3?'nowrap':'wrap','important');
-  modes.style.setProperty('overflow',_sh3?'hidden':'visible','important');
-  modes.style.setProperty('overflow-x',_sh3?'auto':'visible','important');
-  modes.style.setProperty('scrollbar-color','#1e3a52 #071521','important');
-  stats.modesFixed++;}
-}
-function passGuard(){
- var pass=q('#fhqSidebar [data-fhq-nav="pass"]');if(!pass)return;
- if(!pass.classList.contains('active')){
-  if(pass.style.outline&&pass.style.outline!=='none'){
-   pass.style.setProperty('outline','none','important');stats.passOutline++;}
-  if(pass.style.boxShadow&&pass.style.boxShadow!=='none'){
-   pass.style.setProperty('box-shadow','none','important');stats.passOutline++;}
- }
-}
-var queued=false;
-function run(){if(window.__TURF_REVEAL_QUIET__&&window.__TURF_REVEAL_QUIET__())return;
- if(queued)return;queued=true;
- requestAnimationFrame(function(){queued=false;
-  try{gamesGuard()}catch(e){}
-  try{passGuard()}catch(e){}
-  var o=document.getElementById('footballGameOverlay');
-  if(o&&o.classList.contains('open')){
-   try{headerGuard(o)}catch(e){}
-   var m=modeOf(o);
-   if(m==='statline')try{statGuard(o)}catch(e){}
-   if(m==='legends')try{legendsGuard(o)}catch(e){}
-  }});
-}
-window.__TURF_AUDIT3_RUN__=run;
-new MutationObserver(run).observe(document.documentElement,
- {childList:true,subtree:true,characterData:true,attributes:true,
-  attributeFilter:['class','style']});
-setInterval(run,400);
-run();
-})();
-</script>
+<!-- v78 retired superseded guard: turf-audit3 -->
 
 
-<script id="turf-audit4-last">
-/* Reasserted LAST (end of body, after external/legacy scripts). */
-(function(){'use strict';
- function go(){try{if(window.__TURF_AUDIT4_RUN__)window.__TURF_AUDIT4_RUN__()}catch(e){}}
- go();setInterval(go,300);
- document.addEventListener('click',function(){setTimeout(go,60);setTimeout(go,350)},true);
-})();
-</script>
+<!-- v78 retired superseded guard: turf-audit4-last -->
 
 
-<script id="turf-audit5-last">
-/* Reasserted LAST (end of body, after external/legacy scripts). */
-(function(){'use strict';
- function go(){try{if(window.__TURF_AUDIT5_RUN__)window.__TURF_AUDIT5_RUN__()}catch(e){}}
- go();setInterval(go,300);
- document.addEventListener('click',function(){setTimeout(go,60);setTimeout(go,350)},true);
-})();
-</script>
+<!-- v78 retired superseded guard: turf-audit5-last -->
 
 
-<script id="turf-audit6-last">
-(function(){'use strict';
- function go(){try{if(window.__TURF_AUDIT6_RUN__)window.__TURF_AUDIT6_RUN__()}catch(e){}}
- go();setInterval(go,300);
- document.addEventListener('click',function(){setTimeout(go,60);setTimeout(go,350)},true);
-})();
-</script>
+<!-- v78 retired superseded guard: turf-audit6-last -->
 
 
-<script id="turf-audit7-last">
-(function(){'use strict';
- function go(){try{if(window.__TURF_AUDIT7_RUN__)window.__TURF_AUDIT7_RUN__()}catch(e){}}
- go();setInterval(go,300);
- document.addEventListener('click',function(){setTimeout(go,60);setTimeout(go,350)},true);
-})();
-</script>
+<!-- v78 retired superseded guard: turf-audit7-last -->
 
 
-<script id="turf-audit8-last">
-(function(){'use strict';
- function go(){try{if(window.__TURF_AUDIT8_RUN__)window.__TURF_AUDIT8_RUN__()}catch(e){}}
- go();setInterval(go,400);
- document.addEventListener('click',function(){setTimeout(go,60);setTimeout(go,350)},true);
-})();
-</script>
+<!-- v78 retired superseded guard: turf-audit8-last -->
 
 
-<script id="turf-audit9-last">
-(function(){'use strict';
- function go(){try{if(window.__TURF_AUDIT9_RUN__)window.__TURF_AUDIT9_RUN__()}catch(e){}}
- go();setInterval(go,400);
- document.addEventListener('click',function(){setTimeout(go,60);setTimeout(go,350)},true);
-})();
-</script>
+<!-- v78 retired superseded guard: turf-audit9-last -->
 
 
 <script id="turf-polish-games-guard">
@@ -33046,15 +31978,7 @@ window.addEventListener('load',run);run();
 </script>
 
 
-<script id="turf-polish-pages-last">
-(function(){'use strict';
- function go(){try{if(window.__TURF_POLISH_PAGES_RUN__)
-  window.__TURF_POLISH_PAGES_RUN__()}catch(e){}}
- go();setInterval(go,450);
- document.addEventListener('click',function(){
-  setTimeout(go,60);setTimeout(go,400)},true);
-})();
-</script>
+<!-- v78 retired superseded guard: turf-polish-pages-last -->
 
 <script id="turf-polish-pack-guard">
 (function(){if(window.__TURF_POLISH_PACK__)return;window.__TURF_POLISH_PACK__=true;
