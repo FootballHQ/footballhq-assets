@@ -3,6 +3,989 @@
 <!-- TURF V88.30 - INTERACTIVE MADDEN-STYLE PACKS + SHOP POLISH -->
 <html lang="en">
 <head>
+<style id="turf-v70c-early">
+/* v70c: pack art fit, equal cards, filled prestige panel, no blank gaps */
+html body #fhqShopPage#fhqShopPage article.fhq-pack-card .fhq-shop-preview{
+ width:min(100%,318px)!important;height:auto!important;max-height:none!important;
+ aspect-ratio:720/1040!important;margin-left:auto!important;margin-right:auto!important;
+ overflow:hidden!important}
+html body #fhqShopPage#fhqShopPage article.fhq-pack-card .fhq-shop-preview img{
+ width:100%!important;height:100%!important;max-height:100%!important;
+ object-fit:contain!important;display:block!important}
+html body #fhqShopPage#fhqShopPage article.fhq-pack-card .fhq-shop-buy{margin-top:auto!important}
+@media (min-width:1025px){
+ html body #fhqShopGrid#fhqShopGrid{max-width:1242px!important;
+  margin-left:auto!important;margin-right:auto!important}
+ html body #fhqShopPage#fhqShopPage article.fhq-pack-card .fhq-shop-preview{
+  width:min(100%,318px,30.46vh)!important}
+ html body #fhqShopPage#fhqShopPage article.fhq-pack-card{
+  max-height:calc(44vh + 190px)!important}
+ html body #fhqShopPage#fhqShopPage #turfAvatarStandalone{
+  max-width:1242px!important;margin-left:auto!important;margin-right:auto!important}
+}
+/* compact section headings (Featured/Packs/Cosmetics/Coins alike) */
+html body #fhqShopPage#fhqShopPage .fhq-v8831-shop-heading h2,
+html body #fhqShopPage#fhqShopPage #turfAvatarStandalone h2{
+ font-size:24px!important;line-height:1.15!important;margin:2px 0!important;padding:0!important}
+html body #fhqShopPage#fhqShopPage .fhq-v8831-shop-heading p{
+ font-size:13px!important;margin:0!important;padding:0!important}
+/* filled Prestige Coin Shop panel */
+html body #fhqShopPage#fhqShopPage .v70c-prestige{
+ grid-column:1/-1!important;box-sizing:border-box!important;width:100%!important;
+ max-width:1242px!important;height:auto!important;min-height:0!important;
+ max-height:none!important;margin:18px auto 10px!important;padding:18px!important;
+ overflow:visible!important;align-self:start!important;transform:none!important;
+ border:1px solid rgba(245,197,66,.45)!important;border-radius:16px!important;
+ background:linear-gradient(160deg,rgba(245,197,66,.10),rgba(10,22,38,.92) 55%)!important;
+ color:#e8f1f8!important;font-size:14px!important;line-height:1.45!important;text-align:left!important}
+html body #fhqShopPage#fhqShopPage .v70c-prestige .v70c-p-eyebrow{
+ display:block!important;font-size:11px!important;font-weight:800!important;
+ letter-spacing:.14em!important;color:#f5c542!important;margin:0 0 4px!important}
+html body #fhqShopPage#fhqShopPage .v70c-prestige h3{
+ font-size:20px!important;line-height:1.2!important;margin:0 0 6px!important;padding:0!important;color:#fff!important}
+html body #fhqShopPage#fhqShopPage .v70c-prestige .v70c-p-copy{margin:0 0 14px!important;color:#b9cbda!important}
+html body #fhqShopPage#fhqShopPage .v70c-prestige .v70c-p-cards{
+ display:grid!important;grid-template-columns:repeat(auto-fit,minmax(128px,1fr))!important;gap:12px!important}
+html body #fhqShopPage#fhqShopPage .v70c-prestige .v70c-p-card{
+ border:1px solid rgba(140,180,210,.35)!important;border-radius:12px!important;
+ padding:14px!important;min-height:72px!important;box-sizing:border-box!important;
+ background:rgba(8,18,32,.65)!important}
+html body #fhqShopPage#fhqShopPage .v70c-prestige .v70c-p-card strong{
+ display:block!important;font-size:15px!important;color:#fff!important;margin:0 0 4px!important}
+html body #fhqShopPage#fhqShopPage .v70c-prestige .v70c-p-card span{
+ display:block!important;font-size:12.5px!important;color:#9fb6c9!important}
+@media (max-width:640px){
+ html body #fhqShopPage#fhqShopPage .v70c-prestige{padding:14px!important}
+ html body #fhqShopPage#fhqShopPage .v70c-prestige .v70c-p-card{padding:10px!important;min-height:0!important}
+ html body #fhqShopPage#fhqShopPage .v70c-prestige .v70c-p-card span{font-size:11.5px!important}
+}
+html body #fhqShopPage#fhqShopPage .v70c-prestige .v70c-p-tag{
+ display:inline-block!important;margin-top:8px!important;padding:2px 8px!important;
+ border-radius:999px!important;font-size:11px!important;font-weight:700!important;
+ letter-spacing:.06em!important;color:#f5c542!important;
+ border:1px solid rgba(245,197,66,.5)!important}
+</style>
+<script>window.__TURF_V70C_CSS__="\n/* v70c: pack art fit, equal cards, filled prestige panel, no blank gaps */\nhtml body #fhqShopPage#fhqShopPage article.fhq-pack-card .fhq-shop-preview{\n width:min(100%,318px)!important;height:auto!important;max-height:none!important;\n aspect-ratio:720/1040!important;margin-left:auto!important;margin-right:auto!important;\n overflow:hidden!important}\nhtml body #fhqShopPage#fhqShopPage article.fhq-pack-card .fhq-shop-preview img{\n width:100%!important;height:100%!important;max-height:100%!important;\n object-fit:contain!important;display:block!important}\nhtml body #fhqShopPage#fhqShopPage article.fhq-pack-card .fhq-shop-buy{margin-top:auto!important}\n@media (min-width:1025px){\n html body #fhqShopGrid#fhqShopGrid{max-width:1242px!important;\n  margin-left:auto!important;margin-right:auto!important}\n html body #fhqShopPage#fhqShopPage article.fhq-pack-card .fhq-shop-preview{\n  width:min(100%,318px,30.46vh)!important}\n html body #fhqShopPage#fhqShopPage article.fhq-pack-card{\n  max-height:calc(44vh + 190px)!important}\n html body #fhqShopPage#fhqShopPage #turfAvatarStandalone{\n  max-width:1242px!important;margin-left:auto!important;margin-right:auto!important}\n}\n/* compact section headings (Featured/Packs/Cosmetics/Coins alike) */\nhtml body #fhqShopPage#fhqShopPage .fhq-v8831-shop-heading h2,\nhtml body #fhqShopPage#fhqShopPage #turfAvatarStandalone h2{\n font-size:24px!important;line-height:1.15!important;margin:2px 0!important;padding:0!important}\nhtml body #fhqShopPage#fhqShopPage .fhq-v8831-shop-heading p{\n font-size:13px!important;margin:0!important;padding:0!important}\n/* filled Prestige Coin Shop panel */\nhtml body #fhqShopPage#fhqShopPage .v70c-prestige{\n grid-column:1/-1!important;box-sizing:border-box!important;width:100%!important;\n max-width:1242px!important;height:auto!important;min-height:0!important;\n max-height:none!important;margin:18px auto 10px!important;padding:18px!important;\n overflow:visible!important;align-self:start!important;transform:none!important;\n border:1px solid rgba(245,197,66,.45)!important;border-radius:16px!important;\n background:linear-gradient(160deg,rgba(245,197,66,.10),rgba(10,22,38,.92) 55%)!important;\n color:#e8f1f8!important;font-size:14px!important;line-height:1.45!important;text-align:left!important}\nhtml body #fhqShopPage#fhqShopPage .v70c-prestige .v70c-p-eyebrow{\n display:block!important;font-size:11px!important;font-weight:800!important;\n letter-spacing:.14em!important;color:#f5c542!important;margin:0 0 4px!important}\nhtml body #fhqShopPage#fhqShopPage .v70c-prestige h3{\n font-size:20px!important;line-height:1.2!important;margin:0 0 6px!important;padding:0!important;color:#fff!important}\nhtml body #fhqShopPage#fhqShopPage .v70c-prestige .v70c-p-copy{margin:0 0 14px!important;color:#b9cbda!important}\nhtml body #fhqShopPage#fhqShopPage .v70c-prestige .v70c-p-cards{\n display:grid!important;grid-template-columns:repeat(auto-fit,minmax(128px,1fr))!important;gap:12px!important}\nhtml body #fhqShopPage#fhqShopPage .v70c-prestige .v70c-p-card{\n border:1px solid rgba(140,180,210,.35)!important;border-radius:12px!important;\n padding:14px!important;min-height:72px!important;box-sizing:border-box!important;\n background:rgba(8,18,32,.65)!important}\nhtml body #fhqShopPage#fhqShopPage .v70c-prestige .v70c-p-card strong{\n display:block!important;font-size:15px!important;color:#fff!important;margin:0 0 4px!important}\nhtml body #fhqShopPage#fhqShopPage .v70c-prestige .v70c-p-card span{\n display:block!important;font-size:12.5px!important;color:#9fb6c9!important}\n@media (max-width:640px){\n html body #fhqShopPage#fhqShopPage .v70c-prestige{padding:14px!important}\n html body #fhqShopPage#fhqShopPage .v70c-prestige .v70c-p-card{padding:10px!important;min-height:0!important}\n html body #fhqShopPage#fhqShopPage .v70c-prestige .v70c-p-card span{font-size:11.5px!important}\n}\nhtml body #fhqShopPage#fhqShopPage .v70c-prestige .v70c-p-tag{\n display:inline-block!important;margin-top:8px!important;padding:2px 8px!important;\n border-radius:999px!important;font-size:11px!important;font-weight:700!important;\n letter-spacing:.06em!important;color:#f5c542!important;\n border:1px solid rgba(245,197,66,.5)!important}\n";</script>
+<script id="turf-v70c-guard">
+(function(){'use strict';
+var stats={runs:0,filled:0,moved:0,collapsed:0,dupes:0,firstTop:null,errors:[]};
+window.__TURF_V70C__=stats;
+function qa(sel,r){try{return Array.prototype.slice.call((r||document).querySelectorAll(sel))}catch(e){return[]}}
+function imp(e,p,v){try{if(e&&e.style&&(e.style.getPropertyValue(p)!==v||e.style.getPropertyPriority(p)!=='important'))e.style.setProperty(p,v,'important')}catch(e){}}
+function vis(e){if(!e)return false;try{var c=getComputedStyle(e);
+ if(c.display==='none'||c.visibility==='hidden'||+c.opacity===0)return false;
+ var r=e.getBoundingClientRect();return r.width>0&&r.height>0}catch(e){return false}}
+function text(e){return ((e&&e.textContent)||'').replace(/\s+/g,' ').trim()}
+function rich(e){return !!(e&&e.querySelector('img,button,input,select,a,canvas,video,svg'))}
+function esc(t){return t.replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var PRESTIGE=/prestige/i, COIN=/coin/i;
+function isPrestige(e){return PRESTIGE.test(e.className||'')||PRESTIGE.test(text(e).slice(0,120))||
+ e.classList.contains('fhq-shop-exclusive')}
+function fillPrestige(e){
+ if(e.getAttribute('data-v70c-filled')==='1')return;
+ var existing=text(e);
+ /* already rich real content (cards/buttons/prices): keep it, just restyle */
+ if(existing.length>160&&rich(e)){e.setAttribute('data-v70c-filled','1');
+  e.classList.add('v70c-prestige');return}
+ var copy=existing&&existing.length>=20?existing:
+  'Prestige stays earned. Daily/Weekly champion, achievement, and prestige TURF Pass rewards cannot be purchased.';
+ e.innerHTML=
+  '<span class="v70c-p-eyebrow">PRESTIGE</span>'+
+  '<h3>Prestige Coin Shop</h3>'+
+  '<p class="v70c-p-copy">'+esc(copy)+'</p>'+
+  '<div class="v70c-p-cards">'+
+   '<div class="v70c-p-card"><strong>Daily Champion</strong><span>Top the daily leaderboard to earn prestige rewards.</span><span class="v70c-p-tag">EARNED — NOT FOR SALE</span></div>'+
+   '<div class="v70c-p-card"><strong>Weekly Champion</strong><span>Win the week to earn prestige rewards.</span><span class="v70c-p-tag">EARNED — NOT FOR SALE</span></div>'+
+   '<div class="v70c-p-card"><strong>TURF Pass Prestige</strong><span>Prestige TURF Pass rewards are earned by playing.</span><span class="v70c-p-tag">EARNED — NOT FOR SALE</span></div>'+
+   '<div class="v70c-p-card"><strong>Coin Packs</strong><span>Coin packs are not on sale yet — earn TURF Coins in games, trials and challenges.</span><span class="v70c-p-tag">COMING SOON</span></div>'+
+  '</div>';
+ e.classList.add('v70c-prestige');
+ e.setAttribute('data-v70c-filled','1');stats.filled++;
+}
+function clearCaps(e){['max-height','min-height','height','overflow','padding-top',
+ 'padding-bottom','margin-top','transform'].forEach(function(p){
+  try{e.style.removeProperty(p)}catch(x){}})}
+function collapse(e){imp(e,'display','none');imp(e,'height','0');
+ imp(e,'min-height','0');imp(e,'max-height','0');
+ if(e.getAttribute('data-v70c-collapsed')!=='1'){
+  e.setAttribute('data-v70c-collapsed','1');stats.collapsed++}}
+function shopLayout(){
+ var shop=document.getElementById('fhqShopPage');if(!shop||!vis(shop))return;
+ var inner=shop.querySelector('.fhq-shop-inner')||shop;
+ var grid=document.getElementById('fhqShopGrid');
+ var avatar=document.getElementById('turfAvatarStandalone');
+ /* anchor: panel/banners live below grid + avatar surface, never above packs */
+ var anchor=(avatar&&avatar.parentNode===inner&&vis(avatar))?avatar:grid;
+ function belowGrid(e){
+  if(!grid||!inner.contains(grid))return;
+  clearCaps(e);
+  var placed=e.parentNode===inner&&(!anchor||
+   (anchor.compareDocumentPosition(e)&4)!==0);
+  if(!placed){inner.insertBefore(e,anchor?anchor.nextSibling:null);stats.moved++}
+  imp(e,'height','auto');imp(e,'min-height','0');imp(e,'max-height','none')}
+ /* 1. canonical prestige panel: fill + move below packs; collapse duplicates */
+ var panels=qa('.fhq-shop-exclusive,[class*="prestige" i]',shop)
+   .filter(function(e){return e!==shop&&!e.closest('article')&&
+     !e.classList.contains('v70c-p-card')&&e.id!=='turfTopbar'});
+ /* keep a filled panel if one exists, else the first; drop nested matches */
+ panels=panels.filter(function(e){return !panels.some(function(o){return o!==e&&o.contains(e)})});
+ var canonical=null;
+ panels.forEach(function(e){if(!canonical&&e.getAttribute('data-v70c-filled')==='1')canonical=e});
+ if(!canonical)canonical=panels[0]||null;
+ panels.forEach(function(e){
+  if(e===canonical)return;
+  if(text(e).length<160&&!rich(e)){
+   if(e.getAttribute('data-v70c-collapsed')!=='1')stats.dupes++;collapse(e)}
+  else if(vis(e)&&e.getBoundingClientRect().height>72)belowGrid(e)});
+ if(canonical){fillPrestige(canonical);belowGrid(canonical);
+  imp(canonical,'height','auto');imp(canonical,'min-height','0');
+  imp(canonical,'max-height','none');
+  if(!vis(canonical)&&canonical.style.display==='none')
+   try{canonical.style.removeProperty('display')}catch(x){}}
+ /* 2. sweep tall empty panels/banners/spacers + tall banners above packs */
+ var cands=qa('section,article,aside,[class*="banner" i],[class*="panel" i],'+
+   '[class*="spacer" i],[class*="wallet" i],[class*="coin" i],[class*="exclusive" i]',shop);
+ if(grid)cands=cands.concat(Array.prototype.slice.call(grid.children));
+ cands=cands.concat(Array.prototype.slice.call(inner.children));
+ var firstCard=qa('article.fhq-pack-card',shop).filter(vis)[0];
+ var seen=[];
+ cands.forEach(function(e){
+  if(!e||e===shop||e===inner||e===grid||e===canonical||seen.indexOf(e)>=0)return;
+  seen.push(e);
+  if(e.classList.contains('fhq-pack-card')||e.classList.contains('fhq-shop-item'))return;
+  if(e.classList.contains('fhq-shop-hero')||e.classList.contains('fhq-shop-tabs')||
+     e.classList.contains('fhq-v8831-shop-heading'))return;
+  if(e.contains(firstCard)||(grid&&e.contains(grid)))return;
+  if(!vis(e))return;
+  var h=e.getBoundingClientRect().height,t=text(e);
+  var abovePacks=firstCard&&e.getBoundingClientRect().bottom<=firstCard.getBoundingClientRect().top+4;
+  if(h>120&&t.length<40&&!rich(e)){
+   if(/wallet/i.test(e.className||'')){belowGrid(e)}
+   else if(isPrestige(e)||/coin-shop|coinshop/i.test(e.className||'')){
+    fillPrestige(e);belowGrid(e)}
+   else collapse(e);
+   return}
+  if(abovePacks&&h>72&&(e.parentNode===inner||e.parentNode===grid)){
+   /* real-content banner above the packs: keep it whole, below the grid,
+      instead of clipping it into a sliver */
+   belowGrid(e)}
+ });
+ /* 3. pack art hug + equal cards (values aligned with v70, no ping-pong) */
+ qa('article.fhq-pack-card .fhq-shop-preview',shop).forEach(function(pv){
+  imp(pv,'width',window.innerWidth>=1025?'min(100%,318px,30.46vh)':'min(100%,318px)');
+  imp(pv,'height','auto');imp(pv,'max-height','none');
+  imp(pv,'aspect-ratio','720 / 1040');
+  imp(pv,'margin-left','auto');imp(pv,'margin-right','auto');imp(pv,'overflow','hidden');
+  qa('img',pv).forEach(function(im){imp(im,'width','100%');imp(im,'height','100%');
+   imp(im,'max-height','100%');imp(im,'object-fit','contain');imp(im,'display','block')})});
+ if(grid){imp(grid,'align-items','stretch');
+  if(window.innerWidth>=1025){imp(grid,'max-width','1242px');
+   imp(grid,'margin-left','auto');imp(grid,'margin-right','auto')}}
+ qa('#fhqShopGrid>.fhq-shop-item',shop).forEach(function(c){
+  imp(c,'align-self','stretch');imp(c,'margin-top','0')});
+ var first=qa('article.fhq-pack-card',shop).filter(vis)[0];
+ stats.firstTop=first?Math.round(first.getBoundingClientRect().top):null;
+}
+var running=false,obs=null;
+function run(){if(running)return;running=true;
+ if(obs)try{obs.disconnect()}catch(e){}
+ try{
+  var st=document.getElementById('turf-v70c-early');
+  if(!st&&document.head){st=document.createElement('style');st.id='turf-v70c-early';
+   st.textContent=window.__TURF_V70C_CSS__||'';
+   document.head.insertBefore(st,document.head.firstChild)}
+  shopLayout();stats.runs++;
+ }catch(e){stats.errors.push(e&&e.message)}
+ running=false;
+ if(obs)try{obs.observe(document.documentElement,{childList:true,subtree:true,
+  attributes:true,attributeFilter:['class','style']})}catch(e){}}
+window.__TURF_V70C_RUN__=run;
+var lastRun=0,pending=null;
+try{obs=new MutationObserver(function(){
+  var now=Date.now();
+  if(now-lastRun>=40){lastRun=now;run()}
+  else if(!pending)pending=setTimeout(function(){pending=null;lastRun=Date.now();run()},45);
+ });
+ obs.observe(document.documentElement,{childList:true,subtree:true,
+  attributes:true,attributeFilter:['class','style']})}catch(e){}
+document.addEventListener('click',function(ev){
+ var t=ev.target;if(!t||!t.closest)return;
+ if(t.closest('[data-fhq-nav="shop"],[data-shop-filter]')){
+  setTimeout(run,0);setTimeout(run,300);setTimeout(run,1000)}
+},true);
+window.addEventListener('resize',run);
+document.addEventListener('DOMContentLoaded',run);
+window.addEventListener('load',run);
+run();
+})();
+</script>
+
+<style id="turf-v70-early">
+/* v70: Shop packs in first viewport. Live extras (tall hero, wallet/prestige
+   banners, duplicate headings, spacers) pushed cards below the fold; cap
+   everything above the first pack card, whatever class live scripts give it. */
+html body #fhqShopPage#fhqShopPage{padding-top:8px!important;margin-top:0!important}
+html body #fhqShopPage#fhqShopPage .fhq-shop-inner{padding-top:0!important;margin-top:0!important}
+html body #fhqShopPage#fhqShopPage .fhq-shop-hero{
+ max-height:58px!important;min-height:0!important;height:auto!important;
+ margin:0!important;padding:2px 0!important;overflow:hidden!important}
+html body #fhqShopPage#fhqShopPage .fhq-shop-hero h1{
+ font-size:30px!important;line-height:1.05!important;margin:0!important;padding:0!important}
+html body #fhqShopPage#fhqShopPage .fhq-shop-hero p,
+html body #fhqShopPage#fhqShopPage .fhq-shop-hero img{display:none!important}
+html body #fhqShopPage#fhqShopPage .fhq-shop-tabs{
+ margin:6px 0 8px!important;padding:0!important;min-height:0!important;height:auto!important}
+html body #fhqShopGrid#fhqShopGrid{
+ align-items:stretch!important;grid-auto-rows:auto!important;row-gap:14px!important;
+ margin-top:0!important;padding-top:0!important}
+html body #fhqShopGrid#fhqShopGrid>.fhq-v8831-shop-heading,
+html body #fhqShopPage#fhqShopPage .fhq-v8831-shop-heading{
+ grid-column:1/-1!important;height:auto!important;min-height:0!important;max-height:64px!important;
+ align-self:start!important;margin:0 0 2px!important;padding:0!important;
+ overflow:hidden!important;transform:none!important}
+html body #fhqShopGrid#fhqShopGrid>.fhq-shop-item{margin-top:0!important;align-self:stretch!important}
+@media (min-width:1025px){
+ html body #fhqShopPage#fhqShopPage article.fhq-pack-card .fhq-shop-preview{
+  width:min(100%,318px,30.46vh)!important;height:auto!important;max-height:none!important;aspect-ratio:720/1040!important;margin-left:auto!important;margin-right:auto!important;overflow:hidden!important}
+ html body #fhqShopPage#fhqShopPage article.fhq-pack-card .fhq-shop-preview img{
+  height:100%!important;max-height:100%!important;object-fit:contain!important}
+}
+</style>
+<script>window.__TURF_V70_CSS__="\n/* v70: Shop packs in first viewport. Live extras (tall hero, wallet/prestige\n   banners, duplicate headings, spacers) pushed cards below the fold; cap\n   everything above the first pack card, whatever class live scripts give it. */\nhtml body #fhqShopPage#fhqShopPage{padding-top:8px!important;margin-top:0!important}\nhtml body #fhqShopPage#fhqShopPage .fhq-shop-inner{padding-top:0!important;margin-top:0!important}\nhtml body #fhqShopPage#fhqShopPage .fhq-shop-hero{\n max-height:58px!important;min-height:0!important;height:auto!important;\n margin:0!important;padding:2px 0!important;overflow:hidden!important}\nhtml body #fhqShopPage#fhqShopPage .fhq-shop-hero h1{\n font-size:30px!important;line-height:1.05!important;margin:0!important;padding:0!important}\nhtml body #fhqShopPage#fhqShopPage .fhq-shop-hero p,\nhtml body #fhqShopPage#fhqShopPage .fhq-shop-hero img{display:none!important}\nhtml body #fhqShopPage#fhqShopPage .fhq-shop-tabs{\n margin:6px 0 8px!important;padding:0!important;min-height:0!important;height:auto!important}\nhtml body #fhqShopGrid#fhqShopGrid{\n align-items:stretch!important;grid-auto-rows:auto!important;row-gap:14px!important;\n margin-top:0!important;padding-top:0!important}\nhtml body #fhqShopGrid#fhqShopGrid>.fhq-v8831-shop-heading,\nhtml body #fhqShopPage#fhqShopPage .fhq-v8831-shop-heading{\n grid-column:1/-1!important;height:auto!important;min-height:0!important;max-height:64px!important;\n align-self:start!important;margin:0 0 2px!important;padding:0!important;\n overflow:hidden!important;transform:none!important}\nhtml body #fhqShopGrid#fhqShopGrid>.fhq-shop-item{margin-top:0!important;align-self:stretch!important}\n@media (min-width:1025px){\n html body #fhqShopPage#fhqShopPage article.fhq-pack-card .fhq-shop-preview{\n  width:min(100%,318px,30.46vh)!important;height:auto!important;max-height:none!important;aspect-ratio:720/1040!important;margin-left:auto!important;margin-right:auto!important;overflow:hidden!important}\n html body #fhqShopPage#fhqShopPage article.fhq-pack-card .fhq-shop-preview img{\n  height:100%!important;max-height:100%!important;object-fit:contain!important}\n}\n";</script>
+<script id="turf-v70-guard">
+(function(){'use strict';
+var stats={runs:0,capped:0,spacers:0,scrollReset:0,firstTop:null,errors:[]};
+window.__TURF_V70__=stats;
+function qa(sel,r){try{return Array.prototype.slice.call((r||document).querySelectorAll(sel))}catch(e){return[]}}
+function imp(e,p,v){try{if(e&&e.style&&(e.style.getPropertyValue(p)!==v||e.style.getPropertyPriority(p)!=='important'))e.style.setProperty(p,v,'important')}catch(e){}}
+function vis(e){if(!e)return false;try{var c=getComputedStyle(e);
+ if(c.display==='none'||c.visibility==='hidden'||+c.opacity===0)return false;
+ var r=e.getBoundingClientRect();return r.width>0&&r.height>0}catch(e){return false}}
+function cap(e,maxH){
+ imp(e,'max-height',maxH+'px');imp(e,'min-height','0');imp(e,'height','auto');
+ imp(e,'margin-top','0');imp(e,'margin-bottom','2px');
+ imp(e,'padding-top','0');imp(e,'padding-bottom','0');
+ imp(e,'overflow','hidden');imp(e,'transform','none');imp(e,'align-self','start');
+ stats.capped++}
+var wasShop=false,entryUntil=0;
+function shopLayout(){
+ var shop=document.getElementById('fhqShopPage');if(!shop)return;
+ var isShop=vis(shop);
+ if(isShop&&!wasShop)entryUntil=Date.now()+1600;
+ wasShop=isShop;
+ if(!isShop)return;
+ /* scroll restore can leave a blank first viewport: pin to top on entry */
+ if(Date.now()<entryUntil){
+  [shop,shop.querySelector('.fhq-shop-inner'),document.getElementById('fhqShopGrid')]
+   .forEach(function(e){if(e&&e.scrollTop>0){e.scrollTop=0;stats.scrollReset++}});
+ }
+ imp(shop,'padding-top','8px');imp(shop,'margin-top','0');
+ var inner=shop.querySelector('.fhq-shop-inner');
+ if(inner){imp(inner,'padding-top','0');imp(inner,'margin-top','0')}
+ var grid=document.getElementById('fhqShopGrid');
+ if(grid){imp(grid,'align-items','stretch');imp(grid,'grid-auto-rows','auto');
+  imp(grid,'row-gap','14px');imp(grid,'margin-top','0');imp(grid,'padding-top','0')}
+ /* hero + tabs compact */
+ qa('.fhq-shop-hero',shop).forEach(function(h){cap(h,58);
+  qa('h1',h).forEach(function(x){imp(x,'font-size','30px');imp(x,'line-height','1.05');
+   imp(x,'margin','0');imp(x,'padding','0')});
+  qa('p,img',h).forEach(function(x){imp(x,'display','none')})});
+ qa('.fhq-shop-tabs',shop).forEach(function(t){
+  imp(t,'margin-top','6px');imp(t,'margin-bottom','8px');
+  imp(t,'padding-top','0');imp(t,'min-height','0');imp(t,'height','auto')});
+ /* anything between inner top and the grid (wallet/prestige/banners/spacers) */
+ if(inner&&grid){
+  var kids=Array.prototype.slice.call(inner.children);
+  var gi=kids.indexOf(grid);
+  kids.forEach(function(k,i){
+   if(gi>=0&&i>=gi)return;
+   if(k.classList.contains('fhq-shop-hero')||k.classList.contains('fhq-shop-tabs'))return;
+   if(!vis(k))return;
+   var empty=!(k.textContent||'').trim()&&!k.querySelector('img,button,input,select,a');
+   if(empty){imp(k,'display','none');stats.spacers++}
+   else cap(k,56);
+  });
+ }
+ /* grid children before first visible pack card: headings, whatever class */
+ if(grid){
+  var gk=Array.prototype.slice.call(grid.children),seenCard=false;
+  gk.forEach(function(k){
+   var isCard=k.classList.contains('fhq-pack-card')||k.classList.contains('fhq-shop-item');
+   if(isCard&&vis(k)){seenCard=true;
+    imp(k,'margin-top','0');imp(k,'align-self','stretch');return}
+   if(seenCard)return;
+   if(!vis(k))return;
+   var empty=!(k.textContent||'').trim()&&!k.querySelector('img,button,input,select,a');
+   if(empty){imp(k,'display','none');stats.spacers++}
+   else{imp(k,'grid-column','1 / -1');cap(k,64)}
+  });
+ }
+ /* desktop: cap pack art so card + buy row fit the first viewport */
+ if(window.innerWidth>=1025){
+  qa('article.fhq-pack-card .fhq-shop-preview',shop).forEach(function(pv){
+   imp(pv,'width','min(100%,318px,30.46vh)');imp(pv,'height','auto');imp(pv,'max-height','none');imp(pv,'aspect-ratio','720 / 1040');imp(pv,'margin-left','auto');imp(pv,'margin-right','auto');imp(pv,'overflow','hidden');
+   qa('img',pv).forEach(function(im){imp(im,'height','100%');
+    imp(im,'max-height','100%');imp(im,'object-fit','contain')})});
+ }
+ var first=qa('article.fhq-pack-card',shop).filter(vis)[0];
+ stats.firstTop=first?Math.round(first.getBoundingClientRect().top):null;
+}
+var running=false,obs=null;
+function run(){if(running)return;running=true;
+ if(obs)try{obs.disconnect()}catch(e){}
+ try{
+  var st=document.getElementById('turf-v70-early');
+  if(!st&&document.head){st=document.createElement('style');st.id='turf-v70-early';
+   st.textContent=window.__TURF_V70_CSS__||'';
+   document.head.insertBefore(st,document.head.firstChild)}
+  shopLayout();stats.runs++;
+ }catch(e){stats.errors.push(e&&e.message)}
+ running=false;
+ if(obs)try{obs.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style']})}catch(e){}}
+window.__TURF_V70_RUN__=run;
+var lastRun=0,pending=null;
+try{obs=new MutationObserver(function(){
+  var now=Date.now();
+  if(now-lastRun>=40){lastRun=now;run()}
+  else if(!pending)pending=setTimeout(function(){pending=null;lastRun=Date.now();run()},45);
+ });
+ obs.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style']})}catch(e){}
+document.addEventListener('click',function(ev){
+ var t=ev.target;if(!t||!t.closest)return;
+ if(t.closest('[data-fhq-nav="shop"],[data-shop-filter]')){
+  entryUntil=Date.now()+1600;setTimeout(run,0);setTimeout(run,80);setTimeout(run,350)}
+},true);
+window.addEventListener('resize',run);
+document.addEventListener('DOMContentLoaded',run);
+window.addEventListener('load',run);
+run();setInterval(run,80);
+/* rAF while shop visible: perf governor floors timers/observers */
+(function(){var last=0;function tick(ts){try{
+  var shop=document.getElementById('fhqShopPage');
+  if(ts-last>=100&&shop&&vis(shop)){last=ts;run()}
+ }catch(e){}
+ requestAnimationFrame(tick)}requestAnimationFrame(tick)})();
+})();
+</script>
+
+<style id="turf-v70a-early">
+/* v70a: (1) every game opens on its own clean dedicated screen: the shared
+   .fg-modes row (all 14 other-game tabs) never shows inside a game, the
+   game overlay/casual root/AP modal sit above sidebar+topbar, and the
+   sidebar/topbar hide while a game is open so nothing overlaps.
+   (2) Active Players end screen always carries a prominent
+   PLAY UNLIMITED (daily) / NEW PLAYER (unlimited) button plus an X. */
+html body #footballGameOverlay#footballGameOverlay#footballGameOverlay .fg-modes,
+html body #footballGameOverlay#footballGameOverlay#footballGameOverlay .fg-mode{
+ display:none!important;visibility:hidden!important;pointer-events:none!important}
+html body #footballGameOverlay#footballGameOverlay#footballGameOverlay.open{
+ position:fixed!important;inset:0!important;top:0!important;left:0!important;
+ right:0!important;bottom:0!important;z-index:2147483200!important;
+ display:flex!important;align-items:flex-start!important;justify-content:center!important;
+ padding:14px!important;box-sizing:border-box!important;overflow-y:auto!important;
+ overflow-x:hidden!important;background:rgba(2,8,18,.97)!important;
+ visibility:visible!important;opacity:1!important;pointer-events:auto!important;
+ transform:none!important;margin:0!important}
+html body #footballGameOverlay#footballGameOverlay#footballGameOverlay.open .football-game-shell{
+ width:min(1180px,100%)!important;max-width:min(1180px,100%)!important;
+ margin:0 auto!important;box-sizing:border-box!important;
+ max-height:calc(100dvh - 28px)!important;overflow-y:auto!important;overflow-x:hidden!important;
+ transform:none!important;visibility:visible!important;opacity:1!important}
+html body #footballGameOverlay#footballGameOverlay#footballGameOverlay .turf-audit-bar{
+ position:relative!important;z-index:50!important;display:flex!important;gap:8px!important;
+ justify-content:flex-end!important;align-items:center!important;flex-wrap:wrap!important;
+ padding:10px 12px 0!important;margin:0!important;box-sizing:border-box!important;
+ max-width:100%!important;transform:none!important}
+html body.turf-v70a-game-open #turfTopbar#turfTopbar,
+html body.turf-v70a-game-open #fhqSidebar#fhqSidebar{
+ display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+html body #turfAPModal#turfAPModal{z-index:2147483200!important}
+html body #turf8922Root#turf8922Root{z-index:2147483200!important}
+html body #tapEnd#tapEnd{z-index:2147483300!important}
+#turfV70aPlayUnlimited{
+ display:block!important;width:100%!important;box-sizing:border-box!important;
+ background:linear-gradient(90deg,#22c55e,#16a34a)!important;color:#fff!important;
+ font-size:19px!important;font-weight:1000!important;letter-spacing:.5px!important;
+ padding:16px 22px!important;margin:14px 0 10px!important;border-radius:14px!important;
+ border:2px solid #86efac!important;box-shadow:0 12px 30px rgba(34,197,94,.45)!important;
+ cursor:pointer!important;visibility:visible!important;opacity:1!important;
+ pointer-events:auto!important;position:relative!important;z-index:5!important}
+#turfV70aEndX{
+ position:absolute!important;top:10px!important;right:10px!important;
+ width:38px!important;height:38px!important;padding:0!important;border-radius:50%!important;
+ border:1px solid #2b6f96!important;background:#071a2e!important;color:#fff!important;
+ font-size:19px!important;font-weight:900!important;cursor:pointer!important;z-index:6!important;
+ visibility:visible!important;opacity:1!important;pointer-events:auto!important}
+</style>
+<script>window.__TURF_V70A_CSS__="\n/* v70a: (1) every game opens on its own clean dedicated screen: the shared\n   .fg-modes row (all 14 other-game tabs) never shows inside a game, the\n   game overlay/casual root/AP modal sit above sidebar+topbar, and the\n   sidebar/topbar hide while a game is open so nothing overlaps.\n   (2) Active Players end screen always carries a prominent\n   PLAY UNLIMITED (daily) / NEW PLAYER (unlimited) button plus an X. */\nhtml body #footballGameOverlay#footballGameOverlay#footballGameOverlay .fg-modes,\nhtml body #footballGameOverlay#footballGameOverlay#footballGameOverlay .fg-mode{\n display:none!important;visibility:hidden!important;pointer-events:none!important}\nhtml body #footballGameOverlay#footballGameOverlay#footballGameOverlay.open{\n position:fixed!important;inset:0!important;top:0!important;left:0!important;\n right:0!important;bottom:0!important;z-index:2147483200!important;\n display:flex!important;align-items:flex-start!important;justify-content:center!important;\n padding:14px!important;box-sizing:border-box!important;overflow-y:auto!important;\n overflow-x:hidden!important;background:rgba(2,8,18,.97)!important;\n visibility:visible!important;opacity:1!important;pointer-events:auto!important;\n transform:none!important;margin:0!important}\nhtml body #footballGameOverlay#footballGameOverlay#footballGameOverlay.open .football-game-shell{\n width:min(1180px,100%)!important;max-width:min(1180px,100%)!important;\n margin:0 auto!important;box-sizing:border-box!important;\n max-height:calc(100dvh - 28px)!important;overflow-y:auto!important;overflow-x:hidden!important;\n transform:none!important;visibility:visible!important;opacity:1!important}\nhtml body #footballGameOverlay#footballGameOverlay#footballGameOverlay .turf-audit-bar{\n position:relative!important;z-index:50!important;display:flex!important;gap:8px!important;\n justify-content:flex-end!important;align-items:center!important;flex-wrap:wrap!important;\n padding:10px 12px 0!important;margin:0!important;box-sizing:border-box!important;\n max-width:100%!important;transform:none!important}\nhtml body.turf-v70a-game-open #turfTopbar#turfTopbar,\nhtml body.turf-v70a-game-open #fhqSidebar#fhqSidebar{\n display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}\nhtml body #turfAPModal#turfAPModal{z-index:2147483200!important}\nhtml body #turf8922Root#turf8922Root{z-index:2147483200!important}\nhtml body #tapEnd#tapEnd{z-index:2147483300!important}\n#turfV70aPlayUnlimited{\n display:block!important;width:100%!important;box-sizing:border-box!important;\n background:linear-gradient(90deg,#22c55e,#16a34a)!important;color:#fff!important;\n font-size:19px!important;font-weight:1000!important;letter-spacing:.5px!important;\n padding:16px 22px!important;margin:14px 0 10px!important;border-radius:14px!important;\n border:2px solid #86efac!important;box-shadow:0 12px 30px rgba(34,197,94,.45)!important;\n cursor:pointer!important;visibility:visible!important;opacity:1!important;\n pointer-events:auto!important;position:relative!important;z-index:5!important}\n#turfV70aEndX{\n position:absolute!important;top:10px!important;right:10px!important;\n width:38px!important;height:38px!important;padding:0!important;border-radius:50%!important;\n border:1px solid #2b6f96!important;background:#071a2e!important;color:#fff!important;\n font-size:19px!important;font-weight:900!important;cursor:pointer!important;z-index:6!important;\n visibility:visible!important;opacity:1!important;pointer-events:auto!important}\n";</script>
+<script id="turf-v70a-guard">
+(function(){'use strict';
+var stats={runs:0,modesHidden:0,gameOpen:0,apButtons:0,apClicks:0,escapes:0,errors:[]};
+window.__TURF_V70A__=stats;
+function qa(sel,r){try{return Array.prototype.slice.call((r||document).querySelectorAll(sel))}catch(e){return[]}}
+function imp(e,p,v){try{if(e&&e.style&&(e.style.getPropertyValue(p)!==v||e.style.getPropertyPriority(p)!=='important'))e.style.setProperty(p,v,'important')}catch(e){}}
+function visible(e){if(!e)return false;try{var c=getComputedStyle(e);
+ if(c.display==='none'||c.visibility==='hidden'||+c.opacity===0)return false;
+ var r=e.getBoundingClientRect();return r.width>0&&r.height>0}catch(e){return false}}
+
+/* ---------- 1. dedicated game screen ---------- */
+function overlayOpen(){var o=document.getElementById('footballGameOverlay');
+ return !!(o&&o.classList.contains('open')&&visible(o))}
+function apOpen(){var m=document.getElementById('turfAPModal');
+ return !!(m&&!m.classList.contains('hidden')&&visible(m)&&m.innerText.trim())}
+function casualOpen(){var r=document.getElementById('turf8922Root');
+ return !!(r&&visible(r)&&r.innerText.trim())}
+function gameScreen(){
+ var o=document.getElementById('footballGameOverlay');
+ if(o){
+  /* other-game tabs: gone, even if a hostile/late guard re-shows them */
+  qa('.fg-modes,.fg-mode',o).forEach(function(e){
+   imp(e,'display','none');imp(e,'visibility','hidden');imp(e,'pointer-events','none');
+   stats.modesHidden++});
+  if(o.classList.contains('open')){
+   imp(o,'position','fixed');imp(o,'inset','0');imp(o,'top','0');imp(o,'left','0');
+   imp(o,'right','0');imp(o,'bottom','0');imp(o,'z-index','2147483200');
+   imp(o,'display','flex');imp(o,'padding','14px');imp(o,'margin','0');
+   imp(o,'overflow-y','auto');imp(o,'overflow-x','hidden');
+   imp(o,'background','rgba(2,8,18,.97)');imp(o,'transform','none');
+   imp(o,'visibility','visible');imp(o,'opacity','1');imp(o,'pointer-events','auto');
+   /* back/X always on top and clickable; effect layers never swallow taps */
+   qa('.turf-audit-bar,.turf-audit-back,.turf-audit-x,#footballGameClose',o)
+    .forEach(function(e){imp(e,'position','relative');imp(e,'z-index','50');
+     imp(e,'pointer-events','auto');imp(e,'visibility','visible');imp(e,'opacity','1')});
+   qa('#fgConfettiCanvas,#fgDamageFlash,#fgFeedbackPop')
+    .forEach(function(e){imp(e,'pointer-events','none')});
+   var sh=o.querySelector('.football-game-shell');
+   if(sh){imp(sh,'width','min(1180px,100%)');imp(sh,'max-width','min(1180px,100%)');
+    imp(sh,'margin','0 auto');imp(sh,'max-height','calc(100dvh - 28px)');
+    imp(sh,'overflow-y','auto');imp(sh,'overflow-x','hidden');imp(sh,'transform','none')}
+  }
+ }
+ var ap=document.getElementById('turfAPModal');
+ if(ap)imp(ap,'z-index','2147483200');
+ var casual=document.getElementById('turf8922Root');
+ if(casual&&visible(casual)){imp(casual,'z-index','2147483200');
+  imp(casual,'overflow-y','auto');imp(casual,'overflow-x','hidden');
+  imp(casual,'align-items','start');imp(casual,'padding','14px');
+  imp(casual,'box-sizing','border-box');
+  qa('button.x',casual).forEach(function(e){imp(e,'position','relative');
+   imp(e,'z-index','50');imp(e,'pointer-events','auto');
+   imp(e,'visibility','visible');imp(e,'opacity','1')})}
+ var any=overlayOpen()||apOpen()||casualOpen();
+ if(document.body)document.body.classList.toggle('turf-v70a-game-open',any);
+ /* inline !important from late guards beats the stylesheet: own it here */
+ qa('#turfTopbar,#fhqSidebar').forEach(function(e){
+  if(any){imp(e,'display','none');imp(e,'visibility','hidden');
+   imp(e,'opacity','0');imp(e,'pointer-events','none')}
+  else if(e.style.getPropertyValue('display')==='none'&&
+          e.style.getPropertyPriority('display')==='important'){
+   e.style.removeProperty('display');e.style.removeProperty('visibility');
+   e.style.removeProperty('opacity');e.style.removeProperty('pointer-events')}});
+ if(any)stats.gameOpen++;
+}
+
+/* ---------- 2. Active Players end screen ---------- */
+function apMode(){
+ var b=document.querySelector('#turfAPModal [data-tap-mode].on');
+ if(b)return b.getAttribute('data-tap-mode');
+ var st=window.__TURF_AP2__;return st&&st.mode?st.mode:'daily';
+}
+function playUnlimited(){
+ stats.apClicks++;
+ /* Remove every end card, then use the game's own mode tab so its state
+    machine (daily once-only award keys, balances) is untouched. */
+ qa('#turf-polish-ap-end,#tapEnd').forEach(function(e){e.remove()});
+ var tab=document.querySelector('#turfAPModal [data-tap-mode="unlimited"]');
+ if(tab)tab.click();
+ /* If the saved unlimited game was already finished, start a fresh one
+    through the game's own NEW PLAYER button. */
+ setTimeout(function(){
+  var inp=document.getElementById('tapInput');
+  var end=document.getElementById('turf-polish-ap-end')||document.getElementById('tapEnd');
+  if(end||(inp&&inp.disabled)){
+   qa('#turf-polish-ap-end,#tapEnd').forEach(function(e){e.remove()});
+   var nw=document.getElementById('tapNew');
+   if(nw)nw.click();
+  }
+  var inp2=document.getElementById('tapInput');
+  if(inp2&&!inp2.disabled)try{inp2.focus()}catch(e){}
+ },120);
+}
+function closeAP(){
+ qa('#turf-polish-ap-end,#tapEnd').forEach(function(e){e.remove()});
+ var x=document.getElementById('tapX');
+ if(x)x.click();
+ else{var m=document.getElementById('turfAPModal');if(m)m.classList.add('hidden');
+  if(document.body){document.body.classList.remove('turf-ap-open','turf-v70a-game-open');
+   document.body.style.overflow=''}}
+}
+function apEnd(){
+ if(!apOpen())return;
+ var end=document.getElementById('turf-polish-ap-end')||document.getElementById('tapEnd');
+ if(!end||!visible(end))return;
+ var card=end.querySelector('.tap-end-card')||end.firstElementChild||end;
+ if(getComputedStyle(card).position==='static')imp(card,'position','relative');
+ var mode=apMode();
+ /* award fallback: perf governor can starve v63's observer so its apAward
+    never sees #tapEnd (polish guard replaces it). Same idempotency keys as
+    v63, so no double credit if v63 also runs. */
+ try{
+  if(typeof window.__TURF_V63_RUN__==='function')window.__TURF_V63_RUN__();
+  var today=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles',
+   year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+  var won=/You got it/i.test(end.textContent||'');
+  if(mode==='daily'&&typeof window.TURF_CREDIT_COINS==='function'){
+   var dsig='daily|'+today+'|'+won;
+   if(window.__TURF_V70A_AWARD_SIG__!==dsig){
+    window.__TURF_V70A_AWARD_SIG__=dsig;
+    if(won&&typeof window.TURF_AWARD_DAILY==='function')
+     window.TURF_AWARD_DAILY('players',true)}
+   window.TURF_CREDIT_COINS(won?25:5,'turfAPAward:daily:'+today);
+  }else if(mode!=='daily'&&won&&typeof window.TURF_CREDIT_COINS==='function'){
+   var ck='turfAPAward:unlimited:'+today;
+   var sig=ck+'|'+(end.textContent||'').slice(0,120);
+   if(window.__TURF_V70A_AWARD_SIG__!==sig){
+    window.__TURF_V70A_AWARD_SIG__=sig;
+    var n=Number(localStorage.getItem(ck))||0;
+    if(n<3){localStorage.setItem(ck,String(n+1));window.TURF_CREDIT_COINS(5,null)}}
+  }
+ }catch(e){}
+ var btn=document.getElementById('turfV70aPlayUnlimited');
+ if(!btn||!end.contains(btn)){
+  btn=document.createElement('button');
+  btn.id='turfV70aPlayUnlimited';btn.type='button';
+  btn.onclick=function(ev){ev.preventDefault();ev.stopPropagation();playUnlimited()};
+  /* prominent: first action in the card, before Share/Close */
+  var share=card.querySelector('#turfPolishApShare,#tapShare');
+  if(share&&share.parentNode===card)card.insertBefore(btn,share);
+  else card.appendChild(btn);
+  stats.apButtons++;
+ }
+ btn.textContent=(mode==='daily'?'▶ PLAY UNLIMITED':'▶ NEW PLAYER');
+ btn.setAttribute('aria-label',btn.textContent.replace('▶ ',''));
+ imp(btn,'display','block');imp(btn,'visibility','visible');imp(btn,'opacity','1');
+ imp(btn,'pointer-events','auto');imp(btn,'width','100%');
+ if(btn.disabled)btn.disabled=false;
+ var x=document.getElementById('turfV70aEndX');
+ if(!x||!end.contains(x)){
+  x=document.createElement('button');
+  x.id='turfV70aEndX';x.type='button';x.textContent='×';
+  x.setAttribute('aria-label','Close Active Players');
+  x.onclick=function(ev){ev.preventDefault();ev.stopPropagation();closeAP()};
+  card.appendChild(x);
+ }
+ imp(x,'display','block');imp(x,'visibility','visible');imp(x,'opacity','1');
+ imp(x,'pointer-events','auto');
+ /* native end buttons, when they survive, stay reachable too */
+ ['tapAgain','tapPlayUnlimited'].forEach(function(id){
+  var n=document.getElementById(id);
+  if(n){imp(n,'display','inline-block');imp(n,'visibility','visible');
+   imp(n,'opacity','1');imp(n,'pointer-events','auto');if(n.disabled)n.disabled=false}});
+}
+
+/* Escape exits the open game (AP end first, then AP, casual, overlay). */
+document.addEventListener('keydown',function(ev){
+ if(ev.key!=='Escape')return;
+ var end=document.getElementById('turf-polish-ap-end')||document.getElementById('tapEnd');
+ if(apOpen()&&(end&&visible(end))){
+  ev.preventDefault();ev.stopPropagation();stats.escapes++;closeAP();return}
+ if(casualOpen()){
+  var r=document.getElementById('turf8922Root');
+  var x=qa('button',r).filter(function(e){
+   return /^(×|✕)$/.test(e.textContent.trim())&&visible(e)})[0];
+  if(x){ev.preventDefault();ev.stopPropagation();stats.escapes++;x.click()}return}
+ if(overlayOpen()){
+  var o=document.getElementById('footballGameOverlay');
+  var back=o.querySelector('.turf-audit-x,.turf-audit-back,#footballGameClose');
+  if(back){ev.preventDefault();ev.stopPropagation();stats.escapes++;back.click()}}
+},true);
+
+var running=false,obs=null;
+function run(){
+ if(running)return;running=true;
+ if(obs)try{obs.disconnect()}catch(e){}
+ try{
+  var st=document.getElementById('turf-v70a-early');
+  if(!st&&document.head){st=document.createElement('style');st.id='turf-v70a-early';
+   st.textContent=window.__TURF_V70A_CSS__||'';
+   document.head.insertBefore(st,document.head.firstChild)}
+  gameScreen();apEnd();stats.runs++;
+ }catch(e){stats.errors.push(e&&e.message);if(stats.errors.length>20)stats.errors=stats.errors.slice(-20)}
+ running=false;
+ if(obs)try{obs.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style']})}catch(e){}
+}
+window.__TURF_V70A_RUN__=run;
+try{obs=new MutationObserver(function(){run()});
+ obs.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style']})}catch(e){}
+document.addEventListener('click',function(){setTimeout(run,0);setTimeout(run,120);setTimeout(run,400)},true);
+window.addEventListener('resize',run);
+document.addEventListener('DOMContentLoaded',run);
+window.addEventListener('load',run);
+run();setInterval(run,30);
+/* rAF loop only while a game/AP screen is open: perf governor floors timers,
+   but hostile re-shows must be re-hidden within a frame or two */
+(function raf(){var last=0;function tick(ts){try{
+  if(ts-last>=100&&document.body&&(document.body.classList.contains('turf-v70a-game-open')||
+     document.querySelector('#turfAPModal:not(.hidden),#footballGameOverlay:not([aria-hidden="true"])'))){
+   last=ts;run()}
+ }catch(e){}
+ requestAnimationFrame(tick)}requestAnimationFrame(tick)})();
+})();
+</script>
+<style id="turf-v70b-early">
+/* v70b (1) scroll perf: fixed bars must not re-blur scrolling content every
+   frame; below-fold cards skip offscreen rendering work. */
+html body #turfTopbar#turfTopbar,html body #fhqSidebar#fhqSidebar,
+html body #fhqMobileTopbar#fhqMobileTopbar{
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html body #fhqShopPage article.fhq-pack-card{
+ content-visibility:auto;contain-intrinsic-size:auto 420px}
+@media (prefers-reduced-motion:reduce){
+ html body *,html body *::before,html body *::after{
+  animation-duration:.01ms!important;animation-iteration-count:1!important;
+  transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* v70b (2) top currencies: Training Points (purple gem) + Cash (green stack),
+   COMING SOON placeholders. No balance, not clickable. */
+html body #turfTopbar#turfTopbar #turfV70bCurrencies{
+ display:flex!important;align-items:stretch;gap:6px;flex:0 1 auto;min-width:0;
+ visibility:visible!important;opacity:1!important;pointer-events:none}
+html body #turfTopbar#turfTopbar .turf-v70b-chip{
+ display:flex!important;align-items:center;gap:7px;height:44px;box-sizing:border-box;
+ padding:0 10px;border-radius:14px;visibility:visible!important;opacity:1!important;
+ border:1px solid rgba(167,139,250,.45);
+ background:linear-gradient(160deg,rgba(76,29,149,.55),rgba(7,25,39,.92));
+ color:#fff;white-space:nowrap;overflow:hidden}
+html body #turfTopbar#turfTopbar .turf-v70b-chip-cash{
+ border-color:rgba(74,222,128,.45);
+ background:linear-gradient(160deg,rgba(20,83,45,.55),rgba(7,25,39,.92))}
+html body #turfTopbar#turfTopbar .turf-v70b-icon{
+ width:26px;height:26px;flex:0 0 auto;display:grid;place-items:center;
+ animation:turfV70bFloat 3.2s ease-in-out infinite}
+html body #turfTopbar#turfTopbar .turf-v70b-chip-cash .turf-v70b-icon{
+ animation-delay:1.6s}
+html body #turfTopbar#turfTopbar .turf-v70b-icon svg{
+ width:26px;height:26px;display:block;overflow:visible;
+ filter:drop-shadow(0 2px 5px rgba(0,0,0,.55))}
+html body #turfTopbar#turfTopbar .turf-v70b-shine{
+ animation:turfV70bShine 3.2s ease-in-out infinite}
+html body #turfTopbar#turfTopbar .turf-v70b-copy{
+ display:flex;flex-direction:column;line-height:1.05;min-width:0}
+html body #turfTopbar#turfTopbar .turf-v70b-copy small{
+ font-size:8px;font-weight:900;letter-spacing:.12em;color:#c4b5fd}
+html body #turfTopbar#turfTopbar .turf-v70b-chip-cash .turf-v70b-copy small{
+ color:#86efac}
+html body #turfTopbar#turfTopbar .turf-v70b-copy strong{
+ font-size:15px;font-weight:900;color:#fff}
+html body #turfTopbar#turfTopbar .turf-v70b-soon{
+ font-size:7.5px;font-weight:900;letter-spacing:.1em;color:#0b1220;
+ background:linear-gradient(90deg,#fbbf24,#f59e0b);border-radius:999px;
+ padding:2px 5px;flex:0 0 auto}
+@keyframes turfV70bFloat{0%,100%{transform:translateY(0) rotate(-2deg)}
+ 50%{transform:translateY(-2.5px) rotate(2deg)}}
+@keyframes turfV70bShine{0%,55%{opacity:0;transform:translateX(-9px)}
+ 75%{opacity:.95}100%{opacity:0;transform:translateX(9px)}}
+html body.turf-v69-profile-open #turfTopbar .turf-v70b-icon,
+html body.turf-v69-profile-open #turfTopbar .turf-v70b-shine{
+ animation-play-state:paused!important}
+@media (max-width:760px){
+ html body #turfTopbar#turfTopbar{gap:5px!important}
+ html body #turfTopbar#turfTopbar .turf-v70b-chip{height:40px;padding:0 7px;gap:5px}
+ html body #turfTopbar#turfTopbar .turf-v70b-icon,
+ html body #turfTopbar#turfTopbar .turf-v70b-icon svg{width:21px;height:21px}
+ html body #turfTopbar#turfTopbar .turf-v70b-copy small{display:none}
+ html body #turfTopbar#turfTopbar .turf-v70b-copy strong{font-size:13px}
+ html body #turfTopbar#turfTopbar .turf-v70b-soon{font-size:6.5px;padding:2px 4px}}
+@media (max-width:430px){
+ html body #turfTopbar#turfTopbar{gap:4px!important;padding-left:6px!important;padding-right:6px!important;justify-content:flex-start!important}
+ html body #turfTopbar#turfTopbar .turf-v70b-soon{display:none}
+ html body #turfTopbar#turfTopbar #turfV70bCurrencies{flex:0 0 auto;gap:4px}
+ html body #turfTopbar#turfTopbar .turf-v70b-chip{
+  min-width:42px;padding:0 4px;justify-content:center}
+ html body #turfTopbar#turfTopbar .turf-top-wallet{
+  min-width:80px!important;flex:0 0 80px;overflow:hidden;
+  padding-left:6px!important;padding-right:6px!important;gap:5px!important;margin-left:0!important}
+ html body #turfTopbar#turfTopbar .turf-wallet-copy small{display:none}
+ html body #turfTopbar#turfTopbar .turf-v8909-coin-img,
+ html body #turfTopbar#turfTopbar .turf-coin-orb{
+  width:28px!important;height:28px!important;flex:0 0 auto}
+ html body #turfTopbar#turfTopbar>button{
+  width:34px!important;height:38px!important;min-width:34px!important;
+  padding:0!important;flex:0 0 auto}}
+</style>
+<script>window.__TURF_V70B_CSS__="\n/* v70b (1) scroll perf: fixed bars must not re-blur scrolling content every\n   frame; below-fold cards skip offscreen rendering work. */\nhtml body #turfTopbar#turfTopbar,html body #fhqSidebar#fhqSidebar,\nhtml body #fhqMobileTopbar#fhqMobileTopbar{\n backdrop-filter:none!important;-webkit-backdrop-filter:none!important}\nhtml body #fhqShopPage article.fhq-pack-card{\n content-visibility:auto;contain-intrinsic-size:auto 420px}\n@media (prefers-reduced-motion:reduce){\n html body *,html body *::before,html body *::after{\n  animation-duration:.01ms!important;animation-iteration-count:1!important;\n  transition-duration:.01ms!important;scroll-behavior:auto!important}}\n\n/* v70b (2) top currencies: Training Points (purple gem) + Cash (green stack),\n   COMING SOON placeholders. No balance, not clickable. */\nhtml body #turfTopbar#turfTopbar #turfV70bCurrencies{\n display:flex!important;align-items:stretch;gap:6px;flex:0 1 auto;min-width:0;\n visibility:visible!important;opacity:1!important;pointer-events:none}\nhtml body #turfTopbar#turfTopbar .turf-v70b-chip{\n display:flex!important;align-items:center;gap:7px;height:44px;box-sizing:border-box;\n padding:0 10px;border-radius:14px;visibility:visible!important;opacity:1!important;\n border:1px solid rgba(167,139,250,.45);\n background:linear-gradient(160deg,rgba(76,29,149,.55),rgba(7,25,39,.92));\n color:#fff;white-space:nowrap;overflow:hidden}\nhtml body #turfTopbar#turfTopbar .turf-v70b-chip-cash{\n border-color:rgba(74,222,128,.45);\n background:linear-gradient(160deg,rgba(20,83,45,.55),rgba(7,25,39,.92))}\nhtml body #turfTopbar#turfTopbar .turf-v70b-icon{\n width:26px;height:26px;flex:0 0 auto;display:grid;place-items:center;\n animation:turfV70bFloat 3.2s ease-in-out infinite}\nhtml body #turfTopbar#turfTopbar .turf-v70b-chip-cash .turf-v70b-icon{\n animation-delay:1.6s}\nhtml body #turfTopbar#turfTopbar .turf-v70b-icon svg{\n width:26px;height:26px;display:block;overflow:visible;\n filter:drop-shadow(0 2px 5px rgba(0,0,0,.55))}\nhtml body #turfTopbar#turfTopbar .turf-v70b-shine{\n animation:turfV70bShine 3.2s ease-in-out infinite}\nhtml body #turfTopbar#turfTopbar .turf-v70b-copy{\n display:flex;flex-direction:column;line-height:1.05;min-width:0}\nhtml body #turfTopbar#turfTopbar .turf-v70b-copy small{\n font-size:8px;font-weight:900;letter-spacing:.12em;color:#c4b5fd}\nhtml body #turfTopbar#turfTopbar .turf-v70b-chip-cash .turf-v70b-copy small{\n color:#86efac}\nhtml body #turfTopbar#turfTopbar .turf-v70b-copy strong{\n font-size:15px;font-weight:900;color:#fff}\nhtml body #turfTopbar#turfTopbar .turf-v70b-soon{\n font-size:7.5px;font-weight:900;letter-spacing:.1em;color:#0b1220;\n background:linear-gradient(90deg,#fbbf24,#f59e0b);border-radius:999px;\n padding:2px 5px;flex:0 0 auto}\n@keyframes turfV70bFloat{0%,100%{transform:translateY(0) rotate(-2deg)}\n 50%{transform:translateY(-2.5px) rotate(2deg)}}\n@keyframes turfV70bShine{0%,55%{opacity:0;transform:translateX(-9px)}\n 75%{opacity:.95}100%{opacity:0;transform:translateX(9px)}}\nhtml body.turf-v69-profile-open #turfTopbar .turf-v70b-icon,\nhtml body.turf-v69-profile-open #turfTopbar .turf-v70b-shine{\n animation-play-state:paused!important}\n@media (max-width:760px){\n html body #turfTopbar#turfTopbar{gap:5px!important}\n html body #turfTopbar#turfTopbar .turf-v70b-chip{height:40px;padding:0 7px;gap:5px}\n html body #turfTopbar#turfTopbar .turf-v70b-icon,\n html body #turfTopbar#turfTopbar .turf-v70b-icon svg{width:21px;height:21px}\n html body #turfTopbar#turfTopbar .turf-v70b-copy small{display:none}\n html body #turfTopbar#turfTopbar .turf-v70b-copy strong{font-size:13px}\n html body #turfTopbar#turfTopbar .turf-v70b-soon{font-size:6.5px;padding:2px 4px}}\n@media (max-width:430px){\n html body #turfTopbar#turfTopbar{gap:4px!important;padding-left:6px!important;padding-right:6px!important;justify-content:flex-start!important}\n html body #turfTopbar#turfTopbar .turf-v70b-soon{display:none}\n html body #turfTopbar#turfTopbar #turfV70bCurrencies{flex:0 0 auto;gap:4px}\n html body #turfTopbar#turfTopbar .turf-v70b-chip{\n  min-width:42px;padding:0 4px;justify-content:center}\n html body #turfTopbar#turfTopbar .turf-top-wallet{\n  min-width:80px!important;flex:0 0 80px;overflow:hidden;\n  padding-left:6px!important;padding-right:6px!important;gap:5px!important;margin-left:0!important}\n html body #turfTopbar#turfTopbar .turf-wallet-copy small{display:none}\n html body #turfTopbar#turfTopbar .turf-v8909-coin-img,\n html body #turfTopbar#turfTopbar .turf-coin-orb{\n  width:28px!important;height:28px!important;flex:0 0 auto}\n html body #turfTopbar#turfTopbar>button{\n  width:34px!important;height:38px!important;min-width:34px!important;\n  padding:0!important;flex:0 0 auto}}\n";</script>
+<script id="turf-v70b-guard">
+(function(){'use strict';
+/* v70b perf governor + top currencies.
+   Root cause of scroll lag (measured): 47 setIntervals (30-800ms guards),
+   80 MutationObservers on the whole document; guard DOM writes retrigger
+   each other's observers (~33k observer callbacks in one 150-frame scroll,
+   median frame 167ms on Home). Fixes, boot-phase only so gameplay timers
+   started by a click are untouched:
+   - floor boot-registered intervals <900ms to 900ms, defer guard work while scrolling
+   - budget boot-registered MutationObserver deliveries to 24/sec globally (burst 24)
+     (leading + trailing, records accumulated, nothing dropped)
+   - throttle boot-registered resize listeners to 150ms trailing */
+var stats={intervalsFloored:0,observersWrapped:0,obsCoalesced:0,
+ resizeThrottled:0,currencies:0,writesSkipped:0,attrObsDropped:0,scrollDeferred:0,timeoutsFloored:0,errors:[]};
+window.__TURF_V70B__=stats;
+var bootStart=Date.now(),firstInteract=0,bootUntil=bootStart+20000;
+function governed(){
+ var now=Date.now();
+ if(now>bootUntil)return false;
+ if(firstInteract&&now-firstInteract>400)return false;
+ return true}
+var lastInteract=0;
+['pointerdown','keydown','touchstart','wheel'].forEach(function(ev){
+ window.addEventListener(ev,function(){var n=Date.now();
+   if(!firstInteract)firstInteract=n;lastInteract=n},
+  {capture:true,passive:true})});
+window.addEventListener('load',function(){
+ bootUntil=Math.min(bootUntil,Date.now()+3000)});
+/* Scroll gate: guard work is deferred while the user is actively scrolling
+   (max 1200ms), so scroll frames are not competing with DOM rescans.
+   Guards catch up immediately after scrolling stops. */
+var lastScroll=0;
+document.addEventListener('scroll',function(){lastScroll=Date.now()},
+ {capture:true,passive:true});
+function scrollWait(since){
+ var idle=Date.now()-lastScroll;
+ if(idle>=350)return 0;
+ if(Date.now()-since>1200)return 0;
+ return 350-idle}
+
+try{
+ var nativeSI=window.setInterval;
+ window.setInterval=function(fn,ms){
+  var args=Array.prototype.slice.call(arguments,2);
+  if(governed()&&typeof ms==='number'){
+   if(ms<900){ms=900;stats.intervalsFloored++}
+   if(typeof fn==='function'){var orig=fn;
+    fn=function(){var self=this,a=arguments,since=Date.now();
+     (function attempt(){var w=scrollWait(since);
+      if(w){stats.scrollDeferred++;setTimeout(attempt,w);return}
+      orig.apply(self,a)})()}}}
+  return nativeSI.apply(window,[fn,ms].concat(args))};
+}catch(e){stats.errors.push('si:'+(e&&e.message))}
+
+try{
+ var nativeST=window.setTimeout;
+ window.setTimeout=function(fn,ms){
+  var args=Array.prototype.slice.call(arguments,2);
+  /* debounce timers keep being scheduled long after boot; floor them
+     whenever the user has been idle >45s (gameplay right after a click
+     is exempt) */
+  if((governed()||Date.now()-lastInteract>45000)&&
+     typeof ms==='number'&&ms>0&&ms<250){
+   ms=250;stats.timeoutsFloored++}
+  return nativeST.apply(window,[fn,ms].concat(args))};
+}catch(e){stats.errors.push('st:'+(e&&e.message))}
+
+try{
+ var NativeMO=window.MutationObserver;
+ /* Global observer budget: ~80 whole-document observers each rescanning
+    the DOM is the saturation point. Deliver at most 24 observer
+    callbacks/sec (burst 24 so a user action after idle still reacts
+    instantly); each guard also has its own interval/click cadence.
+    While scrolling, deliveries wait for scroll idle (max 1200ms). */
+ var obsQueue=[],obsTokens=24,obsLastRefill=Date.now(),obsTimer=null,
+  obsQueuedSince=0;
+ function queueObserver(o){
+  if(!obsQueue.length)obsQueuedSince=Date.now();
+  obsQueue.push(o);pumpObservers()}
+ function pumpObservers(){
+  var now=Date.now();
+  obsTokens=Math.min(24,obsTokens+(now-obsLastRefill)*24/1000);
+  obsLastRefill=now;
+  if(obsQueue.length&&scrollWait(obsQueuedSince)>0){
+   if(!obsTimer)obsTimer=nativeST(function(){obsTimer=null;pumpObservers()},120);
+   return}
+  while(obsQueue.length&&obsTokens>=1){
+   obsTokens--;obsQueue.shift()._deliver();
+   if(obsQueue.length)obsQueuedSince=Math.min(obsQueuedSince,Date.now())}
+  if(obsQueue.length&&!obsTimer){
+   obsTimer=nativeST(function(){obsTimer=null;pumpObservers()},
+    Math.ceil((1-obsTokens)*1000/24)+5)}}
+ function GovernedMO(cb){
+  if(!governed()||window.__TURF_V70B_RAW_MO__)return new NativeMO(cb);
+  stats.observersWrapped++;
+  var records=[],self=this,queued=false;
+  this._deliver=function(){queued=false;var r=records;records=[];
+   try{cb(r,self)}catch(e){}};
+  this._native=new NativeMO(function(recs){
+   records=records.concat(recs);
+   if(records.length>600)records=records.slice(-600);
+   if(queued){stats.obsCoalesced++;return}
+   queued=true;queueObserver(self)});
+  this._clear=function(){queued=false;records=[];
+   var i=obsQueue.indexOf(self);if(i>=0)obsQueue.splice(i,1)};
+ }
+ GovernedMO.prototype.observe=function(t,o){
+  /* Attribute watching on the whole document is the storm amplifier:
+     guards ping-pong style/class values, retriggering every observer.
+     Boot guards all also poll on (floored) intervals and react to clicks,
+     so dropping attribute observation keeps their fixes, just on the
+     interval cadence instead of instantly. childList/text still observed. */
+  if(o&&o.attributes&&!window.__TURF_V70B_RAW_MO__){
+   o=Object.assign({},o);delete o.attributes;delete o.attributeFilter;
+   delete o.attributeOldValue;stats.attrObsDropped++}
+  return this._native.observe(t,o)};
+ GovernedMO.prototype.disconnect=function(){this._clear();return this._native.disconnect()};
+ GovernedMO.prototype.takeRecords=function(){return this._native.takeRecords()};
+ window.MutationObserver=GovernedMO;
+}catch(e){stats.errors.push('mo:'+(e&&e.message))}
+
+try{
+ var nativeAEL=EventTarget.prototype.addEventListener;
+ EventTarget.prototype.addEventListener=function(type,fn,opts){
+  if(type==='resize'&&typeof fn==='function'&&governed()){
+   stats.resizeThrottled++;
+   var pending=null,lastArgs=null,lastThis=null;
+   var wrapped=function(){lastArgs=arguments;lastThis=this;
+    if(!pending)pending=setTimeout(function(){pending=null;
+     try{fn.apply(lastThis,lastArgs)}catch(e){}},150)};
+   return nativeAEL.call(this,type,wrapped,opts)}
+  return nativeAEL.call(this,type,fn,opts)};
+}catch(e){stats.errors.push('ael:'+(e&&e.message))}
+
+
+/* Write dedupe: guards constantly re-assert the same style/attribute/text,
+   and every redundant write fires dozens of whole-document observers,
+   whose callbacks write again. Skipping no-change writes preserves the
+   exact final DOM while collapsing the feedback loop at its source. */
+try{
+ var nativeSetProp=CSSStyleDeclaration.prototype.setProperty;
+ CSSStyleDeclaration.prototype.setProperty=function(prop,val,prio){
+  val=String(val);prio=prio||'';
+  if(this.getPropertyValue(prop)===val&&this.getPropertyPriority(prop)===prio){
+   stats.writesSkipped++;return}
+  return nativeSetProp.call(this,prop,val,prio)};
+ var nativeSetAttr=Element.prototype.setAttribute;
+ Element.prototype.setAttribute=function(name,val){
+  val=String(val);
+  if(this.getAttribute(name)===val){stats.writesSkipped++;return}
+  return nativeSetAttr.call(this,name,val)};
+ var tcDesc=Object.getOwnPropertyDescriptor(Node.prototype,'textContent');
+ if(tcDesc&&tcDesc.set){Object.defineProperty(Node.prototype,'textContent',{
+  configurable:true,enumerable:tcDesc.enumerable,get:tcDesc.get,
+  set:function(v){if(this.childNodes.length<=1&&this.textContent===String(v)){
+    stats.writesSkipped++;return}return tcDesc.set.call(this,v)}})}
+ var ihDesc=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');
+ if(ihDesc&&ihDesc.set){Object.defineProperty(Element.prototype,'innerHTML',{
+  configurable:true,enumerable:ihDesc.enumerable,get:ihDesc.get,
+  set:function(v){if(typeof v==='string'&&v.length<30000&&this.innerHTML===v){
+    stats.writesSkipped++;return}return ihDesc.set.call(this,v)}})}
+ var nativeAppend=Node.prototype.appendChild;
+ Node.prototype.appendChild=function(node){
+  if(node&&node.parentNode===this&&this.lastChild===node){
+   stats.writesSkipped++;return node}
+  return nativeAppend.call(this,node)};
+ /* same-value property writes bypass setAttribute/setProperty dedupe */
+ function dedupeProp(proto,prop){
+  var d=Object.getOwnPropertyDescriptor(proto,prop);
+  if(!d||!d.set||!d.configurable)return;
+  Object.defineProperty(proto,prop,{configurable:true,enumerable:d.enumerable,
+   get:d.get,set:function(v){if(this[prop]===v){stats.writesSkipped++;return}
+    return d.set.call(this,v)}})}
+ dedupeProp(Element.prototype,'className');
+ dedupeProp(CSSStyleDeclaration.prototype,'cssText');
+ dedupeProp(HTMLElement.prototype,'title');
+ dedupeProp(HTMLElement.prototype,'hidden');
+ var dtl=DOMTokenList.prototype,nativeAdd=dtl.add,nativeRemove=dtl.remove,
+  nativeToggle=dtl.toggle;
+ dtl.add=function(){var t=Array.prototype.slice.call(arguments);
+  if(t.length&&t.every(function(x){return this.contains(x)},this)){
+   stats.writesSkipped++;return}
+  return nativeAdd.apply(this,t)};
+ dtl.remove=function(){var t=Array.prototype.slice.call(arguments);
+  if(t.length&&t.every(function(x){return !this.contains(x)},this)){
+   stats.writesSkipped++;return}
+  return nativeRemove.apply(this,t)};
+ dtl.toggle=function(token,force){
+  if(force!==undefined&&this.contains(token)===!!force){
+   stats.writesSkipped++;return !!force}
+  return nativeToggle.call(this,token,force)};
+}catch(e){stats.errors.push('dedupe:'+(e&&e.message))}
+
+/* ---- top currencies (Coming Soon placeholders, no fake balance) ---- */
+var GEM='<svg viewBox="0 0 32 32" aria-hidden="true">'
+ +'<defs><linearGradient id="turfV70bGem" x1="0" y1="0" x2="1" y2="1">'
+ +'<stop offset="0" stop-color="#e9d5ff"/><stop offset=".45" stop-color="#a855f7"/>'
+ +'<stop offset="1" stop-color="#6d28d9"/></linearGradient></defs>'
+ +'<path d="M9 4h14l6 8-13 16L3 12z" fill="url(#turfV70bGem)" stroke="#ddd6fe" stroke-width="1.4" stroke-linejoin="round"/>'
+ +'<path d="M3 12h26M9 4l7 8 7-8M16 12v16" fill="none" stroke="rgba(255,255,255,.65)" stroke-width="1.1"/>'
+ +'<path class="turf-v70b-shine" d="M11 5l4 0-6 20-3 0z" fill="rgba(255,255,255,.55)"/></svg>';
+var CASH='<svg viewBox="0 0 32 32" aria-hidden="true">'
+ +'<defs><linearGradient id="turfV70bCash" x1="0" y1="0" x2="0" y2="1">'
+ +'<stop offset="0" stop-color="#bbf7d0"/><stop offset=".5" stop-color="#22c55e"/>'
+ +'<stop offset="1" stop-color="#15803d"/></linearGradient></defs>'
+ +'<g transform="rotate(-8 16 16)">'
+ +'<rect x="3" y="19" width="26" height="8" rx="1.6" fill="#14532d" stroke="#86efac"/>'
+ +'<rect x="3" y="14" width="26" height="8" rx="1.6" fill="url(#turfV70bCash)" stroke="#bbf7d0"/>'
+ +'<rect x="3" y="9" width="26" height="8" rx="1.6" fill="url(#turfV70bCash)" stroke="#dcfce7"/>'
+ +'<rect x="13" y="8" width="6" height="20" fill="#f59e0b" stroke="#fde68a"/>'
+ +'<text x="16" y="15.5" text-anchor="middle" font-size="7" font-weight="900" fill="#052e16">$</text>'
+ +'<path class="turf-v70b-shine" d="M8 9l3 0-4 18-3 0z" fill="rgba(255,255,255,.5)"/></g></svg>';
+function chip(cls,icon,label,title){
+ return '<div class="turf-v70b-chip '+cls+'" role="img" title="'+title+'" '
+  +'aria-label="'+title+'"><span class="turf-v70b-icon">'+icon+'</span>'
+  +'<span class="turf-v70b-copy"><small>'+label+'</small><strong>&mdash;</strong></span>'
+  +'<span class="turf-v70b-soon">COMING SOON</span></div>'}
+function ensureCurrencies(){
+ try{
+  var bar=document.getElementById('turfTopbar');
+  if(!bar||!document.body)return;
+  var st=document.getElementById('turf-v70b-early');
+  if(!st&&document.head){st=document.createElement('style');st.id='turf-v70b-early';
+   st.textContent=window.__TURF_V70B_CSS__||'';
+   document.head.insertBefore(st,document.head.firstChild)}
+  var wrap=document.getElementById('turfV70bCurrencies');
+  if(!wrap||wrap.parentNode!==bar){
+   if(wrap)wrap.remove();
+   wrap=document.createElement('div');wrap.id='turfV70bCurrencies';
+   wrap.innerHTML=chip('turf-v70b-chip-gem',GEM,'TRAINING PTS',
+     'Training Points — coming soon')
+    +chip('turf-v70b-chip-cash',CASH,'CASH','Cash — coming soon');
+   var wallet=bar.querySelector('.turf-top-wallet');
+   if(wallet&&wallet.nextSibling)bar.insertBefore(wrap,wallet.nextSibling);
+   else if(wallet)bar.appendChild(wrap);
+   else bar.insertBefore(wrap,bar.firstChild);
+   stats.currencies++}
+  /* undo hostile inline hiding of just our chips (converges: only writes
+     when a value is actually wrong) */
+  [wrap].concat(Array.prototype.slice.call(wrap.children)).forEach(function(e){
+   ['display','visibility','opacity'].forEach(function(p){
+    var v=e.style.getPropertyValue(p);
+    if(v&&(v==='none'||v==='hidden'||v==='0'))e.style.removeProperty(p)})});
+ }catch(e){stats.errors.push('cur:'+(e&&e.message))}}
+window.__TURF_V70B_ENSURE__=ensureCurrencies;
+var watchedBar=null;
+function watch(){
+ ensureCurrencies();
+ var bar=document.getElementById('turfTopbar');
+ if(bar&&bar===watchedBar)return;
+ watchedBar=bar;
+ if(bar){try{window.__TURF_V70B_RAW_MO__=1;
+   /* native ctor: later wrappers batch deliveries and would lose
+      the race against continuous hostile hiding */
+   new (typeof NativeMO==='function'?NativeMO:MutationObserver)(ensureCurrencies).observe(bar,
+  {childList:true,subtree:true,attributes:true,
+   attributeFilter:['style','class']});
+   window.__TURF_V70B_RAW_MO__=0}catch(e){window.__TURF_V70B_RAW_MO__=0}}
+ else setTimeout(watch,300)}
+document.addEventListener('DOMContentLoaded',watch);
+window.addEventListener('load',ensureCurrencies);
+document.addEventListener('click',function(){setTimeout(ensureCurrencies,60)},true);
+/* topbar node itself can be rebuilt (orphaning the observer above);
+   a cheap native 250ms re-ensure covers that */
+(typeof nativeSI==='function'?nativeSI:setInterval)(function(){
+ ensureCurrencies();
+ if(document.getElementById('turfTopbar')!==watchedBar)watch()},250);
+watch();
+})();
+</script>
+
+
 <style id="turf-v69-early">
 /* v69: (1) utility bar hidden while profile open, dialog offset from top;
    (2) shop heading row compact so pack cards are in the initial viewport. */
@@ -25,20 +1008,19 @@ html body #fhqProfileModal#fhqProfileModal#fhqProfileModal .fhq-profile-dialog{
  max-height:calc(100dvh - 56px)!important;overflow-y:auto!important;overflow-x:hidden!important;
  box-sizing:border-box!important;padding-top:18px!important;visibility:visible!important;opacity:1!important;z-index:1!important}
 /* shop: heading/exclusive span full width at natural height, never a card-tall row */
-html body #fhqShopPage#fhqShopPage{padding-top:18px!important}
-html body #fhqShopPage#fhqShopPage .fhq-shop-inner{padding-top:10px!important;margin-top:0!important}
+html body #fhqShopPage#fhqShopPage{padding-top:8px!important}
+html body #fhqShopPage#fhqShopPage .fhq-shop-inner{padding-top:0!important;margin-top:0!important}
 html body #fhqShopGrid#fhqShopGrid{
- align-items:start!important;grid-auto-rows:auto!important;
+ align-items:stretch!important;grid-auto-rows:auto!important;
  margin-top:0!important;padding-top:0!important}
 html body #fhqShopGrid#fhqShopGrid>.fhq-v8831-shop-heading,
-html body #fhqShopGrid#fhqShopGrid>.fhq-shop-exclusive,
 html body #fhqShopPage#fhqShopPage .fhq-v8831-shop-heading{
- grid-column:1/-1!important;height:auto!important;min-height:0!important;max-height:170px!important;
+ grid-column:1/-1!important;height:auto!important;min-height:0!important;max-height:64px!important;
  align-self:start!important;margin-top:0!important;margin-bottom:6px!important;
  padding-top:0!important;padding-bottom:0!important;overflow:visible!important;transform:none!important}
-html body #fhqShopGrid#fhqShopGrid>.fhq-shop-item{margin-top:0!important;align-self:start!important}
+html body #fhqShopGrid#fhqShopGrid>.fhq-shop-item{margin-top:0!important;align-self:stretch!important}
 </style>
-<script>window.__TURF_V69_CSS__="\n/* v69: (1) utility bar hidden while profile open, dialog offset from top;\n   (2) shop heading row compact so pack cards are in the initial viewport. */\nhtml body.turf-v69-profile-open #turfTopbar#turfTopbar{\n visibility:hidden!important;opacity:0!important;pointer-events:none!important}\nhtml body #fhqProfileModal#fhqProfileModal#fhqProfileModal.turf-v66-open,\nhtml body #fhqProfileModal#fhqProfileModal#fhqProfileModal.open,\nhtml body #fhqProfileModal#fhqProfileModal#fhqProfileModal.show,\nhtml body #fhqProfileModal#fhqProfileModal#fhqProfileModal.active,\nhtml body #fhqProfileModal#fhqProfileModal#fhqProfileModal[aria-hidden=\"false\"]{\n position:fixed!important;inset:0!important;top:0!important;left:0!important;right:0!important;bottom:0!important;\n display:flex!important;align-items:flex-start!important;justify-content:center!important;\n overflow-y:auto!important;overflow-x:hidden!important;box-sizing:border-box!important;\n padding:20px 16px 16px!important;z-index:2147483647!important;\n background:rgba(2,8,16,.88)!important;visibility:visible!important;opacity:1!important;\n pointer-events:auto!important;transform:none!important}\nhtml body #fhqProfileModal#fhqProfileModal#fhqProfileModal .fhq-profile-dialog{\n position:relative!important;top:auto!important;left:auto!important;right:auto!important;bottom:auto!important;\n transform:none!important;margin:12px auto 16px!important;width:min(760px,100%)!important;max-width:100%!important;\n max-height:calc(100dvh - 56px)!important;overflow-y:auto!important;overflow-x:hidden!important;\n box-sizing:border-box!important;padding-top:18px!important;visibility:visible!important;opacity:1!important;z-index:1!important}\n/* shop: heading/exclusive span full width at natural height, never a card-tall row */\nhtml body #fhqShopPage#fhqShopPage{padding-top:18px!important}\nhtml body #fhqShopPage#fhqShopPage .fhq-shop-inner{padding-top:10px!important;margin-top:0!important}\nhtml body #fhqShopGrid#fhqShopGrid{\n align-items:start!important;grid-auto-rows:auto!important;\n margin-top:0!important;padding-top:0!important}\nhtml body #fhqShopGrid#fhqShopGrid>.fhq-v8831-shop-heading,\nhtml body #fhqShopGrid#fhqShopGrid>.fhq-shop-exclusive,\nhtml body #fhqShopPage#fhqShopPage .fhq-v8831-shop-heading{\n grid-column:1/-1!important;height:auto!important;min-height:0!important;max-height:170px!important;\n align-self:start!important;margin-top:0!important;margin-bottom:6px!important;\n padding-top:0!important;padding-bottom:0!important;overflow:visible!important;transform:none!important}\nhtml body #fhqShopGrid#fhqShopGrid>.fhq-shop-item{margin-top:0!important;align-self:start!important}\n";</script>
+<script>window.__TURF_V69_CSS__="\n/* v69: (1) utility bar hidden while profile open, dialog offset from top;\n   (2) shop heading row compact so pack cards are in the initial viewport. */\nhtml body.turf-v69-profile-open #turfTopbar#turfTopbar{\n visibility:hidden!important;opacity:0!important;pointer-events:none!important}\nhtml body #fhqProfileModal#fhqProfileModal#fhqProfileModal.turf-v66-open,\nhtml body #fhqProfileModal#fhqProfileModal#fhqProfileModal.open,\nhtml body #fhqProfileModal#fhqProfileModal#fhqProfileModal.show,\nhtml body #fhqProfileModal#fhqProfileModal#fhqProfileModal.active,\nhtml body #fhqProfileModal#fhqProfileModal#fhqProfileModal[aria-hidden=\"false\"]{\n position:fixed!important;inset:0!important;top:0!important;left:0!important;right:0!important;bottom:0!important;\n display:flex!important;align-items:flex-start!important;justify-content:center!important;\n overflow-y:auto!important;overflow-x:hidden!important;box-sizing:border-box!important;\n padding:20px 16px 16px!important;z-index:2147483647!important;\n background:rgba(2,8,16,.88)!important;visibility:visible!important;opacity:1!important;\n pointer-events:auto!important;transform:none!important}\nhtml body #fhqProfileModal#fhqProfileModal#fhqProfileModal .fhq-profile-dialog{\n position:relative!important;top:auto!important;left:auto!important;right:auto!important;bottom:auto!important;\n transform:none!important;margin:12px auto 16px!important;width:min(760px,100%)!important;max-width:100%!important;\n max-height:calc(100dvh - 56px)!important;overflow-y:auto!important;overflow-x:hidden!important;\n box-sizing:border-box!important;padding-top:18px!important;visibility:visible!important;opacity:1!important;z-index:1!important}\n/* shop: heading/exclusive span full width at natural height, never a card-tall row */\nhtml body #fhqShopPage#fhqShopPage{padding-top:8px!important}\nhtml body #fhqShopPage#fhqShopPage .fhq-shop-inner{padding-top:0!important;margin-top:0!important}\nhtml body #fhqShopGrid#fhqShopGrid{\n align-items:stretch!important;grid-auto-rows:auto!important;\n margin-top:0!important;padding-top:0!important}\nhtml body #fhqShopGrid#fhqShopGrid>.fhq-v8831-shop-heading,\nhtml body #fhqShopPage#fhqShopPage .fhq-v8831-shop-heading{\n grid-column:1/-1!important;height:auto!important;min-height:0!important;max-height:64px!important;\n align-self:start!important;margin-top:0!important;margin-bottom:6px!important;\n padding-top:0!important;padding-bottom:0!important;overflow:visible!important;transform:none!important}\nhtml body #fhqShopGrid#fhqShopGrid>.fhq-shop-item{margin-top:0!important;align-self:stretch!important}\n";</script>
 <script id="turf-v69-guard">
 (function(){'use strict';
 var stats={runs:0,profile:0,barHidden:0,barRestored:0,names:0,shop:0,scrollReset:0,errors:[]};
@@ -172,15 +1154,15 @@ function shopLayout(){
  }
  wasShop=isShop;
  if(!isShop)return;
- imp(shop,'padding-top','18px');imp(shop,'margin-top','0');
+ imp(shop,'padding-top','8px');imp(shop,'margin-top','0');
  var inner=shop.querySelector('.fhq-shop-inner');
- if(inner){imp(inner,'padding-top','10px');imp(inner,'margin-top','0')}
+ if(inner){imp(inner,'padding-top','0');imp(inner,'margin-top','0')}
  var grid=document.getElementById('fhqShopGrid');
- if(grid){imp(grid,'align-items','start');imp(grid,'grid-auto-rows','auto');
+ if(grid){imp(grid,'align-items','stretch');imp(grid,'grid-auto-rows','auto');
   imp(grid,'margin-top','0');imp(grid,'padding-top','0')}
- qa('.fhq-v8831-shop-heading,.fhq-shop-exclusive',shop).forEach(function(h){
+ qa('.fhq-v8831-shop-heading',shop).forEach(function(h){
   imp(h,'grid-column','1 / -1');imp(h,'height','auto');imp(h,'min-height','0');
-  imp(h,'max-height','170px');imp(h,'align-self','start');
+  imp(h,'max-height','64px');imp(h,'align-self','start');
   imp(h,'margin-top','0');imp(h,'margin-bottom','6px');
   imp(h,'padding-top','0');imp(h,'padding-bottom','0');imp(h,'transform','none')});
  /* pack cards visible in packs/featured mode (never fight avatar mode) */
