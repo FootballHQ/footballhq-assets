@@ -33593,7 +33593,9 @@ function buildCardFront(x,opts){opts=opts||{};var c=x.card||x;
 window.TURF_BUILD_CARD_FRONT=buildCardFront;
 function preloadPack(pulls){/*only this pack's pulls + their arena/logo, deduped*/
  var seen={},urls=[];
- pulls.forEach(function(x){urls.push(x.card.art)}); /*v158 row: fronts only*/
+ pulls.forEach(function(x){urls.push(x.card.art)});
+ urls.push('promo-rarity/art/turf-t.png','promo-rarity/art/arena.jpg',
+  'promo-ice/art/turf-t.png','promo-ice/art/arena.webp','promo-ice/art/signature.png'); /*v161 cinematic art*/
  urls.forEach(function(u){if(!u||seen[u])return;seen[u]=1;PACK_STATE.preloads++;
   var im=new Image();im.decoding='async';im.src=u})}
 function capParticles(root){var els=(root||document).querySelectorAll('.fhq-v58-particles i');
@@ -33726,86 +33728,130 @@ function summary(pack,pulls,coins){
  o.classList.add('open');o.dataset.phase='summary';
  wireRowActions(o,pack);
 }
-/* v160 Madden-style INDIVIDUAL reveal: whole row of backs stays visible,
-   then ONE card at a time spotlights in place (others dim), charges with
-   its rarity colour/shake, flips with its own rarity animation + SFX,
-   holds, settles back into the row, next card. Tap current card to skip
-   ahead; REVEAL ALL finishes. No canvas, no mini-packs, nothing thrown. */
-var TPR_DUR={common:750,uncommon:950,rare:1150,epic:1450,legendary:1750,obsidian:2050,signature:2450};
+/* v161 RESTORED original cinematics: row of backs -> ONE card at a time
+   plays its ORIGINAL canvas cinematic (Chat V3 TurfRarityReveal for the
+   7 rarities, ICE Frozen Awakening TurfIceReveal for ICE), exact engine,
+   timing, SFX and 960x540 layout from pre-v158 caller -> settles into
+   the row -> next card -> row summary. No CSS substitute animations.
+   SKIP per card + REVEAL ALL preserved. */
 function revealFallback(pack,pulls,coins){
  var o=document.getElementById('turfPackReveal');
  if(!o){o=document.createElement('div');o.id='turfPackReveal';document.body.appendChild(o)}
  o.classList.add('open');o.onclick=null;setPhase('revealing');o.dataset.phase='revealing';
  PACK_STATE.revealStarted=Date.now();
  preloadPack(pulls);capParticles(o);
- o.innerHTML=rowHTML(pack,pulls,coins,false);
- var slots=[].slice.call(o.querySelectorAll('.tpr-slot'));
- var sub=o.querySelector('.tpr-sub');
+ var idx=0,finished=false,gen=0,timer=null,anim=null,audio=null;
  var reduced=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
- var finished=false,idx=0,timer=null,gen=0;
- PACK_STATE.revealIndex=-1;PACK_STATE.revealRarity=null;PACK_STATE.revealMode='sequential-spotlight';
- function sfx(rar){
-  try{
-   if(document.hidden)return;
-   if(localStorage.getItem('turfSoundMuted')==='1')return;
-   if(localStorage.getItem('footballHQSoundOnV1')==='0')return;
-   var a=new Audio('promo-rarity/sfx/'+rar+'.mp3');a.volume=.5;
-   window.__tprAudio=a;a.play().catch(function(){});
-  }catch(e){}
+ PACK_STATE.revealIndex=-1;PACK_STATE.revealRarity=null;PACK_STATE.revealMode='v3-cinematic';
+ function muted(){try{return localStorage.getItem('turfSoundMuted')==='1'||
+   localStorage.getItem('footballHQSoundOnV1')==='0'}catch(e){return false}}
+ function stopFx(){try{anim&&anim.cancel&&anim.cancel()}catch(e){}
+  try{audio&&audio.pause()}catch(e){}anim=null;audio=null;clearTimeout(timer)}
+ function row(revealedUpTo,spot){
+  o.innerHTML=rowHTML(pack,pulls,coins,false);
+  var slots=[].slice.call(o.querySelectorAll('.tpr-slot'));
+  slots.forEach(function(el,i){if(i<=revealedUpTo)el.classList.add('revealed');
+   if(i===spot)el.classList.add('spotlight')});
+  var sub=o.querySelector('.tpr-sub');
+  if(sub)sub.textContent='Card '+Math.min(idx+1,pulls.length)+' of '+pulls.length;
+  var all=o.querySelector('[data-tpr="revealall"]');if(all)all.onclick=finish;
+  return slots;
  }
- function dur(el){
-  if(reduced)return 70;
-  var d=TPR_DUR[el.dataset.rarity]||950;
-  if(el.classList.contains('ice'))d+=450; /*ICE frost moment*/
-  return d;
+ function finish(){if(finished)return;finished=true;gen++;stopFx();
+  PACK_STATE.revealIndex=pulls.length;summary(pack,pulls,coins)}
+ function load(src,cors){return new Promise(function(res){var im=new Image();
+  if(cors)im.crossOrigin='anonymous';
+  im.onload=function(){res(im)};im.onerror=function(){res(null)};im.src=src})}
+ function settle(myGen){ /*cinematic done: front settles into row, brief hold*/
+  if(finished||myGen!==gen)return;stopFx();
+  row(idx,idx);PACK_STATE.revealIndex=idx;
+  var next=function(){if(finished||myGen!==gen)return;idx++;step()};
+  o.querySelectorAll('.tpr-slot').forEach(function(el){el.onclick=next});
+  timer=setTimeout(next,reduced?120:900);
  }
- function finish(){
-  if(finished)return;finished=true;gen++;clearTimeout(timer);
-  o.classList.remove('tpr-sequencing');delete o.dataset.current;
-  slots.forEach(function(el){el.classList.add('revealed');
-   el.classList.remove('spotlight','charging')});
-  if(sub)sub.textContent=pulls.length+' cards \u00b7 Balance: '+coins.toLocaleString()+' TURF Coins';
-  var ra=o.querySelector('.tpr-revealall');if(ra)ra.hidden=true;
-  var acts=o.querySelector('.tpr-rowactions');if(acts)acts.hidden=false;
-  PACK_STATE.revealIndex=slots.length;
-  setPhase('summary');o.dataset.phase='summary';
-  wireRowActions(o,pack);
+ function playIce(x,myGen){
+  o.innerHTML='<div class="tpr-card"><h2>ICE</h2>'+
+   '<div class="tpr-progress">FROZEN AWAKENING</div>'+
+   '<div class="tpr-stage"><canvas id="v156IceCanvas" width="960" height="540" '+
+   'data-rarity="'+esc(String(x.card.rarity).toLowerCase())+'" '+
+   'style="width:min(920px,92vw);height:auto;border-radius:16px;background:#04101e"></canvas></div>'+
+   '<div class="tpr-actions"><button type="button" data-tpr="iceskip">SKIP</button>'+
+   '<button type="button" class="secondary" data-tpr="revealall">REVEAL ALL</button></div></div>';
+  o.querySelector('[data-tpr="iceskip"]').onclick=function(){settle(myGen)};
+  o.querySelector('[data-tpr="revealall"]').onclick=finish;
+  Promise.all([load(x.card.art),load('promo-ice/art/turf-t.png'),
+   load('promo-ice/art/arena.webp'),load('promo-ice/art/signature.png')]).then(function(imgs){
+   if(finished||myGen!==gen)return;
+   if(!imgs[0]){settle(myGen);return}
+   var rar=x.card.rarity.charAt(0).toUpperCase()+x.card.rarity.slice(1);
+   try{
+    if(!muted()&&!reduced&&!document.hidden){ /*original ICE adapter SFX*/
+     audio=new Audio('promo-ice/ice-sfx.mp3');
+     var tm=(window.TurfIceReveal.timing&&
+       (window.TurfIceReveal.timing[rar]||window.TurfIceReveal.timing.Rare))||[3.85,9.2];
+     audio.playbackRate=3.85/tm[0];window.__tprAudio=audio;
+     audio.play().catch(function(){})}
+    anim=window.TurfIceReveal.play({canvas:o.querySelector('#v156IceCanvas'),
+     card:{id:x.card.id,number:x.card.num,name:x.card.name,rarity:rar,
+      overall:x.card.overall},
+     image:imgs[0],logo:imgs[1],background:imgs[2],signature:imgs[3],
+     onComplete:function(){settle(myGen)},reducedMotion:reduced});
+   }catch(e){settle(myGen)}
+  });
+ }
+ function playRarity(x,myGen){
+  var rar=String(x.card.rarity).toLowerCase();
+  o.innerHTML='<div class="tpr-card"><h2>'+esc(pack.name)+'</h2>'+
+   '<div class="tpr-progress">CARD '+(idx+1)+' OF '+pulls.length+'</div>'+
+   '<div class="tpr-stage"><canvas id="v156RarityCanvas" width="960" height="540" '+
+   'data-rarity="'+esc(rar)+'" '+
+   'style="width:min(920px,92vw);height:auto;border-radius:16px;background:#04101e"></canvas></div>'+
+   '<div class="tpr-actions"><button type="button" data-tpr="rarityskip">SKIP</button>'+
+   '<button type="button" class="secondary" data-tpr="revealall">REVEAL ALL</button></div></div>';
+  o.querySelector('[data-tpr="rarityskip"]').onclick=function(){settle(myGen)};
+  o.querySelector('[data-tpr="revealall"]').onclick=finish;
+  Promise.all([load(x.card.art,true),load('promo-rarity/art/turf-t.png',true),
+   load('promo-rarity/art/arena.jpg',true)]).then(function(imgs){
+   if(finished||myGen!==gen)return;
+   if(!imgs[0]){settle(myGen);return} /*art failed: static front, never blank*/
+   var stats=(window.TURF_CARD_STATS?window.TURF_CARD_STATS(x.card.id,x.card.rarity):null)||x.card.stats||{};
+   var vals=Object.values(stats).map(Number).filter(function(v){return isFinite(v)});
+   var overall=x.card.overall||(vals.length?Math.round(vals.reduce(function(a,b){return a+b},0)/vals.length):0);
+   var setLabel={'The Gridiron':'001 \u2014 The Gridiron','The Sideline':'002 \u2014 The Sideline',
+    'The Neon Tailgate':'003 \u2014 The Neon Tailgate'}[x.card.set]||x.card.set;
+   var num=x.card.num||parseInt(String(x.card.id).replace(/\D/g,''),10)||1;
+   try{
+    if(!muted()&&!document.hidden){ /*original per-rarity SFX, full volume*/
+     audio=new Audio('promo-rarity/sfx/'+rar+'.mp3');
+     window.__tprAudio=audio;audio.play().catch(function(){})}
+    anim=window.TurfRarityReveal.play({canvas:o.querySelector('#v156RarityCanvas'),
+     card:{id:x.card.id,number:num,name:x.card.name,rarity:rar,set:setLabel,
+      stats:stats,overall:overall},
+     image:imgs[0],logo:imgs[1],background:imgs[2],
+     onComplete:function(){settle(myGen)},reducedMotion:reduced});
+   }catch(e){settle(myGen)}
+  });
  }
  function step(){
   if(finished)return;
-  if(idx>=slots.length){finish();return}
-  var myGen=++gen,el=slots[idx],rar=el.dataset.rarity,total=dur(el);
-  var charge=reduced?20:Math.round(total*0.38);
-  PACK_STATE.revealIndex=idx;PACK_STATE.revealRarity=rar;
-  o.dataset.current=String(idx);o.classList.add('tpr-sequencing');
-  slots.forEach(function(x){x.classList.toggle('spotlight',x===el);
-   x.classList.remove('charging')});
-  el.classList.add('charging');
-  if(sub)sub.textContent='Card '+(idx+1)+' of '+slots.length+
-   (el.classList.contains('ice')?' \u00b7 ICE':'' )+' \u00b7 tap card to skip';
-  timer=setTimeout(function(){
+  if(idx>=pulls.length){finish();return}
+  var myGen=++gen,x=pulls[idx];
+  PACK_STATE.revealIndex=idx;
+  PACK_STATE.revealRarity=String(x.card.rarity).toLowerCase();
+  PACK_STATE.revealType=x.card.set==='ICE'?'ice':PACK_STATE.revealRarity;
+  row(idx-1,idx); /*row of backs, current card spotlighted (static)*/
+  timer=setTimeout(function(){ /*original 650ms back pause before flip*/
    if(finished||myGen!==gen)return;
-   el.classList.remove('charging');el.classList.add('revealed');sfx(rar);
-   timer=setTimeout(function(){
-    if(finished||myGen!==gen)return;
-    el.classList.remove('spotlight');idx++;step();
-   },Math.max(40,total-charge));
-  },charge);
+   if(x.card.set==='ICE'&&window.TurfIceReveal&&!x.__icePlayed){
+    x.__icePlayed=true;playIce(x,myGen);return}
+   if(x.card.set!=='ICE'&&window.TurfRarityReveal&&!x.__rarityPlayed&&
+      window.TurfRarityReveal.themes[String(x.card.rarity).toLowerCase()]){
+    x.__rarityPlayed=true;playRarity(x,myGen);return}
+   settle(myGen); /*engine missing: static front, never stuck*/
+  },reduced?60:650);
  }
- function skipCurrent(){
-  if(finished||idx>=slots.length)return;
-  var el=slots[idx];gen++;clearTimeout(timer);
-  el.classList.remove('charging','spotlight');el.classList.add('revealed');
-  idx++;step();
- }
- slots.forEach(function(el,i){
-  el.onclick=function(){if(i===idx)skipCurrent()};
- });
- var all=o.querySelector('[data-tpr="revealall"]');
- if(all)all.onclick=finish;
- step();
- var failsafe=slots.reduce(function(a,el){return a+dur(el)},600)+2500;
- setTimeout(finish,failsafe); /*never stuck*/
+ row(-1,0);
+ timer=setTimeout(step,reduced?60:450); /*original tear pause*/
 }
 function reveal(pack,pulls,coins){revealFallback(pack,pulls,coins)} /*v157 sole reveal owner*/
 var PACK_ALIAS={rookie_cards:'rookie',rookie_pack:'rookie',gridiron_pack:'gridiron',
@@ -33905,7 +33951,7 @@ window.TURF_PACK_POOLS=function(){
  return out};
 window.TURF_DEV_CHECKS=function(){
  var counts={};CATALOG.forEach(function(c){counts[c.set]=(counts[c.set]||0)+1});
- return{version:160,revealMode:PACK_STATE.revealMode||'sequential-spotlight',pools:window.TURF_PACK_POOLS?window.TURF_PACK_POOLS():null,phase:PACK_STATE.phase,txId:PACK_STATE.txId,
+ return{version:161,revealMode:PACK_STATE.revealMode||'v3-cinematic',pools:window.TURF_PACK_POOLS?window.TURF_PACK_POOLS():null,phase:PACK_STATE.phase,txId:PACK_STATE.txId,
   pending:!!readPending(),catalog:CATALOG.length,sets:counts,
   packs:Object.keys(PACKS),preloads:PACK_STATE.preloads,
   particlesCapped:PACK_STATE.particlesCapped,
@@ -33914,7 +33960,7 @@ window.TURF_DEV_CHECKS=function(){
   soleReveal:typeof window.fhqPlayPackReveal==='function'?'legacy-present-hidden':'absent'}};
 if(/[?&]dev=1/.test(location.search))setTimeout(function(){
  var d=document.createElement('div');d.id='turfDevChecks';
- d.textContent='TURF dev v160\n'+JSON.stringify(window.TURF_DEV_CHECKS(),null,1);
+ d.textContent='TURF dev v161\n'+JSON.stringify(window.TURF_DEV_CHECKS(),null,1);
  document.body.appendChild(d);console.table(window.TURF_DEV_CHECKS())},1200);
 /* Purchase buttons: capture before legacy handlers (legacy = server no-op) */
 document.addEventListener('click',function(e){
@@ -43229,44 +43275,12 @@ window.__TURF_V159_API__={sweep,covers,leaderboardTruth,solePage,dataTabs,career
 })();
 </script>
 
-<style id="turf-v160">
-/* v160 individual spotlight reveal: row visible, one card animates at a time */
-html body #turfPackReveal .tpr-row{overflow:visible!important}
-html body #turfPackReveal .tpr-slot{animation:none!important} /*kill legacy v152 all-slots pop*/
-html body #turfPackReveal .tpr-slot{transition:opacity .3s,filter .3s,transform .3s!important;position:relative!important}
-html body #turfPackReveal .tpr-sequencing .tpr-slot{opacity:.42!important;filter:saturate(.55) brightness(.75)!important}
-html body #turfPackReveal .tpr-sequencing .tpr-slot.spotlight{opacity:1!important;filter:none!important;z-index:6!important;transform:scale(1.07) translateY(-8px)!important}
-html body #turfPackReveal .tpr-slot.charging .tpr-backface{animation:tprCharge .28s ease-in-out infinite alternate!important}
-html body #turfPackReveal .tpr-slot.charging.rarity-common .tpr-backface{border-color:#cbd5e1!important;box-shadow:0 0 18px #cbd5e1!important}
-html body #turfPackReveal .tpr-slot.charging.rarity-uncommon .tpr-backface{border-color:#22c55e!important;box-shadow:0 0 30px #22c55e!important}
-html body #turfPackReveal .tpr-slot.charging.rarity-rare .tpr-backface{border-color:#38bdf8!important;box-shadow:0 0 38px #38bdf8!important}
-html body #turfPackReveal .tpr-slot.charging.rarity-epic .tpr-backface{border-color:#a855f7!important;box-shadow:0 0 48px #a855f7!important;animation:tprChargeShake .16s linear infinite!important}
-html body #turfPackReveal .tpr-slot.charging.rarity-legendary .tpr-backface{border-color:#f59e0b!important;box-shadow:0 0 58px #f59e0b!important;animation:tprChargeShake .14s linear infinite!important}
-html body #turfPackReveal .tpr-slot.charging.rarity-obsidian .tpr-backface{border-color:#e11d48!important;box-shadow:0 0 64px #e11d48,0 0 24px #000!important;animation:tprChargeShake .12s linear infinite!important}
-html body #turfPackReveal .tpr-slot.charging.rarity-signature .tpr-backface{border-color:#facc15!important;box-shadow:0 0 72px #facc15,0 0 34px #a855f7!important;animation:tprChargeShake .11s linear infinite!important}
-html body #turfPackReveal .tpr-slot.charging.ice .tpr-backface{border-color:#5be7ff!important;box-shadow:0 0 64px #5be7ff,0 0 26px #dff6ff!important}
-/* each rarity flips with its OWN animation (spotlight slot, flip untouched) */
-html body #turfPackReveal .tpr-slot.spotlight.revealed.rarity-common{animation:tprAnimCommon .7s ease-out!important}
-html body #turfPackReveal .tpr-slot.spotlight.revealed.rarity-uncommon{animation:tprAnimUncommon .9s ease-out!important}
-html body #turfPackReveal .tpr-slot.spotlight.revealed.rarity-rare{animation:tprAnimRare 1.1s ease-out!important}
-html body #turfPackReveal .tpr-slot.spotlight.revealed.rarity-epic{animation:tprAnimEpic 1.4s ease-out!important}
-html body #turfPackReveal .tpr-slot.spotlight.revealed.rarity-legendary{animation:tprAnimLegendary 1.7s ease-out!important}
-html body #turfPackReveal .tpr-slot.spotlight.revealed.rarity-obsidian{animation:tprAnimObsidian 2s ease-out!important}
-html body #turfPackReveal .tpr-slot.spotlight.revealed.rarity-signature{animation:tprAnimSignature 2.4s ease-out!important}
-html body #turfPackReveal .tpr-slot.spotlight.revealed.ice{animation:tprAnimIce 1.9s ease-out!important}
-@keyframes tprCharge{from{filter:brightness(.85)}to{filter:brightness(1.45)}}
-@keyframes tprChargeShake{0%{transform:translateX(-2px) rotate(-.6deg)}50%{transform:translateX(2px) rotate(.6deg)}100%{transform:translateX(-2px) rotate(-.6deg)}}
-@keyframes tprAnimCommon{0%{transform:scale(1.07)}45%{transform:scale(1.13) translateY(-10px)}100%{transform:scale(1.07) translateY(-8px)}}
-@keyframes tprAnimUncommon{0%{transform:scale(1.07);filter:brightness(1)}35%{transform:scale(1.15) translateY(-12px);filter:brightness(1.5) drop-shadow(0 0 18px #22c55e)}100%{transform:scale(1.07) translateY(-8px);filter:none}}
-@keyframes tprAnimRare{0%{transform:scale(1.07) rotate(-1deg)}30%{transform:scale(1.17) translateY(-14px) rotate(1deg);filter:brightness(1.6) drop-shadow(0 0 24px #38bdf8)}65%{transform:scale(1.11) translateY(-9px)}100%{transform:scale(1.07) translateY(-8px);filter:none}}
-@keyframes tprAnimEpic{0%{transform:scale(1.07)}18%{transform:scale(1.18) translate(-4px,-14px) rotate(-1.4deg);filter:drop-shadow(0 0 30px #a855f7)}38%{transform:scale(1.15) translate(4px,-12px) rotate(1.4deg)}60%{transform:scale(1.13) translateY(-10px);filter:brightness(1.45) drop-shadow(0 0 26px #a855f7)}100%{transform:scale(1.07) translateY(-8px);filter:none}}
-@keyframes tprAnimLegendary{0%{transform:scale(1.07)}20%{transform:scale(1.22) translateY(-18px);filter:brightness(1.7) drop-shadow(0 0 38px #f59e0b)}45%{transform:scale(1.16) translateY(-12px) rotate(-1deg)}70%{transform:scale(1.14) translateY(-11px);filter:brightness(1.4) drop-shadow(0 0 30px #f59e0b)}100%{transform:scale(1.07) translateY(-8px);filter:none}}
-@keyframes tprAnimObsidian{0%{transform:scale(1.07)}15%{transform:scale(1.2) translate(-5px,-16px) rotate(-1.8deg);filter:brightness(.8) drop-shadow(0 0 36px #e11d48)}32%{transform:scale(1.18) translate(5px,-14px) rotate(1.8deg)}55%{transform:scale(1.15) translateY(-11px);filter:brightness(1.35) drop-shadow(0 0 34px #e11d48)}100%{transform:scale(1.07) translateY(-8px);filter:none}}
-@keyframes tprAnimSignature{0%{transform:scale(1.07);filter:hue-rotate(0)}25%{transform:scale(1.24) translateY(-20px);filter:brightness(1.8) hue-rotate(40deg) drop-shadow(0 0 44px #facc15)}50%{transform:scale(1.17) translateY(-13px) rotate(-1deg);filter:brightness(1.5) hue-rotate(-30deg) drop-shadow(0 0 38px #a855f7)}78%{transform:scale(1.13) translateY(-10px);filter:brightness(1.35) drop-shadow(0 0 32px #facc15)}100%{transform:scale(1.07) translateY(-8px);filter:none}}
-@keyframes tprAnimIce{0%{transform:scale(1.07)}30%{transform:scale(1.19) translateY(-16px);filter:brightness(1.75) saturate(.7) drop-shadow(0 0 40px #5be7ff)}65%{transform:scale(1.13) translateY(-10px);filter:brightness(1.4) drop-shadow(0 0 30px #dff6ff)}100%{transform:scale(1.07) translateY(-8px);filter:none}}
+<style id="turf-v161">
+/* v161 original canvas cinematics only; no CSS reveal animations */
+html body #turfPackReveal .tpr-slot{animation:none!important}
+html body #turfPackReveal .tpr-slot.spotlight{outline:2px solid rgba(125,211,252,.8);outline-offset:3px}
+#v156RarityCanvas,#v156IceCanvas{display:block!important;max-width:100%!important;margin:0 auto}
 html body #turfPackReveal[data-phase="summary"] .tpr-flip{animation:none!important}
-@media(max-width:640px){html body #turfPackReveal .tpr-sequencing .tpr-slot.spotlight{transform:scale(1.04) translateY(-5px)!important}}
-@media(prefers-reduced-motion:reduce){html body #turfPackReveal .tpr-slot,html body #turfPackReveal .tpr-slot.charging .tpr-backface{animation:none!important;transition:none!important}}
 </style>
 </body>
 </html>
