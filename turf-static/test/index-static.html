@@ -8046,7 +8046,7 @@ function profiles(){var out=[];
  return out}
 function bestCoins(){var n=0;
  profiles().forEach(function(p){n=Math.max(n,num(p.hqCoins),num(p.coins))});
- try{n=Math.max(n,num(localStorage.getItem('footballHQCoinDisplayV2')))}catch(e){}
+ /*v166 no stale max-merge*/
  var top=document.getElementById('turfTopCoins');
  if(top)n=Math.max(n,num(top.textContent));
  return n}
@@ -33568,9 +33568,9 @@ var PACKS={
  hailmary:{name:'Hail Mary Pack',price:700,cards:4,odds:[['epic',50],['legendary',40],['obsidian',3.33],['signature',6.67]]},
  primetime:{name:'Primetime Pack',price:1000,cards:5,odds:[['legendary',80],['obsidian',6.67],['signature',13.33]]},
  training:{name:'Training Pack',price:50,cards:2,odds:[['common',40],['uncommon',30],['rare',25],['epic',5]]}, /*v132*/
- protraining:{name:'Pro Training Pack',price:150,cards:3,odds:[['rare',60],['epic',30],['legendary',10]]}}; /*v132*/
+ protraining:{name:'Pro Training Pack',price:150,cards:3,odds:[['rare',60],['epic',30],['legendary',10]]},mystery:{name:'Mystery Pack',price:0,cards:1,odds:[['common',70],['uncommon',20],['rare',8],['epic',1.5],['legendary',0.4],['obsidian',0.07],['signature',0.03]]}}; /*v132*/
 var CATALOG=[{"id":"tg001","name":"Conjuke","set":"The Gridiron","rarity":"common","art":"https://turftrials.com/v88-36/cards/001/tg001.png"},{"id":"tg002","name":"Turfling","set":"The Gridiron","rarity":"common","art":"https://turftrials.com/v88-36/cards/001/tg002.png"},{"id":"tg003","name":"Teezy","set":"The Gridiron","rarity":"common","art":"https://turftrials.com/v88-36/cards/001/tg003.png"},{"id":"tg004","name":"Towelow","set":"The Gridiron","rarity":"common","art":"https://turftrials.com/v88-36/cards/001/tg004.png"},{"id":"tg005","name":"Hashling","set":"The Gridiron","rarity":"common","art":"https://turftrials.com/v88-36/cards/001/tg005.png"},{"id":"tg006","name":"Cleatle","set":"The Gridiron","rarity":"uncommon","art":"https://turftrials.com/v88-36/cards/001/tg006.png"},{"id":"tg007","name":"Flagoon","set":"The Gridiron","rarity":"uncommon","art":"https://turftrials.com/v88-36/cards/001/tg007.png"},{"id":"tg008","name":"Downster","set":"The Gridiron","rarity":"uncommon","art":"https://turftrials.com/v88-36/cards/001/tg008.png"},{"id":"tg009","name":"Chaynk","set":"The Gridiron","rarity":"uncommon","art":"https://turftrials.com/v88-36/cards/001/tg009.png"},{"id":"tg010","name":"Glovolt","set":"The Gridiron","rarity":"uncommon","art":"https://turftrials.com/v88-36/cards/001/tg010.png"},{"id":"tg011","name":"Footsu","set":"The Gridiron","rarity":"uncommon","art":"https://turftrials.com/v88-36/cards/001/tg011.png"},{"id":"tg012","name":"Pylonix","set":"The Gridiron","rarity":"uncommon","art":"https://turftrials.com/v88-36/cards/001/tg012.png"},{"id":"tg013","name":"Visorcore","set":"The Gridiron","rarity":"uncommon","art":"https://turftrials.com/v88-36/cards/001/tg013.png"},{"id":"tg014","name":"Snapjaw","set":"The Gridiron","rarity":"uncommon","art":"https://turftrials.com/v88-36/cards/001/tg014.png"},{"id":"tg015","name":"Endzonian","set":"The Gridiron","rarity":"rare","art":"https://turftrials.com/v88-36/cards/001/tg015.png"},{"id":"tg016","name":"Goalem","set":"The Gridiron","rarity":"epic","art":"https://turftrials.com/v88-36/cards/001/tg016.png"},{"id":"tg017","name":"Helmutt","set":"The Gridiron","rarity":"epic","art":"https://turftrials.com/v88-36/cards/001/tg017.png"},{"id":"tg018","name":"Turfquake","set":"The Gridiron","rarity":"epic","art":"https://turftrials.com/v88-36/cards/001/tg018.png"},{"id":"tg019","name":"Stadion","set":"The Gridiron","rarity":"legendary","art":"https://turftrials.com/v88-36/cards/001/tg019.png"},{"id":"tg020","name":"The Gridiron","set":"The Gridiron","rarity":"obsidian","art":"https://turftrials.com/v88-36/cards/001/tg020.png"},{"id":"tg021","name":"Pylonix \\u2014 Goal Line Inferno","set":"The Gridiron","rarity":"signature","art":"https://turftrials.com/v88-36/cards/021-pylonix-signature-exact.png"},{"id":"tg022","name":"Visorcore \\u2014 Lights Out","set":"The Gridiron","rarity":"signature","art":"https://turftrials.com/v88-36/cards/022-visorcore-signature-exact.png"},{"id":"tg023","name":"Stadion \\u2014 Sunday Awakening","set":"The Gridiron","rarity":"signature","art":"https://turftrials.com/v88-36/cards/023-stadion-signature-exact.png"},{"id":"tg024","name":"Footsu \\u2014 Perfect Spiral","set":"The Gridiron","rarity":"signature","art":"https://turftrials.com/v88-36/cards/024-footsu-signature-exact.png"},{"id":"ts002-001","name":"Conehead Cal","set":"The Sideline","rarity":"common","art":"https://turftrials.com/v88-36/cards/002/ts002-001.png"},{"id":"ts002-002","name":"Whistle Wit","set":"The Sideline","rarity":"common","art":"https://turftrials.com/v88-36/cards/002/ts002-002.png"},{"id":"ts002-003","name":"Towel Snap","set":"The Sideline","rarity":"common","art":"https://turftrials.com/v88-36/cards/002/ts002-003.png"},{"id":"ts002-004","name":"Clip Kip","set":"The Sideline","rarity":"common","art":"https://turftrials.com/v88-36/cards/002/ts002-004.png"},{"id":"ts002-005","name":"Bench Bro","set":"The Sideline","rarity":"common","art":"https://turftrials.com/v88-36/cards/002/ts002-005.png"},{"id":"ts002-006","name":"Cup Stack Jack","set":"The Sideline","rarity":"common","art":"https://turftrials.com/v88-36/cards/002/ts002-006.png"},{"id":"ts002-007","name":"Tape Roll Tony","set":"The Sideline","rarity":"common","art":"https://turftrials.com/v88-36/cards/002/ts002-007.png"},{"id":"ts002-008","name":"Lace Ace","set":"The Sideline","rarity":"common","art":"https://turftrials.com/v88-36/cards/002/ts002-008.png"},{"id":"ts002-009","name":"Ball Pump Paul","set":"The Sideline","rarity":"common","art":"https://turftrials.com/v88-36/cards/002/ts002-009.png"},{"id":"ts002-010","name":"Waterboy Wally","set":"The Sideline","rarity":"common","art":"https://turftrials.com/v88-36/cards/002/ts002-010.png"},{"id":"ts002-011","name":"Glove Guy","set":"The Sideline","rarity":"common","art":"https://turftrials.com/v88-36/cards/002/ts002-011.png"},{"id":"ts002-012","name":"Gator Gulp","set":"The Sideline","rarity":"common","art":"https://turftrials.com/v88-36/cards/002/ts002-012.png"},{"id":"ts002-013","name":"Chalk Chuck","set":"The Sideline","rarity":"common","art":"https://turftrials.com/v88-36/cards/002/ts002-013.png"},{"id":"ts002-014","name":"Sticky Stan","set":"The Sideline","rarity":"common","art":"https://turftrials.com/v88-36/cards/002/ts002-014.png"},{"id":"ts002-015","name":"Headset Hank","set":"The Sideline","rarity":"uncommon","art":"https://turftrials.com/v88-36/cards/002/ts002-015.png"},{"id":"ts002-016","name":"Net Ripper","set":"The Sideline","rarity":"uncommon","art":"https://turftrials.com/v88-36/cards/002/ts002-016.png"},{"id":"ts002-017","name":"Strapzap","set":"The Sideline","rarity":"uncommon","art":"https://turftrials.com/v88-36/cards/002/ts002-017.png"},{"id":"ts002-018","name":"Chilly Willy","set":"The Sideline","rarity":"uncommon","art":"https://turftrials.com/v88-36/cards/002/ts002-018.png"},{"id":"ts002-019","name":"Megaphone Moe","set":"The Sideline","rarity":"uncommon","art":"https://turftrials.com/v88-36/cards/002/ts002-019.png"},{"id":"ts002-020","name":"Marker Mike","set":"The Sideline","rarity":"uncommon","art":"https://turftrials.com/v88-36/cards/002/ts002-020.png"},{"id":"ts002-021","name":"Downs Dash","set":"The Sideline","rarity":"uncommon","art":"https://turftrials.com/v88-36/cards/002/ts002-021.png"},{"id":"ts002-022","name":"Cable Carl","set":"The Sideline","rarity":"uncommon","art":"https://turftrials.com/v88-36/cards/002/ts002-022.png"},{"id":"ts002-023","name":"Playcard Pete","set":"The Sideline","rarity":"uncommon","art":"https://turftrials.com/v88-36/cards/002/ts002-023.png"},{"id":"ts002-024","name":"Chain Gang Chief","set":"The Sideline","rarity":"rare","art":"https://turftrials.com/v88-36/cards/002/ts002-024.png"},{"id":"ts002-025","name":"Flagger Flash","set":"The Sideline","rarity":"rare","art":"https://turftrials.com/v88-36/cards/002/ts002-025.png"},{"id":"ts002-026","name":"Cooler Crusher","set":"The Sideline","rarity":"rare","art":"https://turftrials.com/v88-36/cards/002/ts002-026.png"},{"id":"ts002-027","name":"Tablet Titan","set":"The Sideline","rarity":"rare","art":"https://turftrials.com/v88-36/cards/002/ts002-027.png"},{"id":"ts002-028","name":"Equip Master","set":"The Sideline","rarity":"rare","art":"https://turftrials.com/v88-36/cards/002/ts002-028.png"},{"id":"ts002-029","name":"Clock Commander","set":"The Sideline","rarity":"rare","art":"https://turftrials.com/v88-36/cards/002/ts002-029.png"},{"id":"ts002-030","name":"Coach Circuit","set":"The Sideline","rarity":"epic","art":"https://turftrials.com/v88-36/cards/002/ts002-030.png"},{"id":"ts002-031","name":"Cartwheel","set":"The Sideline","rarity":"epic","art":"https://turftrials.com/v88-36/cards/002/ts002-031.png"},{"id":"ts002-032","name":"Playcall Phantom","set":"The Sideline","rarity":"epic","art":"https://turftrials.com/v88-36/cards/002/ts002-032.png"},{"id":"ts002-033","name":"Signal Boost","set":"The Sideline","rarity":"epic","art":"https://turftrials.com/v88-36/cards/002/ts002-033.png"},{"id":"ts002-034","name":"Hydration Hero","set":"The Sideline","rarity":"epic","art":"https://turftrials.com/v88-36/cards/002/ts002-034.png"},{"id":"ts002-035","name":"Signal Storm","set":"The Sideline","rarity":"legendary","art":"https://turftrials.com/v88-36/cards/002/ts002-035.png"},{"id":"ts002-036","name":"First Down King","set":"The Sideline","rarity":"legendary","art":"https://turftrials.com/v88-36/cards/002/ts002-036.png"},{"id":"ts002-037","name":"Sideline Supreme","set":"The Sideline","rarity":"legendary","art":"https://turftrials.com/v88-36/cards/002/ts002-037.png"},{"id":"ts002-038","name":"Momentum Meter","set":"The Sideline","rarity":"legendary","art":"https://turftrials.com/v88-36/cards/002/ts002-038.png"},{"id":"ts002-039","name":"The Command Center","set":"The Sideline","rarity":"obsidian","art":"https://turftrials.com/v88-36/cards/002/ts002-039.png"},{"id":"ts002-040","name":"Coach Circuit \u2014 Signature","set":"The Sideline","rarity":"signature","art":"https://turftrials.com/v88-36/cards/002/ts002-040.png"},{"id":"003-01","name":"Tailgate Titan","set":"The Neon Tailgate","rarity":"common","art":"set003/003-01.png?v=tailgate003-v5"},{"id":"003-02","name":"Grill Master Gus","set":"The Neon Tailgate","rarity":"common","art":"set003/003-02.png?v=tailgate003-v5"},{"id":"003-03","name":"Neon Nacho","set":"The Neon Tailgate","rarity":"common","art":"set003/003-03.png?v=tailgate003-v5"},{"id":"003-04","name":"Cooler Captain","set":"The Neon Tailgate","rarity":"common","art":"set003/003-04.png?v=tailgate003-v5"},{"id":"003-05","name":"Foam Finger Fred","set":"The Neon Tailgate","rarity":"common","art":"set003/003-05.png?v=tailgate003-v5"},{"id":"003-06","name":"Parking Lot Prince","set":"The Neon Tailgate","rarity":"common","art":"set003/003-06.png?v=tailgate003-v5"},{"id":"003-07","name":"Charcoal Charlie","set":"The Neon Tailgate","rarity":"common","art":"set003/003-07.png?v=tailgate003-v5"},{"id":"003-08","name":"Dip Dynasty","set":"The Neon Tailgate","rarity":"common","art":"set003/003-08.png?v=tailgate003-v5"},{"id":"003-09","name":"Cornhole King","set":"The Neon Tailgate","rarity":"common","art":"set003/003-09.png?v=tailgate003-v5"},{"id":"003-10","name":"Jersey June","set":"The Neon Tailgate","rarity":"common","art":"set003/003-10.png?v=tailgate003-v5"},{"id":"003-11","name":"Rally Towel Rex","set":"The Neon Tailgate","rarity":"common","art":"set003/003-11.png?v=tailgate003-v5"},{"id":"003-12","name":"Snack Stadium Sam","set":"The Neon Tailgate","rarity":"common","art":"set003/003-12.png?v=tailgate003-v5"},{"id":"003-13","name":"Midnight Marinade","set":"The Neon Tailgate","rarity":"uncommon","art":"set003/003-13.png?v=tailgate003-v5"},{"id":"003-14","name":"Propane Prophet","set":"The Neon Tailgate","rarity":"uncommon","art":"set003/003-14.png?v=tailgate003-v5"},{"id":"003-15","name":"Salsa Surge","set":"The Neon Tailgate","rarity":"uncommon","art":"set003/003-15.png?v=tailgate003-v5"},{"id":"003-16","name":"Banner Baron","set":"The Neon Tailgate","rarity":"uncommon","art":"set003/003-16.png?v=tailgate003-v5"},{"id":"003-17","name":"Ketchup Comet","set":"The Neon Tailgate","rarity":"uncommon","art":"set003/003-17.png?v=tailgate003-v5"},{"id":"003-18","name":"Mustard Meteor","set":"The Neon Tailgate","rarity":"uncommon","art":"set003/003-18.png?v=tailgate003-v5"},{"id":"003-19","name":"Pickle Blitz","set":"The Neon Tailgate","rarity":"uncommon","art":"set003/003-19.png?v=tailgate003-v5"},{"id":"003-20","name":"Pretzel Phantom","set":"The Neon Tailgate","rarity":"uncommon","art":"set003/003-20.png?v=tailgate003-v5"},{"id":"003-21","name":"Wing Wizard","set":"The Neon Tailgate","rarity":"uncommon","art":"set003/003-21.png?v=tailgate003-v5"},{"id":"003-22","name":"Bratwurst Baron","set":"The Neon Tailgate","rarity":"uncommon","art":"set003/003-22.png?v=tailgate003-v5"},{"id":"003-23","name":"Soda Summit","set":"The Neon Tailgate","rarity":"rare","art":"set003/003-23.png?v=tailgate003-v5"},{"id":"003-24","name":"Chip Champion","set":"The Neon Tailgate","rarity":"rare","art":"set003/003-24.png?v=tailgate003-v5"},{"id":"003-25","name":"Queso Quake","set":"The Neon Tailgate","rarity":"rare","art":"set003/003-25.png?v=tailgate003-v5"},{"id":"003-26","name":"Lawn Chair Legend","set":"The Neon Tailgate","rarity":"rare","art":"set003/003-26.png?v=tailgate003-v5"},{"id":"003-27","name":"Canopy Commander","set":"The Neon Tailgate","rarity":"rare","art":"set003/003-27.png?v=tailgate003-v5"},{"id":"003-28","name":"Tailgate Oracle","set":"The Neon Tailgate","rarity":"rare","art":"set003/003-28.png?v=tailgate003-v5"},{"id":"003-29","name":"Smoke Signal Sage","set":"The Neon Tailgate","rarity":"rare","art":"set003/003-29.png?v=tailgate003-v5"},{"id":"003-30","name":"Feast Phantom","set":"The Neon Tailgate","rarity":"epic","art":"set003/003-30.png?v=tailgate003-v5"},{"id":"003-31","name":"Golden Grill","set":"The Neon Tailgate","rarity":"epic","art":"set003/003-31.png?v=tailgate003-v5"},{"id":"003-32","name":"Platinum Platter","set":"The Neon Tailgate","rarity":"epic","art":"set003/003-32.png?v=tailgate003-v5"},{"id":"003-33","name":"Diamond Dip","set":"The Neon Tailgate","rarity":"legendary","art":"set003/003-33.png?v=tailgate003-v5"},{"id":"003-34","name":"Crown of Coals","set":"The Neon Tailgate","rarity":"legendary","art":"set003/003-34.png?v=tailgate003-v5"},{"id":"003-35","name":"Emperor Ember","set":"The Neon Tailgate","rarity":"obsidian","art":"set003/003-35.png?v=tailgate003-v5"},{"id":"003-36","name":"Mythic Menu","set":"The Neon Tailgate","rarity":"signature","art":"set003/003-36.png?v=tailgate003-v5"},{"id": "ice-001", "name": "Snowball Sid", "set": "ICE", "rarity": "rare", "art": "promo-ice/fronts/ice-001.webp", "back": "promo-ice/backs/ice-001.webp", "num": 1, "overall": 84, "stats": {"SPD": 91, "STR": 80, "IQ": 80, "CRG": 85, "AGI": 94, "END": 85, "ACC": 76, "LCK": 81}},{"id": "ice-002", "name": "Frostbite Fred", "set": "ICE", "rarity": "rare", "art": "promo-ice/fronts/ice-002.webp", "back": "promo-ice/backs/ice-002.webp", "num": 2, "overall": 85, "stats": {"SPD": 78, "STR": 94, "IQ": 87, "CRG": 91, "AGI": 76, "END": 93, "ACC": 79, "LCK": 82}},{"id": "ice-003", "name": "Icicle Ike", "set": "ICE", "rarity": "rare", "art": "promo-ice/fronts/ice-003.webp", "back": "promo-ice/backs/ice-003.webp", "num": 3, "overall": 86, "stats": {"SPD": 98, "STR": 74, "IQ": 80, "CRG": 84, "AGI": 96, "END": 86, "ACC": 86, "LCK": 80}},{"id": "ice-004", "name": "Slush Rush", "set": "ICE", "rarity": "epic", "art": "promo-ice/fronts/ice-004.webp", "back": "promo-ice/backs/ice-004.webp", "num": 4, "overall": 88, "stats": {"SPD": 96, "STR": 82, "IQ": 86, "CRG": 89, "AGI": 98, "END": 90, "ACC": 83, "LCK": 80}},{"id": "ice-005", "name": "Glacier Grip", "set": "ICE", "rarity": "epic", "art": "promo-ice/fronts/ice-005.webp", "back": "promo-ice/backs/ice-005.webp", "num": 5, "overall": 90, "stats": {"SPD": 87, "STR": 90, "IQ": 88, "CRG": 91, "AGI": 92, "END": 87, "ACC": 99, "LCK": 82}},{"id": "ice-006", "name": "Snowstorm Striker", "set": "ICE", "rarity": "epic", "art": "promo-ice/fronts/ice-006.webp", "back": "promo-ice/backs/ice-006.webp", "num": 6, "overall": 90, "stats": {"SPD": 89, "STR": 87, "IQ": 95, "CRG": 89, "AGI": 90, "END": 91, "ACC": 97, "LCK": 82}},{"id": "ice-007", "name": "Black Ice Blitz", "set": "ICE", "rarity": "legendary", "art": "promo-ice/fronts/ice-007.webp", "back": "promo-ice/backs/ice-007.webp", "num": 7, "overall": 93, "stats": {"SPD": 99, "STR": 86, "IQ": 94, "CRG": 94, "AGI": 99, "END": 93, "ACC": 94, "LCK": 85}},{"id": "ice-008", "name": "Polar Plow", "set": "ICE", "rarity": "legendary", "art": "promo-ice/fronts/ice-008.webp", "back": "promo-ice/backs/ice-008.webp", "num": 8, "overall": 93, "stats": {"SPD": 89, "STR": 99, "IQ": 94, "CRG": 98, "AGI": 86, "END": 99, "ACC": 93, "LCK": 86}},{"id": "ice-009", "name": "Absolute Zero", "set": "ICE", "rarity": "obsidian", "art": "promo-ice/fronts/ice-009.webp", "back": "promo-ice/backs/ice-009.webp", "num": 9, "overall": 95, "stats": {"SPD": 95, "STR": 99, "IQ": 96, "CRG": 98, "AGI": 93, "END": 98, "ACC": 96, "LCK": 87}},{"id": "ice-010", "name": "The Icebreaker", "set": "ICE", "rarity": "signature", "art": "promo-ice/fronts/ice-010.webp", "back": "promo-ice/backs/ice-010.webp", "num": 10, "overall": 97, "stats": {"SPD": 98, "STR": 98, "IQ": 99, "CRG": 98, "AGI": 97, "END": 99, "ACC": 99, "LCK": 89}}];/*v156 ICE after 003*/
-var byId={};CATALOG.forEach(function(c){byId[c.id]=c});
+window.TURF_CATALOG=CATALOG;var byId={};CATALOG.forEach(function(c){byId[c.id]=c});
 function esc(v){return String(v==null?'':v).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 /*v157 Chat architecture: ONE openPack + ONE buildCardFront.
  State machine idle->confirming->charging->revealing->summary->idle.
@@ -34195,7 +34195,7 @@ window.TURF_PACK_POOLS=function(){
  return out};
 window.TURF_DEV_CHECKS=function(){
  var counts={};CATALOG.forEach(function(c){counts[c.set]=(counts[c.set]||0)+1});
- return{version:165,revealMode:PACK_STATE.revealMode||'v3-cinematic-arrow',pools:window.TURF_PACK_POOLS?window.TURF_PACK_POOLS():null,phase:PACK_STATE.phase,txId:PACK_STATE.txId,
+ return{version:166,revealMode:PACK_STATE.revealMode||'v3-cinematic-arrow',pools:window.TURF_PACK_POOLS?window.TURF_PACK_POOLS():null,phase:PACK_STATE.phase,txId:PACK_STATE.txId,
   pending:!!readPending(),catalog:CATALOG.length,sets:counts,
   packs:Object.keys(PACKS),preloads:PACK_STATE.preloads,
   particlesCapped:PACK_STATE.particlesCapped,
@@ -43763,6 +43763,216 @@ html body #turfLeaderboardPage#turfLeaderboardPage#turfLeaderboardPage.v159-lb-n
  document.addEventListener('pointercancel',clear,true);
  document.addEventListener('click',function(){
   window.__TURF_INPUT_UNTIL__=Date.now()+60},true)})();
+</script>
+<style id="turf-v166-css">
+/*v166 overnight: instant render, no flicker, locker starts in place*/
+#fhqShopPage article,#fhqLockerPage .tlc-card{contain:layout paint;transform:none!important}
+#fhqLockerPage{transform:none!important;left:auto!important}
+html body .fhq-hamburger,html body [aria-label="Menu"]{outline:none!important;box-shadow:none!important;border-color:rgba(125,211,252,.35)!important}
+.turf-pressed{filter:brightness(1.25)}
+#v166Showcase{width:min(1179px,calc(100% - 52px));margin:18px auto;display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:16px}
+#v166Showcase .v166card{border:1px solid rgba(125,211,252,.35);border-radius:20px;padding:18px;background:linear-gradient(150deg,#0b2740,#071626);color:#fff;overflow:hidden}
+#v166Showcase img{width:100%;height:220px;object-fit:contain;filter:drop-shadow(0 14px 24px rgba(0,0,0,.5))}
+#v166Showcase h3{margin:8px 0 4px;font-size:24px}#v166Showcase p{color:#b7d7ea;margin:0 0 12px}
+#v166Showcase button,.v166btn{background:#57d977;border:0;border-radius:999px;padding:10px 18px;font-weight:900;cursor:pointer}
+@media(max-width:800px){#v166Showcase{grid-template-columns:1fr}}
+#v166GameModal{position:fixed;inset:0;z-index:99999;background:rgba(2,10,20,.94);display:none;place-items:center}
+#v166GameModal.open{display:grid}.v166game{width:min(720px,94vw);max-height:92vh;overflow:auto;background:linear-gradient(160deg,#0d2c47,#061423);border:1px solid #2b6b8f;border-radius:24px;padding:24px;color:#fff}
+.v166game button{background:#123c5c;color:#fff;border:1px solid #3b82a6;border-radius:12px;padding:12px 16px;font-weight:800;cursor:pointer;margin:4px}
+.v166game .big{font-size:42px;font-weight:1000;text-align:center;margin:18px}
+</style>
+<script id="turf-v166">
+(function(){'use strict';if(window.__TURF_V166__)return;window.__TURF_V166__=1;
+var LS={get:function(k,d){try{var v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},
+ set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+/* --- account persistence: one stable guest, remembered accounts, never rotate --- */
+try{
+ var tok=localStorage.getItem('turfAuthAccountTokenV1')||localStorage.getItem('turfStableGuestTokenV1');
+ if(!tok){tok='guest-'+Math.random().toString(36).slice(2)+Date.now().toString(36);
+  localStorage.setItem('turfStableGuestTokenV1',tok);localStorage.setItem('turfAuthAccountTokenV1',tok)}
+ else{localStorage.setItem('turfStableGuestTokenV1',tok);
+  if(!localStorage.getItem('turfAuthAccountTokenV1'))localStorage.setItem('turfAuthAccountTokenV1',tok)}
+ var prof=LS.get('turfAuthCachedProfileV1',null);
+ var known=LS.get('turfKnownAccountsV1',[]);
+ if(prof&&prof.username&&!known.some(function(a){return a.token===tok}))
+  {known.push({token:tok,username:prof.username,seen:Date.now()});LS.set('turfKnownAccountsV1',known)}
+ window.TURF_KNOWN_ACCOUNTS=function(){return LS.get('turfKnownAccountsV1',[])};
+}catch(e){}
+/* --- coin truth: profile authoritative, exact display, no max-merge stale --- */
+function syncCoins(){try{var p=LS.get('turfAuthCachedProfileV1',null);if(!p)return;
+ var n=Number(p.hqCoins!=null?p.hqCoins:p.coins);if(!isFinite(n))return;
+ localStorage.setItem('footballHQCoinDisplayV2',String(n));
+ ['turfAuthenticatedProfileV8921','footballHQAccountProfileV2','footballHQLastConfirmedAccountV821'].forEach(function(k){
+  try{var o=JSON.parse(localStorage.getItem(k)||'null');if(o){o.coins=n;o.hqCoins=n;localStorage.setItem(k,JSON.stringify(o))}}catch(e){}});
+ if(window.__fhqCosmetics)window.__fhqCosmetics.coins=n;
+ document.querySelectorAll('#turfTopCoins,#fhqGlobalCoins,#fhqShopCoins,#fhqPassCoins,#fhqLockerCoins,.turf-coin-count')
+  .forEach(function(el){var t=el.textContent.replace(/[^0-9]/g,'');
+   if(t&&Number(t)!==n)el.textContent=n.toLocaleString()});
+}catch(e){}}
+/* --- Sparks (renamed Training currency) + quick sell + Mystery --- */
+function sparks(){return Number(localStorage.getItem('turfSparksV1')||0)||0}
+function setSparks(n){localStorage.setItem('turfSparksV1',String(Math.max(0,Math.floor(n))));
+ document.querySelectorAll('[data-v166-sparks]').forEach(function(e){e.textContent=sparks().toLocaleString()})}
+window.TURF_SPARKS={get:sparks,set:setSparks};
+var SELL={common:5,uncommon:10,rare:25,epic:60,legendary:150,obsidian:400,signature:750};
+window.TURF_QUICK_SELL_DUPES=function(){try{
+ var own=window.TURF_OWNERSHIP();var total=0,sold=0;
+ Object.keys(own.counts).forEach(function(id){var extra=own.counts[id]-1;if(extra>0){
+  var card=(window.TURF_CATALOG||[]).find(function(c){return c.id===id});
+  total+=extra*(SELL[card?card.rarity:'common']||5);sold+=extra;own.counts[id]=1}});
+ if(!sold)return{sold:0,sparks:0};
+ var p=LS.get('turfAuthCachedProfileV1',{});p.turfCardCounts=own.counts;
+ p.collection=Object.keys(own.counts);p.inventory=p.collection.slice();
+ LS.set('turfAuthCachedProfileV1',p);
+ var tok2=localStorage.getItem('turfAuthAccountTokenV1')||'guest';
+ LS.set('turfPackCollectionV1:'+tok2,{counts:own.counts,collection:p.collection});
+ setSparks(sparks()+total);return{sold:sold,sparks:total};
+}catch(e){return{sold:0,sparks:0,error:String(e)}}};
+window.TURF_BUY_MYSTERY=function(){var cost=25;
+ if(sparks()<cost){alert('Need '+cost+' Sparks. Quick-sell duplicates to earn Sparks.');return false}
+ setSparks(sparks()-cost);window.TURF_BUY_PACK('mystery');return true};
+/* --- test account: unlimited coins, isolated, restorable --- */
+window.TURF_TEST_ACCOUNT=function(on){try{
+ if(on){if(!localStorage.getItem('turfRealProfileBackupV1')){
+   localStorage.setItem('turfRealProfileBackupV1',localStorage.getItem('turfAuthCachedProfileV1')||'');
+   localStorage.setItem('turfRealTokenBackupV1',localStorage.getItem('turfAuthAccountTokenV1')||'')}
+  localStorage.setItem('turfAuthAccountTokenV1','turf-test-account');
+  LS.set('turfAuthCachedProfileV1',{username:'TURF TEST',coins:999999999,hqCoins:999999999,
+   token:'turf-test-account',collection:[],turfCardCounts:{},inventory:[]});
+ }else{var b=localStorage.getItem('turfRealProfileBackupV1');
+  if(b)localStorage.setItem('turfAuthCachedProfileV1',b);
+  var t=localStorage.getItem('turfRealTokenBackupV1');
+  if(t)localStorage.setItem('turfAuthAccountTokenV1',t);
+  localStorage.removeItem('turfRealProfileBackupV1');localStorage.removeItem('turfRealTokenBackupV1')}
+ location.reload();}catch(e){}};
+if(/[?&]test=1/.test(location.search)&&localStorage.getItem('turfAuthAccountTokenV1')!=='turf-test-account')
+ window.TURF_TEST_ACCOUNT(true);
+/* --- leaderboard periods: local points history, honest backend note --- */
+function recordPoints(){try{var p=LS.get('turfAuthCachedProfileV1',null);if(!p)return;
+ var pts=Number(p.lifetimePoints||p.points||658)||0;var h=LS.get('turfPointsHistoryV1',[]);
+ var today=new Date().toISOString().slice(0,10);
+ if(!h.length||h[h.length-1].d!==today){h.push({d:today,pts:pts});LS.set('turfPointsHistoryV1',h.slice(-60))}else if(pts>h[h.length-1].pts){h[h.length-1].pts=pts;LS.set('turfPointsHistoryV1',h)}
+ window.TURF_PERIOD_POINTS=function(days){var h2=LS.get('turfPointsHistoryV1',[]);
+  if(h2.length<2)return null;var cutoff=Date.now()-days*864e5;
+  var base=h2.filter(function(x){return new Date(x.d).getTime()<=cutoff}).pop()||h2[0];
+  return Math.max(0,h2[h2.length-1].pts-base.pts)};
+}catch(e){}}
+/* --- 4 new games --- */
+var GAMES=[
+ {id:'snap',name:'Snap Count Showdown',tag:'REACTION',desc:'Wait for SNAP, then tap as fast as you can. False start = penalty.'},
+ {id:'route',name:'Route Runner',tag:'DODGE',desc:'Steer the receiver with ← →, dodge defenders, catch the ball.'},
+ {id:'cipher',name:'Playbook Cipher',tag:'MEMORY',desc:'Memorize the play call sequence, then repeat it.'},
+ {id:'fourth',name:'Fourth Down Fortune',tag:'RISK',desc:'Go for it or punt? Push your luck down the field.'}];
+window.TURF_NEW_GAMES=GAMES;
+function modal(){var m=document.getElementById('v166GameModal');
+ if(!m){m=document.createElement('div');m.id='v166GameModal';
+  m.innerHTML='<div class="v166game" role="dialog"></div>';document.body.appendChild(m);
+  m.addEventListener('click',function(e){if(e.target===m)m.classList.remove('open')})}
+ return m}
+function show(html){var m=modal();m.querySelector('.v166game').innerHTML=
+ '<button style="float:right" onclick="document.getElementById(\'v166GameModal\').classList.remove(\'open\')">✕</button>'+html;
+ m.classList.add('open');return m.querySelector('.v166game')}
+window.TURF_PLAY_NEW=function(id){
+ if(id==='snap'){var g=show('<h2>Snap Count Showdown</h2><p>Wait for SNAP…</p><div class="big" id="snapBig">READY</div><button id="snapBtn">TAP!</button>');
+  var t0=0,ready=false,to=setTimeout(function(){ready=true;t0=performance.now();
+   g.querySelector('#snapBig').textContent='SNAP!'},1200+Math.random()*2800);
+  g.querySelector('#snapBtn').onclick=function(){if(!ready){clearTimeout(to);
+    g.querySelector('#snapBig').textContent='FALSE START!';return}
+   var ms=Math.round(performance.now()-t0);
+   g.querySelector('#snapBig').textContent=ms+' ms'+(ms<300?' — ELITE!':ms<450?' — Great':' — Keep practicing')};return}
+ if(id==='route'){var g2=show('<h2>Route Runner</h2><p>← → move · dodge X · catch ●</p><canvas id="rr" width="520" height="340" style="width:100%;background:#0a3d24;border-radius:14px"></canvas><div class="big" id="rrScore">0</div>');
+  var cv=g2.querySelector('#rr'),ctx=cv.getContext('2d'),x=260,score=0,obs=[],frame=0,alive=true;
+  function key(e){if(e.key==='ArrowLeft')x=Math.max(20,x-28);if(e.key==='ArrowRight')x=Math.min(500,x+28)}
+  document.addEventListener('keydown',key);
+  (function loop(){if(!alive||!document.body.contains(cv)){document.removeEventListener('keydown',key);return}
+   frame++;if(frame%45===0)obs.push({x:30+Math.random()*460,y:-20,ball:Math.random()<.35});
+   ctx.clearRect(0,0,520,340);ctx.fillStyle='#fff';ctx.font='28px sans-serif';
+   ctx.fillText('🏃',x-14,320);obs=obs.filter(function(o){o.y+=4;
+    ctx.fillText(o.ball?'🏈':'❌',o.x-14,o.y);
+    if(o.y>290&&o.y<330&&Math.abs(o.x-x)<34){if(o.ball){score+=10;
+      g2.querySelector('#rrScore').textContent=score;return false}
+     alive=false;g2.querySelector('#rrScore').textContent='TACKLED! Score '+score}
+    return o.y<360});if(alive)requestAnimationFrame(loop)})();return}
+ if(id==='cipher'){var seq=[],round=0;
+  var g3=show('<h2>Playbook Cipher</h2><p id="pcMsg">Watch the play call…</p><div class="big" id="pcBig">—</div>'+
+   ['SLANT','GO','OUT','POST'].map(function(w){return '<button data-pc="'+w+'">'+w+'</button>'}).join(''));
+  var words=['SLANT','GO','OUT','POST'],input=[];
+  function next(){round++;seq.push(words[Math.floor(Math.random()*4)]);input=[];
+   g3.querySelector('#pcMsg').textContent='Round '+round+' — watch…';var i=0;
+   var iv=setInterval(function(){g3.querySelector('#pcBig').textContent=seq[i]||'YOUR TURN';
+    i++;if(i>seq.length){clearInterval(iv);
+     g3.querySelector('#pcMsg').textContent='Repeat '+seq.length+' calls'}},750)}
+  g3.querySelectorAll('[data-pc]').forEach(function(b){b.onclick=function(){
+   input.push(b.dataset.pc);var i=input.length-1;
+   if(input[i]!==seq[i]){g3.querySelector('#pcBig').textContent='WRONG ROUTE — Round '+round;seq=[];round=0;return}
+   if(input.length===seq.length){g3.querySelector('#pcBig').textContent='COMPLETE!';setTimeout(next,700)}}});
+  next();return}
+ if(id==='fourth'){var yards=0,down=1;
+  var g4=show('<h2>Fourth Down Fortune</h2><p>Gain 40 yards to score. Each play: safe 3–7, deep 0–18 (risk turnover).</p><div class="big" id="fdBig">0 / 40 yd</div><button id="fdSafe">SAFE PLAY</button><button id="fdDeep">DEEP SHOT</button>');
+  function upd(m){g4.querySelector('#fdBig').textContent=m||(yards+' / 40 yd · Play '+down)}
+  g4.querySelector('#fdSafe').onclick=function(){yards+=3+Math.floor(Math.random()*5);down++;
+   upd(yards>=40?'TOUCHDOWN! 🏆':null);if(yards>=40)yards=0,down=1};
+  g4.querySelector('#fdDeep').onclick=function(){if(Math.random()<.3){yards=0;down=1;upd('TURNOVER! Start over');return}
+   yards+=Math.floor(Math.random()*19);down++;upd(yards>=40?'TOUCHDOWN! 🏆':null);
+   if(yards>=40)yards=0,down=1};return}
+};
+/* --- DOM build: home showcase, featured avatars, sparks store, games, HQ scrub --- */
+function build(){
+ syncCoins();recordPoints();
+ var seen={};document.querySelectorAll('#fhqSidebar .turf-v80-cat,#fhqSidebar .turf-v79-cat,#fhqSidebar .fhq-nav-heading').forEach(function(h){var t=h.textContent.trim().toUpperCase();if(seen[t])h.remove();else seen[t]=1});
+ /* rename Training currency -> Sparks (top chip + shop tab) */
+ document.querySelectorAll('#turfTopbar *,#fhqShopPage [data-v129tab],#fhqShopPage h1,#fhqShopPage h2')
+  .forEach(function(e){if(e.children.length===0&&/^Training$/.test(e.textContent.trim()))
+   e.textContent='Sparks'});
+ var home=document.getElementById('fhqHome');
+ if(home&&!document.getElementById('v166Showcase')){
+  var hero=home.querySelector('.turf-major-hero')||home.firstElementChild;
+  var s=document.createElement('section');s.id='v166Showcase';
+  s.innerHTML=
+  '<div class="v166card"><span>❄ LIMITED TIME PROMO</span><img alt="ICE card" src="promo-ice/fronts/ice-010.webp"><h3>ICE Has Arrived</h3><p>0.5% bonus pull in every pack. Frozen Awakening reveal.</p><button data-v166-go="shop">OPEN PACKS</button></div>'+
+  '<div class="v166card"><span>🌑 OBSIDIAN CHASE</span><img alt="Midnight Field" src="https://turftrials.com/v88-36/cards/001/tg020.png"><h3>Midnight Field</h3><p>The Gridiron chase card everyone wants.</p><button data-v166-go="shop">CHASE IT</button></div>'+
+  '<div class="v166card"><span>✨ NEW AVATARS</span><div style="font-size:110px;text-align:center">🦊</div><h3>Neon Fox Avatar</h3><p>Fresh Locker identity drops in Featured.</p><button data-v166-go="shop">GET YOURS</button></div>';
+  if(hero&&hero.parentNode)hero.parentNode.insertBefore(s,hero.nextSibling);else home.appendChild(s);
+  s.querySelectorAll('[data-v166-go]').forEach(function(b){b.onclick=function(){
+   var n=document.querySelector('[data-fhq-nav="'+b.dataset.v166Go+'"]');if(n)n.click()}})}
+ /* featured avatars */
+ var feat=document.querySelector('#fhqShopPage [data-v94pane="featured"],#fhqShopPage .v94grid');
+ if(feat&&!document.getElementById('v166FeatAvatars')){
+  var d=document.createElement('div');d.id='v166FeatAvatars';d.className='v94card';
+  d.innerHTML='<div style="font-size:64px">🦊 🦍</div><b>Featured Avatars</b><span>Neon Fox · Galaxy Gorilla — equip in Locker</span>';
+  feat.prepend(d)}
+ /* sparks store: quick sell + mystery, inside Training/Sparks pane */
+ var pane=document.querySelector('#fhqShopPage [data-v94pane="training"]');
+ if(pane&&!document.getElementById('v166Sparks')){
+  var sp=document.createElement('div');sp.id='v166Sparks';sp.className='v94card';
+  sp.innerHTML='<b>⚡ Sparks Store</b><span>Balance: <b data-v166-sparks>'+sparks()+'</b> Sparks</span>'+
+   '<span>Quick-sell duplicate cards (keep 1 of each) for Sparks.</span>'+
+   '<button type="button" class="v94btn" id="v166Sell">QUICK SELL DUPLICATES</button>'+
+   '<span><b>Mystery Pack</b> · 1 card · Common+ · 70% Common / 20% Uncommon / 8% Rare / 2% Epic+</span>'+
+   '<button type="button" class="v94btn" id="v166Mystery">MYSTERY PACK · 25 SPARKS</button>';
+  pane.appendChild(sp);
+  sp.querySelector('#v166Sell').onclick=function(){var r=window.TURF_QUICK_SELL_DUPES();
+   alert(r.sold?('Sold '+r.sold+' duplicates for '+r.sparks+' Sparks'):'No duplicates to sell')};
+  sp.querySelector('#v166Mystery').onclick=function(){window.TURF_BUY_MYSTERY()}}
+ /* new games cards on Games page */
+ var games=document.querySelector('#fhqGamesPage .fhq-games-grid,#fhqGamesPage [class*="grid"],#fhqGamesPage');
+ if(games&&!document.getElementById('v166Games')){
+  var wrap=document.createElement('div');wrap.id='v166Games';
+  wrap.innerHTML='<h2 style="color:#fff">New Tonight</h2>'+GAMES.map(function(g){
+   return '<button class="v166btn" style="margin:6px" data-v166-game="'+g.id+'">'+g.name+' · '+g.tag+'</button>'}).join('');
+  games.appendChild(wrap);
+  wrap.querySelectorAll('[data-v166-game]').forEach(function(b){
+   b.onclick=function(){window.TURF_PLAY_NEW(b.dataset.v166Game)}})}
+ /* visible Football HQ scrub (text only, targeted) */
+ document.querySelectorAll('h1,h2,h3,button,span,p').forEach(function(e){
+  if(e.children.length===0&&/Football HQ|FOOTBALL HQ/.test(e.textContent))
+   e.textContent=e.textContent.replace(/Football HQ/g,'TURF').replace(/FOOTBALL HQ/g,'TURF')});
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(build,100)});
+else setTimeout(build,100);
+setInterval(function(){syncCoins();build()},1500);
+window.TURF_V166={sparks:sparks,games:GAMES,knownAccounts:window.TURF_KNOWN_ACCOUNTS};
+})();
 </script>
 </body>
 </html>
