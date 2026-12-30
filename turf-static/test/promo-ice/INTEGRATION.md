@@ -1,0 +1,20 @@
+# ICE integration candidate — staging review only
+
+Caleb approved the pure-ice reveal design and asked to add ICE. This branch does not activate the collection or deploy. Existing card pools are unchanged. The production worker deploys on main pushes, so do not merge before review, QA, and approval.
+
+## Server
+- account-rpc.js keeps original CARD_CATALOG untouched in randomCard, free daily rolls and set-completion rewards. getCollections appends ICE at the end only when enabled or an ICE card is already owned; getShop appends the same catalog. Existing ICE ownership is retained after expiry.
+- The optional server-only bonus roll runs once per eligible purchased card pack, after existing normal slots. It uses cryptographic randomness, checks explicit allowed pack IDs, finite dates, and an explicit probability (bounded to the proposed 0.005); default is OFF. Duplicate conversion uses the existing rarity conversion schedule. No completion coins or title are granted for ICE in this candidate.
+- Set TURF_ICE_CATALOG_ENABLED=1 only on an approved staging environment for catalog QA. To test limited-time bonus packs, also configure TURF_ICE_ENABLED=1, TURF_ICE_START, TURF_ICE_END, TURF_ICE_CHANCE, TURF_ICE_ELIGIBLE_PACKS. Eligibility, dates, acquisition method and odds need explicit approval. Do not set production variables or run deployment. The 84–97 TR values and 8 stats are proposed; trialsPlayable=false until the final game stat adapter is validated.
+- Node test: cd turf-static/worker && node --test ice-promo.test.mjs. The five isolated tests cover catalog uniqueness, default off, retention, invalid windows/config, exact gate and rarity boundaries, duplicate rewards.
+- Scope note: current worker card registry contains 001/002; current static frontend separately contains 003. Preserve all three; this change does not attempt to migrate or repair 003.
+
+## Client (Muse)
+- Public assets staged under /turf-static/test/promo-ice/, 20 original 720x1040 WebPs. demo.html is a standalone visual sandbox; use it only for testing, never as a real pack opener.
+- Load ice-reveal.js followed by ice-adapter.js in the CURRENT static client (root version at review: 152). The adapter accepts only an actual server-earned ICE card. Do not synthesize an ICE reward in a client-side rarity roll.
+- Current pack flow is fhqPlayPackReveal / its nested async reveal(i) in turf-static/test/index-static.html, around line 18670 at review. It currently sets revealing state, starts existing rarity FX and audio, then flips, increments revealed state and finishes. In the ICE-only branch, mount a canvas over the reward slide, call TurfIcePromo.playReward({reward, canvas, onComplete, muted, signal}) instead of the legacy FX/audio, resolve the existing flip completion exactly once, remove the canvas, and continue the existing carousel. AbortController.abort() or handle.skip() must let the already-earned reward be shown; no request to open a new pack. No double audio/confetti. Leave non-ICE reveals untouched.
+- The current set picker includes hard-coded 001–003 data. Render ICE after numbered sets from sets.ICE / authenticated owned array; use front and back from the card manifest (canonical id ice-001 through ice-010); show TR label and eight stat values, and avoid counting promo completion toward main set quests. Do not show the draft promo during disabled mode to players who do not own ICE.
+- Verify actual authoritative pack response, eligible purchased packs, no altered regular rarity odds, no free-daily ICE, set catalog count and locked/unlocked state, duplicates, skip, reduced motion, audio controls, mobile and desktop, fallback on failed art, safe navigation, no overlapping reveal modals, no double ownership mutation.
+- This branch contains the server candidate plus a client adapter, not the final wiring into large active index-static.html. Muse should adapt that callsite against the latest concurrent source and report staging QA before merge.
+
+**DO NOT DEPLOY / MERGE without explicit approval.**

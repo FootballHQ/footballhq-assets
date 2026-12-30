@@ -1,0 +1,135 @@
+[
+  {
+    "id": "003-01",
+    "number": 1,
+    "name": "Tailgate Titan",
+    "rarity": "common",
+    "stats": {
+      "SPD": 52,
+      "STR": 74,
+      "IQ": 52,
+      "CRG": 67,
+      "AGI": 50,
+      "END": 69,
+      "ACC": 55,
+      "LCK": 53
+    },
+    "overall": 59,
+    "set": "003 \u2014 The Tailgate",
+    "front": "cards/003-01.webp"
+  },
+  {
+    "id": "003-13",
+    "number": 13,
+    "name": "Midnight Marinade",
+    "rarity": "uncommon",
+    "stats": {
+      "SPD": 63,
+      "STR": 55,
+      "IQ": 79,
+      "CRG": 72,
+      "AGI": 63,
+      "END": 59,
+      "ACC": 72,
+      "LCK": 57
+    },
+    "overall": 65,
+    "set": "003 \u2014 The Tailgate",
+    "front": "cards/003-13.webp"
+  },
+  {
+    "id": "003-23",
+    "number": 23,
+    "name": "Soda Summit",
+    "rarity": "rare",
+    "stats": {
+      "SPD": 71,
+      "STR": 75,
+      "IQ": 66,
+      "CRG": 76,
+      "AGI": 68,
+      "END": 84,
+      "ACC": 67,
+      "LCK": 61
+    },
+    "overall": 71,
+    "set": "003 \u2014 The Tailgate",
+    "front": "cards/003-23.webp"
+  },
+  {
+    "id": "003-30",
+    "number": 30,
+    "name": "Feast Phantom",
+    "rarity": "epic",
+    "stats": {
+      "SPD": 88,
+      "STR": 75,
+      "IQ": 82,
+      "CRG": 83,
+      "AGI": 93,
+      "END": 82,
+      "ACC": 76,
+      "LCK": 69
+    },
+    "overall": 81,
+    "set": "003 \u2014 The Tailgate",
+    "front": "cards/003-30.webp"
+  },
+  {
+    "id": "003-33",
+    "number": 33,
+    "name": "Diamond Dip",
+    "rarity": "legendary",
+    "stats": {
+      "SPD": 84,
+      "STR": 85,
+      "IQ": 94,
+      "CRG": 85,
+      "AGI": 87,
+      "END": 80,
+      "ACC": 97,
+      "LCK": 79
+    },
+    "overall": 86,
+    "set": "003 \u2014 The Tailgate",
+    "front": "cards/003-33.webp"
+  },
+  {
+    "id": "003-35",
+    "number": 35,
+    "name": "Emperor Ember",
+    "rarity": "obsidian",
+    "stats": {
+      "SPD": 90,
+      "STR": 99,
+      "IQ": 88,
+      "CRG": 96,
+      "AGI": 83,
+      "END": 97,
+      "ACC": 88,
+      "LCK": 80
+    },
+    "overall": 90,
+    "set": "003 \u2014 The Tailgate",
+    "front": "cards/003-35.webp"
+  },
+  {
+    "id": "003-36",
+    "number": 36,
+    "name": "Mythic Menu",
+    "rarity": "signature",
+    "stats": {
+      "SPD": 94,
+      "STR": 91,
+      "IQ": 99,
+      "CRG": 95,
+      "AGI": 96,
+      "END": 90,
+      "ACC": 97,
+      "LCK": 86
+    },
+    "overall": 94,
+    "set": "003 \u2014 The Tailgate",
+    "front": "cards/003-36.webp"
+  }
+]
