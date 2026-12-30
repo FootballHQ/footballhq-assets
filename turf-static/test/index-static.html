@@ -33921,8 +33921,8 @@ function revealFallback(pack,pulls,coins){
    '<div class="tpr-stagewrap" hidden></div>'+
    '<div class="tpr-hint" aria-live="polite"></div>'+
    '<div class="tpr-actions tpr-nav">'+
-   '<button type="button" class="secondary" data-tpr="prev" aria-label="Previous card">&larr;</button>'+
-   '<button type="button" data-tpr="next">NEXT CARD &rarr;</button>'+
+   '<button type="button" class="secondary tpr-arrow" data-tpr="prev" aria-label="Previous card">&larr;</button>'+
+   '<button type="button" class="tpr-arrow" data-tpr="next" aria-label="Next card">&rarr;</button>'+
    /*v165 no FINISH PACK button*/''+
    '<button type="button" class="secondary" data-tpr="revealall">REVEAL ALL</button>'+'<button type="button" class="secondary" data-tpr="sound" aria-pressed="false">SOUND ON</button></div></div>'; /*v163*/
   o.querySelector('[data-tpr="prev"]').onclick=function(){goLeft()};
@@ -33949,7 +33949,7 @@ function revealFallback(pack,pulls,coins){
   var prev=o.querySelector('[data-tpr="prev"]');
   if(prev)prev.disabled=!(mode==='waiting'||mode==='finish')||idx<=0;
   if(mode==='finish'){if(hint)hint.textContent='Pack complete \u2014 results coming up (\u2192 now, \u2190 to look back)'; /*v165*/
-   if(next)next.hidden=true;if(fin)fin.hidden=false}
+   if(next){next.hidden=false;next.disabled=false}if(fin)fin.hidden=false} /*v168 arrow*/
   else if(mode==='waiting'){if(hint)hint.textContent=
     idx<frontier?'Press \u2192 to go forward':'Press \u2192 for the next card';
    if(next){next.hidden=false;next.disabled=false}if(fin)fin.hidden=true}
@@ -34040,7 +34040,7 @@ function revealFallback(pack,pulls,coins){
   stage('<div class="tpr-progress">FROZEN AWAKENING \u00b7 CARD '+(idx+1)+' OF '+pulls.length+'</div>'+
    '<div class="tpr-stage"><canvas id="v156IceCanvas" width="960" height="540" '+
    'data-rarity="'+esc(String(x.card.rarity).toLowerCase())+'" '+
-   'style="width:min(920px,92vw,calc((100dvh - 235px)*1.7778));height:auto;border-radius:16px;background:#04101e" /*v164 fit whole*/></canvas></div>'+
+   'style="width:min(920px,92vw,calc((100dvh - 235px)*1.7778));height:auto;border-radius:16px;background:transparent" /*v164 fit whole*/></canvas></div>'+
    '<div class="tpr-actions"><button type="button" data-tpr="iceskip">SKIP</button>'+
    '<button type="button" class="secondary" data-tpr="revealall">REVEAL ALL</button>'+
    '<button type="button" class="secondary" data-tpr="sound">'+(muted()?'SOUND OFF':'SOUND ON')+'</button></div>'); /*v165*/
@@ -34070,7 +34070,7 @@ function revealFallback(pack,pulls,coins){
   stage('<div class="tpr-progress">CARD '+(idx+1)+' OF '+pulls.length+'</div>'+
    '<div class="tpr-stage"><canvas id="v156RarityCanvas" width="960" height="540" '+
    'data-rarity="'+esc(rar)+'" '+
-   'style="width:min(920px,92vw,calc((100dvh - 235px)*1.7778));height:auto;border-radius:16px;background:#04101e" /*v164 fit whole*/></canvas></div>'+
+   'style="width:min(920px,92vw,calc((100dvh - 235px)*1.7778));height:auto;border-radius:16px;background:transparent" /*v164 fit whole*/></canvas></div>'+
    '<div class="tpr-actions"><button type="button" data-tpr="rarityskip">SKIP</button>'+
    '<button type="button" class="secondary" data-tpr="revealall">REVEAL ALL</button>'+
    '<button type="button" class="secondary" data-tpr="sound">'+(muted()?'SOUND OFF':'SOUND ON')+'</button></div>'); /*v165*/
@@ -34229,7 +34229,7 @@ window.TURF_PACK_POOLS=function(){
  return out};
 window.TURF_DEV_CHECKS=function(){
  var counts={};CATALOG.forEach(function(c){counts[c.set]=(counts[c.set]||0)+1});
- return{version:167,revealMode:PACK_STATE.revealMode||'v3-cinematic-arrow',pools:window.TURF_PACK_POOLS?window.TURF_PACK_POOLS():null,phase:PACK_STATE.phase,txId:PACK_STATE.txId,
+ return{version:168,revealMode:PACK_STATE.revealMode||'v3-cinematic-arrow',pools:window.TURF_PACK_POOLS?window.TURF_PACK_POOLS():null,phase:PACK_STATE.phase,txId:PACK_STATE.txId,
   pending:!!readPending(),catalog:CATALOG.length,sets:counts,
   packs:Object.keys(PACKS),preloads:PACK_STATE.preloads,
   particlesCapped:PACK_STATE.particlesCapped,
@@ -43959,7 +43959,7 @@ function build(){
   .forEach(function(e){if(e.children.length===0&&/^Training$/.test(e.textContent.trim()))
    e.textContent='Sparks'});
  var home=document.getElementById('fhqHome');
- if(home&&!document.getElementById('v166Showcase')){
+ if(false&&home){ /*v168 top-3 tiles removed, home B hero instead*/
   var hero=home.querySelector('.turf-major-hero')||home.firstElementChild;
   var s=document.createElement('section');s.id='v166Showcase';
   s.innerHTML=
@@ -44048,5 +44048,134 @@ html body #turfPackReveal#turfPackReveal#turfPackReveal .tpr-slot .tpr-frontface
 html body #turfPackReveal .tpr-pull img,
 html body #turfPackReveal .tpr-single img{background:transparent!important;box-shadow:none!important;outline:none!important;border:0!important;border-radius:12px!important}
 </style>
+
+<style id="turf-v168-css">
+/* v168 NO black box around cards (summary/track/cinematic/single).
+   Root cause: slot aspect 5/8.2 was taller than card art (1044x1507),
+   so object-fit:contain letterboxed dark sides; art files also bake a
+   near-black inset outside the rounded frame. Fix geometry to the art
+   ratio, cover, and clip the baked inset. Containers fully transparent. */
+html body #v166Showcase{display:none!important}
+html body #turfPackReveal .tpr-slot,
+html body #turfPackReveal .tpr-flip,
+html body #turfPackReveal .tpr-frontface,
+html body #turfPackReveal .tpr-pull,
+html body #turfPackReveal .tpr-single,
+html body #turfPackReveal .tpr-viewport,
+html body #turfPackReveal .tpr-track,
+html body #turfPackReveal .tpr-row,
+html body #turfPackReveal .tpr-stage,
+html body #turfPackReveal .tpr-stagewrap{
+ background:transparent!important;background-color:transparent!important;
+ border:0!important;outline:none!important;box-shadow:none!important}
+html body #turfPackReveal .tpr-flip{aspect-ratio:5/8.6!important}
+html body #turfPackReveal .tpr-frontface{overflow:visible!important}
+html body #turfPackReveal .tpr-frontface .tpr-pull,
+html body #turfPackReveal .tpr-single{
+ display:flex!important;flex-direction:column!important;align-items:center!important}
+html body #turfPackReveal .tpr-frontface .tpr-pull img,
+html body #turfPackReveal .tpr-pull img,
+html body #turfPackReveal .tpr-single img{
+ width:100%!important;height:auto!important;flex:none!important;
+ aspect-ratio:1044/1507!important;object-fit:cover!important;
+ background:transparent!important;border:0!important;outline:none!important;
+ box-shadow:none!important;border-radius:14px!important;
+ clip-path:inset(.8% 1.6% round 14px)!important}
+html body #turfPackReveal .tpr-single{width:min(240px,70vw)!important}
+html body #turfPackReveal .tpr-stage canvas,
+html body #v156RarityCanvas,html body #v156IceCanvas{
+ background:transparent!important;border:0!important;outline:none!important;
+ box-shadow:none!important}
+/* arrows-only pack navigation */
+html body #turfPackReveal .tpr-arrow{
+ width:64px!important;height:52px!important;padding:0!important;
+ font-size:30px!important;line-height:1!important;border-radius:14px!important}
+html body #turfPackReveal .tpr-arrow:disabled{opacity:.35!important}
+/* ===== Home B: text left, card fan right, centered + balanced ===== */
+html body #fhqHome#fhqHome .turf-major-hero.v168-hero{
+ width:min(1179px,calc(100% - 52px))!important;margin:18px auto!important;
+ display:grid!important;grid-template-columns:1.05fr .95fr!important;grid-template-rows:auto!important;min-height:0!important;height:auto!important;
+ align-items:center!important;gap:44px!important;
+ padding:38px 46px!important;box-sizing:border-box!important;text-align:left!important}
+html body #fhqHome .turf-major-hero.v168-hero::before,
+html body #fhqHome .turf-major-hero.v168-hero::after{
+ content:none!important;display:none!important}
+html body #fhqHome .v168-copy{
+ min-width:0!important;grid-column:1!important;grid-row:1!important;
+ display:flex!important;flex-direction:column!important;align-items:flex-start!important}
+html body #fhqHome .v168-copy #v101Fan,
+html body #fhqHome .v168-copy .tmh-fan{display:none!important}
+html body #fhqHome .v168-copy img.turf-exact-logo{display:none!important} /*sidebar logo stays*/
+html body #fhqHome .v168-fan{grid-column:2!important;grid-row:1!important}
+html body #fhqHome .v168-copy img.turf-exact-logo{
+ width:min(320px,80%)!important;height:auto!important;display:block!important}
+html body #fhqHome .v168-copy h2{
+ font-size:clamp(38px,4.4vw,58px)!important;line-height:1.04!important;
+ margin:14px 0 12px!important;color:#fff!important}
+html body #fhqHome .v168-copy p{
+ font-size:18px!important;line-height:1.5!important;color:#c7dff2!important;
+ max-width:520px!important}
+html body #fhqHome .v168-fan{position:relative!important;height:392px!important}
+html body #fhqHome .v168-fan img{
+ position:absolute!important;top:18px!important;left:50%!important;
+ width:212px!important;height:auto!important;aspect-ratio:1044/1507!important;
+ object-fit:cover!important;background:transparent!important;border:0!important;
+ clip-path:inset(.8% 1.6% round 14px)!important;
+ filter:drop-shadow(0 22px 30px rgba(0,0,0,.55))!important}
+html body #fhqHome .v168-fan img:nth-child(1){
+ transform:translateX(calc(-50% - 148px)) rotate(-9deg)!important;z-index:1!important}
+html body #fhqHome .v168-fan img:nth-child(2){
+ transform:translateX(-50%) scale(1.07)!important;z-index:3!important;top:6px!important}
+html body #fhqHome .v168-fan img:nth-child(3){
+ transform:translateX(calc(-50% + 148px)) rotate(9deg)!important;z-index:2!important}
+html body #fhqHome .v168-fan figcaption{
+ position:absolute!important;bottom:0!important;left:0!important;right:0!important;
+ text-align:center!important;color:#9fc6de!important;font-weight:900!important;
+ letter-spacing:.14em!important;font-size:12px!important}
+@media(max-width:900px){
+ html body #fhqHome#fhqHome .turf-major-hero.v168-hero{
+  grid-template-columns:1fr!important;gap:8px!important;padding:28px 22px!important;
+  width:calc(100% - 28px)!important}
+ html body #fhqHome .v168-copy{
+  text-align:center!important;grid-column:1!important;grid-row:1!important}
+ html body #fhqHome .v168-fan{grid-column:1!important;grid-row:2!important}
+ html body #fhqHome .v168-copy img.turf-exact-logo{margin:0 auto!important}
+ html body #fhqHome .v168-copy p{margin-left:auto!important;margin-right:auto!important}
+ html body #fhqHome .v168-copy .tmh-cta{justify-content:center!important}
+ html body #fhqHome .v168-fan{height:338px!important}
+ html body #fhqHome .v168-fan img{width:172px!important}
+ html body #fhqHome .v168-fan img:nth-child(1){
+  transform:translateX(calc(-50% - 112px)) rotate(-9deg)!important}
+ html body #fhqHome .v168-fan img:nth-child(3){
+  transform:translateX(calc(-50% + 112px)) rotate(9deg)!important}
+}
+</style>
+<script id="turf-v168-home">
+(function(){'use strict';
+/* Home B (Caleb pick): Compete. Collect. Climb. text left, card fan
+   right, centered/balanced. Top-3 tiles removed at source + CSS. */
+function build(){
+ var old=document.getElementById('v166Showcase');if(old)old.remove();
+ var hero=document.querySelector('#fhqHome .turf-major-hero');
+ if(!hero||hero.dataset.v168)return;
+ hero.dataset.v168='1';hero.classList.add('v168-hero');
+ var copy=document.createElement('div');copy.className='v168-copy';
+ while(hero.firstChild)copy.appendChild(hero.firstChild); /*moves nodes, handlers kept*/
+ var fan=document.createElement('figure');fan.className='v168-fan';
+ fan.setAttribute('aria-label','Featured TURF cards');
+ fan.innerHTML=
+  '<img alt="ICE promo card" src="promo-ice/fronts/ice-010.webp" loading="eager">'+
+  '<img alt="Midnight Field Obsidian card" src="https://turftrials.com/v88-36/cards/001/tg020.png" loading="eager">'+
+  '<img alt="Footsu card" src="https://turftrials.com/v88-36/cards/001/tg011.png" loading="eager">'+
+  '<figcaption>ICE &middot; MIDNIGHT FIELD &middot; CHASE CARDS IN PACKS</figcaption>';
+ hero.appendChild(copy);hero.appendChild(fan);
+}
+if(document.readyState==='loading')
+ document.addEventListener('DOMContentLoaded',function(){setTimeout(build,150)});
+else setTimeout(build,150);
+setInterval(build,1500); /*hero may render late; idempotent*/
+window.TURF_V168_HOME=build;
+})();
+</script>
 </body>
 </html>
