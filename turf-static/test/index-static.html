@@ -39332,6 +39332,11 @@ function scrollShop(){const shop=$('#fhqShopPage'),hero=shop&&shop.querySelector
  if(shop)shop.scrollTop=0;const inner=shop.querySelector('.fhq-shop-inner');if(inner)inner.scrollTop=0}
 function apply(k,scroll){const{shop,tabs,wrap,grid}=parts();if(!shop||!tabs||!wrap||!grid)return;
  mode=k;grid.dataset.v133mode=k;placeWrap();
+ {const head=document.querySelector('#fhqShopPage .fhq-v8831-shop-heading'); /*v137 heading sync in apply, no sweep lag*/
+  const want=k==='packs'?['PACKS','All Card Packs','Six packs, every rarity tier \u2014 pick your pull.']
+   :k==='featured'?['FEATURED','Featured Packs','Three featured picks \u2014 the full six live under PACKS.']:null;
+  if(head&&want){const sp=head.querySelector('span'),hh=head.querySelector('h2'),pp=head.querySelector('p');
+   if(sp)sp.textContent=want[0];if(hh)hh.textContent=want[1];if(pp)pp.textContent=want[2]}}
  $$('[data-v129tab]',tabs).forEach(x=>{const on=x.dataset.v129tab===k;x.classList.toggle('v130active',on);x.classList.toggle('v129active',on);x.setAttribute('aria-selected',on?'true':'false')});
  const pane=k==='avatars'||k==='titles'||k==='training';
  grid.classList.toggle('v130hide',pane);grid.classList.toggle('v129hide',pane);
@@ -39946,6 +39951,225 @@ window.addEventListener('click',e=>{
    if(ov){ov.style.setProperty('display','none','important');ov.classList.remove('open','show')}
    rarityStagger()},120)}},true);
 window.__TURF_V136_API__={sweep,collections};
+})();
+</script>
+<style id="turf-v137">
+/* v137: v136 covers are the SOLE Collections row; legacy duplicate row never paints */
+html body #fhqAlbumPage .turf-col-grid,
+html body #fhqAlbumPage .turf-col-cover,
+html body #fhqAlbumPage #fhqAlbumGrid{
+ display:none!important;visibility:hidden!important;pointer-events:none!important;
+ width:0!important;height:0!important;overflow:hidden!important;margin:0!important;padding:0!important}
+/* v137 pack odds dialog: sole owner (legacy #fhqOddsOverlay gets display:none
+   forced by page sweeps whenever page!=odds, so it could never paint in Shop) */
+html body #v137Odds{position:fixed!important;inset:0!important;z-index:2147483000!important;
+ display:none;align-items:center!important;justify-content:center!important;
+ background:rgba(2,8,18,.72)!important;padding:18px!important;box-sizing:border-box!important}
+html body #v137Odds.open{display:flex!important}
+html body #v137Odds .v137odds-card{position:relative!important;width:min(420px,94vw)!important;
+ background:linear-gradient(160deg,#0a2c4a,#04101e 70%)!important;color:#e8f1f8!important;
+ border:1px solid rgba(125,211,252,.55)!important;border-radius:20px!important;
+ padding:22px!important;box-shadow:0 30px 80px rgba(0,0,0,.65)!important;box-sizing:border-box!important}
+html body #v137Odds h2{margin:0 36px 4px 0!important;font-size:24px!important;color:#fff!important}
+html body #v137Odds p{margin:0 0 14px!important;font-size:13px!important;color:#a5c8e8!important}
+html body #v137Odds .v137odds-row{display:flex!important;justify-content:space-between!important;
+ padding:7px 2px!important;border-bottom:1px solid rgba(125,211,252,.18)!important;
+ font-size:14px!important;font-weight:800!important;letter-spacing:.06em!important}
+html body #v137Odds .v137odds-x{position:absolute!important;top:10px!important;right:10px!important;
+ width:36px!important;height:36px!important;border-radius:50%!important;cursor:pointer!important;
+ background:#071a2e!important;color:#fff!important;border:1px solid #2b6f96!important;
+ font-size:18px!important;font-weight:900!important;padding:0!important}
+html body .fhq-pack-odds-btn{cursor:pointer!important}
+/* Titles: no colored square border; title text itself glows (stronger = pricier) */
+html body [data-v94pane="titles"] .v94card{border:1px solid rgba(148,163,184,.14)!important;
+ box-shadow:none!important;background:rgba(8,20,38,.55)!important}
+html body [data-v94pane="titles"] .v94card b{display:block!important;
+ text-shadow:0 0 10px currentColor,0 0 22px currentColor!important}
+html body [data-v94pane="titles"] .v94card.v137glow-rare b{text-shadow:0 0 12px currentColor,0 0 30px currentColor!important}
+html body [data-v94pane="titles"] .v94card.v137glow-epic b{text-shadow:0 0 14px currentColor,0 0 38px currentColor,0 0 60px currentColor!important}
+html body [data-v94pane="titles"] .v94card.v137glow-legendary b,
+html body [data-v94pane="titles"] .v94card.v137glow-mythic b{
+ text-shadow:0 0 16px currentColor,0 0 44px currentColor,0 0 80px currentColor!important}
+/* Trivia sidebar row left-aligned like Cases/4 in a Row */
+html body #fhqSidebar [data-comp-game="ttt"]{justify-content:flex-start!important;text-align:left!important}
+html body #fhqSidebar [data-comp-game="ttt"]::after{margin-left:0!important;padding-left:0!important;
+ text-align:left!important;left:auto!important;transform:none!important}
+html body #fhqSidebar .turf-comp-nav{padding-left:14px!important;gap:10px!important}
+html body #fhqSidebar .turf-comp-nav::before{width:24px!important;min-width:24px!important;
+ max-width:24px!important;text-align:center!important;margin:0!important;padding:0!important}
+/* Locker: compact grid tiles (icon, name, equip), never full-width rows */
+html body #fhqLockerPage .fhq-locker-grid{display:grid!important;
+ grid-template-columns:repeat(auto-fill,minmax(148px,1fr))!important;gap:12px!important;
+ align-items:start!important}
+html body #fhqLockerPage .fhq-locker-card{display:flex!important;flex-direction:column!important;
+ align-items:center!important;gap:6px!important;padding:12px 10px!important;text-align:center!important;
+ width:auto!important;max-width:none!important;min-height:0!important}
+html body #fhqLockerPage .fhq-locker-card img{width:64px!important;height:64px!important;
+ aspect-ratio:auto!important;object-fit:contain!important;border-radius:14px!important}
+html body #fhqLockerPage .fhq-locker-card svg{width:64px!important;height:64px!important}
+html body #fhqLockerPage .fhq-locker-card b,
+html body #fhqLockerPage .fhq-locker-card h3,
+html body #fhqLockerPage .fhq-locker-card h4{font-size:14px!important;line-height:1.2!important;margin:0!important}
+html body #fhqLockerPage .fhq-locker-card button{padding:6px 14px!important;font-size:12px!important;
+ border-radius:999px!important;width:auto!important}
+@media(max-width:640px){html body #fhqLockerPage .fhq-locker-grid{
+ grid-template-columns:repeat(auto-fill,minmax(112px,1fr))!important}}
+</style>
+<script id="turf-v137-js">(()=>{if(window.__TURF_V137__)return;window.__TURF_V137__=1;
+const $=(q,r=document)=>r.querySelector(q),$$=(q,r=document)=>[...r.querySelectorAll(q)];
+/* ---- Collections: kill legacy duplicate row at paint + DOM level ---- */
+function collectionsDedupe(){
+ $$('#fhqAlbumPage .turf-col-grid,#fhqAlbumPage .turf-col-cover').forEach(e=>{
+  e.setAttribute('aria-hidden','true');
+  e.style.setProperty('display','none','important')})}
+/* ---- Active nav = page actually visible; reload restores last page once ---- */
+const PAGES={home:'#fhqHome',games:'#fhqGamesHub',leaderboard:'#turfLeaderboardPage',
+ shop:'#fhqShopPage',locker:'#fhqLockerPage',album:'#fhqAlbumPage',pass:'#fhqPassPage',
+ rankings:'#fhqCorePage',draft:'#turfDraftPage',data:'#turfDataPage',odds:'#turfOddsPage'};
+function visiblePage(){
+ /* topmost page under the viewport centre wins (stacked pages: what user sees) */
+ const x=Math.min(innerWidth-20,Math.max(300,innerWidth/2)),y=Math.max(120,innerHeight/2);
+ let el=document.elementFromPoint(x,y);
+ while(el&&el!==document.body){
+  for(const k in PAGES){if(el.matches&&el.matches(PAGES[k]))return k}
+  el=el.parentElement}
+ let best=null,bestScore=0;
+ for(const k in PAGES){const e=$(PAGES[k]);if(!e)continue;
+  const c=getComputedStyle(e),r=e.getBoundingClientRect();
+  if(c.display==='none'||c.visibility==='hidden'||e.classList.contains('hidden'))continue;
+  if(r.width<=200||r.height<=100)continue;
+  /* pages can sit below a blank gap; penalise distance below the topbar */
+  const score=(r.width*r.height)/(1+Math.max(0,r.top-78)/350);
+  if(score>bestScore){bestScore=score;best=k}}
+ if(best)return best;
+ const d=document.documentElement.dataset.v93Page;
+ return PAGES[d]?d:null}
+function setActive(nav){if(!nav)return;
+ $$('#fhqSidebar [data-fhq-nav]').forEach(b=>{
+  const on=b.dataset.fhqNav===nav;
+  if(on&&!b.classList.contains('active'))b.classList.add('active');
+  if(!on&&b.classList.contains('active'))b.classList.remove('active');
+  if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
+let restoreTried=false;const bootAt=Date.now();
+function restoreOnce(){
+ if(restoreTried||Date.now()-bootAt>9000)return;
+ let last=null;
+ try{const raw=localStorage.getItem('turfLastPageV85');
+  last=raw?(JSON.parse(raw).page||raw):null}catch(e){}
+ if(!last||last==='home'||!PAGES[last]){restoreTried=true;return}
+ const vis=visiblePage();
+ if(vis===last){restoreTried=true;return}
+ if(vis==='home'||!vis){
+  restoreTried=true;
+  const nav=$('#fhqSidebar [data-fhq-nav="'+last+'"]');
+  if(nav)nav.click()}}
+let intent=null,intentAt=0,intentRetried=false;
+document.addEventListener('click',e=>{
+ const nav=e.target.closest&&e.target.closest('#fhqSidebar [data-fhq-nav]');
+ if(nav&&PAGES[nav.dataset.fhqNav]&&!e.__v137retry){
+  intent=nav.dataset.fhqNav;intentAt=Date.now();intentRetried=false}},true);
+function syncNav(){try{restoreOnce();
+ /* nav click whose content never arrived (Home still showing): retry once */
+ if(intent&&!intentRetried&&Date.now()-intentAt>1400&&Date.now()-intentAt<7000){
+  const vis=visiblePage();
+  if(vis!==intent&&(vis==='home'||!vis)){
+   intentRetried=true;
+   const nav=$('#fhqSidebar [data-fhq-nav="'+intent+'"]');
+   if(nav){const ev=new MouseEvent('click',{bubbles:true});ev.__v137retry=1;nav.dispatchEvent(ev)}}}
+ setActive(visiblePage())}catch(e){}}
+/* ---- Shop heading follows active tab immediately, no lag ---- */
+const HEADS={featured:['FEATURED','Featured Packs','Three featured picks \u2014 the full six live under PACKS.'],
+ packs:['PACKS','All Card Packs','Six packs, every rarity tier \u2014 pick your pull.']};
+function shopHead(mode){
+ const want=HEADS[mode];if(!want)return;
+ $$('#fhqShopPage .fhq-v8831-shop-heading').forEach(h=>{
+  const span=h.querySelector('span'),h2=h.querySelector('h2'),p=h.querySelector('p');
+  if(span&&span.textContent!==want[0])span.textContent=want[0];
+  if(h2&&h2.textContent!==want[1])h2.textContent=want[1];
+  if(p&&p.textContent!==want[2])p.textContent=want[2]})}
+function shopHeadSync(){
+ const active=$('#fhqShopPage [data-v129tab].v129active,#fhqShopPage [data-v129tab][aria-selected="true"]');
+ if(active)shopHead(active.dataset.v129tab)}
+document.addEventListener('click',e=>{
+ const tab=e.target.closest&&e.target.closest('[data-v129tab]');
+ if(tab&&(tab.dataset.v129tab==='featured'||tab.dataset.v129tab==='packs')){
+  shopHead(tab.dataset.v129tab);
+  [0,80,250,700].forEach(d=>setTimeout(()=>shopHead(tab.dataset.v129tab),d))}},true);
+/* ---- Pack odds: own dialog, data from the card itself ---- */
+const ODDS={standard:{COMMON:47.9,UNCOMMON:28,RARE:15,EPIC:6,LEGENDARY:2.5,OBSIDIAN:.5,SIGNATURE:.1},
+ sunday:{COMMON:41.8,UNCOMMON:30,RARE:18,EPIC:7,LEGENDARY:2.5,OBSIDIAN:.5,SIGNATURE:.2},
+ primetime:{COMMON:33.5,UNCOMMON:30,RARE:21,EPIC:10,LEGENDARY:4,OBSIDIAN:1,SIGNATURE:.5},
+ elite:{COMMON:21,UNCOMMON:28,RARE:25,EPIC:15,LEGENDARY:8,OBSIDIAN:2,SIGNATURE:1}};
+function oddsProfile(name){
+ name=(name||'').toLowerCase();
+ if(/primetime|hall of fame/.test(name))return'primetime';
+ if(/hail mary|touchdown/.test(name))return'elite';
+ if(/sideline|gridiron/.test(name))return'sunday';
+ return'standard'}
+function ensureOdds(){
+ let o=$('#v137Odds');
+ if(!o){o=document.createElement('div');o.id='v137Odds';o.setAttribute('role','dialog');
+  o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Pack odds');
+  o.innerHTML='<div class="v137odds-card"><button type="button" class="v137odds-x" aria-label="Close pack odds">&times;</button>'+
+   '<h2></h2><p>Published TURF rarity odds for each standard card pull.</p><div class="v137odds-rows"></div></div>';
+  document.body.appendChild(o);
+  o.addEventListener('click',e=>{if(e.target===o||e.target.closest('.v137odds-x'))closeOdds()})}
+ return o}
+function closeOdds(){const o=$('#v137Odds');if(o)o.classList.remove('open')}
+function openOdds(btn){
+ const card=btn.closest('article,.fhq-pack-card')||btn.parentElement;
+ const name=(card&&card.querySelector('h3')?card.querySelector('h3').textContent:'Pack').trim();
+ const odds=ODDS[oddsProfile(name)];
+ const o=ensureOdds();
+ o.querySelector('h2').textContent=name+' Odds';
+ o.querySelector('.v137odds-rows').innerHTML=Object.keys(odds).map(r=>
+  '<div class="v137odds-row"><span>'+r+'</span><strong>'+odds[r]+'%</strong></div>').join('');
+ o.classList.add('open');
+ const x=o.querySelector('.v137odds-x');if(x)x.focus()}
+document.addEventListener('click',e=>{
+ const btn=e.target.closest&&e.target.closest('[data-pack-odds],.fhq-pack-odds-btn');
+ if(btn){e.preventDefault();e.stopPropagation();openOdds(btn)}},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeOdds()},true);
+function oddsBtnFix(){$$('[data-pack-odds],.fhq-pack-odds-btn').forEach(b=>{
+ if(b.textContent.trim()!=='i')b.textContent='i';
+ if(b.getAttribute('aria-label')!=='View pack odds')b.setAttribute('aria-label','View pack odds')})}
+function avatarLogo(){
+ const brand=window.__TURF_V81_BRAND__||window.TURF_EXACT_BRAND_V8940;
+ const src=brand&&(brand.square||brand.app||brand.favicon);if(!src)return;
+ $$('[data-v94pane="avatars"] .v94card svg').forEach((svg,i)=>{
+  if(svg.querySelector('image.v137logo-img'))return;
+  const txt=svg.querySelector('text');if(!txt)return;
+  svg.dataset.v137logo='1';
+  const NS='http://www.w3.org/2000/svg';
+  const clip=document.createElementNS(NS,'clipPath');clip.id='v137clip'+i;
+  const cc=document.createElementNS(NS,'circle');
+  cc.setAttribute('cx','50');cc.setAttribute('cy','50');cc.setAttribute('r','40');
+  clip.appendChild(cc);svg.appendChild(clip);
+  const img=document.createElementNS(NS,'image');
+  img.setAttribute('href',src);img.setAttribute('x','14');img.setAttribute('y','14');
+  img.setAttribute('width','72');img.setAttribute('height','72');
+  img.setAttribute('preserveAspectRatio','xMidYMid meet');
+  img.setAttribute('clip-path','url(#v137clip'+i+')');
+  img.classList.add('v137logo-img');
+  txt.replaceWith(img)})}
+function titlesGlow(){
+ $$('[data-v94pane="titles"] .v94card').forEach(card=>{
+  card.style.setProperty('border-color','rgba(148,163,184,.14)','important');
+  const rar=(card.querySelector('.v94rar')?.textContent||'').trim().toLowerCase();
+  ['rare','epic','legendary','mythic'].forEach(r=>
+   card.classList.toggle('v137glow-'+r,rar===r))})}
+function lockerCompact(){
+ $$('#fhqLockerPage .fhq-locker-grid').forEach(g=>{
+  g.style.setProperty('display','grid','important');
+  g.style.setProperty('grid-template-columns','repeat(auto-fill,minmax(148px,1fr))','important')});
+ $$('#fhqLockerPage .fhq-locker-card').forEach(c=>{
+  c.style.setProperty('width','auto','important');
+  c.style.setProperty('max-width','none','important')})}
+function sweep(){[collectionsDedupe,syncNav,shopHeadSync,oddsBtnFix,avatarLogo,titlesGlow,lockerCompact].forEach(fn=>{try{fn()}catch(e){}})}
+sweep();document.addEventListener('DOMContentLoaded',sweep);
+[300,900,1800,3200,5500].forEach(d=>setTimeout(sweep,d));
+(function again(){setTimeout(()=>{sweep();again()},700)})();
+window.__TURF_V137_API__={sweep,visiblePage,openOdds};
 })();
 </script>
 </body>
