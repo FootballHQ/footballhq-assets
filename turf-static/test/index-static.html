@@ -33596,6 +33596,7 @@ function preloadPack(pulls){/*only this pack's pulls + their arena/logo, deduped
  pulls.forEach(function(x){urls.push(x.card.art)});
  urls.push('promo-rarity/art/turf-t.png','promo-rarity/art/arena.jpg',
   'promo-ice/art/turf-t.png','promo-ice/art/arena.webp','promo-ice/art/signature.png'); /*v161 cinematic art*/
+ turfPackAudioPreload(); /*v163 decode SFX while backs show*/
  urls.forEach(function(u){if(!u||seen[u])return;seen[u]=1;PACK_STATE.preloads++;
   var im=new Image();im.decoding='async';im.src=u})}
 function capParticles(root){var els=(root||document).querySelectorAll('.fhq-v58-particles i');
@@ -33674,7 +33675,7 @@ function poolFor(pack,rarity){
   return c.rarity===rarity;
  });
 }
-function confirmBuy(pack){
+function confirmBuy(pack){if(window.TURF_PACK_AUDIO_UNLOCK)window.TURF_PACK_AUDIO_UNLOCK(); /*v163*/
  var o=document.getElementById('turfPackConfirm');
  if(!o){o=document.createElement('div');o.id='turfPackConfirm';document.body.appendChild(o)}
  var bal=balance();
@@ -33688,7 +33689,7 @@ function confirmBuy(pack){
  o.querySelector('[data-tpc="cancel"]').onclick=function(){o.classList.remove('open');setPhase('idle')};
  o.querySelector('[data-tpc="confirm"]').onclick=function(ev){
   if(ev.currentTarget.disabled)return;ev.currentTarget.disabled=true; /*idempotent*/
-  o.classList.remove('open');openPack(pack.id,{confirmed:true})};
+  turfPackAudioUnlock();o.classList.remove('open');openPack(pack.id,{confirmed:true})}; /*v163*/
  o.onclick=function(e){if(e.target===o){o.classList.remove('open');setPhase('idle')}};
 }
 function rowHTML(pack,pulls,coins,revealed){
@@ -33728,6 +33729,117 @@ function summary(pack,pulls,coins){
  o.classList.add('open');o.dataset.phase='summary';
  wireRowActions(o,pack);
 }
+/* v163 pack audio + Safari perf. Original Chat V3/ICE engines, timings,
+   SFX files and layout untouched. Audio: unlock+decode in the actual tap
+   gesture, play original mp3 via WebAudio at gain 1 (pooled-element
+   fallback). Perf: pre-downscaled bitmaps for canvas, background page
+   hidden while cinematic runs. */
+var TURF_SFX_FILES=['promo-rarity/sfx/common.mp3','promo-rarity/sfx/uncommon.mp3',
+ 'promo-rarity/sfx/rare.mp3','promo-rarity/sfx/epic.mp3',
+ 'promo-rarity/sfx/legendary.mp3','promo-rarity/sfx/obsidian.mp3',
+ 'promo-rarity/sfx/signature.mp3','promo-ice/ice-sfx.mp3'];
+function turfPackMuted(){try{return localStorage.getItem('turfSoundMuted')==='1'||
+  localStorage.getItem('footballHQSoundOnV1')==='0'}catch(e){return false}}
+function turfPackSetMuted(v){try{localStorage.setItem('turfSoundMuted',v?'1':'0');
+  localStorage.setItem('footballHQSoundOnV1',v?'0':'1')}catch(e){}
+ if(window.TURF_SFX&&window.TURF_SFX.setMuted)try{window.TURF_SFX.setMuted(v)}catch(e){}}
+function turfPackAudioCtx(){
+ var c=window.__turfPackAudioCtx;
+ if(!c){var C=window.AudioContext||window.webkitAudioContext;if(!C)return null;
+  try{c=new C()}catch(e){return null}window.__turfPackAudioCtx=c}
+ return c}
+function turfPackAudioPreload(){
+ var c=turfPackAudioCtx();if(!c||!window.fetch)return;
+ var bufs=window.__turfSfxBuffers||(window.__turfSfxBuffers={});
+ TURF_SFX_FILES.forEach(function(src){
+  if(bufs[src])return;bufs[src]='loading';
+  fetch(src).then(function(r){return r.arrayBuffer()}).then(function(ab){
+   return new Promise(function(res,rej){
+    var pr=c.decodeAudioData(ab,res,rej);if(pr&&pr.then)pr.then(res,rej)})})
+  .then(function(buf){bufs[src]=buf;
+   PACK_STATE.audioBuffers=Object.keys(bufs).filter(function(k){
+    return bufs[k]&&typeof bufs[k]==='object'}).length})
+  .catch(function(e){bufs[src]='failed';
+   PACK_STATE.audioError='decode '+src+' '+((e&&e.message)||e)})})}
+function turfPackAudioUnlock(){
+ PACK_STATE.audioMuted=turfPackMuted();
+ if(PACK_STATE.audioMuted)return false;
+ var c=turfPackAudioCtx();
+ if(c&&c.state!=='running'){try{var pr=c.resume();
+  if(pr&&pr.catch)pr.catch(function(e){
+   PACK_STATE.audioError='resume '+((e&&e.message)||e)})}catch(e){}}
+ /* prime one pooled element inside the gesture: Safari unlocks that
+    element for later play() even outside a gesture (fallback path) */
+ try{var el=window.__turfSfxEl;
+  if(!el){el=new Audio();el.preload='auto';window.__turfSfxEl=el}
+  if(!window.__turfSfxPrimed){window.__turfSfxPrimed=true;
+   el.muted=true;el.src=TURF_SFX_FILES[0];
+   var pp=el.play();
+   var done=function(){try{el.pause();el.currentTime=0}catch(e){}
+    el.muted=false;el.volume=1};
+   if(pp&&pp.then)pp.then(done).catch(function(){el.muted=false;el.volume=1});
+   else done()}}catch(e){}
+ turfPackAudioPreload();
+ PACK_STATE.audioUnlocked=true;
+ PACK_STATE.audioCtxState=c?c.state:'none';
+ return true}
+window.TURF_PACK_AUDIO_UNLOCK=turfPackAudioUnlock;
+/* any real gesture unlocks (legacy overlays can intercept the tap
+   target); cheap: resume only when suspended, prime/decode once */
+window.addEventListener('pointerdown',function(){turfPackAudioUnlock()},true);
+window.addEventListener('keydown',function(){turfPackAudioUnlock()},true);
+window.addEventListener('touchend',function(){turfPackAudioUnlock()},true);
+function turfPackSfx(src,rate){
+ var info={src:src,mode:'none',started:false,muted:turfPackMuted(),
+  volume:1,rate:rate||1,error:null};
+ PACK_STATE.audio=info;
+ if(info.muted||document.hidden)return{stop:function(){},pause:function(){}};
+ var c=turfPackAudioCtx();
+ var bufs=window.__turfSfxBuffers||{};
+ var handle={stop:function(){},pause:function(){this.stop()}};
+ function playBuffer(buf){
+  try{var node=c.createBufferSource(),g=c.createGain();
+   node.buffer=buf;node.playbackRate.value=rate||1;g.gain.value=1;
+   node.connect(g);g.connect(c.destination);node.start(0);
+   info.mode='webaudio';info.started=true;info.ctxState=c.state;
+   handle.stop=function(){try{node.stop()}catch(e){}};
+   return true}catch(e){info.error='buffer '+((e&&e.message)||e);return false}}
+ function playElement(){
+  try{var el=window.__turfSfxEl||(window.__turfSfxEl=new Audio());
+   el.muted=false;el.volume=1;el.playbackRate=rate||1;
+   if(el.getAttribute('src')!==src)el.src=src;
+   try{el.currentTime=0}catch(e){}
+   var pr=el.play();info.mode='element';
+   if(pr&&pr.then)pr.then(function(){info.started=true})
+    .catch(function(e){info.error='play '+((e&&e.name)||e);
+     PACK_STATE.audioError=info.error});
+   else info.started=true;
+   handle.stop=function(){try{el.pause()}catch(e){}};
+   return true}catch(e){info.error='element '+((e&&e.message)||e);return false}}
+ if(c&&bufs[src]&&typeof bufs[src]==='object'){
+  if(c.state!=='running'){try{c.resume()}catch(e){}}
+  if(!playBuffer(bufs[src]))playElement();
+ }else{
+  /* buffer not decoded yet: pooled element now (already unlocked),
+     and keep decoding for the next card */
+  turfPackAudioPreload();playElement();
+ }
+ window.__tprAudio=handle;
+ return handle}
+/* pre-downscale bitmaps the engine redraws every frame (card hero is
+   386px tall in-scene, arena is 960x540): same picture, far cheaper
+   drawImage on Safari. 2x headroom keeps it crisp. */
+function turfPrepImg(im,maxW,maxH){
+ if(!im||!im.width||!im.height)return im;
+ var z=Math.min(1,maxW/im.width,maxH/im.height);
+ if(z>=1)return im;
+ try{var cv=document.createElement('canvas');
+  cv.width=Math.max(1,Math.round(im.width*z));
+  cv.height=Math.max(1,Math.round(im.height*z));
+  var g=cv.getContext('2d');g.imageSmoothingEnabled=true;
+  g.imageSmoothingQuality='high';g.drawImage(im,0,0,cv.width,cv.height);
+  return cv}catch(e){return im}}
+
 /* v162 spaced arrow sequence (Caleb): pack opens -> spaced card backs
    on a horizontal track, first card centered -> ORIGINAL Chat V3
    TurfRarityReveal / ICE Frozen Awakening cinematic plays -> card
@@ -33751,7 +33863,7 @@ function revealFallback(pack,pulls,coins){
  function muted(){try{return localStorage.getItem('turfSoundMuted')==='1'||
    localStorage.getItem('footballHQSoundOnV1')==='0'}catch(e){return false}}
  function stopFx(){try{anim&&anim.cancel&&anim.cancel()}catch(e){}
-  try{audio&&audio.pause()}catch(e){}anim=null;audio=null;clearTimeout(timer)}
+  try{audio&&(audio.stop?audio.stop():audio.pause())}catch(e){}anim=null;audio=null;clearTimeout(timer)} /*v163*/
  function slotsHTML(){
   return pulls.map(function(x,i){
    var rar=String(x.card.rarity).toLowerCase();
@@ -33770,14 +33882,18 @@ function revealFallback(pack,pulls,coins){
    '<button type="button" class="secondary" data-tpr="prev" aria-label="Previous card">&larr;</button>'+
    '<button type="button" data-tpr="next">NEXT CARD &rarr;</button>'+
    '<button type="button" data-tpr="finishpack" hidden>FINISH PACK</button>'+
-   '<button type="button" class="secondary" data-tpr="revealall">REVEAL ALL</button></div></div>';
+   '<button type="button" class="secondary" data-tpr="revealall">REVEAL ALL</button>'+'<button type="button" class="secondary" data-tpr="sound" aria-pressed="false">SOUND ON</button></div></div>'; /*v163*/
   o.querySelector('[data-tpr="prev"]').onclick=function(){goLeft()};
   o.querySelector('[data-tpr="next"]').onclick=function(){goRight()};
   o.querySelector('[data-tpr="finishpack"]').onclick=finish;
   o.querySelector('[data-tpr="revealall"]').onclick=finish;
+  o.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-tpr="sound"]');if(!b)return;
+   var nowMuted=!turfPackMuted();turfPackSetMuted(nowMuted);
+   if(nowMuted)stopFx();else turfPackAudioUnlock();b.textContent=nowMuted?'SOUND OFF':'SOUND ON';b.setAttribute('aria-pressed',nowMuted?'true':'false');syncSoundBtn()}); /*v163*/
   sync();
  }
- function sync(){
+ function syncSoundBtn(){var b=o.querySelector('[data-tpr="sound"]');if(!b)return;var m=turfPackMuted();b.textContent=m?'SOUND OFF':'SOUND ON';b.setAttribute('aria-pressed',m?'true':'false')} /*v163*/
+ function sync(){syncSoundBtn();
   var slots=[].slice.call(o.querySelectorAll('.tpr-track .tpr-slot'));
   slots.forEach(function(el,i){
    el.classList.toggle('revealed',i<=frontier);
@@ -33821,23 +33937,29 @@ function revealFallback(pack,pulls,coins){
   if(sw){sw.hidden=false;sw.innerHTML=html}
   var nav=o.querySelector('.tpr-nav');if(nav)nav.hidden=true;
   var hint=o.querySelector('.tpr-hint');if(hint)hint.textContent='';
+  document.body.classList.add('turf-cinematic-on'); /*v163 perf*/
  }
  function unstage(){
   var vp=o.querySelector('.tpr-viewport'),sw=o.querySelector('.tpr-stagewrap');
   if(sw){sw.hidden=true;sw.innerHTML=''}
   if(vp)vp.hidden=false;
   var nav=o.querySelector('.tpr-nav');if(nav)nav.hidden=false;
+  document.body.classList.remove('turf-cinematic-on'); /*v163*/
  }
  function cleanup(){
   document.removeEventListener('keydown',onKey,true);
   window.removeEventListener('resize',onResize);
  }
- function finish(){if(finished)return;finished=true;gen++;stopFx();cleanup();
+ function finish(){if(finished)return;finished=true;gen++;stopFx();cleanup();document.body.classList.remove('turf-cinematic-on'); /*v163*/
   PACK_STATE.revealIndex=pulls.length;PACK_STATE.revealWaiting=false;
   summary(pack,pulls,coins)}
- function load(src,cors){return new Promise(function(res){var im=new Image();
+ function load(src,cors){var cache=window.__turfImgCache||
+  (window.__turfImgCache={});if(cache[src])return Promise.resolve(cache[src]);
+  return new Promise(function(res){var im=new Image();
   if(cors)im.crossOrigin='anonymous';
-  im.onload=function(){res(im)};im.onerror=function(){res(null)};im.src=src})}
+  im.onload=function(){var done=function(){cache[src]=im;res(im)};
+   if(im.decode)im.decode().then(done).catch(done);else done()};
+  im.onerror=function(){res(null)};im.src=src})} /*v163 cache+decode*/
  function settle(myGen){ /*cinematic done: revealed centered, WAIT for arrow*/
   if(finished||myGen!==gen)return;stopFx();unstage();
   frontier=Math.max(frontier,idx);
@@ -33882,16 +34004,14 @@ function revealFallback(pack,pulls,coins){
    if(!imgs[0]){settle(myGen);return}
    var rar=x.card.rarity.charAt(0).toUpperCase()+x.card.rarity.slice(1);
    try{
-    if(!muted()&&!reduced&&!document.hidden){ /*original ICE adapter SFX*/
-     audio=new Audio('promo-ice/ice-sfx.mp3');
+    if(!reduced){ /*v163 original ICE SFX, unlocked+decoded*/
      var tm=(window.TurfIceReveal.timing&&
        (window.TurfIceReveal.timing[rar]||window.TurfIceReveal.timing.Rare))||[3.85,9.2];
-     audio.playbackRate=3.85/tm[0];window.__tprAudio=audio;
-     audio.play().catch(function(){})}
+     audio=turfPackSfx('promo-ice/ice-sfx.mp3',3.85/tm[0])}
     anim=window.TurfIceReveal.play({canvas:o.querySelector('#v156IceCanvas'),
      card:{id:x.card.id,number:x.card.num,name:x.card.name,rarity:rar,
       overall:x.card.overall},
-     image:imgs[0],logo:imgs[1],background:imgs[2],signature:imgs[3],
+     image:turfPrepImg(imgs[0],620,880),logo:turfPrepImg(imgs[1],120,120),background:turfPrepImg(imgs[2],960,540),signature:imgs[3], /*v163*/
      onComplete:function(){settle(myGen)},reducedMotion:reduced});
    }catch(e){settle(myGen)}
   });
@@ -33918,13 +34038,11 @@ function revealFallback(pack,pulls,coins){
     'The Neon Tailgate':'003 \u2014 The Neon Tailgate'}[x.card.set]||x.card.set;
    var num=x.card.num||parseInt(String(x.card.id).replace(/\D/g,''),10)||1;
    try{
-    if(!muted()&&!document.hidden){ /*original per-rarity SFX, full volume*/
-     audio=new Audio('promo-rarity/sfx/'+rar+'.mp3');
-     window.__tprAudio=audio;audio.play().catch(function(){})}
+    audio=turfPackSfx('promo-rarity/sfx/'+rar+'.mp3',1); /*v163*/
     anim=window.TurfRarityReveal.play({canvas:o.querySelector('#v156RarityCanvas'),
      card:{id:x.card.id,number:num,name:x.card.name,rarity:rar,set:setLabel,
       stats:stats,overall:overall},
-     image:imgs[0],logo:imgs[1],background:imgs[2],
+     image:turfPrepImg(imgs[0],620,880),logo:turfPrepImg(imgs[1],120,120),background:turfPrepImg(imgs[2],960,540), /*v163*/
      onComplete:function(){settle(myGen)},reducedMotion:reduced});
    }catch(e){settle(myGen)}
   });
@@ -33954,7 +34072,7 @@ var PACK_ALIAS={rookie_cards:'rookie',rookie_pack:'rookie',gridiron_pack:'gridir
  sideline_pack:'sideline',touchdown_pack:'touchdown',hail_mary:'hailmary',
  hailmary_pack:'hailmary',primetime_pack:'primetime',training_pack:'training',
  pro_training:'protraining',pro_training_pack:'protraining'};
-function openPack(id,opts){
+function openPack(id,opts){if(window.TURF_PACK_AUDIO_UNLOCK)window.TURF_PACK_AUDIO_UNLOCK(); /*v163 gesture unlock*/
  if(opts===true)opts={confirmed:true};opts=opts||{};
  id=PACK_ALIAS[id]||id; /*v158 legacy shop ids (rookie_cards) open too*/
  var pack=PACKS[id];if(!pack)return false;
@@ -34009,7 +34127,7 @@ function openPack(id,opts){
 window.TURF_OPEN_PACK=openPack;
 window.TURF_BUY_PACK=openPack; /*compat alias, same sole entry*/
 /* daily free pack routes through same reveal + saved-reward recovery */
-window.TURF_DAILY_PACK_REVEAL=function(cardId,isNew,count){
+window.TURF_DAILY_PACK_REVEAL=function(cardId,isNew,count){if(window.TURF_PACK_AUDIO_UNLOCK)window.TURF_PACK_AUDIO_UNLOCK(); /*v163*/
  var c=byId[cardId];if(!c)return false;
  var pack={id:'daily',name:'Free Daily Pack',price:0};
  var pulls=[{card:c,isNew:!!isNew,count:count||1}];
@@ -34047,7 +34165,7 @@ window.TURF_PACK_POOLS=function(){
  return out};
 window.TURF_DEV_CHECKS=function(){
  var counts={};CATALOG.forEach(function(c){counts[c.set]=(counts[c.set]||0)+1});
- return{version:162,revealMode:PACK_STATE.revealMode||'v3-cinematic-arrow',pools:window.TURF_PACK_POOLS?window.TURF_PACK_POOLS():null,phase:PACK_STATE.phase,txId:PACK_STATE.txId,
+ return{version:163,revealMode:PACK_STATE.revealMode||'v3-cinematic-arrow',pools:window.TURF_PACK_POOLS?window.TURF_PACK_POOLS():null,phase:PACK_STATE.phase,txId:PACK_STATE.txId,
   pending:!!readPending(),catalog:CATALOG.length,sets:counts,
   packs:Object.keys(PACKS),preloads:PACK_STATE.preloads,
   particlesCapped:PACK_STATE.particlesCapped,
@@ -34056,7 +34174,7 @@ window.TURF_DEV_CHECKS=function(){
   soleReveal:typeof window.fhqPlayPackReveal==='function'?'legacy-present-hidden':'absent'}};
 if(/[?&]dev=1/.test(location.search))setTimeout(function(){
  var d=document.createElement('div');d.id='turfDevChecks';
- d.textContent='TURF dev v162\n'+JSON.stringify(window.TURF_DEV_CHECKS(),null,1);
+ d.textContent='TURF dev v163\n'+JSON.stringify(window.TURF_DEV_CHECKS(),null,1);
  document.body.appendChild(d);console.table(window.TURF_DEV_CHECKS())},1200);
 /* Purchase buttons: capture before legacy handlers (legacy = server no-op) */
 document.addEventListener('click',function(e){
@@ -34489,7 +34607,7 @@ var SFX={
 function play(name,arg){plays[name]=(plays[name]||0)+1;window.__TURF_SFX_PLAYS__=plays;
  if(muted)return;try{SFX[name]&&SFX[name](arg)}catch(e){}}
 window.TURF_SFX={play:play,plays:plays,isMuted:function(){return muted},
- setMuted:function(v){muted=!!v;try{localStorage.setItem('turfSoundMuted',muted?'1':'0')}catch(e){}syncToggles()}};
+ setMuted:function(v){muted=!!v;try{localStorage.setItem('turfSoundMuted',muted?'1':'0');localStorage.setItem('footballHQSoundOnV1',muted?'0':'1')}catch(e){}syncToggles()}}; /*v163 sync keys*/
 function syncToggles(){document.querySelectorAll('.turf-sfx-toggle').forEach(function(b){
  b.textContent=muted?'🔇 SOUND OFF':'🔊 SOUND ON';b.setAttribute('aria-pressed',muted?'true':'false')})}
 function addToggle(host){if(!host||host.querySelector('.turf-sfx-toggle'))return;
@@ -43403,6 +43521,17 @@ html body #turfPackReveal [data-tpr="finishpack"]{font-size:18px!important;paddi
  html body #turfPackReveal .tpr-track{transition:none!important}
  html body #turfPackReveal .tpr-track .tpr-slot{transition:none!important}
 }
+</style>
+<style id="turf-v163">
+/* v163 Safari perf: while the original canvas cinematic runs, stop
+   compositing the huge page behind the near-opaque overlay; canvas on
+   its own layer. Animation itself untouched. */
+body.turf-cinematic-on>*:not(#turfPackReveal):not(script):not(style){
+ visibility:hidden!important}
+html body #turfPackReveal .tpr-stage canvas{
+ transform:translateZ(0)!important;will-change:transform!important;
+ contain:strict!important;aspect-ratio:16/9!important}
+html body #turfPackReveal [data-tpr="sound"]{min-width:118px!important}
 </style>
 
 <script id="turf-v162-guards">
