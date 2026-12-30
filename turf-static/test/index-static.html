@@ -118,7 +118,7 @@ html body .fhq-reward-item .reward-preview .v104avatar,html body .fhq-reward-ite
 </style>
 <script id="turf-v99-js">
 (()=>{const NativeMO=window.MutationObserver;const $=(q,r=document)=>r.querySelector(q),$$=(q,r=document)=>[...r.querySelectorAll(q)];
-const SETS=[['The Gridiron',24,'tg'],['The Sideline',40,'ts002'],['Neon Tailgate',36,'003']];
+const SETS=[['The Gridiron',24,'tg'],['The Sideline',40,'ts002'],['The Tailgate',36,'003']];
 function owned(){const ids=new Set();
  const add=v=>{if(!v)return;if(Array.isArray(v))v.forEach(x=>ids.add(String(x&&x.id||x)));else if(typeof v==='object')Object.keys(v).forEach(k=>ids.add(k))};
  try{const p=JSON.parse(localStorage.getItem('turfAuthCachedProfileV1')||'null');if(p){add(p.collection);add(p.turfCardCounts);add(p.cards);add(p.ownedCards)}}catch(e){}
@@ -140,9 +140,9 @@ function collections(){
   card.dataset.v99set=SETS[i][0]});
  if(grid&&!$('#v95Set003Card')){const card=document.createElement('div');card.id='v95Set003Card';
   card.style.cssText='border-radius:22px;padding:28px;background:linear-gradient(135deg,#7c2d12,#be185d 55%,#312e81);color:#fff;min-height:260px;position:relative';
-  card.innerHTML='<div class="v105neonGraphic" aria-hidden="true"><span class="v105neonT">T</span><svg viewBox="0 0 220 140" aria-hidden="true"><ellipse cx="110" cy="70" rx="102" ry="58" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="5" transform="rotate(-18 110 70)"/><path d="M82 84 L138 56 M96 88 L104 72 M112 80 L120 64 M128 72 L136 56" stroke="rgba(255,255,255,.9)" stroke-width="5" stroke-linecap="round"/></svg></div><div class="v105neonKicker">TAILGATE · NEON · GAME NIGHT</div><div class="v105neonCount">'+cs[2]+'</div><h3 class="v105neonTitle">The Neon Tailgate</h3><p class="v105neonSub">Neon tailgate legends under the lights. 36 cards · 8 Trials stats each.</p><button class="v94btn v105neonBtn" id="v95Open003">OPEN COLLECTION →</button>';
+  card.innerHTML='<div class="v105neonGraphic" aria-hidden="true"><span class="v105neonT">T</span><svg viewBox="0 0 220 140" aria-hidden="true"><ellipse cx="110" cy="70" rx="102" ry="58" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="5" transform="rotate(-18 110 70)"/><path d="M82 84 L138 56 M96 88 L104 72 M112 80 L120 64 M128 72 L136 56" stroke="rgba(255,255,255,.9)" stroke-width="5" stroke-linecap="round"/></svg></div><div class="v105neonKicker">TAILGATE · NEON · GAME NIGHT</div><div class="v105neonCount">'+cs[2]+'</div><h3 class="v105neonTitle">The Tailgate</h3><p class="v105neonSub">Tailgate legends under the stadium lights. 36 cards · 8 Trials stats each.</p><button class="v94btn v105neonBtn" id="v95Open003">OPEN COLLECTION →</button>';
   grid.appendChild(card)}
- const neon=$('#v95Set003Card h3');if(neon&&neon.innerHTML.includes('<br>'))neon.innerHTML='The Neon Tailgate';
+ const neon=$('#v95Set003Card h3');if(neon&&neon.innerHTML.includes('<br>'))neon.innerHTML='The Tailgate';
  $$('#fhqAlbumPage .turf-col-open,#v95Open003').forEach(b=>b.style.pointerEvents='auto')}
 function home(){if(!document.body)return;
  const album=document.body.classList.contains('album-page');
@@ -8913,7 +8913,7 @@ html body .turf-major-hero::after{font-size:20px!important;padding:18px 20px!imp
 </style>
 <script id="turf-v100-js">
 (()=>{const $=(q,r=document)=>r.querySelector(q),$$=(q,r=document)=>[...r.querySelectorAll(q)];
-const SETS=[['001 · The Gridiron',24,'tg','The original TURF lineup.'],['002 · The Sideline',40,'ts002','Gear and game-day characters beyond the white stripe.'],['003 · The Neon Tailgate',36,'003','Neon tailgate legends under the lights.']];
+const SETS=[['001 · The Gridiron',24,'tg','The original TURF lineup.'],['002 · The Sideline',40,'ts002','Gear and game-day characters beyond the white stripe.'],['003 · The Tailgate',36,'003','Tailgate legends under the stadium lights.']];
 function ownedIds(){const ids=new Set();const add=v=>{if(!v)return;if(Array.isArray(v))v.forEach(x=>ids.add(String(x&&x.id||x)));else if(typeof v==='object')Object.keys(v).forEach(k=>ids.add(k))};
  try{const p=JSON.parse(localStorage.getItem('turfAuthCachedProfileV1')||'null');if(p){add(p.collection);add(p.turfCardCounts);add(p.cards);add(p.ownedCards)}}catch(e){}
  try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&/turfPackCollectionV1|collection|binder|locker/i.test(k)){try{const v=JSON.parse(localStorage.getItem(k)||'null');if(v){add(v.collection);add(v.counts);add(v.cards);add(v)}}catch(e){}}}}catch(e){}
@@ -8946,7 +8946,7 @@ function sweep(){
   else if(/stat backs below/i.test(t))el.textContent=t.replace(/\s*001\/002 cards also gain stat backs below\.?/i,'')});
  $$('.turf-col-detail').forEach(el=>{if(!$('#v100Detail'))el.remove()});const neon=$('#v95Set003Card');if(neon){$$('.turf-col-count',neon).forEach(el=>el.remove());
   [...neon.childNodes].forEach(n=>{if(n.nodeType===3&&/^\s*\d+\s*\/\s*\d+\s*$/.test(n.textContent))n.remove()});
-  const h=neon.querySelector('h3');if(h&&h.textContent.trim()!=='The Neon Tailgate')h.textContent='The Neon Tailgate'}
+  const h=neon.querySelector('h3');if(h&&h.textContent.trim()!=='The Tailgate')h.textContent='The Tailgate'}
  $$('#fhqAlbumPage .turf-col-grid>*,#v95Set003Card').forEach(el=>{el.style.removeProperty('height');el.style.removeProperty('max-height')});const t=$('#fhqSidebar [data-comp-game="ttt"]');
  if(t){t.style.setProperty('justify-content','flex-start','important');t.style.setProperty('text-align','left','important')}}
 new MutationObserver(()=>sweep()).observe(document.documentElement,{childList:true,subtree:true});
@@ -9060,7 +9060,7 @@ html body .turf-v88-comp-modal.v101modal>.card{margin:0!important;transform:tran
 (()=>{const $=(q,r=document)=>r.querySelector(q),$$=(q,r=document)=>[...r.querySelectorAll(q)];
 const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const STATS=['SPD','STR','IQ','CRG','AGI','END','ACC','LCK'];
-const SETS=[['001 · The Gridiron',24,'tg','The original TURF lineup.'],['002 · The Sideline',40,'ts002','Gear and game-day characters beyond the white stripe.'],['003 · The Neon Tailgate',36,'003','Neon tailgate legends under the lights.']];
+const SETS=[['001 · The Gridiron',24,'tg','The original TURF lineup.'],['002 · The Sideline',40,'ts002','Gear and game-day characters beyond the white stripe.'],['003 · The Tailgate',36,'003','Tailgate legends under the stadium lights.']];
 const META001={"tg001": ["Conjuke", "common", {"SPD": 52, "STR": 63, "IQ": 61, "CHA": 59}], "tg002": ["Turfling", "common", {"SPD": 55, "STR": 54, "IQ": 53, "CHA": 52}], "tg003": ["Teezy", "common", {"SPD": 58, "STR": 58, "IQ": 58, "CHA": 58}], "tg004": ["Towelow", "common", {"SPD": 61, "STR": 62, "IQ": 63, "CHA": 64}], "tg005": ["Hashling", "common", {"SPD": 64, "STR": 53, "IQ": 55, "CHA": 57}], "tg006": ["Cleatle", "uncommon", {"SPD": 62, "STR": 65, "IQ": 68, "CHA": 71}], "tg007": ["Flagoon", "uncommon", {"SPD": 65, "STR": 69, "IQ": 60, "CHA": 64}], "tg008": ["Downster", "uncommon", {"SPD": 68, "STR": 60, "IQ": 65, "CHA": 70}], "tg009": ["Chaynk", "uncommon", {"SPD": 71, "STR": 64, "IQ": 70, "CHA": 63}], "tg010": ["Glovolt", "uncommon", {"SPD": 60, "STR": 71, "IQ": 69, "CHA": 67}], "tg011": ["Footsu", "rare", {"SPD": 71, "STR": 70, "IQ": 69, "CHA": 68}], "tg012": ["Pylonix", "rare", {"SPD": 74, "STR": 74, "IQ": 74, "CHA": 74}], "tg013": ["Visorcore", "rare", {"SPD": 77, "STR": 78, "IQ": 79, "CHA": 80}], "tg014": ["Snapjaw", "rare", {"SPD": 80, "STR": 69, "IQ": 71, "CHA": 73}], "tg015": ["Endzonian", "rare", {"SPD": 70, "STR": 73, "IQ": 76, "CHA": 79}], "tg016": ["Goalem", "epic", {"SPD": 81, "STR": 85, "IQ": 76, "CHA": 80}], "tg017": ["Helmutt", "epic", {"SPD": 84, "STR": 76, "IQ": 81, "CHA": 86}], "tg018": ["Turfquake", "epic", {"SPD": 87, "STR": 80, "IQ": 86, "CHA": 79}], "tg019": ["Stadion", "legendary", {"SPD": 84, "STR": 94, "IQ": 85, "CHA": 92}], "tg020": ["The Gridiron", "obsidian", {"SPD": 91, "STR": 90, "IQ": 90, "CHA": 90}], "tg021": ["Pylonix", "signature", {"SPD": 97, "STR": 97, "IQ": 97, "CHA": 97}], "tg022": ["Visorcore", "signature", {"SPD": 99, "STR": 99, "IQ": 99, "CHA": 99}], "tg023": ["Stadion", "signature", {"SPD": 99, "STR": 94, "IQ": 94, "CHA": 96}], "tg024": ["Footsu", "signature", {"SPD": 94, "STR": 96, "IQ": 99, "CHA": 99}]};
 const META002=["Conehead Cal", "Whistle Wit", "Towel Snap", "Clip Kip", "Bench Bro", "Cup Stack Jack", "Tape Roll Tony", "Lace Ace", "Ball Pump Paul", "Waterboy Wally", "Glove Guy", "Gator Gulp", "Chalk Chuck", "Sticky Stan", "Headset Hank", "Net Ripper", "Strapzap", "Chilly Willy", "Megaphone Moe", "Marker Mike", "Downs Dash", "Cable Carl", "Playcard Pete", "Chain Gang Chief", "Flagger Flash", "Cooler Crusher", "Tablet Titan", "Equip Master", "Clock Commander", "Coach Circuit", "Cartwheel", "Playcall Phantom", "Signal Boost", "Hydration Hero", "Signal Storm", "First Down King", "Sideline Supreme", "Momentum Meter", "The Command Center", "Coach Circuit — Signature"];
 const RAR=i=>i<8?'Common':i<14?'Uncommon':i<19?'Rare':i<22?'Epic':'Legendary';
@@ -9072,7 +9072,7 @@ function ownedIds(){const ids=new Set();const add=v=>{if(!v)return;if(Array.isAr
 function catalog(idx){const total=SETS[idx][1];const byId={};
  $$('#fhqLockerPage img').forEach(img=>{const m=(img.src||'').match(/(tg\d{3}|ts002-\d{3})\.png/);if(m)byId[m[1]]={name:img.alt||m[1],img:img.src}});
  if(idx===2&&Array.isArray(window.TURF_SET003)&&window.TURF_SET003.length)
-  return window.TURF_SET003.map((c,i)=>({id:c.id,name:c.name,rarity:c.rarity,img:'set003/003-'+String(i+1).padStart(2,'0')+'.png',stats:STATS.map(k=>k+' '+c.stats[k]).join(' · '),seed:i+3}));
+  return window.TURF_SET003.map((c,i)=>({id:c.id,name:c.name,rarity:c.rarity,img:'set003/'+c.id+'.png?v=tailgate003-20261229',back:STATS.every((k,j)=>c.stats[k]===45+((i*17+j*23)%54))?'set003/backs/'+c.id+'.png?v=tailgate003-20261229':'',stats:STATS.map(k=>k+' '+c.stats[k]).join(' · '),seed:i+3}));
  return Array.from({length:total},(_,i)=>{const n=i+1;
   const id=idx===0?'tg'+String(n).padStart(3,'0'):'ts002-'+String(n).padStart(3,'0');
   const folder=idx===0?'001':'002';const hit=byId[id];
@@ -9096,7 +9096,7 @@ function openDetail(idx){idx=Math.max(0,Math.min(2,idx|0));const [name,total,pre
   return '<button type="button" class="v101card v111card'+(has?'':' miss')+'" data-v111-card="'+esc(c.id)+'" aria-pressed="false" aria-label="'+esc(c.name)+' — tap to flip for stat back"><span class="v111inner"><span class="v111face v111front"><span class="v101art">'+(c.img?'<img loading="lazy" draggable="false" src="'+esc(c.img)+'" alt="'+esc(c.name)+'" onerror="this.outerHTML=\'<span class=&quot;v109initials&quot; aria-hidden=&quot;true&quot;>'+esc(initials)+'</span>\'">':esc(initials))+'</span>'+
   '<span class="v101meta"><span class="v101rar">'+esc(c.id)+' · '+esc(c.rarity)+'</span><b>'+esc(c.name)+'</b>'+
   '<span class="v101stats">'+esc(c.stats)+'</span><span class="v101own">'+(has?'IN LOCKER':'MISSING')+'</span><span class="v111hint">Tap card for stat back ↻</span></span></span>'+
-  '<span class="v111face v111back"><span class="v111backT">T</span><span class="v101rar">'+esc(c.id)+' · '+esc(c.rarity)+'</span><b class="v111backName">'+esc(c.name)+'</b><span class="v111bars">'+bars+'</span><span class="v101own">'+(has?'IN LOCKER':'MISSING — drops from Shop packs')+'</span><span class="v111hint">Tap to flip back ↻</span></span></span></button>'}).join('');
+  '<span class="v111face v111back'+(c.back?' turf003ArtBack':'')+'">'+(c.back?'<img class="turf003BackImg" loading="lazy" src="'+esc(c.back)+'" alt="'+esc(c.name+' — '+c.stats)+'">':'<span class="v111backT">T</span><span class="v101rar">'+esc(c.id)+' · '+esc(c.rarity)+'</span><b class="v111backName">'+esc(c.name)+'</b><span class="v111bars">'+bars+'</span>')+'<span class="v101own">'+(has?'IN LOCKER':'MISSING — drops from Shop packs')+'</span><span class="v111hint">Tap to flip back ↻</span></span></span></button>'}).join('');
  d.innerHTML='<div class="v101box"><div class="v101head"><button type="button" class="v101back" style="float:right">← BACK</button><h2>'+name+'</h2><p style="margin:0">'+blurb+' <b>'+n+' / '+total+' collected</b> · 8 Trials stats on every card.</p></div><div class="v101grid">'+grid+'</div><p style="opacity:.85;margin-top:16px">Missing cards drop from packs in the Shop.</p></div>';
  const close=()=>{d.remove();document.documentElement.style.overflow='';document.body.style.overflow='';
   if(savedScroll!==null){window.scrollTo(0,savedScroll);savedScroll=null}};
@@ -9111,7 +9111,7 @@ window.__V101_OPEN__=openDetail;
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#v101Detail')?.__close?.()});
 /* Home real fan */
 function fan(){const hero=$('.turf-major-hero');if(!hero||$('#v101Fan',hero))return;
- const tiles=[['The<br>Gridiron','001','Open The Gridiron collection'],['The<br>Sideline','002','Open The Sideline collection'],['Neon<br>Tailgate','003','Open The Neon Tailgate collection']];
+ const tiles=[['The<br>Gridiron','001','Open The Gridiron collection'],['The<br>Sideline','002','Open The Sideline collection'],['The<br>Tailgate','003','Open The Tailgate collection']];
  const f=document.createElement('div');f.id='v101Fan';f.setAttribute('aria-label','Card collections 001 002 003');
  f.innerHTML=tiles.map(([name,label,aria],i)=>'<button type="button" class="v101tile v104tile v105fanTile" data-fan-idx="'+i+'" aria-label="'+aria+'"><span class="v104fanT" aria-hidden="true">T</span><span class="v104fanName">'+name+'</span><span class="v105fanNum">'+label+'</span></button>').join('');
  f.addEventListener('click',e=>{const t=e.target.closest('[data-fan-idx]');if(t&&window.__V101_OPEN__)window.__V101_OPEN__(Number(t.dataset.fanIdx))});
@@ -37005,7 +37005,7 @@ body.v94-collapsed main,body.v94-collapsed [class*=main],body.v94-collapsed #fhq
 </style>
 <script id="turf-v94-js">
 (()=>{const $=(q,r=document)=>r.querySelector(q),$$=(q,r=document)=>[...r.querySelectorAll(q)];
-const rarities=[...Array(12).fill('Common'),...Array(10).fill('Uncommon'),...Array(7).fill('Rare'),...Array(4).fill('Epic'),...Array(2).fill('Legendary'),'Mythic'];
+const rarities=[...Array(12).fill('Common'),...Array(10).fill('Uncommon'),...Array(7).fill('Rare'),...Array(4).fill('Epic'),'Legendary','Obsidian','Signature'];
 const names=['Tailgate Titan','Grill Master Gus','Neon Nacho','Cooler Captain','Foam Finger Fred','Parking Lot Prince','Charcoal Charlie','Dip Dynasty','Cornhole King','Jersey June','Rally Towel Rex','Snack Stadium Sam','Midnight Marinade','Propane Prophet','Salsa Surge','Banner Baron','Ketchup Comet','Mustard Meteor','Pickle Blitz','Pretzel Phantom','Wing Wizard','Bratwurst Baron','Soda Summit','Chip Champion','Queso Quake','Lawn Chair Legend','Canopy Commander','Tailgate Oracle','Smoke Signal Sage','Feast Phantom','Golden Grill','Platinum Platter','Diamond Dip','Crown of Coals','Emperor Ember','Mythic Menu'];
 const stats=['SPD','STR','IQ','CRG','AGI','END','ACC','LCK'];
 const set003=names.map((name,i)=>({id:'003-'+String(i+1).padStart(2,'0'),name,rarity:rarities[i],stats:Object.fromEntries(stats.map((k,j)=>[k,45+((i*17+j*23)%54)]))}));
@@ -37042,7 +37042,7 @@ function build(){
  }
  // Collections Set003 + stats back
  const coll=$$('section,div').find(e=>/TURF COLLECTIONS|Complete original TURF/i.test(e.textContent||'')&&e.querySelector('h1,h2'));
- if(false&&coll&&!$('#v94Set003')){coll.appendChild(panel('v94Set003','003 • Neon Tailgate','36 new cards: 12 Common, 10 Uncommon, 7 Rare, 4 Epic, 2 Legendary, 1 Mythic. Every card carries 8 Trials stats for race day.','<div class="v94grid">'+set003.map(c=>`<div class="v94card"><span class="v94rar">${c.id} • ${c.rarity}</span><b>${c.name}</b><small>${stats.map(k=>k+' '+c.stats[k]).join(' · ')}</small></div>`).join('')+'</div><p><b>001 The Gridiron / 002 The Sideline stat backs:</b> SPD STR IQ CRG AGI END ACC LCK shown on flip — Trials-ready.</p>'))}
+ if(false&&coll&&!$('#v94Set003')){coll.appendChild(panel('v94Set003','003 • The Tailgate','36 new cards: 12 Common, 10 Uncommon, 7 Rare, 4 Epic, 1 Legendary, 1 Obsidian, 1 Signature. Every card carries 8 Trials stats for race day.','<div class="v94grid">'+set003.map(c=>`<div class="v94card"><span class="v94rar">${c.id} • ${c.rarity}</span><b>${c.name}</b><small>${stats.map(k=>k+' '+c.stats[k]).join(' · ')}</small></div>`).join('')+'</div><p><b>001 The Gridiron / 002 The Sideline stat backs:</b> SPD STR IQ CRG AGI END ACC LCK shown on flip — Trials-ready.</p>'))}
  // Pass premium
  const pass=$('#fhqPassPage');
  if(pass&&!$('#v94Pass')){const rewards=[['500 Coins','🪙'],['Neon Fox Avatar','🦊'],['Rare Pack','🃏'],['Title: Chain Mover','⛓️'],['1,000 Coins','💰'],['Epic Pack','✨'],['Galaxy Frame','🌌'],['2,500 Coins','🏦'],['Legendary Pack','👑'],['Title: Pack Whisperer','🤫'],['5,000 Coins','🏆'],['Mythic Title Chance','🔮'],['Premium Avatar','🦸'],['10,000 Coins','💎'],['Primetime Pack','🎬'],['Golden Frame','🥇'],['15,000 Coins','🌠'],['Set 003 Epic','🌮'],['Crown Title','♛'],['25,000 Coins + Mythic Pack','🚀']];pass.appendChild(panel('v94Pass','TURF Premium Pass','Twenty levels of coins, packs, avatars, titles and frames — free track for everyone, Premium for the chase.','<div class="v94grid">'+rewards.map((r,i)=>`<button type="button" class="v94card v105premCard" data-v111-premium="${r[0]}" data-v111-level="${i+1}" aria-label="${r[0]} — Level ${i+1} Premium reward"><span class="v105premIcon" aria-hidden="true">${r[1]}</span><span class="v94rar">Level ${i+1} Premium</span><b>${r[0]}</b></button>`).join('')+'</div>'))}
@@ -37108,8 +37108,8 @@ function collections(){triviaFix();$$('#fhqAlbumPage img').forEach(img=>{const r
  const grid=$('.turf-col-grid');if(grid){var seenT={};[...grid.children].forEach(function(c){var t=(c.innerText||'');var k=/The Gridiron/.test(t)?'gridiron':/The Sideline/.test(t)?'sideline':/Neon/.test(t)?'neon':null;if(k){if(seenT[k])c.remove();seenT[k]=1}})}
  const inner=$('#fhqAlbumPage .fhq-album-inner');if(grid&&inner&&grid.parentElement!==inner)inner.appendChild(grid);if(grid&&!$('#v95Set003Card')){const owned=(()=>{try{const p=JSON.parse(localStorage.getItem('turfAuthCachedProfileV1')||'{}');return(p.collection||[]).filter(c=>String(c.id||c).startsWith('003')).length}catch(e){return 0}})();
  const card=document.createElement('div');card.id='v95Set003Card';card.style.cssText='border-radius:22px;padding:28px;background:linear-gradient(135deg,#7c2d12,#be185d 55%,#312e81);color:#fff;min-height:260px;position:relative';
- card.innerHTML=`<div class="v105neonGraphic" aria-hidden="true"><span class="v105neonT">T</span><svg viewBox="0 0 220 140" aria-hidden="true"><ellipse cx="110" cy="70" rx="102" ry="58" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="5" transform="rotate(-18 110 70)"/><path d="M82 84 L138 56 M96 88 L104 72 M112 80 L120 64 M128 72 L136 56" stroke="rgba(255,255,255,.9)" stroke-width="5" stroke-linecap="round"/></svg></div><div class="v105neonKicker">TAILGATE · NEON · GAME NIGHT</div><div class="v105neonCount">${owned} / 36</div><h3 class="v105neonTitle">The Neon Tailgate</h3><p class="v105neonSub">Neon tailgate legends under the lights. 36 cards · 8 Trials stats each.</p><button class="v94btn v105neonBtn" id="v95Open003">OPEN COLLECTION →</button>`;
- card.setAttribute('role','button');card.setAttribute('tabindex','0');card.setAttribute('aria-label','Open The Neon Tailgate collection');card.style.cursor='pointer';const open003=()=>{if(window.__V101_OPEN__)window.__V101_OPEN__(2);else document.getElementById('v94Set003')?.scrollIntoView({behavior:'smooth'})};card.onclick=open003;card.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open003()}};grid.appendChild(card);card.querySelector('#v95Open003').onclick=open003}
+ card.innerHTML=`<div class="v105neonGraphic" aria-hidden="true"><span class="v105neonT">T</span><svg viewBox="0 0 220 140" aria-hidden="true"><ellipse cx="110" cy="70" rx="102" ry="58" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="5" transform="rotate(-18 110 70)"/><path d="M82 84 L138 56 M96 88 L104 72 M112 80 L120 64 M128 72 L136 56" stroke="rgba(255,255,255,.9)" stroke-width="5" stroke-linecap="round"/></svg></div><div class="v105neonKicker">TAILGATE · NEON · GAME NIGHT</div><div class="v105neonCount">${owned} / 36</div><h3 class="v105neonTitle">The Tailgate</h3><p class="v105neonSub">Tailgate legends under the stadium lights. 36 cards · 8 Trials stats each.</p><button class="v94btn v105neonBtn" id="v95Open003">OPEN COLLECTION →</button>`;
+ card.setAttribute('role','button');card.setAttribute('tabindex','0');card.setAttribute('aria-label','Open The Tailgate collection');card.style.cursor='pointer';const open003=()=>{if(window.__V101_OPEN__)window.__V101_OPEN__(2);else document.getElementById('v94Set003')?.scrollIntoView({behavior:'smooth'})};card.onclick=open003;card.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open003()}};grid.appendChild(card);card.querySelector('#v95Open003').onclick=open003}
  const panel=$('#v94Set003'),album=$('#fhqAlbumPage');if(panel&&album&&panel.parentElement!==album)album.appendChild(panel);
  if(panel)panel.style.display='block';}
 function daily(){const t=document.body.innerText;const claimed=/Daily Gift[\s\S]{0,80}CLAIMED/.test(t),opened=/Free Daily Pack[\s\S]{0,80}OPENED/.test(t);const remaining=(claimed?0:1)+(opened?0:1);
@@ -39276,7 +39276,7 @@ html body #v101Detail .v101card.miss{opacity:1!important;filter:none!important}
 <script id="turf-v129-js">(()=>{const $=(q,r=document)=>r.querySelector(q),$$=(q,r=document)=>[...r.querySelectorAll(q)];
 const COVERS={'001':'https://turftrials.com/v88-36/cards/001/tg020.png','002':'https://turftrials.com/v88-36/cards/002/ts002-040.png','003':'set003/003-36.png'};
 function covers(){$$('.turf-col-cover,#fhqAlbumPage .turf-col-grid>*,#v95Set003Card').forEach(tile=>{const tx=(tile.getAttribute('data-turf-set')||'')+' '+(tile.textContent||'');const m=tx.match(/00[123]/)||(/Neon|Tailgate/.test(tx)?['003']:/Sideline/.test(tx)?['002']:/Gridiron/.test(tx)?['001']:null);if(!m)return;let img=tile.querySelector('img');if(!img){img=document.createElement('img');img.alt='Collection '+m[0]+' cover';img.style.cssText='width:100%;height:190px;object-fit:cover;display:block;border-radius:14px';tile.prepend(img)}const src=COVERS[m[0]];if(img.getAttribute('src')!==src)img.src=src;img.loading='lazy';img.decoding='async'});
- let c3=$('#v95Set003Card');if(!c3){const g=$('#fhqAlbumPage .turf-col-grid');if(g){c3=document.createElement('button');c3.type='button';c3.id='v95Set003Card';c3.className='turf-col-cover';c3.innerHTML='<h3>003 · The Neon Tailgate</h3><p>36 cards · tap to open</p>';c3.onclick=()=>window.__V101_OPEN__&&window.__V101_OPEN__(2);g.appendChild(c3)}}if(c3){let im=c3.querySelector('img');if(!im){im=document.createElement('img');im.alt='Collection 003 cover';im.style.cssText='width:100%;height:190px;object-fit:cover;display:block;border-radius:14px';c3.prepend(im)}if(im.getAttribute('src')!==COVERS['003'])im.src=COVERS['003']}
+ let c3=$('#v95Set003Card');if(!c3){const g=$('#fhqAlbumPage .turf-col-grid');if(g){c3=document.createElement('button');c3.type='button';c3.id='v95Set003Card';c3.className='turf-col-cover';c3.innerHTML='<h3>003 · The Tailgate</h3><p>36 cards · tap to open</p>';c3.onclick=()=>window.__V101_OPEN__&&window.__V101_OPEN__(2);g.appendChild(c3)}}if(c3){let im=c3.querySelector('img');if(!im){im=document.createElement('img');im.alt='Collection 003 cover';im.style.cssText='width:100%;height:190px;object-fit:cover;display:block;border-radius:14px';c3.prepend(im)}if(im.getAttribute('src')!==COVERS['003'])im.src=COVERS['003']}
  const fan=$('#v101Fan');if(fan)$$('img',fan).forEach((img,i)=>{const src=[COVERS['001'],COVERS['002'],COVERS['003'],COVERS['001'],COVERS['002']][i];if(src&&img.getAttribute('src')!==src)img.src=src})}
 function shop(){const shop=$('#fhqShopPage'),tabs=$('#fhqShopPage .fhq-shop-tabs'),wrap=$('#v94ShopPanels'),grid=$('#fhqShopGrid');if(!shop||!tabs||!wrap||!grid)return;
  if(wrap.parentElement!==shop.querySelector('.fhq-shop-inner'))shop.querySelector('.fhq-shop-inner').appendChild(wrap);
@@ -39788,7 +39788,7 @@ const $=(q,r=document)=>r.querySelector(q),$$=(q,r=document)=>[...r.querySelecto
 const SETS=[
  {n:'001',name:'The Gridiron',total:24,fan:['https://turftrials.com/v88-36/cards/001/tg005.png','https://turftrials.com/v88-36/cards/001/tg020.png','https://turftrials.com/v88-36/cards/001/tg015.png']},
  {n:'002',name:'The Sideline',total:40,fan:['https://turftrials.com/v88-36/cards/002/ts002-003.png','https://turftrials.com/v88-36/cards/002/ts002-040.png','https://turftrials.com/v88-36/cards/002/ts002-015.png']},
- {n:'003',name:'The Neon Tailgate',total:36,fan:['set003/003-01.png','set003/003-36.png','set003/003-18.png']}];
+ {n:'003',name:'The Tailgate',total:36,fan:['set003/003-01.png','set003/003-36.png','set003/003-18.png']}];
 function ownedCount(i){
  try{const raw=localStorage.getItem('turfAuthCachedProfileV1');const p=raw?JSON.parse(raw):{};
   const col=p.collection||p.cards||[];const ids=Array.isArray(col)?col.map(c=>typeof c==='string'?c:(c.id||'')):[];
@@ -40173,5 +40173,22 @@ window.__TURF_V137_API__={sweep,visiblePage,openOdds};
 })();
 </script>
 <!-- turf-v138 trivia label margin source-killed -->
+<!-- TURF card art: 9:13 safe-zone, full front; dynamic Trials back remains for changing stats -->
+<style id="turf-tailgate-003-safeframe">
+html body #v101Detail .v101grid{grid-template-columns:repeat(auto-fill,minmax(174px,1fr))!important;gap:14px!important}
+html body #v101Detail .v111card{width:100%!important;aspect-ratio:9/17!important;height:auto!important;min-height:360px!important;overflow:visible!important;border-radius:14px!important}
+html body #v101Detail .v111inner{width:100%!important;height:100%!important;min-height:360px!important}
+html body #v101Detail .v111front{display:flex!important;flex-direction:column!important;border:1px solid #33485b!important}
+html body #v101Detail .v111front .v101art{width:100%!important;height:auto!important;aspect-ratio:9/13!important;flex:0 0 auto!important;background:#06111b!important}
+html body #v101Detail .v111front .v101art img{width:100%!important;height:100%!important;object-fit:contain!important;display:block!important}
+html body #v101Detail .v111front .v101stats{display:none!important}
+html body #v101Detail .v111front .v101meta{flex:1 1 auto!important;padding:7px 10px!important}
+html body #v101Detail .v111front .v101meta b{font-size:13px!important}
+html body #v101Detail .v111back.turf003ArtBack{display:flex!important;flex-direction:column!important;align-items:center!important;padding:0!important;background:#06111b!important}
+html body #v101Detail .turf003BackImg{width:100%!important;aspect-ratio:9/13!important;height:auto!important;object-fit:contain!important;display:block!important;flex:0 0 auto!important}
+html body #v101Detail .turf003ArtBack .v101own{margin:7px 2px 0!important}
+html body #v101Detail .turf003ArtBack .v111hint{margin-top:5px!important}
+@media(max-width:560px){html body #v101Detail .v101grid{grid-template-columns:repeat(auto-fill,minmax(145px,1fr))!important;gap:10px!important}}
+</style>
 </body>
 </html>

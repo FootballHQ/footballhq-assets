@@ -1,0 +1,732 @@
+{
+  "set": "The Tailgate",
+  "setCode": "003",
+  "total": 36,
+  "dimensions": {
+    "width": 720,
+    "height": 1040,
+    "aspectRatio": "9:13"
+  },
+  "cards": [
+    {
+      "id": "003-01",
+      "number": 1,
+      "name": "Tailgate Titan",
+      "rarity": "Common",
+      "subtitle": "PICKUP TAILGATE",
+      "flavor": "The party starts where the pavement ends.",
+      "stats": {
+        "SPD": 45,
+        "STR": 68,
+        "IQ": 91,
+        "CRG": 60,
+        "AGI": 83,
+        "END": 52,
+        "ACC": 75,
+        "LCK": 98
+      },
+      "front": "003-01.png",
+      "back": "backs/003-01.png"
+    },
+    {
+      "id": "003-02",
+      "number": 2,
+      "name": "Grill Master Gus",
+      "rarity": "Common",
+      "subtitle": "KETTLE BARBECUE",
+      "flavor": "First to the lot. Last to leave the grill.",
+      "stats": {
+        "SPD": 62,
+        "STR": 85,
+        "IQ": 54,
+        "CRG": 77,
+        "AGI": 46,
+        "END": 69,
+        "ACC": 92,
+        "LCK": 61
+      },
+      "front": "003-02.png",
+      "back": "backs/003-02.png"
+    },
+    {
+      "id": "003-03",
+      "number": 3,
+      "name": "Neon Nacho",
+      "rarity": "Common",
+      "subtitle": "LOADED NACHO",
+      "flavor": "Always comes loaded.",
+      "stats": {
+        "SPD": 79,
+        "STR": 48,
+        "IQ": 71,
+        "CRG": 94,
+        "AGI": 63,
+        "END": 86,
+        "ACC": 55,
+        "LCK": 78
+      },
+      "front": "003-03.png",
+      "back": "backs/003-03.png"
+    },
+    {
+      "id": "003-04",
+      "number": 4,
+      "name": "Cooler Captain",
+      "rarity": "Common",
+      "subtitle": "ROLLING ICE CHEST",
+      "flavor": "Keeps the game-day crew cool.",
+      "stats": {
+        "SPD": 96,
+        "STR": 65,
+        "IQ": 88,
+        "CRG": 57,
+        "AGI": 80,
+        "END": 49,
+        "ACC": 72,
+        "LCK": 95
+      },
+      "front": "003-04.png",
+      "back": "backs/003-04.png"
+    },
+    {
+      "id": "003-05",
+      "number": 5,
+      "name": "Foam Finger Fred",
+      "rarity": "Common",
+      "subtitle": "FOAM FINGER",
+      "flavor": "The loudest fan never needs a voice.",
+      "stats": {
+        "SPD": 59,
+        "STR": 82,
+        "IQ": 51,
+        "CRG": 74,
+        "AGI": 97,
+        "END": 66,
+        "ACC": 89,
+        "LCK": 58
+      },
+      "front": "003-05.png",
+      "back": "backs/003-05.png"
+    },
+    {
+      "id": "003-06",
+      "number": 6,
+      "name": "Parking Lot Prince",
+      "rarity": "Common",
+      "subtitle": "PARKING SPACE",
+      "flavor": "Owns every inch of the lot.",
+      "stats": {
+        "SPD": 76,
+        "STR": 45,
+        "IQ": 68,
+        "CRG": 91,
+        "AGI": 60,
+        "END": 83,
+        "ACC": 52,
+        "LCK": 75
+      },
+      "front": "003-06.png",
+      "back": "backs/003-06.png"
+    },
+    {
+      "id": "003-07",
+      "number": 7,
+      "name": "Charcoal Charlie",
+      "rarity": "Common",
+      "subtitle": "EMBER BRIQUETTES",
+      "flavor": "Small coals. Big heat.",
+      "stats": {
+        "SPD": 93,
+        "STR": 62,
+        "IQ": 85,
+        "CRG": 54,
+        "AGI": 77,
+        "END": 46,
+        "ACC": 69,
+        "LCK": 92
+      },
+      "front": "003-07.png",
+      "back": "backs/003-07.png"
+    },
+    {
+      "id": "003-08",
+      "number": 8,
+      "name": "Dip Dynasty",
+      "rarity": "Common",
+      "subtitle": "GUACAMOLE ROYALTY",
+      "flavor": "One dip to rule them all.",
+      "stats": {
+        "SPD": 56,
+        "STR": 79,
+        "IQ": 48,
+        "CRG": 71,
+        "AGI": 94,
+        "END": 63,
+        "ACC": 86,
+        "LCK": 55
+      },
+      "front": "003-08.png",
+      "back": "backs/003-08.png"
+    },
+    {
+      "id": "003-09",
+      "number": 9,
+      "name": "Cornhole King",
+      "rarity": "Common",
+      "subtitle": "CORNHOLE BOARD",
+      "flavor": "Nothing but net. Just a different game.",
+      "stats": {
+        "SPD": 73,
+        "STR": 96,
+        "IQ": 65,
+        "CRG": 88,
+        "AGI": 57,
+        "END": 80,
+        "ACC": 49,
+        "LCK": 72
+      },
+      "front": "003-09.png",
+      "back": "backs/003-09.png"
+    },
+    {
+      "id": "003-10",
+      "number": 10,
+      "name": "Jersey June",
+      "rarity": "Common",
+      "subtitle": "FAN JERSEY",
+      "flavor": "Game day is a state of mind.",
+      "stats": {
+        "SPD": 90,
+        "STR": 59,
+        "IQ": 82,
+        "CRG": 51,
+        "AGI": 74,
+        "END": 97,
+        "ACC": 66,
+        "LCK": 89
+      },
+      "front": "003-10.png",
+      "back": "backs/003-10.png"
+    },
+    {
+      "id": "003-11",
+      "number": 11,
+      "name": "Rally Towel Rex",
+      "rarity": "Common",
+      "subtitle": "RALLY TOWEL",
+      "flavor": "Wave it like you mean it.",
+      "stats": {
+        "SPD": 53,
+        "STR": 76,
+        "IQ": 45,
+        "CRG": 68,
+        "AGI": 91,
+        "END": 60,
+        "ACC": 83,
+        "LCK": 52
+      },
+      "front": "003-11.png",
+      "back": "backs/003-11.png"
+    },
+    {
+      "id": "003-12",
+      "number": 12,
+      "name": "Snack Stadium Sam",
+      "rarity": "Common",
+      "subtitle": "SNACK STADIUM",
+      "flavor": "A whole stadium of snacks.",
+      "stats": {
+        "SPD": 70,
+        "STR": 93,
+        "IQ": 62,
+        "CRG": 85,
+        "AGI": 54,
+        "END": 77,
+        "ACC": 46,
+        "LCK": 69
+      },
+      "front": "003-12.png",
+      "back": "backs/003-12.png"
+    },
+    {
+      "id": "003-13",
+      "number": 13,
+      "name": "Midnight Marinade",
+      "rarity": "Uncommon",
+      "subtitle": "MARINADE MAGE",
+      "flavor": "A secret recipe after dark.",
+      "stats": {
+        "SPD": 87,
+        "STR": 56,
+        "IQ": 79,
+        "CRG": 48,
+        "AGI": 71,
+        "END": 94,
+        "ACC": 63,
+        "LCK": 86
+      },
+      "front": "003-13.png",
+      "back": "backs/003-13.png"
+    },
+    {
+      "id": "003-14",
+      "number": 14,
+      "name": "Propane Prophet",
+      "rarity": "Uncommon",
+      "subtitle": "PROPANE CYLINDER",
+      "flavor": "Knows exactly when the heat is on.",
+      "stats": {
+        "SPD": 50,
+        "STR": 73,
+        "IQ": 96,
+        "CRG": 65,
+        "AGI": 88,
+        "END": 57,
+        "ACC": 80,
+        "LCK": 49
+      },
+      "front": "003-14.png",
+      "back": "backs/003-14.png"
+    },
+    {
+      "id": "003-15",
+      "number": 15,
+      "name": "Salsa Surge",
+      "rarity": "Uncommon",
+      "subtitle": "SALSA ELEMENTAL",
+      "flavor": "Brings the heat to every drive.",
+      "stats": {
+        "SPD": 67,
+        "STR": 90,
+        "IQ": 59,
+        "CRG": 82,
+        "AGI": 51,
+        "END": 74,
+        "ACC": 97,
+        "LCK": 66
+      },
+      "front": "003-15.png",
+      "back": "backs/003-15.png"
+    },
+    {
+      "id": "003-16",
+      "number": 16,
+      "name": "Banner Baron",
+      "rarity": "Uncommon",
+      "subtitle": "GAME DAY BANNER",
+      "flavor": "Fly the colors under the lights.",
+      "stats": {
+        "SPD": 84,
+        "STR": 53,
+        "IQ": 76,
+        "CRG": 45,
+        "AGI": 68,
+        "END": 91,
+        "ACC": 60,
+        "LCK": 83
+      },
+      "front": "003-16.png",
+      "back": "backs/003-16.png"
+    },
+    {
+      "id": "003-17",
+      "number": 17,
+      "name": "Ketchup Comet",
+      "rarity": "Uncommon",
+      "subtitle": "KETCHUP ROCKET",
+      "flavor": "On a mission to cover every yard.",
+      "stats": {
+        "SPD": 47,
+        "STR": 70,
+        "IQ": 93,
+        "CRG": 62,
+        "AGI": 85,
+        "END": 54,
+        "ACC": 77,
+        "LCK": 46
+      },
+      "front": "003-17.png",
+      "back": "backs/003-17.png"
+    },
+    {
+      "id": "003-18",
+      "number": 18,
+      "name": "Mustard Meteor",
+      "rarity": "Uncommon",
+      "subtitle": "MUSTARD ROCKET",
+      "flavor": "Yellow lightning in a squeeze bottle.",
+      "stats": {
+        "SPD": 64,
+        "STR": 87,
+        "IQ": 56,
+        "CRG": 79,
+        "AGI": 48,
+        "END": 71,
+        "ACC": 94,
+        "LCK": 63
+      },
+      "front": "003-18.png",
+      "back": "backs/003-18.png"
+    },
+    {
+      "id": "003-19",
+      "number": 19,
+      "name": "Pickle Blitz",
+      "rarity": "Uncommon",
+      "subtitle": "PICKLE RUNNER",
+      "flavor": "Quick, crisp, impossible to catch.",
+      "stats": {
+        "SPD": 81,
+        "STR": 50,
+        "IQ": 73,
+        "CRG": 96,
+        "AGI": 65,
+        "END": 88,
+        "ACC": 57,
+        "LCK": 80
+      },
+      "front": "003-19.png",
+      "back": "backs/003-19.png"
+    },
+    {
+      "id": "003-20",
+      "number": 20,
+      "name": "Pretzel Phantom",
+      "rarity": "Uncommon",
+      "subtitle": "SALTED PRETZEL",
+      "flavor": "A twist nobody saw coming.",
+      "stats": {
+        "SPD": 98,
+        "STR": 67,
+        "IQ": 90,
+        "CRG": 59,
+        "AGI": 82,
+        "END": 51,
+        "ACC": 74,
+        "LCK": 97
+      },
+      "front": "003-20.png",
+      "back": "backs/003-20.png"
+    },
+    {
+      "id": "003-21",
+      "number": 21,
+      "name": "Wing Wizard",
+      "rarity": "Uncommon",
+      "subtitle": "WING SORCERER",
+      "flavor": "Conjures the perfect kick of flavor.",
+      "stats": {
+        "SPD": 61,
+        "STR": 84,
+        "IQ": 53,
+        "CRG": 76,
+        "AGI": 45,
+        "END": 68,
+        "ACC": 91,
+        "LCK": 60
+      },
+      "front": "003-21.png",
+      "back": "backs/003-21.png"
+    },
+    {
+      "id": "003-22",
+      "number": 22,
+      "name": "Bratwurst Baron",
+      "rarity": "Uncommon",
+      "subtitle": "GRILLED BRATWURST",
+      "flavor": "Never surrenders the grill.",
+      "stats": {
+        "SPD": 78,
+        "STR": 47,
+        "IQ": 70,
+        "CRG": 93,
+        "AGI": 62,
+        "END": 85,
+        "ACC": 54,
+        "LCK": 77
+      },
+      "front": "003-22.png",
+      "back": "backs/003-22.png"
+    },
+    {
+      "id": "003-23",
+      "number": 23,
+      "name": "Soda Summit",
+      "rarity": "Rare",
+      "subtitle": "FROSTED SODA",
+      "flavor": "Cold enough to freeze the fourth quarter.",
+      "stats": {
+        "SPD": 95,
+        "STR": 64,
+        "IQ": 87,
+        "CRG": 56,
+        "AGI": 79,
+        "END": 48,
+        "ACC": 71,
+        "LCK": 94
+      },
+      "front": "003-23.png",
+      "back": "backs/003-23.png"
+    },
+    {
+      "id": "003-24",
+      "number": 24,
+      "name": "Chip Champion",
+      "rarity": "Rare",
+      "subtitle": "POTATO CHIP",
+      "flavor": "Always ready for the crunch.",
+      "stats": {
+        "SPD": 58,
+        "STR": 81,
+        "IQ": 50,
+        "CRG": 73,
+        "AGI": 96,
+        "END": 65,
+        "ACC": 88,
+        "LCK": 57
+      },
+      "front": "003-24.png",
+      "back": "backs/003-24.png"
+    },
+    {
+      "id": "003-25",
+      "number": 25,
+      "name": "Queso Quake",
+      "rarity": "Rare",
+      "subtitle": "MOLTEN QUESO",
+      "flavor": "Shakes the entire parking lot.",
+      "stats": {
+        "SPD": 75,
+        "STR": 98,
+        "IQ": 67,
+        "CRG": 90,
+        "AGI": 59,
+        "END": 82,
+        "ACC": 51,
+        "LCK": 74
+      },
+      "front": "003-25.png",
+      "back": "backs/003-25.png"
+    },
+    {
+      "id": "003-26",
+      "number": 26,
+      "name": "Lawn Chair Legend",
+      "rarity": "Rare",
+      "subtitle": "FOLDING LAWN CHAIR",
+      "flavor": "Even legends need a seat.",
+      "stats": {
+        "SPD": 92,
+        "STR": 61,
+        "IQ": 84,
+        "CRG": 53,
+        "AGI": 76,
+        "END": 45,
+        "ACC": 68,
+        "LCK": 91
+      },
+      "front": "003-26.png",
+      "back": "backs/003-26.png"
+    },
+    {
+      "id": "003-27",
+      "number": 27,
+      "name": "Canopy Commander",
+      "rarity": "Rare",
+      "subtitle": "TAILGATE CANOPY",
+      "flavor": "Rules the pregame from above.",
+      "stats": {
+        "SPD": 55,
+        "STR": 78,
+        "IQ": 47,
+        "CRG": 70,
+        "AGI": 93,
+        "END": 62,
+        "ACC": 85,
+        "LCK": 54
+      },
+      "front": "003-27.png",
+      "back": "backs/003-27.png"
+    },
+    {
+      "id": "003-28",
+      "number": 28,
+      "name": "Tailgate Oracle",
+      "rarity": "Rare",
+      "subtitle": "CRYSTAL BALL",
+      "flavor": "Sees the play before kickoff.",
+      "stats": {
+        "SPD": 72,
+        "STR": 95,
+        "IQ": 64,
+        "CRG": 87,
+        "AGI": 56,
+        "END": 79,
+        "ACC": 48,
+        "LCK": 71
+      },
+      "front": "003-28.png",
+      "back": "backs/003-28.png"
+    },
+    {
+      "id": "003-29",
+      "number": 29,
+      "name": "Smoke Signal Sage",
+      "rarity": "Rare",
+      "subtitle": "SMOKER SPIRIT",
+      "flavor": "Leaves a trail of wisdom and smoke.",
+      "stats": {
+        "SPD": 89,
+        "STR": 58,
+        "IQ": 81,
+        "CRG": 50,
+        "AGI": 73,
+        "END": 96,
+        "ACC": 65,
+        "LCK": 88
+      },
+      "front": "003-29.png",
+      "back": "backs/003-29.png"
+    },
+    {
+      "id": "003-30",
+      "number": 30,
+      "name": "Feast Phantom",
+      "rarity": "Epic",
+      "subtitle": "MIDNIGHT FEAST",
+      "flavor": "A feast no defense can stop.",
+      "stats": {
+        "SPD": 52,
+        "STR": 75,
+        "IQ": 98,
+        "CRG": 67,
+        "AGI": 90,
+        "END": 59,
+        "ACC": 82,
+        "LCK": 51
+      },
+      "front": "003-30.png",
+      "back": "backs/003-30.png"
+    },
+    {
+      "id": "003-31",
+      "number": 31,
+      "name": "Golden Grill",
+      "rarity": "Epic",
+      "subtitle": "GILDED BBQ",
+      "flavor": "Where there is smoke, there is glory.",
+      "stats": {
+        "SPD": 69,
+        "STR": 92,
+        "IQ": 61,
+        "CRG": 84,
+        "AGI": 53,
+        "END": 76,
+        "ACC": 45,
+        "LCK": 68
+      },
+      "front": "003-31.png",
+      "back": "backs/003-31.png"
+    },
+    {
+      "id": "003-32",
+      "number": 32,
+      "name": "Platinum Platter",
+      "rarity": "Epic",
+      "subtitle": "PLATINUM SERVING TRAY",
+      "flavor": "Carries the team's biggest appetite.",
+      "stats": {
+        "SPD": 86,
+        "STR": 55,
+        "IQ": 78,
+        "CRG": 47,
+        "AGI": 70,
+        "END": 93,
+        "ACC": 62,
+        "LCK": 85
+      },
+      "front": "003-32.png",
+      "back": "backs/003-32.png"
+    },
+    {
+      "id": "003-33",
+      "number": 33,
+      "name": "Diamond Dip",
+      "rarity": "Epic",
+      "subtitle": "CRYSTAL QUESO",
+      "flavor": "A priceless dip under pressure.",
+      "stats": {
+        "SPD": 49,
+        "STR": 72,
+        "IQ": 95,
+        "CRG": 64,
+        "AGI": 87,
+        "END": 56,
+        "ACC": 79,
+        "LCK": 48
+      },
+      "front": "003-33.png",
+      "back": "backs/003-33.png"
+    },
+    {
+      "id": "003-34",
+      "number": 34,
+      "name": "Crown of Coals",
+      "rarity": "Legendary",
+      "subtitle": "EMBER KING",
+      "flavor": "The king of the midnight fire.",
+      "stats": {
+        "SPD": 66,
+        "STR": 89,
+        "IQ": 58,
+        "CRG": 81,
+        "AGI": 50,
+        "END": 73,
+        "ACC": 96,
+        "LCK": 65
+      },
+      "front": "003-34.png",
+      "back": "backs/003-34.png"
+    },
+    {
+      "id": "003-35",
+      "number": 35,
+      "name": "Emperor Ember",
+      "rarity": "Obsidian",
+      "subtitle": "OBSIDIAN EMPEROR",
+      "flavor": "Rises from the hottest blackened coals.",
+      "stats": {
+        "SPD": 83,
+        "STR": 52,
+        "IQ": 75,
+        "CRG": 98,
+        "AGI": 67,
+        "END": 90,
+        "ACC": 59,
+        "LCK": 82
+      },
+      "front": "003-35.png",
+      "back": "backs/003-35.png"
+    },
+    {
+      "id": "003-36",
+      "number": 36,
+      "name": "Mythic Menu",
+      "rarity": "Signature",
+      "subtitle": "SIGNATURE EDITION",
+      "flavor": "Every game-day legend on one page.",
+      "stats": {
+        "SPD": 46,
+        "STR": 69,
+        "IQ": 92,
+        "CRG": 61,
+        "AGI": 84,
+        "END": 53,
+        "ACC": 76,
+        "LCK": 45
+      },
+      "front": "003-36.png",
+      "back": "backs/003-36.png"
+    }
+  ]
+}
