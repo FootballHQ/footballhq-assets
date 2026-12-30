@@ -9072,7 +9072,7 @@ function ownedIds(){const ids=new Set();const add=v=>{if(!v)return;if(Array.isAr
 function catalog(idx){const total=SETS[idx][1];const byId={};
  $$('#fhqLockerPage img').forEach(img=>{const m=(img.src||'').match(/(tg\d{3}|ts002-\d{3})\.png/);if(m)byId[m[1]]={name:img.alt||m[1],img:img.src}});
  if(idx===2&&Array.isArray(window.TURF_SET003)&&window.TURF_SET003.length)
-  return window.TURF_SET003.map((c,i)=>({id:c.id,name:c.name,rarity:c.rarity,img:'set003/'+c.id+'.png?v='+(i+1===36?'tailgate003-v3':[33,35].includes(i+1)?'tailgate003-v2':'tailgate003-20261229'),back:STATS.every((k,j)=>c.stats[k]===45+((i*17+j*23)%54))?'set003/backs/'+c.id+'.png?v='+([33,35,36].includes(i+1)?'tailgate003-v2':'tailgate003-20261229'):'',stats:STATS.map(k=>k+' '+c.stats[k]).join(' · '),seed:i+3}));
+  return window.TURF_SET003.map((c,i)=>({id:c.id,name:c.name,rarity:c.rarity,img:'set003/'+c.id+'.png?v='+(i+1===36?'tailgate003-v4':[33,35].includes(i+1)?'tailgate003-v2':'tailgate003-20261229'),back:STATS.every((k,j)=>c.stats[k]===45+((i*17+j*23)%54))?'set003/backs/'+c.id+'.png?v='+([33,35,36].includes(i+1)?'tailgate003-v2':'tailgate003-20261229'):'',stats:STATS.map(k=>k+' '+c.stats[k]).join(' · '),seed:i+3}));
  return Array.from({length:total},(_,i)=>{const n=i+1;
   const id=idx===0?'tg'+String(n).padStart(3,'0'):'ts002-'+String(n).padStart(3,'0');
   const folder=idx===0?'001':'002';const hit=byId[id];
