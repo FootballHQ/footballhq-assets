@@ -2,7 +2,17 @@
 <!DOCTYPE html>
 <!-- TURF V88.30 - INTERACTIVE MADDEN-STYLE PACKS + SHOP POLISH -->
 <html lang="en">
-<head><script id="turf-v141-home">/* v141: refresh always lands Home; legacy boot restored turfLastPageV85 (Locker/Shop/...) */try{localStorage.setItem("turfLastPageV85","home")}catch(e){}try{sessionStorage.setItem("turfLastPageV85","home")}catch(e){}</script><script id="turf-v132-glitchkill">(function(){'use strict';
+<head><script id="turf-v141-home">/* v141: refresh always lands Home; legacy boot restored turfLastPageV85 (Locker/Shop/...) */try{localStorage.setItem("turfLastPageV85","home")}catch(e){}try{sessionStorage.setItem("turfLastPageV85","home")}catch(e){}</script><script id="turf-v143-bodyguard">/* legacy wipe removes <body> entirely (blank Locker live): never allow */
+(function(){var rm=Element.prototype.remove;
+Element.prototype.remove=function(){if(this===document.body||this===document.documentElement)return;return rm.call(this)};
+var rc=Element.prototype.replaceChildren;
+if(rc)Element.prototype.replaceChildren=function(){if(this===document.documentElement)return;return rc.apply(this,arguments)};
+var rw=Element.prototype.replaceWith;
+if(rw)Element.prototype.replaceWith=function(){if(this===document.body||this===document.documentElement)return;return rw.apply(this,arguments)};
+var rch=Node.prototype.removeChild;
+Node.prototype.removeChild=function(c){if(c===document.body||c===document.documentElement)return c;return rch.call(this,c)};
+})();
+</script><script id="turf-v132-glitchkill">(function(){'use strict';
 /* 89 legacy intervals + 108 MutationObservers swept/re-rendered constantly
    (Safari: possessed screen, logo/topbar resize, lag). Kill at source:
    - sub-5s intervals never start (sweeps still run once + on click/timeout)
@@ -5015,7 +5025,7 @@ html body img{content-visibility:auto}
    .filter(x=>vis(x)&&x.id!=='fhqHome'&&x.id!=='footballGameOverlay'&&!/games/i.test(x.id))
    .sort((a,b)=>(+getComputedStyle(b).zIndex||0)-(+getComputedStyle(a).zIndex||0));
   var m=cands.find(x=>/LEVEL UP|RESULT|COMING SOON|PROFILE|ODDS/i.test(x.innerText||''));
-  if(m){e.preventDefault();e.stopPropagation();hide(m);document.body.classList.remove('turf-v73-modal');
+  if(m){e.preventDefault();e.stopPropagation();hide(m);if(document.body)document.body.classList.remove('turf-v73-modal');
    if(/LEVEL UP/i.test(m.innerText||''))try{sessionStorage.setItem('turfV73LevelSeen','1')}catch(_){}}},true);
  /* Chameleon: preload gate so timer doesn't run before scene; wrong achievement toasts hidden while open */
  var chamGate=0;
@@ -8040,7 +8050,7 @@ function rewardGuard(){
   else if(!/RETRY/.test(b.textContent))delete checkingSince[id]})}
 function pillGuard(){
  var cards=q1('.turf-locker-cards-tab');if(!cards||!document.body)return;
- var inCards=document.body.classList.contains('turf-locker-cards');
+ var inCards=(document.body&&document.body.classList.contains('turf-locker-cards'));
  if(cards.classList.contains('active')!==inCards){
   cards.classList.toggle('active',inCards);stats.pillFixed++}
  if(inCards)qa('[data-locker-page-filter],[data-locker-filter]')
@@ -34354,7 +34364,7 @@ function hero(){var home=document.getElementById('fhqHome');if(!home||home.query
  /* hide empty legacy banner boxes directly under home */
  [].slice.call(home.children).forEach(function(c){if(c!==h&&c.children.length===0&&(c.textContent||'').trim()===''&&c.getBoundingClientRect().height>120)c.style.display='none'});
 }
-function applyLocker(){var grid=document.getElementById('fhqLockerGrid');if(!grid)return;var cards=document.body.classList.contains('turf-locker-cards');var seen=false;
+function applyLocker(){var grid=document.getElementById('fhqLockerGrid');if(!grid)return;var cards=(document.body&&document.body.classList.contains('turf-locker-cards'));var seen=false;
  [].slice.call(grid.children).forEach(function(c){if(/^CARDS\s*·/i.test((c.textContent||'').trim()))seen=true;c.style.display=(seen===cards)?'':'none'})}
 function locker(){var page=document.getElementById('fhqLockerPage');if(!page)return;applyLocker();
  /* tag cards section: heading containing CARDS · */
@@ -36255,7 +36265,7 @@ setInterval(function(){
   if(el.children.length===0&&/12\.5%\s*\(1 in 7\)/.test(el.textContent||''))
    el.textContent=el.textContent.replace(/12\.5%\s*\(1 in 7\)/,'12.5% (1 in 8)');});
  /* Locker Cards empty state */
- if(document.body.classList.contains('turf-locker-cards')){
+ if((document.body&&document.body.classList.contains('turf-locker-cards'))){
   var grid=document.getElementById('fhqLockerGrid');
   if(grid&&!q('.turf-audit-empty',grid)){
    var cards=qa('[data-item-type="card"],.turf-cards-block article,.turf-cards-block .turf-card',grid)
@@ -38762,7 +38772,7 @@ function locker(){const page=$('#fhqLockerPage'),grid=$('#fhqLockerGrid');
    const box=e.closest('div,article,section')||e;
    if(!grid.contains(box)&&box!==page&&box.style.display!=='none')
     box.style.setProperty('display','none','important')}});
- const cardsMode=document.body.classList.contains('turf-locker-cards');
+ const cardsMode=(document.body&&document.body.classList.contains('turf-locker-cards'));
  const allBtn=$$('button',page).find(b=>b.textContent.trim()==='ALL');
  const allMode=!cardsMode&&allBtn&&allBtn.classList.contains('active');
  const heads=$$('h3',grid).map(h=>h.textContent.trim().toUpperCase());
@@ -40837,6 +40847,128 @@ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest(
  [80,400,1000,2000].forEach(d=>setTimeout(sweep,d))},true);
 (function again(){setTimeout(()=>{sweep();again()},400)})();
 window.__TURF_V142_API__={sweep,training,locker,coins};
+})();
+</script>
+<style id="turf-v143">
+/* Locker sole geometry: was y950 below fold + profile modal covering (blank live).
+   Fixed pane right of sidebar, under topbar, own scroll. */
+html[data-v93-page="locker"] body #fhqLockerPage#fhqLockerPage#fhqLockerPage{
+ position:fixed!important;left:281px!important;top:78px!important;right:0!important;bottom:0!important;
+ width:auto!important;height:auto!important;max-height:none!important;margin:0!important;
+ overflow-y:auto!important;overflow-x:hidden!important;z-index:40!important;
+ background:#04101e!important;box-sizing:border-box!important;pointer-events:auto!important}
+html[data-v93-page="locker"] body #fhqProfileModal{display:none!important;visibility:hidden!important;pointer-events:none!important}
+html body #fhqLockerPage #v140None{display:block!important;visibility:visible!important;opacity:1!important}
+html body.turf-locker-cards #turfLockerCards{display:block!important;visibility:visible!important;opacity:1!important}
+/* Daily overlap: row spanned x0 full width under sidebar. Offset to content column. */
+html body #fhqHome#fhqHome#fhqHome .turf-v86-rewards-head,
+html body #fhqHome#fhqHome#fhqHome #fhqDailyRewards#fhqDailyRewards#fhqDailyRewards{
+ margin-left:281px!important;width:calc(100% - 281px)!important;max-width:calc(100% - 281px)!important;
+ box-sizing:border-box!important;position:relative!important;left:auto!important;right:auto!important}
+html body #fhqHome #fhqDailyRewards{display:grid!important;grid-template-columns:1fr 1fr!important;gap:14px!important}
+html body #fhqHome #fhqDailyRewards .fhq-daily-reward{min-width:0!important;width:auto!important;box-sizing:border-box!important}
+@media(max-width:1024px){
+ html[data-v93-page="locker"] body #fhqLockerPage#fhqLockerPage#fhqLockerPage{left:0!important;top:64px!important}
+ html body #fhqHome#fhqHome#fhqHome .turf-v86-rewards-head,
+ html body #fhqHome#fhqHome#fhqHome #fhqDailyRewards#fhqDailyRewards#fhqDailyRewards{margin-left:0!important;width:100%!important;max-width:100%!important}
+ html body #fhqHome #fhqDailyRewards{grid-template-columns:1fr!important}
+}
+</style>
+<script id="turf-v143-js">(()=>{if(window.__TURF_V143__)return;window.__TURF_V143__=1;
+const $=(q,r=document)=>r.querySelector(q),$$=(q,r=document)=>[...r.querySelectorAll(q)];
+function sweep(){
+ const page=document.documentElement.dataset.v93Page;
+ const lockerIntent=(window.__V143_LOCKER_UNTIL__||0)>Date.now()||page==='locker'||(document.body&&document.body.classList.contains('v95-pg-locker'))||
+  !!$('#fhqSidebar [data-fhq-nav="locker"].active');
+ if(lockerIntent){
+  /* legacy wipe can remove Locker page entirely (blank live): recreate skeleton,
+     v140 sole renderer repopulates tabs/cards/None */
+  if(!$('#fhqLockerPage')){
+   const lp=document.createElement('div');lp.id='fhqLockerPage';lp.className='fhq-locker-page';
+   lp.innerHTML='<div class="fhq-locker-inner"><div class="fhq-locker-head"><div><h1>Locker</h1>'+
+    '<p>Customize your TURF identity — equip your avatar, title, ring, and banner.</p></div></div>'+
+    '<div class="fhq-locker-tabs"><button data-locker-page-filter="avatar">AVATARS</button>'+
+    '<button data-locker-page-filter="title">TITLES</button><button data-locker-page-filter="ring">RINGS</button>'+
+    '<button data-locker-page-filter="banner">BANNERS</button></div>'+
+    '<div id="fhqLockerGrid" class="fhq-locker-grid"></div></div>';
+   document.body.appendChild(lp);document.documentElement.dataset.v93Page='locker';
+   if(window.__TURF_V140_API__)window.__TURF_V140_API__.sweep()}
+  /* profile modal auto-opens over Locker live -> close it, sole pane */
+  const m=$('#fhqProfileModal');
+  if(m){m.classList.remove('open','show','active');m.style.setProperty('display','none','important')}
+  if(document.body)document.body.classList.remove('turf-v73-modal');
+  const lp=$('#fhqLockerPage');
+  if(lp){lp.classList.remove('hidden');
+   lp.style.setProperty('display','block','important');
+   lp.style.setProperty('visibility','visible','important');
+   lp.style.setProperty('opacity','1','important')}
+  /* Rings/Banners None + Cards must paint in pane, not below fold */
+  const none=$('#v140None');
+  if(none&&none.textContent.trim().startsWith('None')){
+   const active=$('#fhqLockerPage .fhq-locker-tabs button.active');
+   const tab=active?(active.classList.contains('turf-locker-cards-tab')?'cards':active.dataset.lockerPageFilter):'';
+   const emptyShelf=['ring','banner','cards','avatar','title'].includes(tab)&&
+    !$$('#fhqLockerGrid .fhq-owned-item,#fhqLockerGrid .fhq-locker-card')
+     .some(t=>t.dataset.itemType===tab&&getComputedStyle(t).display!=='none');
+   const cardsN=tab==='cards'?$$('#turfLockerCards .tlc-card').length:0;
+   if(emptyShelf&&!cardsN){
+    none.style.setProperty('display','block','important');
+    none.style.setProperty('visibility','visible','important');
+    none.style.setProperty('opacity','1','important')}}
+  $$('#fhqLockerPage,#fhqLockerPage *').forEach(e=>
+   e.style.setProperty('pointer-events','auto','important'));
+  if(lp){lp.style.setProperty('margin-left','0px','important');
+   lp.style.setProperty('position','fixed','important');
+   lp.style.setProperty('top',(innerWidth>1024?78:64)+'px','important');
+   lp.style.setProperty('right','0px','important');
+   lp.style.setProperty('bottom','0px','important');
+   lp.style.setProperty('overflow-y','auto','important');
+   lp.style.setProperty('z-index','40','important');
+   lp.style.setProperty('left',(innerWidth>1024?281:0)+'px','important')}
+  /* Rings/Banners: None node itself can be wiped -> recreate in pane */
+  const activeB=$('#fhqLockerPage .fhq-locker-tabs button.active');
+  const tabB=activeB?(activeB.classList.contains('turf-locker-cards-tab')?'cards':activeB.dataset.lockerPageFilter):'';
+  if(['ring','banner'].includes(tabB)){
+   const any=$$('#fhqLockerGrid .fhq-owned-item,#fhqLockerGrid .fhq-locker-card')
+    .some(t=>t.dataset.itemType===tabB&&getComputedStyle(t).display!=='none');
+   if(!any){let nn=$('#v140None');
+    if(!nn){nn=document.createElement('div');nn.id='v140None';
+     const g=$('#fhqLockerGrid');if(g)g.after(nn);else if(lp)lp.appendChild(nn)}
+    const html='None<small>No '+tabB+'s yet — earn or buy them to fill this shelf.</small>';
+    if(nn.innerHTML!==html)nn.innerHTML=html;
+    nn.style.setProperty('display','block','important');
+    nn.style.setProperty('visibility','visible','important');
+    nn.style.setProperty('opacity','1','important')}}
+  const cards=$('#turfLockerCards');
+  if(cards&&tabB&&tabB!=='cards')
+   cards.style.setProperty('display','none','important');
+  if(cards&&(document.body&&document.body.classList.contains('turf-locker-cards'))){
+   cards.style.setProperty('display','block','important');
+   cards.style.setProperty('visibility','visible','important');
+   cards.style.setProperty('opacity','1','important')}}
+ /* Daily: strip inline full-width/left legacy re-asserts */
+ $$('#fhqHome .turf-v86-rewards-head,#fhqHome #fhqDailyRewards').forEach(e=>{
+  const off=innerWidth>1024?281:0;
+  e.style.setProperty('margin-left',off+'px','important');
+  e.style.setProperty('margin-right','0px','important');
+  e.style.setProperty('width','calc(100% - '+off+'px)','important');
+  e.style.setProperty('max-width','calc(100% - '+off+'px)','important');
+  e.style.setProperty('box-sizing','border-box','important');
+  e.style.removeProperty('left');e.style.removeProperty('transform')});
+}
+sweep();document.addEventListener('DOMContentLoaded',sweep);
+[300,900,1800,3200].forEach(d=>setTimeout(sweep,d));
+document.addEventListener('click',e=>{
+ if(e.target.closest&&e.target.closest('#fhqSidebar [data-fhq-nav="locker"],#fhqLockerPage button'))
+  window.__V143_LOCKER_UNTIL__=Date.now()+15000;
+ if(e.target.closest&&e.target.closest('#fhqSidebar [data-fhq-nav]:not([data-fhq-nav="locker"])'))
+  window.__V143_LOCKER_UNTIL__=0;
+ if(e.target.closest&&e.target.closest(
+ '#fhqSidebar [data-fhq-nav],#fhqLockerPage button'))
+ [60,350,1000,2000].forEach(d=>setTimeout(sweep,d));
+ const lp2=$('#fhqLockerPage');if(lp2)lp2.scrollTop=0},true);
+(function again(){setTimeout(()=>{sweep();again()},600)})();
+window.__TURF_V143_API__={sweep};
 })();
 </script>
 </body>
