@@ -1348,7 +1348,7 @@ function lateStyle(){
  st.textContent='#fhqSidebar [data-comp-game="ttt"]>*{display:none!important;visibility:hidden!important}'
   +'#fhqSidebar [data-comp-game="ttt"]{justify-content:flex-start!important}'
   +'#fhqSidebar [data-comp-game="ttt"]::before{flex:0 0 24px!important;width:24px!important;max-width:24px!important}'
-  +'#fhqSidebar [data-comp-game="ttt"]::after{content:"Trivia Tac Toe"!important;display:block!important;margin-right:auto!important;opacity:1!important;visibility:visible!important}';
+  +'#fhqSidebar [data-comp-game="ttt"]::after{content:"Trivia Tac Toe"!important;display:block!important;margin:0!important;opacity:1!important;visibility:visible!important}';
  document.body.appendChild(st);V.writes++;ev('late-style-added');
 }
 function boot(){check();setInterval(check,250);
@@ -3432,8 +3432,8 @@ html body #fhqSidebar#fhqSidebar#fhqSidebar .turf-v82-trials.turf-v82-trials::be
  filter:drop-shadow(0 2px 6px rgba(251,191,36,.5))!important;animation:none!important}
 html body #fhqSidebar#fhqSidebar#fhqSidebar #turfTrialsCompetitiveLinks#turfTrialsCompetitiveLinks#turfTrialsCompetitiveLinks [data-comp-game="ttt"][data-comp-game="ttt"][data-comp-game="ttt"]::before,
 html body #fhqSidebar#fhqSidebar#fhqSidebar .turf-v82-trivia.turf-v82-trivia::before{
- content:''!important;display:block!important;flex:0 0 34px!important;width:34px!important;
- height:26px!important;opacity:1!important;visibility:visible!important;
+ content:''!important;display:block!important;flex:0 0 24px!important;width:24px!important;
+ height:24px!important;opacity:1!important;visibility:visible!important;
  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2322d3ee' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M9 3v18M15 3v18M3 9h18M3 15h18'/%3E%3C/svg%3E")!important;background-size:24px 24px!important;
  background-repeat:no-repeat!important;background-position:center!important;animation:none!important}
 /* inner icon nodes are builder-owned and get wiped/rebuilt: never show them */
@@ -3686,7 +3686,7 @@ html body #fhqSidebar [data-comp-game="ttt"] .turf-comp-icon{display:none!import
 /* icon on the BUTTON itself: builders wipe/rebuild inner spans, button persists */
 html body #fhqSidebar#fhqSidebar #turfTrialsCompetitiveLinks#turfTrialsCompetitiveLinks [data-comp-game="ttt"][data-comp-game="ttt"]::before,
 html body #fhqSidebar [data-comp-game="ttt"]::before{
- content:''!important;display:block!important;flex:0 0 34px!important;width:34px!important;height:24px!important;
+ content:''!important;display:block!important;flex:0 0 24px!important;width:24px!important;height:24px!important;
  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2322d3ee' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M9 3v18M15 3v18M3 9h18M3 15h18'/%3E%3C/svg%3E")!important;
  background-size:24px 24px!important;background-repeat:no-repeat!important;background-position:center!important}
 html body #fhqSidebar .turf-v81-trivia-icon::before,
@@ -8887,8 +8887,8 @@ V.check=check;V.setPage=setPage;})();
 /* v100 pre-paint authority: high specificity + !important, injected end-of-head */
 /* Trivia: pseudo icon+label, left-locked, DOM-independent */
 html body #fhqSidebar#fhqSidebar#fhqSidebar [data-comp-game="ttt"]{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;text-align:left!important}
-html body #fhqSidebar#fhqSidebar#fhqSidebar#fhqSidebar#fhqSidebar [data-comp-game="ttt"][data-comp-game="ttt"][data-comp-game="ttt"]::before{content:"#"!important;order:1!important;flex:0 0 auto!important;margin:0 12px 0 2px!important;font-size:20px!important;font-weight:900!important;color:#38bdf8!important;-webkit-text-fill-color:#38bdf8!important;opacity:1!important;visibility:visible!important;position:static!important;transform:none!important}
-html body #fhqSidebar#fhqSidebar#fhqSidebar [data-comp-game="ttt"]::after{content:"Trivia Tac Toe"!important;order:2!important;flex:0 1 auto!important;margin:0 auto 0 0!important;padding:0!important;font-size:14px!important;font-weight:700!important;color:#dbeafe!important;-webkit-text-fill-color:#dbeafe!important;text-align:left!important;opacity:1!important;visibility:visible!important;position:static!important;transform:none!important;left:auto!important;right:auto!important}
+html body #fhqSidebar#fhqSidebar#fhqSidebar#fhqSidebar#fhqSidebar [data-comp-game="ttt"][data-comp-game="ttt"][data-comp-game="ttt"]::before{content:"#"!important;order:1!important;flex:0 0 auto!important;margin:0!important /*v138 margin source-killed*/;font-size:20px!important;font-weight:900!important;color:#38bdf8!important;-webkit-text-fill-color:#38bdf8!important;opacity:1!important;visibility:visible!important;position:static!important;transform:none!important}
+html body #fhqSidebar#fhqSidebar#fhqSidebar [data-comp-game="ttt"]::after{content:"Trivia Tac Toe"!important;order:2!important;flex:0 1 auto!important;margin:0!important;padding:0!important;font-size:14px!important;font-weight:700!important;color:#dbeafe!important;-webkit-text-fill-color:#dbeafe!important;text-align:left!important;opacity:1!important;visibility:visible!important;position:static!important;transform:none!important;left:auto!important;right:auto!important}
 /* Home fan: pseudo row, cannot be wiped by hero rebuild; hide DOM fan to avoid dup */
 html body .turf-major-hero .tmh-fan{display:none!important}
 html body .turf-major-hero{position:relative!important}
@@ -37445,10 +37445,10 @@ html body #fhqSidebar [data-comp-game="ttt"]{
  display:flex!important;align-items:center!important;gap:10px!important;justify-content:flex-start!important}
 html body #fhqSidebar [data-comp-game="ttt"]::after{
  position:static!important;transform:none!important;translate:none!important;
- margin:0 auto 0 0!important;padding:0!important;text-align:left!important}
+ margin:0!important;padding:0!important;text-align:left!important}
 html body #fhqSidebar [data-comp-game="ttt"]:hover::after{
  position:static!important;transform:none!important;translate:none!important;
- margin:0 auto 0 0!important;padding:0!important}
+ margin:0!important;padding:0!important}
 /* --- Trials row + LIVE pill: one pill, fixed intrinsic size, no stretch/overlap --- */
 html body #fhqSidebar a.turf-v66-trials{
  display:flex!important;align-items:center!important;gap:10px!important;width:100%!important;
@@ -40172,5 +40172,6 @@ sweep();document.addEventListener('DOMContentLoaded',sweep);
 window.__TURF_V137_API__={sweep,visiblePage,openOdds};
 })();
 </script>
+<!-- turf-v138 trivia label margin source-killed -->
 </body>
 </html>
