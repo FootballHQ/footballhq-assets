@@ -56,23 +56,32 @@ window.setInterval=function(f,d){d=d|0;
 window.clearInterval=function(id){if(id<0)return;return ci.apply(window,arguments)};
 var MO=window.MutationObserver;
 window.MutationObserver=function(cb){var pending=[],timer=0,obs;
- function deliver(){timer=0;var recs=pending;pending=[];
+ function deliver(){if(document.body&&document.body.classList.contains('turf-cinematic-on')){timer=setTimeout(deliver,700);return}timer=0;var recs=pending;pending=[]; /*v164*/
   if(recs.length){window.__TURF_GLITCH__.observerDelivered++;
    try{cb(recs,obs)}catch(e){}}}
- obs=new MO(function(recs){window.__TURF_GLITCH__.observerCalls++;
+ obs=new MO(function(recs){window.__TURF_GLITCH__.observerCalls++; /*v164 defer in cinematic*/
   if(pending.length<200)pending=pending.concat(recs);
   if(!timer)timer=setTimeout(deliver,1500)});/*v149*/
  return obs};
 window.MutationObserver.prototype=MO.prototype;
 var raf=window.requestAnimationFrame.bind(window),rafLast=new WeakMap();
 window.__TURF_GLITCH__.rafThrottled=0;
+var rafExempt=new WeakSet(); /*v164 cinematic tick exempt from 500ms cap*/
 window.requestAnimationFrame=function(cb){
  if(typeof cb!=='function')return raf(cb);
+ if(window.__TURF_RAF_EXEMPT_CAPTURE__>0){window.__TURF_RAF_EXEMPT_CAPTURE__--;
+  rafExempt.add(cb);return raf(cb)}
+ if(rafExempt.has(cb))return raf(cb);
  var now=performance.now(),last=rafLast.get(cb)||0;
  if(now-last<500){window.__TURF_GLITCH__.rafThrottled++;
   return setTimeout(function(){rafLast.set(cb,performance.now());raf(cb)},500-(now-last))}
  rafLast.set(cb,now);return raf(cb)};
 window.cancelAnimationFrame=window.cancelAnimationFrame.bind(window);
+var si164=window.setInterval.bind(window); /*v164 pause bg intervals in cinematic*/
+window.setInterval=function(cb,ms){var args=[].slice.call(arguments,2);
+ if(typeof cb!=='function')return si164.apply(null,arguments);
+ return si164(function(){if(document.body&&document.body.classList.contains('turf-cinematic-on'))return;
+  cb.apply(null,args)},ms)};
 })();</script>
 <style id="turf-v132-still">
 /* Nothing moves on its own. Reward/game moments keep their animation. */
@@ -33862,6 +33871,14 @@ function revealFallback(pack,pulls,coins){
  PACK_STATE.revealCamera=0;
  function muted(){try{return localStorage.getItem('turfSoundMuted')==='1'||
    localStorage.getItem('footballHQSoundOnV1')==='0'}catch(e){return false}}
+ function startFrames(){var n=0,t0=performance.now(),last=t0,max=0; /*v164*/
+  PACK_STATE.cinematicFrames=0;PACK_STATE.cinematicFps=0;
+  function loop(t){if(finished||mode!=='cinematic')return;n++;
+   if(t-last>max)max=t-last;last=t;PACK_STATE.cinematicFrames=n;
+   PACK_STATE.cinematicFps=Math.round(n/Math.max(.001,(t-t0)/1000)*10)/10;
+   PACK_STATE.cinematicMaxGap=Math.round(max);requestAnimationFrame(loop)}
+  window.__TURF_RAF_EXEMPT_CAPTURE__=(window.__TURF_RAF_EXEMPT_CAPTURE__||0)+2;
+  requestAnimationFrame(loop)}
  function stopFx(){try{anim&&anim.cancel&&anim.cancel()}catch(e){}
   try{audio&&(audio.stop?audio.stop():audio.pause())}catch(e){}anim=null;audio=null;clearTimeout(timer)} /*v163*/
  function slotsHTML(){
@@ -33993,7 +34010,7 @@ function revealFallback(pack,pulls,coins){
   stage('<div class="tpr-progress">FROZEN AWAKENING \u00b7 CARD '+(idx+1)+' OF '+pulls.length+'</div>'+
    '<div class="tpr-stage"><canvas id="v156IceCanvas" width="960" height="540" '+
    'data-rarity="'+esc(String(x.card.rarity).toLowerCase())+'" '+
-   'style="width:min(920px,92vw);height:auto;border-radius:16px;background:#04101e"></canvas></div>'+
+   'style="width:min(920px,92vw,calc((100dvh - 235px)*1.7778));height:auto;border-radius:16px;background:#04101e" /*v164 fit whole*/></canvas></div>'+
    '<div class="tpr-actions"><button type="button" data-tpr="iceskip">SKIP</button>'+
    '<button type="button" class="secondary" data-tpr="revealall">REVEAL ALL</button></div>');
   o.querySelector('[data-tpr="iceskip"]').onclick=function(){settle(myGen)};
@@ -34008,11 +34025,11 @@ function revealFallback(pack,pulls,coins){
      var tm=(window.TurfIceReveal.timing&&
        (window.TurfIceReveal.timing[rar]||window.TurfIceReveal.timing.Rare))||[3.85,9.2];
      audio=turfPackSfx('promo-ice/ice-sfx.mp3',3.85/tm[0])}
-    anim=window.TurfIceReveal.play({canvas:o.querySelector('#v156IceCanvas'),
+    startFrames();anim=window.TurfIceReveal.play({canvas:o.querySelector('#v156IceCanvas'),
      card:{id:x.card.id,number:x.card.num,name:x.card.name,rarity:rar,
       overall:x.card.overall},
      image:turfPrepImg(imgs[0],620,880),logo:turfPrepImg(imgs[1],120,120),background:turfPrepImg(imgs[2],960,540),signature:imgs[3], /*v163*/
-     onComplete:function(){settle(myGen)},reducedMotion:reduced});
+     onComplete:function(){settle(myGen)},reducedMotion:reduced});window.__TURF_RAF_EXEMPT_CAPTURE__=0; /*v164*/
    }catch(e){settle(myGen)}
   });
  }
@@ -34022,7 +34039,7 @@ function revealFallback(pack,pulls,coins){
   stage('<div class="tpr-progress">CARD '+(idx+1)+' OF '+pulls.length+'</div>'+
    '<div class="tpr-stage"><canvas id="v156RarityCanvas" width="960" height="540" '+
    'data-rarity="'+esc(rar)+'" '+
-   'style="width:min(920px,92vw);height:auto;border-radius:16px;background:#04101e"></canvas></div>'+
+   'style="width:min(920px,92vw,calc((100dvh - 235px)*1.7778));height:auto;border-radius:16px;background:#04101e" /*v164 fit whole*/></canvas></div>'+
    '<div class="tpr-actions"><button type="button" data-tpr="rarityskip">SKIP</button>'+
    '<button type="button" class="secondary" data-tpr="revealall">REVEAL ALL</button></div>');
   o.querySelector('[data-tpr="rarityskip"]').onclick=function(){settle(myGen)};
@@ -34039,11 +34056,11 @@ function revealFallback(pack,pulls,coins){
    var num=x.card.num||parseInt(String(x.card.id).replace(/\D/g,''),10)||1;
    try{
     audio=turfPackSfx('promo-rarity/sfx/'+rar+'.mp3',1); /*v163*/
-    anim=window.TurfRarityReveal.play({canvas:o.querySelector('#v156RarityCanvas'),
+    startFrames();anim=window.TurfRarityReveal.play({canvas:o.querySelector('#v156RarityCanvas'),
      card:{id:x.card.id,number:num,name:x.card.name,rarity:rar,set:setLabel,
       stats:stats,overall:overall},
      image:turfPrepImg(imgs[0],620,880),logo:turfPrepImg(imgs[1],120,120),background:turfPrepImg(imgs[2],960,540), /*v163*/
-     onComplete:function(){settle(myGen)},reducedMotion:reduced});
+     onComplete:function(){settle(myGen)},reducedMotion:reduced});window.__TURF_RAF_EXEMPT_CAPTURE__=0; /*v164*/
    }catch(e){settle(myGen)}
   });
  }
@@ -34165,7 +34182,7 @@ window.TURF_PACK_POOLS=function(){
  return out};
 window.TURF_DEV_CHECKS=function(){
  var counts={};CATALOG.forEach(function(c){counts[c.set]=(counts[c.set]||0)+1});
- return{version:163,revealMode:PACK_STATE.revealMode||'v3-cinematic-arrow',pools:window.TURF_PACK_POOLS?window.TURF_PACK_POOLS():null,phase:PACK_STATE.phase,txId:PACK_STATE.txId,
+ return{version:164,revealMode:PACK_STATE.revealMode||'v3-cinematic-arrow',pools:window.TURF_PACK_POOLS?window.TURF_PACK_POOLS():null,phase:PACK_STATE.phase,txId:PACK_STATE.txId,
   pending:!!readPending(),catalog:CATALOG.length,sets:counts,
   packs:Object.keys(PACKS),preloads:PACK_STATE.preloads,
   particlesCapped:PACK_STATE.particlesCapped,
@@ -42948,7 +42965,7 @@ function draw(ctx,scene,t,width=W,height=H){
  let h=386*sc,w=h*720/1040,turn=Math.max(.08,Math.abs(Math.cos((1-enter)*Math.PI*.48))),tilt=(1-enter)*-.15+Math.sin(dt*2.2)*.014*(1-move);
  glow(ctx,cx,cy,210,s.tint[1],.25+.24*enter);
  ctx.save();ctx.translate(cx,cy);ctx.rotate(tilt);ctx.scale(turn,1);ctx.globalAlpha=enter;
- ctx.shadowColor=s.tint[1];ctx.shadowBlur=28+Math.cos(t*1.5)*6;rect(ctx,-w/2-4,-h/2-4,w+8,h+8,13,'#020c1a',s.tint[0],2);ctx.shadowBlur=0;
+ /*v164 no card outline*/
  ctx.drawImage(s.image,-w/2,-h/2,w,h);
  ctx.save();ctx.beginPath();ctx.roundRect(-w/2,-h/2,w,h,10);ctx.clip();let q=((dt-.6)%2.7)/2.7,xx=-w+q*(w*3);let sheen=ctx.createLinearGradient(xx-60,-h/2,xx+115,h/2);sheen.addColorStop(0,'#ffffff00');sheen.addColorStop(.40,'#ffffff00');sheen.addColorStop(.52,'#d7fbff66');sheen.addColorStop(.63,'#ffffff00');sheen.addColorStop(1,'#ffffff00');ctx.fillStyle=sheen;ctx.fillRect(-w/2,-h/2,w,h);ctx.restore();
  ctx.restore();
@@ -43197,7 +43214,7 @@ function burstEffects(ctx,s,dt){
 }
 function hero(ctx,s,dt,t){
  const p=s.theme,card=s.card,enter=out(dt/.8),slide=smooth((dt-.8)/.85),cx=lerp(480,683,slide),cy=lerp(265,278,slide),h=386*lerp(.12,1,enter),w=h*s.image.width/s.image.height,turn=Math.max(.12,Math.abs(Math.cos((1-enter)*Math.PI*.47)));
- glow(ctx,cx,cy,205,p.accent,.18+.28*enter);ctx.save();ctx.translate(cx,cy);ctx.rotate((1-enter)*-.12);ctx.scale(turn,1);ctx.globalAlpha=enter;ctx.shadowColor=p.accent;ctx.shadowBlur=16+p.power*3;rect(ctx,-w/2-3,-h/2-3,w+6,h+6,12,'#020916',p.light,1.8);ctx.shadowBlur=0;ctx.drawImage(s.image,-w/2,-h/2,w,h);
+ glow(ctx,cx,cy,205,p.accent,.18+.28*enter);ctx.save();ctx.translate(cx,cy);ctx.rotate((1-enter)*-.12);ctx.scale(turn,1);ctx.globalAlpha=enter;ctx.drawImage(s.image,-w/2,-h/2,w,h); /*v164 no card outline*/
  ctx.save();ctx.beginPath();ctx.roundRect(-w/2,-h/2,w,h,9);ctx.clip();let xx=-w+((dt%2.7)/2.7)*w*3,g=ctx.createLinearGradient(xx-80,-h/2,xx+95,h/2);g.addColorStop(0,'#ffffff00');g.addColorStop(.44,'#ffffff00');g.addColorStop(.52,p.light+'4d');g.addColorStop(.62,'#ffffff00');g.addColorStop(1,'#ffffff00');ctx.fillStyle=g;ctx.fillRect(-w/2,-h/2,w,h);ctx.restore();ctx.restore();
  const show=smooth((dt-1.04)/.65);if(show<=0)return;
  ctx.save();ctx.globalAlpha=show;let shadow=ctx.createRadialGradient(205,277,115,205,277,395);shadow.addColorStop(0,'#010713f2');shadow.addColorStop(.6,'#010713d0');shadow.addColorStop(1,'#01071300');ctx.fillStyle=shadow;ctx.fillRect(0,0,W,H);
@@ -43589,5 +43606,20 @@ setTimeout(function(){dailyGuard();lockerGuard()},400);
 window.__TURF_V162_UNLOCK__=unlockNav;
 })();
 </script>
+<style id="turf-v164">
+html body #turfPackReveal .tpr-slot.spotlight{outline:none!important}
+html body #turfPackReveal#turfPackReveal .tpr-slot.revealed .tpr-frontface,
+html body #turfPackReveal#turfPackReveal .tpr-slot .tpr-frontface img,
+html body #turfPackReveal#turfPackReveal .tpr-single img{box-shadow:none!important;outline:none!important}
+body.turf-cinematic-on>*:not(#turfPackReveal):not(script):not(style){
+ display:none!important}
+body.turf-cinematic-on #turfPackReveal *{backdrop-filter:none!important;
+ -webkit-backdrop-filter:none!important}
+html body #turfPackReveal .tpr-stage canvas{contain:none!important;
+ will-change:auto!important;max-height:calc(100dvh - 235px)!important}
+html body #turfPackReveal.open{align-content:center}
+html body #turfPackReveal .tpr-trackcard{max-height:calc(100dvh - 24px)!important;
+ overflow-y:auto!important}
+</style>
 </body>
 </html>
