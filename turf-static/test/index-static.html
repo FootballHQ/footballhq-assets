@@ -9072,7 +9072,7 @@ function ownedIds(){const ids=new Set();const add=v=>{if(!v)return;if(Array.isAr
 function catalog(idx){const total=SETS[idx][1];const byId={};
  $$('#fhqLockerPage img').forEach(img=>{const m=(img.src||'').match(/(tg\d{3}|ts002-\d{3})\.png/);if(m)byId[m[1]]={name:img.alt||m[1],img:img.src}});
  if(idx===2&&Array.isArray(window.TURF_SET003)&&window.TURF_SET003.length)
-  return window.TURF_SET003.map((c,i)=>({id:c.id,name:c.name,rarity:c.rarity,img:'set003/'+c.id+'.png?v=tailgate003-20261229',back:STATS.every((k,j)=>c.stats[k]===45+((i*17+j*23)%54))?'set003/backs/'+c.id+'.png?v=tailgate003-20261229':'',stats:STATS.map(k=>k+' '+c.stats[k]).join(' · '),seed:i+3}));
+  return window.TURF_SET003.map((c,i)=>({id:c.id,name:c.name,rarity:c.rarity,img:'set003/'+c.id+'.png?v='+([33,35,36].includes(i+1)?'tailgate003-v2':'tailgate003-20261229'),back:STATS.every((k,j)=>c.stats[k]===45+((i*17+j*23)%54))?'set003/backs/'+c.id+'.png?v='+([33,35,36].includes(i+1)?'tailgate003-v2':'tailgate003-20261229'):'',stats:STATS.map(k=>k+' '+c.stats[k]).join(' · '),seed:i+3}));
  return Array.from({length:total},(_,i)=>{const n=i+1;
   const id=idx===0?'tg'+String(n).padStart(3,'0'):'ts002-'+String(n).padStart(3,'0');
   const folder=idx===0?'001':'002';const hit=byId[id];
@@ -37005,7 +37005,7 @@ body.v94-collapsed main,body.v94-collapsed [class*=main],body.v94-collapsed #fhq
 </style>
 <script id="turf-v94-js">
 (()=>{const $=(q,r=document)=>r.querySelector(q),$$=(q,r=document)=>[...r.querySelectorAll(q)];
-const rarities=[...Array(12).fill('Common'),...Array(10).fill('Uncommon'),...Array(7).fill('Rare'),...Array(4).fill('Epic'),'Legendary','Obsidian','Signature'];
+const rarities=[...Array(12).fill('Common'),...Array(10).fill('Uncommon'),...Array(7).fill('Rare'),...Array(3).fill('Epic'),'Legendary','Legendary','Obsidian','Signature'];
 const names=['Tailgate Titan','Grill Master Gus','Neon Nacho','Cooler Captain','Foam Finger Fred','Parking Lot Prince','Charcoal Charlie','Dip Dynasty','Cornhole King','Jersey June','Rally Towel Rex','Snack Stadium Sam','Midnight Marinade','Propane Prophet','Salsa Surge','Banner Baron','Ketchup Comet','Mustard Meteor','Pickle Blitz','Pretzel Phantom','Wing Wizard','Bratwurst Baron','Soda Summit','Chip Champion','Queso Quake','Lawn Chair Legend','Canopy Commander','Tailgate Oracle','Smoke Signal Sage','Feast Phantom','Golden Grill','Platinum Platter','Diamond Dip','Crown of Coals','Emperor Ember','Mythic Menu'];
 const stats=['SPD','STR','IQ','CRG','AGI','END','ACC','LCK'];
 const set003=names.map((name,i)=>({id:'003-'+String(i+1).padStart(2,'0'),name,rarity:rarities[i],stats:Object.fromEntries(stats.map((k,j)=>[k,45+((i*17+j*23)%54)]))}));
@@ -37042,7 +37042,7 @@ function build(){
  }
  // Collections Set003 + stats back
  const coll=$$('section,div').find(e=>/TURF COLLECTIONS|Complete original TURF/i.test(e.textContent||'')&&e.querySelector('h1,h2'));
- if(false&&coll&&!$('#v94Set003')){coll.appendChild(panel('v94Set003','003 • The Tailgate','36 new cards: 12 Common, 10 Uncommon, 7 Rare, 4 Epic, 1 Legendary, 1 Obsidian, 1 Signature. Every card carries 8 Trials stats for race day.','<div class="v94grid">'+set003.map(c=>`<div class="v94card"><span class="v94rar">${c.id} • ${c.rarity}</span><b>${c.name}</b><small>${stats.map(k=>k+' '+c.stats[k]).join(' · ')}</small></div>`).join('')+'</div><p><b>001 The Gridiron / 002 The Sideline stat backs:</b> SPD STR IQ CRG AGI END ACC LCK shown on flip — Trials-ready.</p>'))}
+ if(false&&coll&&!$('#v94Set003')){coll.appendChild(panel('v94Set003','003 • The Tailgate','36 new cards: 12 Common, 10 Uncommon, 7 Rare, 3 Epic, 2 Legendary, 1 Obsidian, 1 Signature. Every card carries 8 Trials stats for race day.','<div class="v94grid">'+set003.map(c=>`<div class="v94card"><span class="v94rar">${c.id} • ${c.rarity}</span><b>${c.name}</b><small>${stats.map(k=>k+' '+c.stats[k]).join(' · ')}</small></div>`).join('')+'</div><p><b>001 The Gridiron / 002 The Sideline stat backs:</b> SPD STR IQ CRG AGI END ACC LCK shown on flip — Trials-ready.</p>'))}
  // Pass premium
  const pass=$('#fhqPassPage');
  if(pass&&!$('#v94Pass')){const rewards=[['500 Coins','🪙'],['Neon Fox Avatar','🦊'],['Rare Pack','🃏'],['Title: Chain Mover','⛓️'],['1,000 Coins','💰'],['Epic Pack','✨'],['Galaxy Frame','🌌'],['2,500 Coins','🏦'],['Legendary Pack','👑'],['Title: Pack Whisperer','🤫'],['5,000 Coins','🏆'],['Mythic Title Chance','🔮'],['Premium Avatar','🦸'],['10,000 Coins','💎'],['Primetime Pack','🎬'],['Golden Frame','🥇'],['15,000 Coins','🌠'],['Set 003 Epic','🌮'],['Crown Title','♛'],['25,000 Coins + Mythic Pack','🚀']];pass.appendChild(panel('v94Pass','TURF Premium Pass','Twenty levels of coins, packs, avatars, titles and frames — free track for everyone, Premium for the chase.','<div class="v94grid">'+rewards.map((r,i)=>`<button type="button" class="v94card v105premCard" data-v111-premium="${r[0]}" data-v111-level="${i+1}" aria-label="${r[0]} — Level ${i+1} Premium reward"><span class="v105premIcon" aria-hidden="true">${r[1]}</span><span class="v94rar">Level ${i+1} Premium</span><b>${r[0]}</b></button>`).join('')+'</div>'))}
