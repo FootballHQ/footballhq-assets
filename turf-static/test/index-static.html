@@ -2417,7 +2417,7 @@ html body #fhqShopPage .fhq-shop-preview{background:#071a2e!important}
 html body #fhqShopPage{padding-bottom:20px!important}
 html body #fhqShopPage .fhq-shop-inner{min-height:0!important;padding-bottom:8px!important}
 /* 3) pack rip overlay */
-#turfV85Rip{position:fixed;inset:0;z-index:2147483600;display:flex;flex-direction:column;
+#turfV85Rip{position:fixed;inset:0;z-index:2147483645;display:flex;flex-direction:column;
  align-items:center;justify-content:center;gap:18px;
  background:radial-gradient(700px 460px at 50% 38%,rgba(59,130,246,.35),transparent 65%),
   radial-gradient(500px 360px at 82% 88%,rgba(124,58,237,.30),transparent 65%),
@@ -2505,7 +2505,7 @@ function rip(packName,art,done){
   setTimeout(function(){o.remove();ripBusy=false;done()},980);
  }
  o.querySelector('.rip-pack').addEventListener('click',go);
- setTimeout(go,3200); /* never trap the user */
+ setTimeout(go,1600); /* never trap the user */
 }
 var bypassRip=false;
 window.addEventListener('click',function(e){
@@ -2531,7 +2531,10 @@ window.addEventListener('click',function(e){
    var name='Rookie';
    Object.keys(PACK_ART).forEach(function(k){if(scope.indexOf(k)>-1)name=k});
    e.preventDefault();e.stopImmediatePropagation();
+   var dlg=document.getElementById('turfPackConfirm');
+   if(dlg){dlg.classList.remove('open');dlg.style.setProperty('display','none','important')}
    rip(name,PACK_ART[name],function(){
+    if(dlg)dlg.style.removeProperty('display');
     bypassRip=true;try{btn.click()}finally{bypassRip=false}
     ev('purchase-ripped',name)});
   }
@@ -8331,7 +8334,7 @@ window.__TURF_EARLY_PENDING__=function(){return pending;};
    preventing the click that follows (no preventDefault here). */
 function preBlock(e){
  var kind=classify(e.target);
- if(kind==='leaderboard'||kind==='active'||kind.indexOf('game:')===0){e.stopPropagation();e.stopImmediatePropagation();}
+ if(kind&&(kind==='leaderboard'||kind==='active'||kind.indexOf('game:')===0)){e.stopPropagation();e.stopImmediatePropagation();}
 }
 window.addEventListener('pointerdown',preBlock,true);
 window.addEventListener('mousedown',preBlock,true);
@@ -33542,9 +33545,12 @@ function esc(v){return String(v==null?'':v).replace(/[&<>"]/g,function(c){return
 function token(){return window.__TURF_AUTH_TOKEN__||localStorage.getItem('turfAuthAccountTokenV1')||'guest'}
 function profile(){try{return JSON.parse(localStorage.getItem('turfAuthCachedProfileV1')||'null')||window.__TURF_AUTH_PROFILE__||{}}catch(e){return window.__TURF_AUTH_PROFILE__||{}}}
 function balance(){
+ var p=profile();
+ /* profile is authoritative: max-merging a stale display store
+    refunded part of the previous pack (v154) */
+ if(p&&(p.hqCoins!=null||p.coins!=null))return Number(p.hqCoins!=null?p.hqCoins:p.coins)||0;
  var n=0;
  try{n=Math.max(n,Number(localStorage.getItem('footballHQCoinDisplayV2'))||0)}catch(e){}
- var p=profile();n=Math.max(n,Number(p.hqCoins||p.coins)||0);
  try{n=Math.max(n,Number(window.__fhqCosmetics&&window.__fhqCosmetics.coins)||0)}catch(e){}
  return n;
 }
@@ -33601,6 +33607,7 @@ function confirmBuy(pack){
  var o=document.getElementById('turfPackConfirm');
  if(!o){o=document.createElement('div');o.id='turfPackConfirm';document.body.appendChild(o)}
  var bal=balance();
+ o.style.removeProperty('display');
  o.innerHTML='<div class="tpc-card" role="dialog" aria-modal="true" aria-label="Confirm purchase">'+
   '<h2>Are you sure you want to purchase '+esc(pack.name)+' for '+pack.price.toLocaleString()+' TURF Coins?</h2>'+
   '<div class="tpc-bal">Balance: '+bal.toLocaleString()+' &rarr; '+(bal-pack.price).toLocaleString()+' TURF Coins</div>'+
@@ -42288,6 +42295,61 @@ sweep();document.addEventListener('DOMContentLoaded',sweep);
 document.addEventListener('click',()=>{[0,80,300,800].forEach(d=>setTimeout(sweep,d))},true);
 (function again(){setTimeout(()=>{sweep();again()},600)})();
 window.__TURF_V153_API__={sweep,oddsDialog,counts,revealStats,ODDS};
+})();
+</script>
+
+<style id="turf-v154">
+/* Confirm dialog can never sit over the rip/reveal again */
+html body #turfV85Rip{z-index:2147483645!important}
+html body #turfPackConfirm:not(.open){display:none!important;pointer-events:none!important}
+/* Sidebar clipped left in Caleb screenshot: no horizontal shift */
+html,body{overflow-x:hidden!important}
+@media(min-width:1025px){
+ html body #fhqSidebar{left:0!important;transform:none!important}
+}
+</style>
+<script id="turf-v154-js">(()=>{if(window.__TURF_V154__)return;window.__TURF_V154__=1;
+const $=(q,r=document)=>r.querySelector(q),$$=(q,r=document)=>[...r.querySelectorAll(q)];
+/* Belt: any CONFIRM click closes the dialog in the same frame */
+document.addEventListener('click',e=>{
+ const b=e.target.closest&&e.target.closest('#turfPackConfirm [data-tpc="confirm"],#turfPackConfirm [data-tpc="cancel"]');
+ if(!b)return;
+ const dlg=$('#turfPackConfirm');
+ if(dlg){dlg.classList.remove('open');
+  dlg.style.setProperty('display','none','important');
+  setTimeout(()=>dlg.style.removeProperty('display'),1200)}
+},true);
+/* Balance with commas everywhere it is a plain number */
+function commas(){
+ ['turfTopCoins','fhqGlobalCoins','fhqShopCoins','fhqPassCoins','fhqLockerCoins']
+ .forEach(id=>{const el=document.getElementById(id);if(!el)return;
+  const t=el.textContent.trim();
+  if(/^\d{4,}$/.test(t))el.textContent=Number(t).toLocaleString('en-US')});
+ $$('#turfTopbar strong,#turfTopbar .turf-wallet-copy *').forEach(el=>{
+  const t=(el.textContent||'').trim();
+  if(/^\d{4,}$/.test(t)&&el.children.length===0)
+   el.textContent=Number(t).toLocaleString('en-US')})}
+/* Stale pack odds text (pre-v153 cache renders) corrected in place */
+const ODDS_TXT={'Rookie Pack':'2 cards · Common+ · 40% Common / 30% Uncommon / 25% Rare / 5% Epic',
+ 'Gridiron Pack':'3 cards · Rare+ · 60% Rare / 30% Epic / 10% Legendary',
+ 'Sideline Pack':'3 cards · Rare+ · Set 002 · 50% Rare / 35% Epic / 15% Legendary',
+ 'Touchdown Pack':'4 cards · Epic+ · 70% Epic / 25% Legendary / 1.67% Obsidian / 3.33% Signature',
+ 'Hail Mary Pack':'4 cards · Legendary Chance · 50% Epic / 40% Legendary / 3.33% Obsidian / 6.67% Signature',
+ 'Primetime Pack':'5 cards · Legendary+ · 80% Legendary / 6.67% Obsidian / 13.33% Signature'};
+function oddsText(){
+ $$('#fhqShopGrid article').forEach(a=>{
+  const name=Object.keys(ODDS_TXT).find(n=>a.innerText.includes(n));
+  if(!name)return;
+  $$('p,div,span,small',a).forEach(el=>{
+   if(el.children.length===0&&/%/.test(el.textContent)&&
+      /(Common|Rare|Epic|Legendary|Mythic)/.test(el.textContent)&&
+      el.textContent.trim()!==ODDS_TXT[name])
+    el.textContent=ODDS_TXT[name]})})}
+function sweep(){try{commas()}catch(e){}try{oddsText()}catch(e){}}
+sweep();document.addEventListener('DOMContentLoaded',sweep);
+document.addEventListener('click',()=>{[0,300,1200].forEach(d=>setTimeout(sweep,d))},true);
+(function again(){setTimeout(()=>{sweep();again()},900)})();
+window.__TURF_V154_API__={sweep,commas,oddsText};
 })();
 </script>
 </body>
