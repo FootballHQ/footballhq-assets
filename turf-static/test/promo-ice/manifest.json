@@ -1,0 +1,240 @@
+{
+  "set": "ICE",
+  "setCode": "ICE",
+  "type": "limited-time promo",
+  "numberedSet": false,
+  "total": 10,
+  "dimensions": {
+    "width": 720,
+    "height": 1040
+  },
+  "status": "draft — art and balance approval pending; no production changes",
+  "notes": "Elevated promo stats are illustrative, pending Trials balance review. Overall is a rounded average of eight draft attributes, not authoritative game logic.",
+  "proposedPullOdds": {
+    "status": "illustrative odds for eligible promo packs only; not implemented or announced",
+    "chanceAnyIce": 0.005,
+    "conditionalRarityWeights": {
+      "Rare": 0.4,
+      "Epic": 0.3,
+      "Legendary": 0.18,
+      "Obsidian": 0.09,
+      "Signature": 0.03
+    },
+    "distributionWithinRarity": "equal per distinct card"
+  },
+  "cards": [
+    {
+      "id": "ice-001",
+      "number": 1,
+      "name": "Snowball Sid",
+      "rarity": "Rare",
+      "subtitle": "SNOWBALL • RB",
+      "role": "Quick-cut runner",
+      "overall": 84,
+      "stats": {
+        "SPD": 91,
+        "STR": 80,
+        "IQ": 80,
+        "CRG": 85,
+        "AGI": 94,
+        "END": 85,
+        "ACC": 76,
+        "LCK": 81
+      },
+      "front": "fronts/ice-001.webp",
+      "back": "backs/ice-001.webp"
+    },
+    {
+      "id": "ice-002",
+      "number": 2,
+      "name": "Frostbite Fred",
+      "rarity": "Rare",
+      "subtitle": "FROSTED HELMET • DL",
+      "role": "Run-stopping defender",
+      "overall": 85,
+      "stats": {
+        "SPD": 78,
+        "STR": 94,
+        "IQ": 87,
+        "CRG": 91,
+        "AGI": 76,
+        "END": 93,
+        "ACC": 79,
+        "LCK": 82
+      },
+      "front": "fronts/ice-002.webp",
+      "back": "backs/ice-002.webp"
+    },
+    {
+      "id": "ice-003",
+      "number": 3,
+      "name": "Icicle Ike",
+      "rarity": "Rare",
+      "subtitle": "ICICLE • WR",
+      "role": "Deep-threat speedster",
+      "overall": 86,
+      "stats": {
+        "SPD": 98,
+        "STR": 74,
+        "IQ": 80,
+        "CRG": 84,
+        "AGI": 96,
+        "END": 86,
+        "ACC": 86,
+        "LCK": 80
+      },
+      "front": "fronts/ice-003.webp",
+      "back": "backs/ice-003.webp"
+    },
+    {
+      "id": "ice-004",
+      "number": 4,
+      "name": "Slush Rush",
+      "rarity": "Epic",
+      "subtitle": "SLUSH CUP • RB",
+      "role": "Explosive elusive runner",
+      "overall": 88,
+      "stats": {
+        "SPD": 96,
+        "STR": 82,
+        "IQ": 86,
+        "CRG": 89,
+        "AGI": 98,
+        "END": 90,
+        "ACC": 83,
+        "LCK": 80
+      },
+      "front": "fronts/ice-004.webp",
+      "back": "backs/ice-004.webp"
+    },
+    {
+      "id": "ice-005",
+      "number": 5,
+      "name": "Glacier Grip",
+      "rarity": "Epic",
+      "subtitle": "FROZEN GLOVE • WR",
+      "role": "Possession receiver",
+      "overall": 90,
+      "stats": {
+        "SPD": 87,
+        "STR": 90,
+        "IQ": 88,
+        "CRG": 91,
+        "AGI": 92,
+        "END": 87,
+        "ACC": 99,
+        "LCK": 82
+      },
+      "front": "fronts/ice-005.webp",
+      "back": "backs/ice-005.webp"
+    },
+    {
+      "id": "ice-006",
+      "number": 6,
+      "name": "Snowstorm Striker",
+      "rarity": "Epic",
+      "subtitle": "SNOWFLAKE • QB",
+      "role": "Precision field general",
+      "overall": 90,
+      "stats": {
+        "SPD": 89,
+        "STR": 87,
+        "IQ": 95,
+        "CRG": 89,
+        "AGI": 90,
+        "END": 91,
+        "ACC": 97,
+        "LCK": 82
+      },
+      "front": "fronts/ice-006.webp",
+      "back": "backs/ice-006.webp"
+    },
+    {
+      "id": "ice-007",
+      "number": 7,
+      "name": "Black Ice Blitz",
+      "rarity": "Legendary",
+      "subtitle": "BLACK ICE • DB",
+      "role": "Elite lockdown speed",
+      "overall": 93,
+      "stats": {
+        "SPD": 99,
+        "STR": 86,
+        "IQ": 94,
+        "CRG": 94,
+        "AGI": 99,
+        "END": 93,
+        "ACC": 94,
+        "LCK": 85
+      },
+      "front": "fronts/ice-007.webp",
+      "back": "backs/ice-007.webp"
+    },
+    {
+      "id": "ice-008",
+      "number": 8,
+      "name": "Polar Plow",
+      "rarity": "Legendary",
+      "subtitle": "SNOWPLOW • DL",
+      "role": "Powerhouse front line",
+      "overall": 93,
+      "stats": {
+        "SPD": 89,
+        "STR": 99,
+        "IQ": 94,
+        "CRG": 98,
+        "AGI": 86,
+        "END": 99,
+        "ACC": 93,
+        "LCK": 86
+      },
+      "front": "fronts/ice-008.webp",
+      "back": "backs/ice-008.webp"
+    },
+    {
+      "id": "ice-009",
+      "number": 9,
+      "name": "Absolute Zero",
+      "rarity": "Obsidian",
+      "subtitle": "FROZEN OBSIDIAN • LB",
+      "role": "Complete defensive menace",
+      "overall": 95,
+      "stats": {
+        "SPD": 95,
+        "STR": 99,
+        "IQ": 96,
+        "CRG": 98,
+        "AGI": 93,
+        "END": 98,
+        "ACC": 96,
+        "LCK": 87
+      },
+      "front": "fronts/ice-009.webp",
+      "back": "backs/ice-009.webp"
+    },
+    {
+      "id": "ice-010",
+      "number": 10,
+      "name": "The Icebreaker",
+      "rarity": "Signature",
+      "subtitle": "ICEBREAKER CAPTAIN • QB",
+      "role": "Ultimate all-around captain",
+      "overall": 97,
+      "stats": {
+        "SPD": 98,
+        "STR": 98,
+        "IQ": 99,
+        "CRG": 98,
+        "AGI": 97,
+        "END": 99,
+        "ACC": 99,
+        "LCK": 89
+      },
+      "front": "fronts/ice-010.webp",
+      "back": "backs/ice-010.webp"
+    }
+  ],
+  "ratingLabel": "TR",
+  "ratingName": "Trials Rating",
+  "revealDesign": "pure cracked ice; no logo or text on the concealed card face; preserve TURF header"
+}
