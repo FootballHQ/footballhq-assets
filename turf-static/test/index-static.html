@@ -41319,5 +41319,156 @@ document.addEventListener('click',e=>{
 window.__TURF_V146_API__={sweep,fix003};
 })();
 </script>
+<style id="turf-v147">
+/* Blank-reveal: legacy page attrs disagree (v87/v89/v91/v92/v93), stacking
+   Collections at y1001, Rankings below fold / parked -99999 phone. Active
+   panel is sole fixed pane; inline geometry in JS beats parked CSS. */
+html body #fhqAlbumPage,html body #fhqCorePage{box-sizing:border-box!important;
+ background:radial-gradient(900px 420px at 50% -120px,rgba(37,99,235,.25),transparent 65%),
+ linear-gradient(180deg,#061426,#04101e)!important}
+html body #fhqAlbumPage .v136cover,html body #fhqAlbumPage .v136cover *,
+html body #fhqCorePage,html body #fhqCorePage *{animation:none!important;transition:none!important}
+html body #fhqAlbumPage .v136cover{opacity:1!important;visibility:visible!important;
+ content-visibility:visible!important}
+html body #fhqAlbumPage .v136fan img{opacity:1!important;visibility:visible!important;
+ filter:none!important}
+/* Rankings Risk clip: phone cell 80px, badge min-width 94px. Fit badge. */
+html body #rankingsBody td.tier{overflow:visible!important}
+html body #rankingsBody td.tier .risk-badge{min-width:0!important;max-width:100%!important;
+ box-sizing:border-box!important;padding:3px 7px!important;font-size:10px!important;
+ overflow:hidden!important;text-overflow:ellipsis!important}
+html body #rankingsBody tr{content-visibility:visible!important;contain:none!important;
+ opacity:1!important;visibility:visible!important}
+html body #rankingsBody td{vertical-align:middle!important}
+@media(max-width:760px){
+ html body #fhqCorePage td:nth-child(2){white-space:nowrap!important;
+  overflow:hidden!important;text-overflow:ellipsis!important}
+ html body #rankingsBody td.tier .risk-badge{font-size:9px!important;padding:2px 4px!important}
+}
+</style>
+<script id="turf-v147-js">(()=>{if(window.__TURF_V147__)return;window.__TURF_V147__=1;
+const $=(q,r=document)=>r.querySelector(q),$$=(q,r=document)=>[...r.querySelectorAll(q)];
+const PANELS={album:'#fhqAlbumPage',collections:'#fhqAlbumPage',
+ rankings:'#fhqCorePage',locker:'#fhqLockerPage'};
+let intent='';
+function page(){return intent||document.documentElement.dataset.v93Page||''}
+function syncAttrs(p){if(!p)return;
+ ['v87Page','v89Page','v91Page','v92Page','v93Page'].forEach(k=>{
+  if(document.documentElement.dataset[k]!==p)document.documentElement.dataset[k]=p})}
+function panel(){
+ const p=page(),sel=PANELS[p];if(!sel)return;
+ /* Do NOT sync all legacy page attrs: that wipes/rebuilds covers (blank
+    reveal). Sync only v93 (phone flipped album->home, cover opener dead);
+    fixed inline geometry wins over parked/stacked legacy CSS. */
+ if(intent&&document.documentElement.dataset.v93Page!==intent)
+  document.documentElement.dataset.v93Page=intent;
+ const el=$(sel);if(!el)return;
+ const desk=innerWidth>1024;
+ const sb=$('#fhqSidebar');let left=0;
+ if(desk&&sb){const r=sb.getBoundingClientRect();
+  if(r.width>80&&r.x<80)left=Math.round(r.right)}
+ if(desk&&!left)left=281;
+ const top=desk?78:64;
+ const st={position:'fixed',left:left+'px',top:top+'px',right:'0',bottom:'0',
+  width:'auto',height:'auto','max-width':'none','max-height':'none',margin:'0',
+  transform:'none',opacity:'1',visibility:'visible','pointer-events':'auto',
+  'overflow-y':'auto','overflow-x':'hidden','z-index':'35',display:'block'};
+ Object.entries(st).forEach(([k,v])=>el.style.setProperty(k,v,'important'));
+ if(el.dataset.v147Page!==p){el.dataset.v147Page=p;el.scrollTop=0}
+ if(p==='album'||p==='collections'){
+  if($$('#fhqAlbumPage .v136cover').length<3&&window.__TURF_V136_API__)
+   try{window.__TURF_V136_API__.collections()}catch(e){}
+  const grid=$('#v136ColGrid');
+  if(grid&&grid.parentElement!==el)el.appendChild(grid); /* album-inner wipe-proof */
+  $$('#fhqAlbumPage .v136cover').forEach(c=>{
+   c.style.setProperty('opacity','1','important');
+   c.style.setProperty('visibility','visible','important')})}
+}
+function rankings(){
+ const body=$('#rankingsBody');if(!body)return;
+ const rows=$$('tr',body).filter(r=>r.querySelectorAll('td').length>=3);
+ const total=rows.length;if(!total)return;
+ const shown=rows.filter(r=>getComputedStyle(r).display!=='none').length;
+ const vis=Math.min(shown||50,total);
+ const detail=$('#fhqRankingsDetailbar');
+ if(detail&&detail.children[0]){
+  const want=total+' PLAYER BOARD';
+  if(detail.children[0].textContent!==want)detail.children[0].textContent=want}
+ $$('#v90RankMore').forEach((b,i)=>{
+  if(i>0){b.remove();return}
+  const label=vis>=total?'Showing all '+total+' players':
+   'Show more players ('+vis+' of '+total+')';
+  if(b.textContent!==label)b.textContent=label;
+  b.disabled=vis>=total;
+  b.style.setProperty('display',total?'':'none','important')});
+ rows.forEach((r,i)=>{
+  r.style.setProperty('content-visibility','visible','important');
+  r.style.setProperty('visibility','visible','important');
+  r.style.setProperty('opacity','1','important');
+  if(i===49){r.style.setProperty('display','table-row','important');
+   r.dataset.v147Row50='1'}
+  const badge=r.querySelector('td.tier .risk-badge');
+  if(badge&&(!badge.textContent.trim()||badge.textContent.trim()==='—'))
+   badge.textContent='Not rated'});
+}
+function locker(){
+ const lp=$('#fhqLockerPage');if(!lp)return;
+ const tab=document.documentElement.dataset.v144LockerTab||'avatar';
+ const none=$('#v140None');
+ const vis=e=>{const r=e.getBoundingClientRect(),c=getComputedStyle(e);
+  return r.width>0&&r.height>0&&c.display!=='none'&&c.visibility!=='hidden'};
+ const tiles=$$('#fhqLockerGrid > *',lp).filter(e=>e.id!=='v140None'&&vis(e));
+ const empty=(tab==='ring'||tab==='banner')&&tiles.length===0;
+ if(none){
+  if(empty){
+   const label=tab==='ring'?'rings':'banners';
+   const want='None<small>No '+label+' yet — earn or buy them to fill this shelf.</small>';
+   if(none.innerHTML!==want)none.innerHTML=want;
+   none.style.setProperty('display','block','important');
+   none.style.setProperty('visibility','visible','important');
+   none.style.setProperty('opacity','1','important');
+  }else{
+   none.style.setProperty('display','none','important');
+   none.style.setProperty('visibility','hidden','important')}}
+ /* Equipped starter said EQUIP (title) / UNEQUIP (avatar): sole EQUIPPED */
+ tiles.forEach(tile=>{
+  const btn=tile.querySelector('[data-lock-equip],button');
+  if(!btn)return;
+  const equipped=tile.classList.contains('equipped')||
+   /Starter/.test(tile.textContent||'')&&/UNEQUIP|EQUIP/.test(btn.textContent||'');
+  if(equipped&&(tab==='avatar'||tab==='title')){
+   if(btn.textContent.trim()!=='EQUIPPED')btn.textContent='EQUIPPED';
+   btn.setAttribute('aria-label','Equipped — tap to unequip');
+   tile.classList.add('equipped')}});
+}
+function teezy(){
+ $$('#v101Detail .v111card[data-v111-card="tg003"],#turfLockerCards .tlc-card')
+  .forEach(card=>{
+   $$('*',card).forEach(e=>{
+    if(e.children.length===0&&e.textContent.trim()==='tg003')
+     e.textContent='Teezy'})});
+}
+function sweep(){try{panel()}catch(e){}try{rankings()}catch(e){}
+ try{locker()}catch(e){}try{teezy()}catch(e){}}
+document.addEventListener('click',e=>{
+ const nav=e.target.closest&&e.target.closest('#fhqSidebar [data-fhq-nav]');
+ if(nav){intent=nav.dataset.fhqNav||'';
+  const el=$(PANELS[intent]||'');if(el)delete el.dataset.v147Page;
+  [0,60,250,700,1400].forEach(d=>setTimeout(sweep,d))}
+ const cover=e.target.closest&&e.target.closest('.v136cover');
+ if(cover){const i=$$('.v136cover').indexOf(cover);
+  setTimeout(()=>{if(!$('#v101Detail')&&window.__V101_OPEN__)
+   try{window.__V101_OPEN__(i)}catch(err){}},80)}
+ if(e.target.closest&&e.target.closest(
+  '#rankingsPositionFilters button,#v90RankMore,.v136cover,#fhqLockerPage button'))
+  [0,60,250,700].forEach(d=>setTimeout(sweep,d))},true);
+document.addEventListener('input',e=>{
+ if(e.target.id==='searchInput')[0,60,300].forEach(d=>setTimeout(sweep,d))},true);
+sweep();document.addEventListener('DOMContentLoaded',sweep);
+[200,700,1600,3000].forEach(d=>setTimeout(sweep,d));
+(function again(){setTimeout(()=>{sweep();again()},300)})();
+window.__TURF_V147_API__={sweep,panel,rankings,locker,teezy};
+})();
+</script>
 </body>
 </html>
