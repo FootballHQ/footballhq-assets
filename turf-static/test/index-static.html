@@ -208,7 +208,7 @@ function home(){if(!document.body)return;
   hero.appendChild(f)}}
 function pass(){
  const p=$('#v94Pass');if(p){$$('p',p).forEach(el=>{if(/money-maker|old HQ/i.test(el.textContent))
-  el.textContent='Twenty levels of coins, packs, avatars, titles and frames — free track for everyone, Premium for the chase.'})}
+  el.textContent='Twenty premium levels of coins, packs, avatars, titles and frames — the free track above runs 50 levels, Premium is for the chase.'})}
  $$('#fhqPassPage *').forEach(el=>{if(el.children.length===0&&/Football HQ|HQ tokens/i.test(el.textContent))
   el.textContent=el.textContent.replace(/Football HQ/g,'TURF').replace(/HQ tokens/gi,'TURF Coins')})}
 /* Trials: richer race lanes + all-8 stat readout, wraps existing raceTrial */
@@ -8993,7 +8993,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#v100Detail')?.re
 /* synchronous sweeps: internal copy + Neon dup count + Trivia inline lock */
 function sweep(){
  $$('#fhqPassPage p,#v94Pass p,#fhqAlbumPage p').forEach(el=>{const t=el.textContent;
-  if(/money-maker|old HQ/i.test(t))el.textContent='Twenty levels of coins, packs, avatars, titles and frames — free track for everyone, Premium for the chase.';
+  if(/money-maker|old HQ/i.test(t))el.textContent='Twenty premium levels of coins, packs, avatars, titles and frames — the free track above runs 50 levels, Premium is for the chase.';
   else if(/stat backs below/i.test(t))el.textContent=t.replace(/\s*001\/002 cards also gain stat backs below\.?/i,'')});
  $$('.turf-col-detail').forEach(el=>{if(!$('#v100Detail'))el.remove()});const neon=$('#v95Set003Card');if(neon){$$('.turf-col-count',neon).forEach(el=>el.remove());
   [...neon.childNodes].forEach(n=>{if(n.nodeType===3&&/^\s*\d+\s*\/\s*\d+\s*$/.test(n.textContent))n.remove()});
@@ -9979,7 +9979,7 @@ window.__TURF_PRELOADED_ACTIVE_PLAYERS_ERROR__ = '';
       <div>
         <div style="font-size:11px;font-weight:950;letter-spacing:2px;color:#778793">TURF GAME CENTER</div>
         <h1>Games</h1>
-        <div class="fhq-hero-detailbar"><span>20 GAMES</span><span>WORLD RECORDS</span><span>UNLIMITED MODES</span></div>
+        <div class="fhq-hero-detailbar"><span>23 GAMES</span><span>WORLD RECORDS</span><span>UNLIMITED MODES</span></div>
       </div>
     </div>
 
@@ -14397,7 +14397,7 @@ try{
   }
   function renderStatLine(){
     const s=specialState,p=s.answer;
-    if(!p){document.getElementById('fgSpecialGame').innerHTML='<div class="fg-loading">Loading 2025 NFL stats…</div>';return}
+    if(!p){document.getElementById('fgSpecialGame').innerHTML='<div class="fg-loading">Loading NFL stats…</div>';return}
     if(!s.started){
       document.getElementById('fgSpecialGame').innerHTML=
         '<div class="fg-game-panel"><div class="fg-game-title">STAT LINE</div>'+
@@ -15270,7 +15270,7 @@ try{
         mode==='higherlower'?'Choose which current NFL player leads the shown category.':
         mode==='imposter'?'Three players share a football connection. Find the one who does not belong.':
         mode==='connections'?'Find all four groups before you use four mistakes.':
-        mode==='statline'?'Identify the current NFL player from the 2025 stat line.':
+        mode==='statline'?'Identify the current NFL player from his season stat line.':
         mode==='draftclass'?'Guess the NFL Draft class for the shown player.':
         mode==='moggle'?'Guess which NFL player the lookalike resembles.':
         mode==='timeline'?'Put four football moments in chronological order.':
@@ -15498,7 +15498,7 @@ try{
       higherlower:'Build the longest correct Higher / Lower streak.',
       imposter:'Find the player who does not share the hidden connection.',
       connections:'Find four groups of four before four mistakes.',
-      statline:'Identify the player from his 2025 stat line.',
+      statline:'Identify the player from his season stat line.',
       draftclass:'Guess the player’s NFL Draft class.',
       moggle:'Identify the football player from the face challenge.',
       timeline:'Put four football moments in chronological order.',
@@ -28802,7 +28802,7 @@ window.TURF_EXACT_BRAND_V8940={"full": "data:image/png;base64,iVBORw0KGgoAAAANSU
     var focus=make('div','turf-pro-panel turf-pro-focus-panel');
     focus.innerHTML=`<div class="turf-pro-section-head"><div><h2>Featured Challenges</h2><p>Your live progress at a glance.</p></div></div>
       <div class="turf-pro-focus-list">
-        <div class="turf-pro-focus-item"><div class="turf-pro-focus-icon">✓</div><div class="turf-pro-focus-copy"><strong>Daily Challenges</strong><span>Complete today’s 16 games.</span><div class="turf-pro-mini-progress"><i id="turfProFocusDailyBar" style="width:0%"></i></div></div><div class="turf-pro-focus-value" id="turfProFocusDaily">0 / 16</div></div>
+        <div class="turf-pro-focus-item"><div class="turf-pro-focus-icon">✓</div><div class="turf-pro-focus-copy"><strong>Daily Challenges</strong><span>Complete today’s 16 daily games.</span><div class="turf-pro-mini-progress"><i id="turfProFocusDailyBar" style="width:0%"></i></div></div><div class="turf-pro-focus-value" id="turfProFocusDaily">0 / 16</div></div>
         <div class="turf-pro-focus-item"><div class="turf-pro-focus-icon">🔥</div><div class="turf-pro-focus-copy"><strong>Keep the streak alive</strong><span>Come back and complete a Daily each day.</span></div><div class="turf-pro-focus-value" id="turfProFocusStreak">0 days</div></div>
         <div class="turf-pro-focus-item"><div class="turf-pro-focus-icon">★</div><div class="turf-pro-focus-copy"><strong>Lifetime Points</strong><span>Every completed challenge adds to your climb.</span></div><div class="turf-pro-focus-value" id="turfProFocusLifetime">0</div></div>
       </div>`;
@@ -33567,11 +33567,11 @@ html body #turfPackReveal .tpr-v5-hint{color:#a1b7c9;font-size:12px;font-weight:
 html body #turfPackReveal .tpr-v5-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 html body #turfPackReveal .tpr-v5-actions [hidden],html body #turfPackReveal .tpr-v5-hint[hidden]{display:none!important}
 html body #turfPackReveal .tpr-rowactions{flex-wrap:wrap}
-</style><script src="pack-v5/pack-open.js?v=178"></script><script src="pack-v5/carousel.js?v=178"></script><script src="pack-v5/row-render.js?v=178"></script><script src="pack-v5/polish.js?v=178"></script><script src="pack-v5/review-only/fire-reveal.js?v=178"></script><script src="pack-v5/review-only/storm-reveal.js?v=178"></script><script src="pack-v5/integration.js?v=178"></script>
+</style><script src="pack-v5/pack-open.js?v=179"></script><script src="pack-v5/carousel.js?v=179"></script><script src="pack-v5/row-render.js?v=179"></script><script src="pack-v5/polish.js?v=179"></script><script src="pack-v5/review-only/fire-reveal.js?v=179"></script><script src="pack-v5/review-only/storm-reveal.js?v=179"></script><script src="pack-v5/integration.js?v=179"></script>
 <script id="turf-packopen">
 /* TURF pack purchase (static): six packs, exact prices/odds, coins deducted
    from the local profile, cards granted + persisted to Locker/Collections.
-   Mythic = obsidian/signature tier in the existing catalogs. */
+   Top card tiers are Obsidian and Signature (no Mythic rarity). */
 (function(){'use strict';if(window.__TURF_PACKOPEN__)return;window.__TURF_PACKOPEN__=true;
 var PACKS={
  rookie:{name:'Rookie Pack',price:2500,cards:2,odds:[['common',55],['uncommon',30],['rare',12],['epic',3]]},
@@ -33683,13 +33683,20 @@ function ownedState(){ /*v159 ownership truth: every store, catalog ids only*/
 window.TURF_OWNERSHIP=ownedState;
 function persist(coins,state){
  var p=profile();
- p.coins=coins;p.hqCoins=coins;p.collection=state.collection.slice();p.turfCardCounts=state.counts;p.inventory=state.collection.slice();
+ /*v179 inventory holds cosmetic items (objects/non-catalog) plus card
+   ids; overwriting it with card ids wiped owned cosmetics every pack*/
+ function keepCosmetics(inv){return (Array.isArray(inv)?inv:[]).filter(function(x){
+  return !(typeof x==='string'&&byId[x.toLowerCase()])})}
+ p.coins=coins;p.hqCoins=coins;p.collection=state.collection.slice();p.turfCardCounts=state.counts;
+ p.inventory=keepCosmetics(p.inventory).concat(state.collection);p.cards=state.collection.slice();
  window.__TURF_AUTH_PROFILE__=p;
  try{localStorage.setItem('turfAuthCachedProfileV1',JSON.stringify(p))}catch(e){}
  try{localStorage.setItem('footballHQCoinDisplayV2',String(coins))}catch(e){}
  try{localStorage.setItem('turfPackCollectionV1:'+token(),JSON.stringify({counts:state.counts,collection:state.collection}))}catch(e){}
  window.__fhqCosmetics=window.__fhqCosmetics||{inventory:[]};
- window.__fhqCosmetics.coins=coins;window.__fhqCosmetics.collection=state.collection.slice();window.__fhqCosmetics.inventory=state.collection.slice();
+ window.__fhqCosmetics.coins=coins;window.__fhqCosmetics.collection=state.collection.slice();
+ window.__fhqCosmetics.inventory=keepCosmetics(window.__fhqCosmetics.inventory).concat(state.collection);
+ window.__fhqCosmetics.turfCardCounts=state.counts;
  /* Collections cache: merge owned ids so album counts include pack pulls */
  try{var key='footballHQCollectionsV77:'+token();
   var cache=JSON.parse(localStorage.getItem(key)||'null')||{};
@@ -34253,14 +34260,17 @@ function openPack(id,opts){if(window.TURF_PACK_AUDIO_UNLOCK)window.TURF_PACK_AUD
  ['FIRE','STORM'].forEach(function(promoSet){
   if(Math.random()<0.005){
    var hasSig=pulls.some(function(p){return String(p.card.rarity).toLowerCase()==='signature'});
-   var promoPool=CATALOG.filter(function(c){return c.set===promoSet&&
-    !(hasSig&&String(c.rarity).toLowerCase()==='signature')}); /*max 1 Signature/pack*/
+   /*v179 same weighted rarity roll as ICE (was uniform over all 10,
+     making Signature ~10% of FIRE/STORM bonuses vs 3% for ICE)*/
+   var promoRarity=rollRarity([['rare',40],['epic',30],['legendary',18],['obsidian',9],['signature',3]]);
+   if(promoRarity==='signature'&&hasSig)promoRarity='obsidian'; /*max 1 Signature/pack*/
+   var promoPool=CATALOG.filter(function(c){return c.set===promoSet&&c.rarity===promoRarity});
    if(promoPool.length){
     var promoCard=promoPool[Math.floor(Math.random()*promoPool.length)];
     var promoNew=!state.counts[promoCard.id];
     state.counts[promoCard.id]=(Number(state.counts[promoCard.id])||0)+1;
     if(state.collection.indexOf(promoCard.id)<0)state.collection.push(promoCard.id);
-    pulls.push({card:promoCard,label:String(promoCard.rarity).toLowerCase(),
+    pulls.push({card:promoCard,label:promoRarity,
      isNew:promoNew,count:state.counts[promoCard.id],ice:true,promo:promoSet});
    }
   }
@@ -34320,7 +34330,7 @@ window.TURF_PACK_POOLS=function(){
  return out};
 window.TURF_DEV_CHECKS=function(){
  var counts={};CATALOG.forEach(function(c){counts[c.set]=(counts[c.set]||0)+1});
- return{version:178,revealMode:PACK_STATE.revealMode||'v3-cinematic-arrow',pools:window.TURF_PACK_POOLS?window.TURF_PACK_POOLS():null,phase:PACK_STATE.phase,txId:PACK_STATE.txId,
+ return{version:179,revealMode:PACK_STATE.revealMode||'v3-cinematic-arrow',pools:window.TURF_PACK_POOLS?window.TURF_PACK_POOLS():null,phase:PACK_STATE.phase,txId:PACK_STATE.txId,
   pending:!!readPending(),catalog:CATALOG.length,sets:counts,
   packs:Object.keys(PACKS),preloads:PACK_STATE.preloads,
   particlesCapped:PACK_STATE.particlesCapped,
@@ -36777,6 +36787,11 @@ function enhance(game){
  if(game==='statline')statFallback(o);
 }
 function openGame(game){
+ /*v179 no fg-mode exists for these; opening the generic overlay
+   showed the wrong game. Delegate to the tile's own launcher.*/
+ if(game==='chameleon'||game==='twoface'){
+  var ct=document.querySelector('[data-turf-new="'+game+'"]');
+  if(ct)ct.click();return}
  if(game==='players'){
   if(typeof window.TURF_OPEN_ACTIVE_PLAYERS==='function')window.TURF_OPEN_ACTIVE_PLAYERS();
   return;
@@ -36847,7 +36862,7 @@ setInterval(function(){
  qa('[data-fhq-nav="admin"]').forEach(function(n){n.style.setProperty('display','none','important');n.setAttribute('aria-hidden','true')});
  /* 16 games copy + odds conversion 12.5% = 1 in 8 */
  qa('.fhq-hero-detailbar span,#fhqGamesHub h1,#fhqGamesHub h2').forEach(function(el){
-  if(/12\s+DAILY/i.test(el.textContent||''))el.textContent='20 GAMES';});
+  if(/12\s+DAILY/i.test(el.textContent||''))el.textContent='23 GAMES';});
  var odds=document.getElementById('turfOddsPage');
  if(odds&&!q('.turf-audit-odds-note',odds)){
   var note=document.createElement('p');note.className='turf-audit-odds-note';
@@ -37641,16 +37656,16 @@ function build(){
   wrap.innerHTML=`<div style="text-align:center"><button class="v94btn" data-v94tab="avatars">AVATARS 16</button><button class="v94btn" data-v94tab="titles">TITLES 25</button><button class="v94btn" data-v94tab="training">TRAINING</button><button class="v94btn" data-v94tab="trials">OLYMPIC TRIALS</button></div>
   <div data-v94pane="avatars" hidden>${panel('v94Avatars','Collectable Avatars','16 unique TURF avatars with rarity. Prices in TURF Coins.','<div class="v94grid">'+avatars.map(a=>`<div class="v94card">${avatarSVG(a)}<span class="v94rar">${a.rarity}</span><b>${a.name}</b>${a.price} coins</div>`).join('')+'</div>').outerHTML}</div>
   <div data-v94pane="titles" hidden>${panel('v94Titles','Collectable Titles','25 titles — cheap commons to funny Mythics.','<div class="v94grid">'+titles.map(t=>`<div class="v94card" style="border-color:hsl(${t.hue},90%,60%)"><span class="v94rar">${t.rarity}</span><b style="color:hsl(${t.hue},95%,72%)">${esc(t.name)}</b>${t.price} coins</div>`).join('')+'</div>').outerHTML}</div>
-  <div data-v94pane="training" hidden>${panel('v94Training','Training','Affordable practice packs — real cards, small prices.','<div class="v94grid"><div class="v94card"><div class="v94pack" style="width:120px;height:170px;font-size:28px">?</div><b>Training Pack</b><span>2 cards (+ possible ICE bonus) · Common+ · 55% Common / 30% Uncommon / 12% Rare / 3% Epic</span><b>50 coins</b><button type="button" class="v94btn" data-v132-training="training">PURCHASE · 50</button></div><div class="v94card"><div class="v94pack" style="width:120px;height:170px;font-size:28px">T</div><b>Pro Training Pack</b><span>3 cards · Rare+ · 70% Rare / 24% Epic / 6% Legendary</span><b>4,000 coins</b><button type="button" class="v94btn" data-v132-training="protraining">PURCHASE · 150</button></div></div>') /*v132*/.outerHTML}</div>`;
+  <div data-v94pane="training" hidden>${panel('v94Training','Training','Affordable practice packs — real cards, small prices.','<div class="v94grid"><div class="v94card"><div class="v94pack" style="width:120px;height:170px;font-size:28px">?</div><b>Training Pack</b><span>2 cards (+ possible ICE/FIRE/STORM bonus) · Common+ · 55% Common / 30% Uncommon / 12% Rare / 3% Epic</span><b>2,000 coins</b><button type="button" class="v94btn" data-v132-training="training">PURCHASE · 2000</button></div><div class="v94card"><div class="v94pack" style="width:120px;height:170px;font-size:28px">T</div><b>Pro Training Pack</b><span>3 cards · Rare+ · 70% Rare / 24% Epic / 6% Legendary</span><b>4,000 coins</b><button type="button" class="v94btn" data-v132-training="protraining">PURCHASE · 4000</button></div></div>') /*v132*/.outerHTML}</div>`;
   shop.appendChild(wrap);
   wrap.addEventListener('click',e=>{const b=e.target.closest('[data-v94tab]');if(!b)return;if(b.dataset.v94tab==='trials')return openTrials();$$('[data-v94pane]',wrap).forEach(p=>p.hidden=p.dataset.v94pane!==b.dataset.v94tab)});
  }
  // Collections Set003 + stats back
  const coll=$$('section,div').find(e=>/TURF COLLECTIONS|Complete original TURF/i.test(e.textContent||'')&&e.querySelector('h1,h2'));
- if(false&&coll&&!$('#v94Set003')){coll.appendChild(panel('v94Set003','003 • Neon Tailgate','36 new cards: 12 Common, 10 Uncommon, 7 Rare, 4 Epic, 2 Legendary, 1 Mythic. Every card carries 8 Trials stats for race day.','<div class="v94grid">'+set003.map(c=>`<div class="v94card"><span class="v94rar">${c.id} • ${c.rarity}</span><b>${c.name}</b><small>${stats.map(k=>k+' '+c.stats[k]).join(' · ')}</small></div>`).join('')+'</div><p><b>001 The Gridiron / 002 The Sideline stat backs:</b> SPD STR IQ CRG AGI END ACC LCK shown on flip — Trials-ready.</p>'))}
+ if(false&&coll&&!$('#v94Set003')){coll.appendChild(panel('v94Set003','003 • The Neon Tailgate','36 new cards: 12 Common, 10 Uncommon, 7 Rare, 3 Epic, 2 Legendary, 1 Obsidian, 1 Signature. Every card carries 8 Trials stats for race day.','<div class="v94grid">'+set003.map(c=>`<div class="v94card"><span class="v94rar">${c.id} • ${c.rarity}</span><b>${c.name}</b><small>${stats.map(k=>k+' '+c.stats[k]).join(' · ')}</small></div>`).join('')+'</div><p><b>001 The Gridiron / 002 The Sideline stat backs:</b> SPD STR IQ CRG AGI END ACC LCK shown on flip — Trials-ready.</p>'))}
  // Pass premium
  const pass=$('#fhqPassPage');
- if(pass&&!$('#v94Pass')){const rewards=[['12,500 Coins','🪙'],['Neon Fox Avatar','🦊'],['Rare Pack','🃏'],['Title: Chain Mover','⛓️'],['25,000 Coins','💰'],['Epic Pack','✨'],['Galaxy Frame','🌌'],['62,500 Coins','🏦'],['Legendary Pack','👑'],['Title: Pack Whisperer','🤫'],['125,000 Coins','🏆'],['Mythic Title Chance','🔮'],['Premium Avatar','🦸'],['10,000 Coins','💎'],['Primetime Pack','🎬'],['Golden Frame','🥇'],['15,000 Coins','🌠'],['Set 003 Epic','🌮'],['Crown Title','♛'],['25,000 Coins + Mythic Pack','🚀']];pass.appendChild(panel('v94Pass','TURF Premium Pass','Twenty levels of coins, packs, avatars, titles and frames — free track for everyone, Premium for the chase.','<div class="v94grid">'+rewards.map((r,i)=>`<button type="button" class="v94card v105premCard" data-v111-premium="${r[0]}" data-v111-level="${i+1}" aria-label="${r[0]} — Level ${i+1} Premium reward"><span class="v105premIcon" aria-hidden="true">${r[1]}</span><span class="v94rar">Level ${i+1} Premium</span><b>${r[0]}</b></button>`).join('')+'</div>'))}
+ if(pass&&!$('#v94Pass')){const rewards=[['12,500 Coins','🪙'],['Neon Fox Avatar','🦊'],['Rare Pack','🃏'],['Title: Chain Mover','⛓️'],['25,000 Coins','💰'],['Epic Pack','✨'],['Galaxy Frame','🌌'],['62,500 Coins','🏦'],['Legendary Pack','👑'],['Title: Pack Whisperer','🤫'],['125,000 Coins','🏆'],['Mythic Title Chance','🔮'],['Premium Avatar','🦸'],['250,000 Coins','💎'],['Primetime Pack','🎬'],['Golden Frame','🥇'],['375,000 Coins','🌠'],['Set 003 Epic','🌮'],['Crown Title','♛'],['625,000 Coins + Primetime Pack','🚀']];pass.appendChild(panel('v94Pass','TURF Premium Pass','Twenty premium levels of coins, packs, avatars, titles and frames — the free track above runs 50 levels, Premium is for the chase.','<div class="v94grid">'+rewards.map((r,i)=>`<button type="button" class="v94card v105premCard" data-v111-premium="${r[0]}" data-v111-level="${i+1}" aria-label="${r[0]} — Level ${i+1} Premium reward"><span class="v105premIcon" aria-hidden="true">${r[1]}</span><span class="v94rar">Level ${i+1} Premium</span><b>${r[0]}</b></button>`).join('')+'</div>'))}
  // Achievements trophy logo replace HQ headset images in topbar
  $$('img').forEach(img=>{if(/headset|hq/i.test(img.src+img.alt)&&img.getBoundingClientRect().y<140&&img.getBoundingClientRect().width<80){img.alt='Achievements';img.src='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#082f49"/><text x="50" y="66" font-size="52" text-anchor="middle" fill="#facc15">🏆</text></svg>')}});
 }
@@ -40404,7 +40419,7 @@ const $=(q,r=document)=>r.querySelector(q),$$=(q,r=document)=>[...r.querySelecto
 const SETS=[
  {n:'001',name:'The Gridiron',total:24,fan:['https://turftrials.com/v88-36/cards/001/tg005.png','https://turftrials.com/v88-36/cards/001/tg020.png','https://turftrials.com/v88-36/cards/001/tg015.png']},
  {n:'002',name:'The Sideline',total:40,fan:['https://turftrials.com/v88-36/cards/002/ts002-003.png','https://turftrials.com/v88-36/cards/002/ts002-040.png','https://turftrials.com/v88-36/cards/002/ts002-015.png']},
- {n:'003',name:'The Tailgate',total:36, /*v165 rename*/fan:['set003/003-01.png?v=tailgate003-v5','set003/003-36.png?v=tailgate003-v5','set003/003-18.png?v=tailgate003-v5']},
+ {n:'003',name:'The Neon Tailgate',total:36, /*v179 catalog name*/fan:['set003/003-01.png?v=tailgate003-v5','set003/003-36.png?v=tailgate003-v5','set003/003-18.png?v=tailgate003-v5']},
  {n:'004',name:'The Playbook',total:30,fan:["set004/fronts/004-01.webp", "set004/fronts/004-30.webp", "set004/fronts/004-16.webp"]},
  {n:'005',name:'The Road Trip',total:30,fan:["set005/fronts/005-01.webp", "set005/fronts/005-30.webp", "set005/fronts/005-16.webp"]},
  {n:'006',name:'The Dynasty',total:30,fan:["set006/fronts/006-01.webp", "set006/fronts/006-30.webp", "set006/fronts/006-16.webp"]},
@@ -40562,7 +40577,10 @@ const v136GamePointer=e=>{
  const nav=e.target.closest&&e.target.closest('[data-fhq-nav]');
  if(nav){[150,700].forEach(d=>setTimeout(sweep,d));return}
  const tile=e.target.closest&&e.target.closest('.fhq-game-tile,[data-game-open]');
- if(tile){
+  /*v179 Chameleon/Two Face (data-turf-new) and v166 games
+    (data-v167-game) have their own launchers; the generic fallback
+    opened FOOTBALL DAILY/Active Players underneath their modal*/
+  if(tile&&!tile.hasAttribute('data-turf-new')&&!tile.hasAttribute('data-v167-game')){
   if(e.target.closest('[data-v119-world]'))return; /* world rankings span keeps its job */
   const MAP={'Chameleon':'chameleon','Two Face':'twoface','Active Players':'players',
    'Legends':'legends','Grid':'grid','Who Am I?':'whoami','Career Path':'career',
@@ -40765,8 +40783,12 @@ function openOdds(btn){
  const odds=ODDS[oddsProfile(name)];
  const o=ensureOdds();
  o.querySelector('h2').textContent=name+' Odds';
+ /*v179 bonus rows rendered with the dialog (intervals re-adding them
+   up to 500ms later lost them on every reopen/re-render); clearing
+   v153 marker forces the exact-odds re-render, which also keeps them*/
+ o.querySelector('.v137odds-rows').dataset.v153='';
  o.querySelector('.v137odds-rows').innerHTML=Object.keys(odds).map(r=>
-  '<div class="v137odds-row"><span>'+r+'</span><strong>'+odds[r]+'%</strong></div>').join('');
+  '<div class="v137odds-row"><span>'+r+'</span><strong>'+odds[r]+'%</strong></div>').join('')+[['ICE','data-v156-ice-odds'],['FIRE','data-v170-fire-odds'],['STORM','data-v170-storm-odds']].map(b=>'<div class="v137odds-row" '+b[1]+'="1"><span>'+b[0]+' BONUS (per pack)</span><strong>0.5%</strong></div>').join('');
  o.classList.add('open');
  const x=o.querySelector('.v137odds-x');if(x)x.focus()}
 document.addEventListener('click',e=>{
@@ -41212,6 +41234,12 @@ N002.forEach((name,i)=>{const id='ts002-'+String(i+1).padStart(3,'0');
    :'https://turftrials.com/v88-36/cards/002/'+id+'.png'}});
 N003.forEach((name,i)=>{const id='003-'+String(i+1).padStart(2,'0');
  CARDS[id]={id,name,set:'The Neon Tailgate',rarity:R003[i],art:'set003/'+id+'.png?v=tailgate003-v5'}});
+/*v179 Locker map was hand-built for 001-003 only, hiding 004/005/006 +
+  ICE/FIRE/STORM (120 of 220 cards) and mislabelling ts002-024
+  uncommon (catalog: rare). Catalog is truth for name/set/rarity;
+  keep hand-picked exact art where it already exists.*/
+(window.TURF_CATALOG||[]).forEach(c=>{CARDS[c.id]={id:c.id,name:c.name,
+ set:c.set,rarity:c.rarity,art:(CARDS[c.id]&&CARDS[c.id].art)||c.art}});
 function token(){try{return localStorage.getItem('turfAuthAccountTokenV1')||'guest'}catch(e){return'guest'}}
 function ownedCards(){
  const counts={};
@@ -41748,6 +41776,10 @@ function homeFan(){
 function pageIntent(){
  const want=document.documentElement.dataset.v144Page;
  if(!want||(window.__V144_PAGE_UNTIL__||0)<Date.now())return;
+ /*v179 yield to a newer nav (v90Page updated, this guard never saw it)*/
+ const newer=document.documentElement.dataset.v90Page;
+ if(newer&&newer!==want){document.documentElement.dataset.v144Page='';
+  window.__V144_PAGE_UNTIL__=0;return}
  if(document.documentElement.dataset.v93Page!==want)
   document.documentElement.dataset.v93Page=want;
  if(want==='rankings'){const c=$('#fhqCorePage');
@@ -41991,6 +42023,10 @@ function syncAttrs(p){if(!p)return;
  ['v87Page','v89Page','v91Page','v92Page','v93Page'].forEach(k=>{
   if(document.documentElement.dataset[k]!==p)document.documentElement.dataset[k]=p})}
 function panel(){
+ /*v179 stale rankings/album/locker intent must not re-force its pane
+   over Data/Odds/Leaderboard after a newer nav updated v90Page*/
+ const newer=document.documentElement.dataset.v90Page;
+ if(intent&&newer&&newer!==intent&&PANELS[intent])intent='';
  const p=page(),sel=PANELS[p];if(!sel)return;
  /* Do NOT sync all legacy page attrs: that wipes/rebuilds covers (blank
     reveal). Sync only v93 (phone flipped album->home, cover opener dead);
@@ -42173,6 +42209,9 @@ function dialog(){
   c.style.setProperty('visibility','visible','important')});
  markImgs(d)}
 function rankings(){
+ /*v179 only force the rankings pane while rankings is still the page*/
+ const newer=document.documentElement.dataset.v90Page;
+ if(intent==='rankings'&&newer&&newer!=='rankings')intent='';
  if(intent==='rankings'){const p=$('#fhqCorePage');/* v148 rankings pane */
   if(p){const desk=innerWidth>1024;
    const st={position:'fixed',left:(desk?281:0)+'px',top:(desk?78:64)+'px',right:'0',bottom:'0',
@@ -42280,8 +42319,10 @@ setInterval(()=>{/* v149 fast guard: cheap, single-panel only */
  if(cs&&cs.getBoundingClientRect().height>0&&getComputedStyle(cs).display!=='none')
   document.documentElement.dataset.v144LockerTab='cards';/* v149 tab guard */
  const rn=$('#fhqSidebar [data-fhq-nav="rankings"]');
- if(rn&&(rn.classList.contains('active')||rn.getAttribute('aria-current'))){
-  document.documentElement.dataset.v93Page='rankings';/* v149 active rankings */}
+ if(rn&&(rn.classList.contains('active')||rn.getAttribute('aria-current'))&&
+  (!document.documentElement.dataset.v90Page||
+   document.documentElement.dataset.v90Page==='rankings')){
+  document.documentElement.dataset.v93Page='rankings';/* v149 active rankings, v179 yield */}
  if(window.__TURF_V148_API__){try{window.__TURF_V148_API__.rankings()}catch(e){}
   try{window.__TURF_V148_API__.dialog()}catch(e){}
   try{window.__TURF_V148_API__.locker()}catch(e){}}},200);
@@ -42839,11 +42880,11 @@ function oddsDialog(){
  const o=$('#v137Odds');if(!o||!o.classList.contains('open'))return;
  const name=(o.querySelector('h2')?.textContent||'').replace(/\s*Odds\s*$/,'').trim();
  const rows=ODDS[name];if(!rows)return;
- const want=rows.map(r=>r[0]+r[1]).join('|');
+ const want=rows.map(r=>r[0]+r[1]).join('|')+'|ICE.5|FIRE.5|STORM.5'; /*v179*/
  const box=o.querySelector('.v137odds-rows');
  if(box&&box.dataset.v153!==want){box.dataset.v153=want;
   box.innerHTML=rows.map(r=>'<div class="v137odds-row"><span>'+r[0]+
-   '</span><strong>'+r[1]+'%</strong></div>').join('')}
+   '</span><strong>'+r[1]+'%</strong></div>').join('')+[['ICE','data-v156-ice-odds'],['FIRE','data-v170-fire-odds'],['STORM','data-v170-storm-odds']].map(b=>'<div class="v137odds-row" '+b[1]+'="1"><span>'+b[0]+' BONUS (per pack)</span><strong>0.5%</strong></div>').join('')}
  const p=o.querySelector('p');
  if(p&&p.dataset.v153!=='1'){p.dataset.v153='1';
   p.textContent='Exact odds for each card pull in this pack. Obsidian and Signature are the top chase rarities.'}}
@@ -43936,11 +43977,8 @@ html body #turfLeaderboardPage#turfLeaderboardPage#turfLeaderboardPage.v159-lb-n
   .forEach(function(t){t.remove()});
  document.querySelectorAll('#fhqLockerPage .fhq-shop-wallet')
   .forEach(function(t){t.remove()}); /*v165 locker coin box*/
- /*v165 Collections rename display text*/
- document.querySelectorAll('#fhqAlbumPage h1,#fhqAlbumPage h2,#fhqAlbumPage h3,#fhqAlbumPage .v136name')
-  .forEach(function(e){if(/Neon Tailgate/.test(e.textContent))
-   e.textContent=e.textContent.replace(/The Neon Tailgate/g,'The Tailgate')
-    .replace(/Neon Tailgate/g,'The Tailgate')});
+ /*v179 Set 003 keeps its catalog name The Neon Tailgate (v165 rename
+  to The Tailgate removed; it disagreed with catalog/detail/locker)*/
  /*v165 Daily inline margin-left:281px !important beats CSS: fix inline*/
  document.querySelectorAll('#fhqHome #fhqDailyRewards,#fhqHome .turf-v86-rewards-head')
   .forEach(function(e){
@@ -43950,7 +43988,7 @@ html body #turfLeaderboardPage#turfLeaderboardPage#turfLeaderboardPage.v159-lb-n
    e.style.setProperty('margin-right','auto','important')});
  /*v165 Premium Pass heading; home empty shell; dup sidebar headings*/
  var ph=document.querySelector('#fhqPassPage .fhq-pass-section-head h2');
- if(ph&&ph.textContent!=='Premium Pass · 50 Levels')ph.textContent='Premium Pass · 50 Levels';
+ if(ph&&ph.textContent!=='Reward Track · 50 Levels')ph.textContent='Reward Track · 50 Levels';
  document.querySelectorAll('.turf-pro-rewards-shell').forEach(function(e){
   if(!e.textContent.trim())e.remove()});
  var seenH={};
@@ -44029,16 +44067,44 @@ window.TURF_QUICK_SELL_DUPES=function(){try{
   var card=(window.TURF_CATALOG||[]).find(function(c){return c.id===id});
   total+=extra*(SELL[card?card.rarity:'common']||5);sold+=extra;own.counts[id]=1}});
  if(!sold)return{sold:0,sparks:0};
+ /*v179 TURF_OWNERSHIP max-merges profile + packCollection +
+   collections cache + live cosmetics (+ mirror profiles in Locker);
+   writing only two stores resurrected sold dupes = infinite Sparks.
+   Write the reduced counts to ALL of them, preserving cosmetics.*/
+ var catIds={};(window.TURF_CATALOG||[]).forEach(function(c){catIds[c.id]=1});
+ function keepCos(inv){return (Array.isArray(inv)?inv:[]).filter(function(x){
+  return !(typeof x==='string'&&catIds[x.toLowerCase()])})}
+ var coll=Object.keys(own.counts);
  var p=LS.get('turfAuthCachedProfileV1',{});p.turfCardCounts=own.counts;
- p.collection=Object.keys(own.counts);p.inventory=p.collection.slice();
- LS.set('turfAuthCachedProfileV1',p);
+ p.collection=coll.slice();p.cards=coll.slice();
+ p.inventory=keepCos(p.inventory).concat(coll);
+ LS.set('turfAuthCachedProfileV1',p);window.__TURF_AUTH_PROFILE__=p;
+ ['turfAuthenticatedProfileV8921','footballHQAccountProfileV2',
+  'footballHQLastConfirmedAccountV821'].forEach(function(k){
+  var o=LS.get(k,null);if(!o)return;o.turfCardCounts=own.counts;
+  o.collection=coll.slice();o.cards=coll.slice();
+  o.inventory=keepCos(o.inventory).concat(coll);LS.set(k,o)});
  var tok2=localStorage.getItem('turfAuthAccountTokenV1')||'guest';
- LS.set('turfPackCollectionV1:'+tok2,{counts:own.counts,collection:p.collection});
+ LS.set('turfPackCollectionV1:'+tok2,{counts:own.counts,collection:coll.slice()});
+ var cache=LS.get('footballHQCollectionsV77:'+tok2,{})||{};
+ cache.owned=coll.slice();cache.collection=coll.slice();cache.counts=own.counts;
+ LS.set('footballHQCollectionsV77:'+tok2,cache);
+ if(window.__fhqCosmetics){window.__fhqCosmetics.collection=coll.slice();
+  window.__fhqCosmetics.turfCardCounts=own.counts;
+  window.__fhqCosmetics.inventory=keepCos(window.__fhqCosmetics.inventory).concat(coll)}
  setSparks(sparks()+total);return{sold:sold,sparks:total};
 }catch(e){return{sold:0,sparks:0,error:String(e)}}};
 window.TURF_BUY_MYSTERY=function(){var cost=25;
  if(sparks()<cost){alert('Need '+cost+' Sparks. Quick-sell duplicates to earn Sparks.');return false}
- setSparks(sparks()-cost);window.TURF_BUY_PACK('mystery');return true};
+ /*v179 confirm BEFORE deducting (was: deduct, then coin-confirm dialog
+   for a 0-coin pack; cancelling it ate the 25 Sparks). Open confirmed
+   so no second cancelable dialog; refund if the open is refused.*/
+ if(!window.confirm('Purchase Mystery Pack for '+cost+' Sparks?\nBalance: '+
+  sparks()+' \u2192 '+(sparks()-cost)+' Sparks'))return false;
+ setSparks(sparks()-cost);
+ if(window.TURF_BUY_PACK('mystery',{confirmed:true})===false){
+  setSparks(sparks()+cost);return false}
+ return true};
 /* --- test account: unlimited coins, isolated, restorable --- */
 window.TURF_TEST_ACCOUNT=function(on){try{
  if(on){if(!localStorage.getItem('turfRealProfileBackupV1')){
@@ -44057,9 +44123,13 @@ if(/[?&]test=1/.test(location.search)&&localStorage.getItem('turfAuthAccountToke
  window.TURF_TEST_ACCOUNT(true);
 /* --- leaderboard periods: local points history, honest backend note --- */
 function recordPoints(){try{var p=LS.get('turfAuthCachedProfileV1',null);if(!p)return;
- var pts=Number(p.lifetimePoints||p.points||658)||0;var h=LS.get('turfPointsHistoryV1',[]);
+ /*v179 no fabricated fallback (was ||658): unknown points record
+   nothing, so period points stay honestly null/unavailable*/
+ var rawPts=(p.lifetimePoints!=null?p.lifetimePoints:p.points);
+ var pts=(rawPts!=null&&isFinite(Number(rawPts)))?Number(rawPts):null;
+ var h=LS.get('turfPointsHistoryV1',[]);
  var today=new Date().toISOString().slice(0,10);
- if(!h.length||h[h.length-1].d!==today){h.push({d:today,pts:pts});LS.set('turfPointsHistoryV1',h.slice(-60))}else if(pts>h[h.length-1].pts){h[h.length-1].pts=pts;LS.set('turfPointsHistoryV1',h)}
+ if(pts!=null){if(!h.length||h[h.length-1].d!==today){h.push({d:today,pts:pts});LS.set('turfPointsHistoryV1',h.slice(-60))}else if(pts>h[h.length-1].pts){h[h.length-1].pts=pts;LS.set('turfPointsHistoryV1',h)}}
  window.TURF_PERIOD_POINTS=function(days){var h2=LS.get('turfPointsHistoryV1',[]);
   if(h2.length<2)return null;var cutoff=Date.now()-days*864e5;
   var base=h2.filter(function(x){return new Date(x.d).getTime()<=cutoff}).pop()||h2[0];
@@ -44179,7 +44249,7 @@ function build(){
    b.onclick=function(){window.TURF_PLAY_NEW(g.id)};
    lib.insertBefore(b,lib.firstChild)})}
  document.querySelectorAll('.fhq-hero-detailbar span').forEach(function(el){
-  if(/^16 GAMES$/.test(el.textContent.trim()))el.textContent='20 GAMES'});
+  if(/^16 GAMES$/.test(el.textContent.trim()))el.textContent='23 GAMES'});
  /* visible Football HQ scrub (text only, targeted) */
  document.querySelectorAll('h1,h2,h3,button,span,p').forEach(function(e){
   if(e.children.length===0&&/Football HQ|FOOTBALL HQ/.test(e.textContent))
@@ -44955,6 +45025,110 @@ try{var mo=new MutationObserver(function(muts){muts.forEach(function(m){
   if(el)mo.observe(el,{attributes:true,attributeFilter:['class']})});
 }catch(e){}
 })();
+</script>
+<script id="turf-v179-nav-guard">
+/*v179 authoritative nav intent: Rankings must not bleed into
+  Data/Odds/Leaderboard (core pane covered CHECK ODDS), active nav
+  must match the page, and Coming Soon (a modal, not a page) must
+  never take the active nav -- previous page stays active.*/
+(()=>{if(window.__TURF_V179_NAV__)return;window.__TURF_V179_NAV__=1;
+const PAGES={home:'fhqHome',games:'fhqGamesHub',leaderboard:'turfLeaderboardPage',
+ shop:'fhqShopPage',locker:'fhqLockerPage',album:'fhqAlbumPage',
+ collections:'fhqAlbumPage',pass:'fhqPassPage',rankings:'fhqCorePage',
+ draft:'fhqCorePage',data:'turfDataPage',odds:'turfOddsPage'};
+let intent=null,prev='home',until=0,timer=null;
+function setActive(nav){document.querySelectorAll('#fhqSidebar [data-fhq-nav]')
+ .forEach(b=>{const on=b.dataset.fhqNav===nav;
+  if(b.classList.contains('active')!==on)b.classList.toggle('active',on);
+  if(on){if(b.getAttribute('aria-current')!=='page')
+   b.setAttribute('aria-current','page')}
+  else if(b.hasAttribute('aria-current'))b.removeAttribute('aria-current')})}
+function setStyle(e,k,v){if(e.style.getPropertyValue(k)!==v||
+ e.style.getPropertyPriority(k)!=='important')
+  e.style.setProperty(k,v,'important')}
+function hide(id){const e=document.getElementById(id);
+ if(e){setStyle(e,'display','none');setStyle(e,'visibility','hidden');
+  setStyle(e,'pointer-events','none')}}
+function assert(){if(!intent||Date.now()>until)return;
+ if(intent==='coming'){setActive(prev);return}
+ if(intent!=='rankings'&&intent!=='album'){
+  if(document.documentElement.dataset.v144Page)
+   document.documentElement.dataset.v144Page='';
+  window.__V144_PAGE_UNTIL__=0}
+ ['v87Page','v89Page','v90Page','v91Page','v92Page','v93Page'].forEach(k=>{
+  if(document.documentElement.dataset[k]!==intent)
+   document.documentElement.dataset[k]=intent});
+ if(intent!=='rankings'&&intent!=='draft')hide('fhqCorePage');
+ [['data','turfDataPage'],['odds','turfOddsPage'],
+  ['leaderboard','turfLeaderboardPage']].forEach(([k,id])=>{
+   if(intent!==k)hide(id)});
+ const root=document.getElementById(PAGES[intent]);
+ if(root){if(root.classList.contains('hidden'))root.classList.remove('hidden');
+  setStyle(root,'display',intent==='home'?'flex':'block');
+  setStyle(root,'visibility','visible');setStyle(root,'opacity','1');
+  setStyle(root,'pointer-events','auto')}
+ setActive(intent)}
+function go(nav){
+ if(nav==='coming'){
+  const cur=document.querySelector('#fhqSidebar [data-fhq-nav].active');
+  if(cur&&cur.dataset.fhqNav!=='coming')prev=cur.dataset.fhqNav;
+  intent='coming';until=Date.now()+600000;assert();arm();return}
+ if(!PAGES[nav])return;
+ prev=nav;intent=nav;until=Date.now()+600000;assert();arm()}
+function arm(){clearInterval(timer);
+ timer=setInterval(()=>{if(Date.now()>until){clearInterval(timer);return}
+  assert()},200);if(typeof armFast==='function')armFast()}
+let lastRouteClick=0;
+window.addEventListener('click',e=>{
+ /* trusted clicks that legitimately route via a synthetic nav click:
+    world-rankings span, game back/close, Coming Soon close, home CTAs */
+ if(e.isTrusted&&e.target.closest&&e.target.closest(
+  '[data-v119-world],.turf-audit-back,.turf-audit-x,#fhqComingClose,'+
+  '[data-v166-go],#fhqHome button,#fhqPassPage button,#turfTopbar button,'+
+  '#fhqProfileModal button'))lastRouteClick=Date.now()},true);
+window.addEventListener('keydown',e=>{
+ if(e.isTrusted&&e.key==='Escape')lastRouteClick=Date.now()},true);
+const onNav=e=>{const n=e.target.closest&&
+ e.target.closest('#fhqSidebar [data-fhq-nav]');
+ if(!n)return;
+ const nav=n.dataset.fhqNav;
+ /*v179 stale retry timers dispatch synthetic nav clicks seconds later
+   (e.g. Rankings re-clicked after CHECK ODDS, flipping the page back).
+   While a trusted nav intent is fresh, block synthetic nav clicks that
+   disagree with it -- unless a trusted routing click just caused it.*/
+ if(!e.isTrusted&&intent&&intent!=='coming'&&Date.now()<until&&
+  nav!==intent&&Date.now()-lastRouteClick>600){
+  e.stopPropagation();e.stopImmediatePropagation();assert();return}
+ go(nav)};
+window.addEventListener('pointerdown',onNav,true);
+window.addEventListener('pointerup',onNav,true); /*v179 tap eaten mid-rebuild: pointerup still lands on nav*/
+window.addEventListener('click',onNav,true);
+document.addEventListener('click',e=>{
+ if(e.target.closest&&e.target.closest('#fhqComingClose,#fhqComingModal'))
+  [60,400,1000].forEach(d=>setTimeout(()=>{
+   if(intent==='coming'){until=Date.now()+600000;assert();arm()}},d))},true);
+window.__TURF_V179_NAV_ASSERT__=assert;
+/* sweeps re-force stale panes on 50-300ms timers and the boot governor
+   strips attribute MutationObservers + floors boot intervals, so:
+   (1) re-assert every frame via the saved native rAF (before paint),
+   (2) create the MO lazily on first nav (post-interaction, ungoverned)
+   and re-assert in a microtask after sweep mutations.
+   assert() only writes when something differs, so this settles. */
+const nativeRaf=(window.__TURF_V5_NATIVE__&&window.__TURF_V5_NATIVE__.raf)||
+ window.requestAnimationFrame.bind(window);
+let rafOn=false,mo=null,moQueued=false;
+function rafLoop(){if(!intent||Date.now()>until){rafOn=false;return}
+ assert();nativeRaf(rafLoop)}
+function armFast(){
+ if(!rafOn){rafOn=true;nativeRaf(rafLoop)}
+ if(!mo){try{mo=new MutationObserver(()=>{
+   if(moQueued||!intent||Date.now()>until)return;
+   moQueued=true;queueMicrotask(()=>{moQueued=false;assert()})});
+  mo.observe(document.documentElement,{attributes:true,childList:true,
+   subtree:true,attributeFilter:['style','class','data-v87-page',
+    'data-v89-page','data-v90-page','data-v91-page','data-v92-page',
+    'data-v93-page','data-v144-page','aria-current']})}catch(e){mo=null}}}
+window.__TURF_V179_NAV_STATE__=()=>({intent,prev,until});})();
 </script>
 </body>
 </html>
