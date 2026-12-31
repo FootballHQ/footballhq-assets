@@ -5,17 +5,18 @@ function bindNavigation({surface,keyTarget,controller,hold=false,onBack,now=()=>
  let gesture=null,held=null;
  const ready=()=>controller.state.phase==='ready';
  function key(e){
-  if(e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.target?.isContentEditable||['INPUT','TEXTAREA','SELECT','BUTTON'].includes(e.target?.tagName))return;
+  if(e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||e.target?.isContentEditable||['INPUT','TEXTAREA','SELECT'].includes(e.target?.tagName))return;
   if((e.key==='b'||e.key==='B')&&!e.repeat&&onBack?.()){e.preventDefault();return}
   if(e.key==='Escape'&&!e.repeat){if(controller.skip())e.preventDefault();return}
-  if(!['ArrowLeft','ArrowRight'].includes(e.key))return;
+  if(e.shiftKey||!['ArrowLeft','ArrowRight'].includes(e.key))return;
   const dir=e.key==='ArrowRight'?1:-1,t=now();
-  if(!e.repeat){held={key:e.key,since:t,last:t};if(ready()){e.preventDefault();controller.move(dir)}return}
+  const step=()=>{const s=controller.state;if(dir===1&&s.canFinish===true&&s.canNext===false)return controller.finish();return controller.move(dir)};
+  if(!e.repeat){held={key:e.key,since:t,last:t};e.preventDefault();if(ready())step();return}
   if(!hold||held?.key!==e.key||t-held.since<360||t-held.last<180)return;
   // A held key deliberately fast-forwards one stage, with no queue, no purchases.
-  // Left only traverses cards that are already revealed.
-  const s=controller.state;if(s.phase==='ready'){held.last=t;e.preventDefault();controller.move(dir)}
-  else if(dir===1&&(s.phase==='opening'||s.phase==='revealing')){held.last=t;e.preventDefault();controller.skip()}
+  // Both directions can skip a busy stage; then move in the held direction, one step at a time.
+  const s=controller.state;if(s.phase==='ready'){held.last=t;e.preventDefault();step()}
+  else if(['opening','sliding','revealing'].includes(s.phase)){held.last=t;e.preventDefault();controller.skip()}
  }
  function keyup(e){if(held?.key===e.key)held=null}
  function reset(){held=null;gesture=null}

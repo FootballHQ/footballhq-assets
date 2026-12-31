@@ -27,6 +27,14 @@ const target=()=>({listeners:{},addEventListener(k,f){(this.listeners[k]??=[]).p
  // Direct hold and release guard with controllable clock.
  let clock=0,steps=[],skips=0,phase='revealing',k=target(),surface=target();const dispose=r.TurfPackPolish.bindNavigation({surface,keyTarget:k,controller:{get state(){return{phase}},move:v=>steps.push(v),skip:()=>{skips++;return true}},hold:true,now:()=>clock});
  const evt=(key,repeat=false)=>k.dispatch('keydown',{key,repeat,preventDefault(){}});
- evt('ArrowRight');clock=200;evt('ArrowRight',true);assert.equal(skips,0);clock=400;evt('ArrowRight',true);assert.equal(skips,1);clock=450;evt('ArrowRight',true);assert.equal(skips,1);phase='ready';clock=600;evt('ArrowRight',true);assert.deepEqual(steps,[1]);k.dispatch('keyup',{key:'ArrowRight'});clock=900;evt('ArrowRight',true);assert.deepEqual(steps,[1]);phase='revealing';evt('ArrowLeft');clock=1400;evt('ArrowLeft',true);assert.equal(skips,1);dispose();
+ evt('ArrowRight');clock=200;evt('ArrowRight',true);assert.equal(skips,0);clock=400;evt('ArrowRight',true);assert.equal(skips,1);clock=450;evt('ArrowRight',true);assert.equal(skips,1);phase='ready';clock=600;evt('ArrowRight',true);assert.deepEqual(steps,[1]);k.dispatch('keyup',{key:'ArrowRight'});clock=900;evt('ArrowRight',true);assert.deepEqual(steps,[1]);phase='revealing';evt('ArrowLeft');clock=1400;evt('ArrowLeft',true);assert.equal(skips,2);phase='sliding';clock=1600;evt('ArrowLeft',true);assert.equal(skips,3);phase='ready';clock=1800;evt('ArrowLeft',true);assert.deepEqual(steps,[1,-1]);k.dispatch('keyup',{key:'ArrowLeft'});clock=2000;evt('ArrowLeft',true);assert.deepEqual(steps,[1,-1]);dispose();
+ // Single-card pack: B works from a focused button even during opening; exact one summary/exit.
+ let singleSummary=0,singleBack=0;
+ const cfg={overlay,pack:{id:'rookie',name:'Rookie'},pulls:pulls.slice(0,1),coins:1,ready:Promise.resolve(),load:()=>im,statsFor:c=>({...c}),sfx:()=>({stop(){}}),muted:()=>true,setMuted(){},unlock(){},summary(){singleSummary++;return()=>singleBack++},report:s=>state=s,native};
+ const m3=r.TurfPackV5.mount(cfg);await flush();
+ r.dispatch('keydown',{key:'B',shiftKey:true,repeat:false,preventDefault(){},target:{tagName:'BUTTON'}});
+ assert.equal(singleSummary,1);assert.equal(singleBack,1);assert.equal(m3.active,false);assert.equal(frames.size,0);
+ const m4=r.TurfPackV5.mount(cfg);await flush();await step(4500);assert.equal(state.revealWaiting,true);
+ key('ArrowRight');assert.equal(singleSummary,2);assert.equal(m4.active,false);assert.equal(frames.size,0);
  console.log('PASS: real adapter, three awards incl ICE, full wrapper, keyboard navigation, repeated keys, browse without replay, exact final summary, one audio source, deliberate holds, B exit with saved rewards.');
 })().catch(e=>{console.error(e);process.exit(1)})

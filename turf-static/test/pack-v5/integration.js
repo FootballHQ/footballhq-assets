@@ -22,7 +22,7 @@ function mount({overlay,pack,pulls,coins,ready,load,statsFor,sfx,muted,setMuted,
  function paint(s){ROW.draw(ctx,{cards,images:assets,arena,seen:s.seen,position:s.index})}
  function update(s){if(closed)return;let isReady=s.phase==='ready',busy=['opening','sliding','revealing'].includes(s.phase);
    status.textContent=(busy&&s.phase==='opening'?'Opening pack…':'Card '+(s.index+1)+' of '+cards.length)+' · Balance: '+Number(coins).toLocaleString()+' TURF Coins';
-   hint.hidden=!isReady;hint.textContent=cards.length===1?(touch()?'Finish pack to view results.':'Press B to go back.'):(touch()?'Swipe left or right to move through cards.':'Use ← and → to browse · Hold → to fast-forward · B to go back.');
+   hint.hidden=!(busy||isReady);hint.textContent=touch()?(busy?'Tap Skip Animation to advance.':cards.length===1?'Finish pack to view results.':'Swipe left or right to browse cards.'):(busy?'Hold ← or → to skip animations · B to exit':s.canFinish&&!s.canNext?'→ to view results · ← to browse · B to exit':'Use ← and → to browse · Hold either to skip · B to exit');
    skip.disabled=!busy;finishButton.hidden=!s.canFinish;updateSound();
    if(isReady){paint(s);try{canvas.focus({preventScroll:true})}catch{}}
    report({revealIndex:s.index,revealWaiting:isReady,revealMode:'v5-canvas-carousel',revealStarted:Date.now()});
@@ -89,6 +89,7 @@ function mount({overlay,pack,pulls,coins,ready,load,statsFor,sfx,muted,setMuted,
  q('[data-v5="all"]').onclick=()=>{seq.cancel();complete()};
  sound.onclick=()=>{let m=!muted();setMuted(m);if(m){try{currentAudio?.stop()}catch{}}else unlock();updateSound();canvas.focus({preventScroll:true})};
  updateSound();canvas.focus({preventScroll:true});seq.start(cards);
+ preload.then(()=>{if(!closed&&seq.state.phase==='ready')paint(seq.state)});
  return{cancel,get active(){return !closed}};
 }
 root.TurfPackV5={mount};
