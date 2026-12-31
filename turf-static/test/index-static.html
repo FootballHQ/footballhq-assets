@@ -9151,7 +9151,7 @@ function openDetail(idx){idx=Math.max(0,Math.min(2,idx|0));const [name,total,pre
  const grid=cards.map((c,i)=>{const has=ids.has(c.id)||(!ownedCount&&i<n);
   const initials=c.name.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
   const bars=c.stats.split(' · ').map(x=>{const m=x.match(/^(\w+) (\d+)$/);return m?'<span class="v111bar"><i>'+m[1]+'</i><u><em style="width:'+m[2]+'%"></em></u><b>'+m[2]+'</b></span>':''}).join('');
-  return '<button type="button" class="v101card v111card'+(has?'':' miss')+'" data-v111-card="'+esc(c.id)+'" aria-pressed="false" aria-label="'+esc(c.name)+' — tap to flip for stat back"><span class="v111inner"><span class="v111face v111front"><span class="v101art">'+(c.img?'<img loading="'+(i<12?'eager':'lazy')+'" '+(i<12?'fetchpriority="high" ':'')+'draggable="false" src="'+esc(c.img)+'" alt="'+esc(c.name)+'" onerror="this.outerHTML=\'<span class=&quot;v109initials&quot; aria-hidden=&quot;true&quot;>'+esc(initials)+'</span>\'">':esc(initials))+'</span>'+
+  return '<button type="button" class="v101card v111card'+(has?'':' miss')+'" data-v111-card="'+esc(c.id)+'" aria-pressed="false" aria-label="'+esc(c.name)+' — tap to flip for stat back"><span class="v111inner"><span class="v111face v111front"><span class="v101art">'+(c.img?'<img loading="'+(i<18?'eager':'lazy')+'" '+(i<6?'fetchpriority="high" ':'')/*v174 first row first*/+'draggable="false" src="'+esc(c.img)+'" alt="'+esc(c.name)+'" onerror="this.outerHTML=\'<span class=&quot;v109initials&quot; aria-hidden=&quot;true&quot;>'+esc(initials)+'</span>\'">':esc(initials))+'</span>'+
   '<span class="v101meta"><span class="v101rar">'+esc(c.id)+' · '+esc(c.rarity)+'</span><b>'+esc(c.name)+'</b>'+
   ''/*v152 front stats removed*/+'<span class="v101own">'+(has?'IN LOCKER':'MISSING')+'</span><span class="v111hint">Tap card for stat back ↻</span></span></span>'+
   '<span class="v111face v111back"><span class="v111backT">T</span><span class="v101rar">'+esc(c.id)+' · '+esc(c.rarity)+'</span><b class="v111backName">'+esc(c.name)+'</b><span class="v111bars">'+bars+'</span><span class="v101own">'+(has?'IN LOCKER':'MISSING — drops from Shop packs')+'</span><span class="v111hint">Tap to flip back ↻</span></span></span></button>'}).join('');
@@ -33629,12 +33629,13 @@ function preloadPack(pulls){/*v167: decode+downscale EVERY pull (+arena/logo)
      res()};
     if(im.decode)im.decode().then(done).catch(done);else done()};
    im.onerror=function(){res()};im.src=src}))}
- pulls.forEach(function(x){job(x.card.art,620,880,x.card.set!=='ICE')});
+ pulls.forEach(function(x){job(x.card.art,768,1100,x.card.set!=='ICE')});
  job('promo-rarity/art/turf-t.png',120,120,true);
  job('promo-rarity/art/arena.jpg',960,540,true);
- job('promo-ice/art/turf-t.png',120,120,false);
- job('promo-ice/art/arena.webp',960,540,false);
- job('promo-ice/art/signature.png',620,880,false);
+ if(pulls.some(function(x){return x.card.set==='ICE'})){ /*v173 no promo wait on regular packs*/
+  job('promo-ice/art/turf-t.png',120,120,false);
+  job('promo-ice/art/arena.webp',960,540,false);
+  job('promo-ice/art/signature.png',620,880,false)}
  turfPackAudioPreload(); /*v163 decode SFX while backs show*/
  PACK_STATE.preloads=(PACK_STATE.preloads||0)+jobs.length;
  var all=Promise.all(jobs);
@@ -34315,7 +34316,7 @@ window.TURF_PACK_POOLS=function(){
  return out};
 window.TURF_DEV_CHECKS=function(){
  var counts={};CATALOG.forEach(function(c){counts[c.set]=(counts[c.set]||0)+1});
- return{version:172,revealMode:PACK_STATE.revealMode||'v3-cinematic-arrow',pools:window.TURF_PACK_POOLS?window.TURF_PACK_POOLS():null,phase:PACK_STATE.phase,txId:PACK_STATE.txId,
+ return{version:174,revealMode:PACK_STATE.revealMode||'v3-cinematic-arrow',pools:window.TURF_PACK_POOLS?window.TURF_PACK_POOLS():null,phase:PACK_STATE.phase,txId:PACK_STATE.txId,
   pending:!!readPending(),catalog:CATALOG.length,sets:counts,
   packs:Object.keys(PACKS),preloads:PACK_STATE.preloads,
   particlesCapped:PACK_STATE.particlesCapped,
@@ -41824,7 +41825,8 @@ else setTimeout(prefetch003,2500);
 document.addEventListener('click',e=>{
  if(e.target.closest&&e.target.closest('[data-fhq-nav="album"]'))prefetch003()},true);
 function detailImgs(){$$('#v101Detail img').forEach((img,i)=>{
- img.loading=i<12?'eager':'lazy';img.decoding='async'})}
+ if(i<18)img.loading='eager'; /*v174 never demote IO-promoted art to lazy*/
+ img.decoding='async'})}
 /* Rankings counts/Risk/filter-blank: detail bar said 484 then 50, Show-more
    stuck "50 of 250" under QB/search, Risk pills blank dash, no-match = blank. */
 function rankings(){
@@ -43226,7 +43228,7 @@ window.__TURF_V156_OPEN_ICE__=openIce;
 /* Window capture runs before document-capture legacy cover openers,
    which would send index 3 to the 001-003 detail renderer. */
 window.addEventListener('click',e=>{
- const cov=e.target.closest&&e.target.closest('.v136cover[data-v136set="ICE"]');
+ const cov=null; /*v174 ICE uses exact 002 v101 detail via v170 opener*/
  if(!cov)return;
  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
  openIce()},true);
@@ -44368,43 +44370,103 @@ setInterval(fix,400);try{new MutationObserver(fix).observe(document.body,{childL
 </script>
 <script id="turf-v170-collections">
 (function(){'use strict';
-var MAP={'004':'The Playbook','005':'The Road Trip','006':'The Dynasty','FIRE':'FIRE','STORM':'STORM'};
+/*v174: FIRE/STORM/004/005/006 (and ICE) detail uses the exact 002
+  v101Detail DOM/classes/grid/flip, not the unstyled v156 modal clone.
+  Loading: first row high priority, next 12 eager, rest lazy promoted
+  by IntersectionObserver near the viewport; cover hover/focus prefetches
+  first 12 fronts; one retry; shimmer placeholder until painted.*/
+var MAP={'004':['The Playbook','Plays, routes and chalk-talk characters.'],
+ '005':['The Road Trip','Miles, maps and roadside game-day characters.'],
+ '006':['The Dynasty','Championship banners and legacy characters.'],
+ 'ICE':['ICE','Limited promo · 0.5% bonus chance in every pack.'],
+ 'FIRE':['FIRE','Limited promo · 0.5% bonus chance in every pack.'],
+ 'STORM':['STORM','Limited promo · 0.5% bonus chance in every pack.']};
+var STATS=['SPD','STR','IQ','CRG','AGI','END','ACC','LCK'];
 function esc(v){return String(v==null?'':v).replace(/[&<>"]/g,function(c){
  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function cardsFor(key){var setName=MAP[key]&&MAP[key][0];if(!setName)return[];
+ return (window.TURF_CATALOG||[]).filter(function(c){return c.set===setName})}
+var prefetched={};
+function prefetch(key){if(prefetched[key])return;prefetched[key]=1;
+ cardsFor(key).slice(0,12).forEach(function(c){var im=new Image();
+  im.decoding='async';im.src=c.art})}
 function openSet(key){
- var setName=MAP[key];if(!setName)return;
- var cards=(window.TURF_CATALOG||[]).filter(function(c){return c.set===setName});
- if(!cards.length)return;
- var old=document.getElementById('v170SetDetail');if(old)old.remove();
+ var meta=MAP[key];if(!meta)return;
+ var setName=meta[0],cards=cardsFor(key);if(!cards.length)return;
+ ['v170SetDetail','v101Detail','v156IceDetail'].forEach(function(id){
+  var old=document.getElementById(id);if(old)old.remove()});
  var own=window.TURF_OWNERSHIP?window.TURF_OWNERSHIP():{collection:[],counts:{}};
  var ids=new Set(own.collection||[]),counts=own.counts||{};
  var n=cards.filter(function(c){return ids.has(c.id)}).length;
- var promo=(key==='FIRE'||key==='STORM');
- var d=document.createElement('div');d.id='v170SetDetail';
- d.setAttribute('role','dialog');d.setAttribute('aria-label',setName+' collection');
- d.innerHTML='<div class="v156box"><button type="button" class="v156back">← BACK</button>'+
-  '<h2>'+esc(promo?key:key+' · '+setName)+'</h2><p>'+(promo?'Limited promo · 0.5% bonus chance in every pack · ':'')+
-  n+' / '+cards.length+' collected. Tap a card to flip it.</p>'+
-  '<div class="v156grid">'+cards.map(function(c){
-   var has=ids.has(c.id);
-   return '<button type="button" class="v156card'+(has?'':' miss')+'" data-v170-card="'+esc(c.id)+'" aria-label="'+esc(c.name)+'">'+
-    '<img src="'+esc(c.art)+'" alt="'+esc(c.name)+'" loading="eager" decoding="async">'+
-    '<b>'+esc(c.name)+'</b><span>'+esc(c.rarity)+(c.overall?' · '+c.overall+' TR':'')+
-    (has?' · IN LOCKER'+(counts[c.id]>1?' ×'+counts[c.id]:''):' · MISSING')+'</span></button>'}).join('')+
-  '</div></div>';
+ var promo=(key==='ICE'||key==='FIRE'||key==='STORM');
+ var title=promo?key:key+' · '+setName;
+ var savedScroll=window.scrollY;
+ document.documentElement.style.overflow='hidden';
+ document.body.style.overflow='hidden';
+ var d=document.createElement('div');d.id='v101Detail';
+ d.setAttribute('role','dialog');d.setAttribute('aria-label',title);
+ var grid=cards.map(function(c,i){
+  var has=ids.has(c.id);
+  var bars=STATS.map(function(k){var v=(c.stats&&c.stats[k])||0;
+   return '<span class="v111bar"><i>'+k+'</i><u><em style="width:'+v+'%"></em></u><b>'+v+'</b></span>'}).join('');
+  var ownTxt=has?('IN LOCKER'+(counts[c.id]>1?' ×'+counts[c.id]:'')):'MISSING';
+  return '<button type="button" class="v101card v111card'+(has?'':' miss')+
+   '" data-v111-card="'+esc(c.id)+'" aria-pressed="false" aria-label="'+
+   esc(c.name)+' — tap to flip for stat back"><span class="v111inner">'+
+   '<span class="v111face v111front"><span class="v101art">'+
+   '<img loading="'+(i<18?'eager':'lazy')+'" '+(i<6?'fetchpriority="high" ':'')+
+   'decoding="async" draggable="false" src="'+esc(c.art)+'" alt="'+esc(c.name)+'">'+
+   '</span><span class="v101meta"><span class="v101rar">'+esc(c.id)+' · '+
+   esc(c.rarity)+'</span><b>'+esc(c.name)+'</b>'+
+   '<span class="v101own">'+ownTxt+'</span>'+
+   '<span class="v111hint">Tap card for stat back ↻</span></span></span>'+
+   '<span class="v111face v111back"><span class="v111backT">T</span>'+
+   '<span class="v101rar">'+esc(c.id)+' · '+esc(c.rarity)+'</span>'+
+   '<b class="v111backName">'+esc(c.name)+'</b>'+
+   '<span class="v111bars">'+bars+'</span>'+
+   '<span class="v101own">'+(has?ownTxt:'MISSING — drops from Shop packs')+'</span>'+
+   '<span class="v111hint">Tap to flip back ↻</span></span></span></button>'}).join('');
+ d.innerHTML='<div class="v101box"><div class="v101head">'+
+  '<button type="button" class="v101back" style="float:right">← BACK</button>'+
+  '<h2>'+esc(title)+'</h2><p style="margin:0">'+esc(meta[1])+' <b>'+n+' / '+
+  cards.length+' collected</b> · 8 Trials stats on every card.</p></div>'+
+  '<div class="v101grid">'+grid+'</div>'+
+  '<p style="opacity:.85;margin-top:16px">Missing cards drop from packs in the Shop.</p></div>';
+ function close(){d.remove();document.documentElement.style.overflow='';
+  document.body.style.overflow='';window.scrollTo(0,savedScroll)}
+ d.__close=close;
  d.addEventListener('click',function(e){
-  if(e.target===d||e.target.closest('.v156back')){d.remove();return}
-  var tile=e.target.closest('[data-v170-card]');if(!tile)return;
-  var c=cards.find(function(x){return x.id===tile.dataset.v170Card});if(!c||!c.back)return;
-  var img=tile.querySelector('img'),back=img.dataset.side==='back';
-  img.src=back?c.art:c.back;img.dataset.side=back?'front':'back'});
- document.body.appendChild(d);d.querySelector('.v156back').focus()}
+  var card=e.target.closest&&e.target.closest('[data-v111-card]');
+  if(card){var on=card.classList.toggle('v111flipped');
+   card.setAttribute('aria-pressed',on?'true':'false');return}
+  if(e.target===d||e.target.closest('.v101back'))close()});
+ document.body.appendChild(d);
+ var box=d.querySelector('.v101box');box.scrollTop=0;
+ /* promote lazy art before it scrolls into view; retry once on error */
+ var imgs=[].slice.call(d.querySelectorAll('.v101art img'));
+ imgs.forEach(function(img){
+  img.addEventListener('load',function(){img.classList.add('v148loaded')});
+  img.addEventListener('error',function(){
+   if(img.dataset.v174r)return;img.dataset.v174r='1';
+   var src=img.getAttribute('src');
+   img.src=src+(src.indexOf('?')>=0?'&':'?')+'v174=1'})});
+ if(window.IntersectionObserver){
+  var io=new IntersectionObserver(function(es){es.forEach(function(en){
+   if(en.isIntersecting){en.target.loading='eager';io.unobserve(en.target)}})},
+   {root:box,rootMargin:'600px 0px'});
+  imgs.slice(18).forEach(function(img){io.observe(img)})}
+ d.querySelector('.v101back').focus({preventScroll:true});
+ requestAnimationFrame(function(){box.scrollTop=0})}
 window.__TURF_V170_OPEN_SET__=openSet;
 window.addEventListener('click',function(e){
  var cov=e.target.closest&&e.target.closest('.v136cover');
  if(!cov||!MAP[cov.dataset.v136set])return;
  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
  openSet(cov.dataset.v136set)},true);
+['pointerenter','focusin'].forEach(function(ev){
+ document.addEventListener(ev,function(e){
+  var cov=e.target.closest&&e.target.closest('.v136cover');
+  if(cov&&MAP[cov.dataset.v136set])prefetch(cov.dataset.v136set)},true)});
 setInterval(function(){
  var rows=document.querySelector('#v137Odds.open .v137odds-rows');if(!rows)return;
  ['FIRE','STORM'].forEach(function(k){
@@ -44742,5 +44804,5 @@ html body .v136cover .v136shade{z-index:2!important;pointer-events:none!importan
  background:linear-gradient(180deg,rgba(2,8,20,0) 46%,rgba(2,8,20,.9) 72%)!important}
 html body .v136cover .v136meta{z-index:5!important}
 </style>
-</body>
+<style id='turf-v173-crisp'>#fhqShopPage article.fhq-pack-card img,#fhqShopGrid .fhq-v8853-art img{image-rendering:auto!important;filter:none!important;transform:translateZ(0)!important;backface-visibility:hidden}.tpr-v5-canvas{image-rendering:auto!important}</style></body>
 </html>
