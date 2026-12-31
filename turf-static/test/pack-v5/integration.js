@@ -104,12 +104,16 @@ function mount({overlay,pack,pulls,coins,ready,load,statsFor,sfx,muted,setMuted,
  function slide(from,to,seen,awards,done){
    return job({duration:from===to?.42:.36,done,finalFrame:true,draw:(t,c)=>{let p=1-Math.pow(1-Math.min(1,t/(from===to?.42:.36)),3);ROW.draw(c||ctx,{cards,images:assets,arena,seen,position:from+(to-from)*p,overview:from===to?1-p:0})}}); /*v178*/
  }
- function reveal(c,index,total,done){
+ function reveal(c,index,total,done,waited){ /*v179 waited guard*/
    let rarity=String(c.rarity).toLowerCase(),isIce=c.set==='ICE',isFire=c.set==='FIRE',isStorm=c.set==='STORM',isPromo=isIce||isFire||isStorm,engine=isIce?(root.TurfIceRevealPerf||root.TurfIceReveal):isFire?root.TurfFireReveal:isStorm?root.TurfStormReveal:(root.TurfRarityRevealPerf||root.TurfRarityReveal);
    if(!engine||(!isPromo&&!engine.themes?.[rarity])){done('fallback');return{}}
    if(!assets[c.art]){ /*v176 art still loading: wait, don't skip the animation*/
+     /*v179 wait ONCE: if art failed, artReady/stagePreload are already
+       settled, so re-entering reveal() resolved the race in the same
+       microtask forever -- infinite recursion, frozen pack*/
+     if(waited){done('fallback');return{}}
      let alive=true,inner=null;
-     const go=()=>{if(alive&&!inner)inner=reveal(c,index,total,done)};
+     const go=()=>{if(alive&&!inner)inner=reveal(c,index,total,done,true)};
      Promise.race([artReady[c.art],stagePreload,new Promise(r=>timeout(r,2500))]).then(go,go);
      return{skip(){if(inner)inner.skip?.();else if(alive){alive=false;done('skip')}},
       cancel(){alive=false;inner?.cancel?.()}};
