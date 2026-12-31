@@ -131,7 +131,7 @@ function mount({overlay,pack,pulls,coins,ready,load,statsFor,sfx,muted,setMuted,
      prewarm:[Math.min(scene.duration-0.01,(scene.burst||1)+0.3),scene.duration-0.01], /*v178 burst+stats caches before clock*/
      draw(t,c){if(quality.low){if(scene.dust?.length>40)scene.dust.length=40;
        if(scene.snow?.length>50)scene.snow.length=50;
-       if(scene.shards?.length>24)scene.shards.length=24} /*v177*/
+       /*v181 shards never truncated: obsidian/signature loops index fixed counts*/} /*v177*/
        engine.draw(c||ctx,scene,t,canvas.width,canvas.height)}});
  }
  /*v178 pre-prepare scenes during the 3.8s opening (one per idle chunk):
@@ -405,7 +405,12 @@ function arena(ctx,s,t){
  for(const q of s.dust){let x=(q.x+q.s*t*.6)%W,y=(q.y-q.s*t+H*3)%H;ctx.globalAlpha=.15+q.r*.34;ctx.fillStyle=q.r>.8?p.light:p.accent;ctx.beginPath();ctx.arc(x,y,.5+q.r*(p.power*.2+.5),0,TAU);ctx.fill()}ctx.globalAlpha=1; /*v169 no save/restore per dust*/
 }
 function ring(ctx,x,y,r,color,alpha=1,width=2,aspect=1){ctx.save();ctx.translate(x,y);ctx.scale(1,aspect);ctx.globalAlpha=alpha;ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.stroke();ctx.restore()}
-function streak(ctx,x,y,a,len,color,alpha,w=2){ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.globalAlpha=alpha;let g=ctx.createLinearGradient(0,0,len,0);g.addColorStop(0,color);g.addColorStop(1,'#ffffff00');line(ctx,[[0,0],[len,0]],g,w);ctx.restore()}
+const __streakGrads=new Map(); /*v181 gradient cache (was per call: surge/epic/signature/legendary)*/
+function streak(ctx,x,y,a,len,color,alpha,w=2){ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.globalAlpha=alpha;
+ const key=color+'|'+Math.round(len/16);let g=__streakGrads.get(key);
+ if(!g){g=ctx.createLinearGradient(0,0,Math.round(len/16)*16,0);g.addColorStop(0,color);g.addColorStop(1,'#ffffff00');
+  if(__streakGrads.size>256)__streakGrads.clear();__streakGrads.set(key,g)}
+ line(ctx,[[0,0],[len,0]],g,w);ctx.restore()}
 function shell(ctx,s,t,x,y){
  const p=s.theme,q=smooth(t/s.burst),appear=out(t/.38),w=211,h=304;
  ctx.save();ctx.translate(x,y);ctx.rotate(Math.sin(t*2.9)*.032*(.25+q));ctx.scale(.86+.14*appear,.86+.14*appear);
@@ -423,18 +428,25 @@ function shell(ctx,s,t,x,y){
  ctx.restore();
 }
 // Faceted, rotating purple crystal: independently lit faces, dark core and edges.
+/*v181 gem prerendered once (static shape; rot/size/alpha vary).
+   Was: 98 fresh gradients + 588 paths + 98 glow/star per frame in
+   obsidian post-burst. Sprite at 4x unit size, same facets/glow/star.*/
+let __gemSprite=null;
 function gem(ctx,x,y,size,rot,opacity=1,hot=.5){
+ if(!__gemSprite){const U=64,S=2; /*v181 384px source: 768px downscale x98/frame cost more than it saved*/__gemSprite=__layer(U*3*S,U*3*S,c=>{
+  c.translate(U*1.5*S,U*1.5*S);c.scale(S,S);
+  const w=U*.49,h=U,top=[0,-h],b=[w*.85,-h*.28],cc=[w*.73,h*.53],bottom=[0,h],d=[-w*.83,h*.35],e=[-w,-h*.4],mid=[w*.11,-h*.04];
+  const g=c.createLinearGradient(-w,-h,w,h);g.addColorStop(0,'#251049');g.addColorStop(.48,'#7e24d6');g.addColorStop(1,'#10091c');
+  path(c,[top,b,cc,bottom,d,e],g,'#d7a1ff',1.1);
+  path(c,[top,e,mid],'#d99aff','#7c37af',.65);path(c,[top,mid,b],'#6b28b7','#c486ff',.7);
+  path(c,[e,d,bottom,mid],'#23103d','#a25bda',.8);
+  path(c,[mid,b,cc,bottom],'#5d1593','#cd8aff',.8);
+  path(c,[mid,cc,bottom],'#a34fea','#e6b3ff',.65);
+  path(c,[top,mid,bottom],null,'#f1d5ff',.8);
+  glow(c,0,-h*.45,U*.8,'#a54dff',.6*.24);star(c,top[0],top[1],3+U*.06,.6*.75);});}
+ if(!__gemSprite)return;
  ctx.save();ctx.translate(x,y);ctx.rotate(rot);ctx.globalAlpha=opacity;
- const w=size*.49,h=size,top=[0,-h],b=[w*.85,-h*.28],c=[w*.73,h*.53],bottom=[0,h],d=[-w*.83,h*.35],e=[-w,-h*.4],mid=[w*.11,-h*.04];
- const g=ctx.createLinearGradient(-w,-h,w,h);g.addColorStop(0,'#251049');g.addColorStop(.48,'#7e24d6');g.addColorStop(1,'#10091c');
- path(ctx,[top,b,c,bottom,d,e],g,'#d7a1ff',1.1);
- path(ctx,[top,e,mid], '#d99aff', '#7c37af',.65);path(ctx,[top,mid,b],'#6b28b7','#c486ff',.7);
- path(ctx,[e,d,bottom,mid],'#23103d','#a25bda',.8);
- path(ctx,[mid,b,c,bottom], '#5d1593','#cd8aff',.8);
- path(ctx,[mid,c,bottom],'#a34fea','#e6b3ff',.65);
- path(ctx,[top,mid,bottom],null,'#f1d5ff',.8);
- if(hot>0){glow(ctx,0,-h*.45,size*.8,'#a54dff',hot*.24);star(ctx,top[0],top[1],3+size*.06,hot*.75)}
- ctx.restore();
+ const k=size/64;try{ctx.imageSmoothingQuality='low'}catch(e){}ctx.drawImage(__gemSprite,-96*k,-96*k,192*k,192*k);ctx.restore();
 }
 function comet(ctx,u,cy){
  if(u<=0||u>=1.12)return;
@@ -536,30 +548,47 @@ function hero(ctx,s,dt,t){
 // Premium V3 only. Lower four tiers still run their exact approved V2 path.
 function haze(ctx,s,t,x,y,amount,colour){if(amount<=.015)return;
  /*v178 haze pre-rendered once (25 huge glow blends/frame -> 1)*/
- if(!s.__haze||s.__hazeColour!==colour){s.__hazeColour=colour;
-  s.__haze=__layer(760,260,c=>{for(let i=0;i<25;i++){let q=s.dust[i],px=380+(q.x/W-.5)*570,py=130+(q.y/H-.5)*115,r=35+q.r*68;glow(c,px,py,r,colour,.09+q.r*.13)}})}
- if(s.__haze){ctx.save();ctx.globalAlpha=Math.min(1,amount);ctx.drawImage(s.__haze,x-380+Math.sin(t*.65)*14,y-130-(t*8%24),760,260);ctx.restore()}}
-function floorCracks(ctx,s,t,x,y,amount,color){
+ /*v181 cache per colour: obsidian alternates 2 colours per frame and
+   rebuilt a 1520x520 layer twice per frame (p95 spike + GC churn)*/
+ const hc=s.__hazeByColour||(s.__hazeByColour={});
+ if(!hc[colour])hc[colour]=__layer(760,260,c=>{for(let i=0;i<25;i++){let q=s.dust[i],px=380+(q.x/W-.5)*570,py=130+(q.y/H-.5)*115,r=35+q.r*68;glow(c,px,py,r,colour,.09+q.r*.13)}});
+ if(hc[colour]){ctx.save();ctx.globalAlpha=Math.min(1,amount);ctx.drawImage(hc[colour],x-380+Math.sin(t*.65)*14,y-130-(t*8%24),760,260);ctx.restore()}}
+function floorCracks(ctx,s,t,x,y,amount,color){if(amount<=.005)return; /*v181*/
  ctx.save();ctx.translate(x,y);ctx.scale(1,.30);for(let i=0;i<10;i++){let a=i*TAU/10+.11,dist=65+s.arcs[i].r*.75;ctx.save();ctx.rotate(a);ctx.globalAlpha=amount;let points=[[0,0],[dist*.35,6],[dist*.5,-13],[dist*.71,18],[dist,-9]];/*v178*/line(ctx,points,color,2.8);line(ctx,points,'#f1d9ff',.7);ctx.restore()}ctx.restore()
 }
+const CRYSTAL_VERTS=(()=>{const v=[],wa=.36,levels=[[-.88,0],[-.58,wa],[.57,wa*.87],[.90,0]];
+ for(let j=0;j<4;j++)for(let i=0;i<6;i++){let a=i*TAU/6;v.push([Math.cos(a)*levels[j][1],levels[j][0],Math.sin(a)*levels[j][1]])}return v})();
 function crystal3d(ctx,x,y,sz,spin,tilt,alpha,heat){
  // Six-sided quartz geometry, foreshortened 3D face projection, layered reflections.
- const verts=[],n=6,wa=.36,levels=[[-.88,0],[-.58,wa],[.57,wa*.87],[.90,0]];
- for(let j=0;j<4;j++)for(let i=0;i<n;i++){let a=i*TAU/n;verts.push([Math.cos(a)*levels[j][1],levels[j][0],Math.sin(a)*levels[j][1]])}
+ const verts=CRYSTAL_VERTS,n=6; /*v181 unit geometry precomputed once*/
  let cr=Math.cos(spin),sr=Math.sin(spin),ct=Math.cos(tilt),st=Math.sin(tilt);
  const rotated=verts.map(([xx,yy,zz])=>{let X=xx*cr-zz*sr,Z=xx*sr+zz*cr,Y=yy*ct-Z*st;Z=yy*st+Z*ct;let f=1/(1-Z*.24);return [X*sz*f,Y*sz*f,Z]});
  const faces=[];for(let j=0;j<3;j++)for(let i=0;i<n;i++){let k=(i+1)%n,ids=[j*n+i,j*n+k,(j+1)*n+k,(j+1)*n+i];faces.push({ids,depth:ids.reduce((a,b)=>a+rotated[b][2],0)/4,i,j})}
- faces.sort((a,b)=>a.depth-b.depth);ctx.save();ctx.translate(x,y);ctx.globalAlpha=alpha;glow(ctx,0,0,sz*.73,'#8e32fa',heat*.22);
- for(let f of faces){let ps=f.ids.map(i=>rotated[i].slice(0,2));let lit=clamp(.5+.5*Math.cos(f.i*TAU/n+spin-.8));
-  /*v178 solid lit fill (was a fresh gradient per face per crystal/frame)*/
-  path(ctx,ps,lit>.72?'#c99af5':lit>.5?'#8a4fc0':lit>.28?'#4a2378':'#1d0d33','#9b6ed0',.65);
- if(lit>.72){ctx.save();ctx.globalAlpha=alpha*(.4+heat*.35);line(ctx,[ps[0],ps[1],ps[2]],'#f6deff',1.45);ctx.restore()} }
+ faces.sort((a,b)=>a.depth-b.depth);ctx.save();ctx.translate(x,y);ctx.globalAlpha=alpha;
+ if(sz>=20)glow(ctx,0,0,sz*.73,'#8e32fa',heat*.22); /*v181 tiny chunks: glow invisible, skip blend*/
+ /*v181 bucket faces by the 4 lit colours: 4 fills + combined edge
+   stroke x2 (shared edges had alpha twice) vs 18 fill+stroke pairs.
+   Depth order within a colour bucket is preserved; fills are opaque
+   at full alpha so bucket order does not change the picture.*/
+ const buckets={'#c99af5':[],'#8a4fc0':[],'#4a2378':[],'#1d0d33':[]},edges=[],hi=[];
+ for(let f of faces){let ps=f.ids.map(i=>rotated[i]);let lit=clamp(.5+.5*Math.cos(f.i*TAU/n+spin-.8));
+  buckets[lit>.72?'#c99af5':lit>.5?'#8a4fc0':lit>.28?'#4a2378':'#1d0d33'].push(ps);edges.push(ps);
+  if(lit>.72)hi.push(ps)}
+ for(const col in buckets){const list=buckets[col];if(!list.length)continue;
+  ctx.beginPath();for(const ps of list){ctx.moveTo(ps[0][0],ps[0][1]);for(let k=1;k<4;k++)ctx.lineTo(ps[k][0],ps[k][1]);ctx.closePath()}
+  ctx.fillStyle=col;ctx.fill()}
+ ctx.strokeStyle='#9b6ed0';ctx.lineWidth=.65;
+ for(let pass=0;pass<2;pass++){ctx.beginPath();
+  for(const ps of edges){ctx.moveTo(ps[0][0],ps[0][1]);for(let k=1;k<4;k++)ctx.lineTo(ps[k][0],ps[k][1]);ctx.closePath()}
+  ctx.stroke()}
+ if(hi.length){ctx.save();ctx.globalAlpha=alpha*(.4+heat*.35);ctx.strokeStyle='#f6deff';ctx.lineWidth=1.45;ctx.beginPath();
+  for(const ps of hi){ctx.moveTo(ps[0][0],ps[0][1]);ctx.lineTo(ps[1][0],ps[1][1]);ctx.lineTo(ps[2][0],ps[2][1])}ctx.stroke();ctx.restore()}
  ctx.restore()
 }
 function obsidianV3(ctx,s,t,dt,cy){
  let rise=out((t-.45)/1.3),late=smooth((t-2.4)/1.65),pre=t>s.burst-.56&&dt<0;
  const dim=dt<0? .32+smooth(t/.5)*.19+(pre?.14:0):Math.max(0,.38-dt*.19);
- ctx.fillStyle='rgba(0,0,10,'+dim+')';ctx.fillRect(0,0,W,H);
+ if(dim>.005){ctx.fillStyle='rgba(0,0,10,'+dim+')';ctx.fillRect(0,0,W,H)} /*v181*/
  const glowLevel=dt<0?rise*(.52+.32*late):Math.max(0,.65-dt*.24);
  glow(ctx,480,420,285,'#8c28e3',glowLevel);floorCracks(ctx,s,t,480,425,glowLevel,'#a448f4');haze(ctx,s,t,480,444,glowLevel,'#552384');
  if(dt<0){
@@ -573,7 +602,7 @@ function obsidianV3(ctx,s,t,dt,cy){
   if(pre){const a=out((t-s.burst+.56)/.22);glow(ctx,480,cy,120,'#e7cdff',a*.52);for(let i=0;i<6;i++){let ang=i*TAU/6;streak(ctx,480+Math.cos(ang)*170,cy+Math.sin(ang)*170,ang+Math.PI,120,'#e8baff',a*.6,1.5)}}
  }else{
   // Individual crystal chunks carry momentum away from the impact with layered dust.
-  for(let i=0;i<28;i++){let q=s.shards[i],u=dt-q.delay*.4;if(u<0||u>1.55)continue;let f=1-u/1.55,x=480+Math.cos(q.angle)*(83+q.speed*u),y=cy+Math.sin(q.angle)*(50+q.speed*u*.72)+u*u*115;crystal3d(ctx,x,y,Math.max(6,(22+q.size*1.9)*f),q.spin*u+i,q.angle*.4,f,.65)}
+  for(let i=0;i<Math.min(28,s.shards.length);i++){let q=s.shards[i],u=dt-q.delay*.4;if(u<0||u>1.55)continue;let f=1-u/1.55,x=480+Math.cos(q.angle)*(83+q.speed*u),y=cy+Math.sin(q.angle)*(50+q.speed*u*.72)+u*u*115;crystal3d(ctx,x,y,Math.max(6,(22+q.size*1.9)*f),q.spin*u+i,q.angle*.4,f,.65)}
   haze(ctx,s,t,480,410,Math.max(0,.82-dt*.62),'#b46dff');
  }
 }
@@ -621,7 +650,7 @@ function signatureV3(ctx,s,t,dt,cy){
   glow(ctx,480,417,340,'#ffcc6a',Math.exp(-dt*3.8)*.87);
   if(dt<1.7){floorCracks(ctx,s,t,480,420,f,'#ffc45d');for(let i=0;i<3;i++)ring(ctx,480,418,25+dt*(330+i*37),'#fff1c1',f*.6,4-i,.28)}
   haze(ctx,s,t,480,420,f*.82,'#bd8443');
-  for(let i=0;i<55;i++){let q=s.shards[i],u=dt-q.delay*.22;if(u<0||u>1.85)continue;let x=480+Math.cos(q.angle)*q.speed*u,y=418-Math.abs(Math.sin(q.angle))*q.speed*u+u*u*90;streak(ctx,x,y,q.angle,10+q.size,'#ffe099',Math.max(0,1-u/1.85),1.6)}
+  for(let i=0;i<Math.min(55,s.shards.length);i++){let q=s.shards[i],u=dt-q.delay*.22;if(u<0||u>1.85)continue;let x=480+Math.cos(q.angle)*q.speed*u,y=418-Math.abs(Math.sin(q.angle))*q.speed*u+u*u*90;streak(ctx,x,y,q.angle,10+q.size,'#ffe099',Math.max(0,1-u/1.85),1.6)}
  }
 }
 function autographSweep(ctx,s,dt){
@@ -650,9 +679,9 @@ function drawPremium(ctx,s,t){
 }
 function draw(ctx,s,t,width=W,height=H){
  t=clamp(t,0,s.duration);let dt=t-s.burst,p=s.theme;
- ctx.save();ctx.scale(width/W,height/H);ctx.clearRect(0,0,W,H);arena(ctx,s,t);
+ ctx.save();ctx.scale(width/W,height/H);arena(ctx,s,t); /*v181 no clearRect: opaque arena paints over*/
  if(!s.__header)s.__header=__layer(W,80,c=>{if(s.logo)c.drawImage(s.logo,26,19,42,42);track(c,'TURF  /  CARD REVEAL',81,40,16,'#c7d8e6',2.7,'left');line(c,[[25,71],[935,71]],p.accent+'55',1)}); /*v169*/
- if(s.__header)ctx.drawImage(s.__header,0,0,W,80);
+ if(p.power<5&&s.__header)ctx.drawImage(s.__header,0,0,W,80); /*v181 premium header once, after dim*/
  if(p.power>=5){drawPremium(ctx,s,t);if(s.__header)ctx.drawImage(s.__header,0,0,W,80);ctx.restore();return}
  if(dt<0){let y=268+(1-out(t/.7))*64-4*Math.sin(t*2.3);introEffects(ctx,s,t,y);shell(ctx,s,t,480,y);if(p.effect==='obsidian')crystalOrbit(ctx,s,t,y,true);if(p.effect==='signature'){comet(ctx,(t-(s.burst-1.8))/1.8,y);let a=out((t-.7)/1.6);for(let i=0;i<7;i++){let x=78+i*132;ctx.save();ctx.globalAlpha=a*.22;let g=ctx.createLinearGradient(x,78,480,440);g.addColorStop(0,'#fff7cc');g.addColorStop(1,'#ffffff00');path(ctx,[[x-12,78],[x+12,78],[480+100+i*3,440],[480-100+i*3,440]],g);ctx.restore()}}track(ctx,p.intro,480,493,21,p.light,4.5)}
  else{burstEffects(ctx,s,dt);if(p.power>=4){let u=dt-.06;if(u>=0&&u<1.4){for(let i=0;i<3;i++)ring(ctx,480,269,65+u*(250+i*55),p.light,Math.max(0,.38-u*.27),3,.5)}if(p.effect==='signature'&&dt<.65){glow(ctx,480,270,300,'#fff0a7',Math.exp(-dt*6)*.7);star(ctx,480,270,160*Math.exp(-dt*4),Math.exp(-dt*3))}}hero(ctx,s,dt,t)}
@@ -668,5 +697,5 @@ function play({canvas,card,image,logo,background,autograph,onComplete=()=>{},red
 return{themes,createScene,draw,play,W,H};
 });
 
-window.__TURF_RARITY_CINEMATIC__=window.TurfRarityReveal?'embedded':'missing';
+window.__TURF_RARITY_CINEMATIC__=window.TurfRarityRevealPerf?'perf':'missing'; /*v181*/
 
