@@ -11,6 +11,7 @@ const target=()=>({listeners:{},addEventListener(k,f){(this.listeners[k]??=[]).p
  vm.createContext(fake);for(let file of ['pack-open.js','carousel.js','row-render.js','polish.js','integration.js'].map(f=>fs.existsSync(f)?f:'../v5/'+f))vm.runInContext(fs.readFileSync(file,'utf8'),fake);
  r.TurfRarityReveal={themes:{common:{},rare:{}},createScene:({card})=>{events.push(card.name);return {duration:.1,burst:.03,dust:Array(100).fill(1)}},draw(){}};
  r.TurfIceReveal={timing:{Rare:[3.85,9.2]},createScene:({card})=>{events.push(card.name);return{duration:.1,burst:.03,snow:Array(170).fill(1)}},draw(){}};
+ r.TurfRarityRevealPerf=r.TurfRarityReveal;r.TurfIceRevealPerf=r.TurfIceReveal;
  const pulls=[{card:{id:1,name:'A',rarity:'common',art:'a'},isNew:true},{card:{id:2,name:'ICE',rarity:'rare',set:'ICE',art:'b'},isNew:false,count:2},{card:{id:3,name:'C',rarity:'rare',art:'c'}}];
  const im=createCanvas(40,60);let state;
  const mount=r.TurfPackV5.mount({overlay,pack:{id:'rookie',name:'Rookie'},pulls,coins:1,ready:Promise.resolve(),load:()=>im,statsFor:c=>({...c}),sfx:()=>{audio++;maxAudio=Math.max(audio,maxAudio);let start=now,stopped=false;return{elapsed:()=>now-start,stop(){if(!stopped){stopped=true;audio--}}}},muted:()=>false,setMuted(){},unlock(){},summary(){done++},report:s=>state=s,native});
