@@ -34280,7 +34280,7 @@ window.TURF_PACK_POOLS=function(){
  return out};
 window.TURF_DEV_CHECKS=function(){
  var counts={};CATALOG.forEach(function(c){counts[c.set]=(counts[c.set]||0)+1});
- return{version:170,revealMode:PACK_STATE.revealMode||'v3-cinematic-arrow',pools:window.TURF_PACK_POOLS?window.TURF_PACK_POOLS():null,phase:PACK_STATE.phase,txId:PACK_STATE.txId,
+ return{version:171,revealMode:PACK_STATE.revealMode||'v3-cinematic-arrow',pools:window.TURF_PACK_POOLS?window.TURF_PACK_POOLS():null,phase:PACK_STATE.phase,txId:PACK_STATE.txId,
   pending:!!readPending(),catalog:CATALOG.length,sets:counts,
   packs:Object.keys(PACKS),preloads:PACK_STATE.preloads,
   particlesCapped:PACK_STATE.particlesCapped,
@@ -40375,31 +40375,53 @@ function ownedCount(i){ /*v159 canonical ownership*/
  try{const pre=['tg','ts002-','003-','004-','005-','006-','ice-','fire-','storm-'][i]; /*v170*/
   const ids=window.TURF_OWNERSHIP?window.TURF_OWNERSHIP().collection:[];
   return Math.min(ids.filter(id=>String(id).startsWith(pre)).length,SETS[i].total)}catch(e){return 0}}
-function collections(){
+let __v171Col=null; /*v171 cached sections/tiles: legacy album wipes
+   recreate #v136ColGrid on sweeps; reattaching the same tile nodes keeps
+   loaded fan art painted instead of reload-looping blank covers*/
+function collections(){ /*v171 Limited Promos top, Collections below*/
  const page=$('#fhqAlbumPage');if(!page)return;
- const grid=null; /* unhiding #fhqAlbumGrid triggers legacy wipe; covers live in album-inner */
  let g=$('#v136ColGrid');
- if(!g){g=document.createElement('div');g.id='v136ColGrid';
-  const host=grid||page.querySelector('.fhq-album-inner')||page;host.appendChild(g)}
- /* hide legacy cover grid, ours is sole */
+ if(!g){g=document.createElement('div');g.id='v136ColGrid'}
+ if(g.parentElement!==page)page.appendChild(g);
+ const lh=page.querySelector('.fhq-album-head');if(lh)lh.remove();
+ /*v171 legacy head gone: heading-dedupe sweeps removed our Collections h2*/
+ if(!__v171Col){
+  const mk=(tag,cls,txt)=>{const e=document.createElement(tag);
+   e.className=cls;if(txt)e.textContent=txt;return e};
+  __v171Col={promoHead:mk('h2','v171-sec v171-sec-promo','Limited Promos'),
+   promoGrid:mk('div','v171-grid'),setHead:mk('h2','v171-sec','Collections'),
+   setGrid:mk('div','v171-grid'),tiles:{}};
+  __v171Col.promoGrid.id='v171PromoGrid';__v171Col.setGrid.id='v171SetGrid'}
+ const promoGrid=__v171Col.promoGrid,setGrid=__v171Col.setGrid;
+ [__v171Col.promoHead,promoGrid,__v171Col.setHead,setGrid].forEach(e=>{
+  if(e.parentElement!==g)g.appendChild(e)});
  SETS.forEach((set,i)=>{
-  let tile=g.children[i];
-  if(!tile||tile.dataset.v136set!==set.n){
+  const promo=(set.n==='ICE'||set.n==='FIRE'||set.n==='STORM');
+  const host=promo?promoGrid:setGrid;
+  let tile=__v171Col.tiles[set.n]||g.querySelector('.v136cover[data-v136set="'+set.n+'"]');
+  if(!tile){
    tile=document.createElement('button');tile.type='button';tile.className='v136cover';
    tile.dataset.v136set=set.n;tile.setAttribute('aria-label','Open collection '+set.n+' '+set.name);
-   tile.innerHTML='<span class="v136fan v148loading">'+set.fan.map((src,j)=>'<img class="v136fan'+j+'" src="'+src+'" loading="eager" fetchpriority="high" decoding="async" alt="Collection '+set.n+' cover card">').join('')+'</span><span class="v136shade"></span>'+
-    '<span class="v136meta"><span class="v136num">'+((set.n==='ICE'||set.n==='FIRE'||set.n==='STORM')?set.n:'SET '+set.n) /*v170*/+'</span>'+
+   tile.innerHTML='<span class="v136fan v148loading">'+set.fan.map((src,j)=>'<img class="v136fan'+j+'" src="'+src+'" loading="eager" fetchpriority="'+(j===1?'high':'auto')+'" decoding="async" alt="Collection '+set.n+' cover card">').join('')+'</span><span class="v136shade"></span>'+
+    '<span class="v136meta"><span class="v136num">'+(promo?set.n:'SET '+set.n)+'</span>'+
     '<span class="v136name" style="display:block">'+set.name+'</span>'+
     '<span class="v136count"></span><br><span class="v136open">OPEN COLLECTION</span></span>';
    tile.addEventListener('click',()=>{if(window.__V101_OPEN__)window.__V101_OPEN__(i)});
-   if(g.children[i])g.replaceChild(tile,g.children[i]);else g.appendChild(tile)}
+   host.appendChild(tile);__v171Col.tiles[set.n]=tile}
+  else{__v171Col.tiles[set.n]=tile;
+   if(tile.parentElement!==host)host.appendChild(tile)}
   tile.querySelectorAll('.v136fan img').forEach((img,j)=>{
-   if(img.getAttribute('src')!==set.fan[j])img.src=set.fan[j];
-   img.loading='eager';img.decoding='async'});
+   if(img.getAttribute('src')!==set.fan[j]&&!img.dataset.v171r)img.src=set.fan[j];
+   img.loading='eager';img.decoding='async';
+   img.fetchPriority=(j===1?'high':'auto');
+   if(!img.dataset.v171err){img.dataset.v171err='1';
+    img.addEventListener('error',()=>{if(!img.dataset.v171r){img.dataset.v171r='1';
+     const src=set.fan[j];img.src=src+(src.includes('?')?'&':'?')+'v171=1'}})}});
   const c=tile.querySelector('.v136count');
   const want=ownedCount(i)+' / '+set.total+' cards';
   if(c.textContent!==want)c.textContent=want});
- while(g.children.length>SETS.length)g.lastChild.remove() /*v170 9 sets*/}
+ $$('.v136cover',g).forEach(t=>{
+  if(!SETS.some(set=>set.n===t.dataset.v136set))t.remove()})}
 const CHAM_SVG='<svg viewBox="0 0 120 90" aria-hidden="true"><path d="M18 62 Q8 40 30 34 Q44 14 72 22 Q98 28 96 48 Q94 64 76 64 L44 64 Q28 70 18 62Z" fill="#4ade80"/><circle cx="78" cy="38" r="9" fill="#052e16"/><circle cx="80" cy="36" r="3.5" fill="#fff"/><path d="M96 48 Q112 52 106 66 Q102 76 90 72" fill="none" stroke="#4ade80" stroke-width="7" stroke-linecap="round"/><path d="M40 64 L36 78 M66 64 L64 78" stroke="#22c55e" stroke-width="7" stroke-linecap="round"/><path d="M34 34 Q52 24 70 28" fill="none" stroke="#bbf7d0" stroke-width="5" stroke-linecap="round"/></svg>';
 function chameleon(){
  $$('.fhq-game-tile').forEach(t=>{
@@ -41638,7 +41660,7 @@ function collections(){
  try{if(window.__TURF_V136_API__)window.__TURF_V136_API__.collections()}catch(e){}
  $$('.v136cover').forEach((tile,i)=>{
   tile.querySelectorAll('.v136fan img').forEach((img,j)=>{
-   const want=FAN[i]&&FAN[i][j];if(!want)return;
+   const fi=['001','002','003'].indexOf(tile.dataset.v136set);const want=fi>=0&&FAN[fi]&&FAN[fi][j]; /*v171 dataset, not DOM index*/if(!want)return;
    if(img.getAttribute('src')!==want)img.src=want;
    img.loading='eager';img.decoding='async';img.style.removeProperty('display');
    if(j===1)img.fetchPriority='high'})})}
@@ -42028,7 +42050,7 @@ document.addEventListener('click',e=>{
   const el=$(PANELS[intent]||'');if(el)delete el.dataset.v147Page;
   [0,60,250,700,1400].forEach(d=>setTimeout(sweep,d))}
  const cover=e.target.closest&&e.target.closest('.v136cover');
- if(cover){const i=$$('.v136cover').indexOf(cover);
+ if(cover){const i=['001','002','003'].indexOf(cover.dataset.v136set); /*v171*/
   setTimeout(()=>{if(!$('#v101Detail')&&window.__V101_OPEN__)
    try{window.__V101_OPEN__(i)}catch(err){}},80)}
  if(e.target.closest&&e.target.closest(
@@ -42155,7 +42177,7 @@ document.addEventListener('click',e=>{
  if(nav){intent=nav.dataset.fhqNav||'';intentAt=Date.now();
   [0,60,250,700,1400].forEach(d=>setTimeout(sweep,d))}
  const cov=e.target.closest&&e.target.closest('.v136cover');
- if(cov){coverIdx=['001','002','003'].indexOf(cov.dataset.v136set);if(coverIdx<0)coverIdx=$$('.v136cover').indexOf(cov);coverAt=Date.now();
+ if(cov){coverIdx=['001','002','003'].indexOf(cov.dataset.v136set);/*v171 004-006/ICE/FIRE/STORM have their own dataset openers*/coverAt=Date.now();
   [60,180].forEach(d=>setTimeout(()=>{/* v148 sole opener */
    if(coverIdx>=0&&!$('#v101Detail')&&window.__V101_OPEN__)
     try{window.__V101_OPEN__(coverIdx)}catch(e){}},d))}
@@ -43615,7 +43637,7 @@ function covers(){const st=ownership(),by={};
   const cnt=tile.querySelector('.v136count');if(cnt)cnt.textContent=n+' / '+total+' cards';
   tile.dataset.v159Owned=n;
   tile.querySelectorAll('.v136fan img').forEach(img=>{img.loading='eager';img.decoding='async';img.style.removeProperty('display');
-   if(img.complete&&!img.naturalWidth&&!img.dataset.v159r){img.dataset.v159r=1;
+   if(false&&img.complete&&!img.naturalWidth&&!img.dataset.v159r) /*v171 fan retry is v136's, once*/{img.dataset.v159r=1;
     img.src=img.src+(img.src.includes('?')?'&':'?')+'v159=1'}})});
  const locker=$('#turfLockerCards h3');
  if(locker)locker.textContent='Cards · '+st.collection.length+' owned';}
@@ -44644,5 +44666,46 @@ return {W,H,themes,createScene,draw,play,arena}
 });
 
 </script>
+
+<style id="turf-v171-css">
+/* v171 Collections: Limited Promos on top, Collections below.
+   Legacy "TURF Collections" head replaced by the two headings. */
+html body #fhqAlbumPage .fhq-album-head{display:none!important}
+html body #v148Skel{display:none!important} /*v171 covers are sole, no skeleton overlay*/
+html body #v136ColGrid{display:block!important;max-width:1180px!important;
+ margin:0 auto!important;padding:6px 18px 28px!important;box-sizing:border-box!important}
+html body .v171-sec{font-size:30px!important;font-weight:1000!important;
+ letter-spacing:.04em!important;color:#fff!important;margin:22px 2px 14px!important;
+ text-align:left!important;line-height:1.1!important}
+html body .v171-sec-promo{margin-top:10px!important;
+ background:linear-gradient(90deg,#7dd3fc,#f0abfc 55%,#fdba74);
+ -webkit-background-clip:text;background-clip:text;color:transparent!important}
+html body .v171-grid{display:grid!important;gap:18px!important;
+ grid-template-columns:repeat(3,minmax(0,1fr))!important}
+@media(max-width:1100px){html body .v171-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:640px){html body .v171-grid{grid-template-columns:minmax(0,1fr)!important}
+ html body .v171-sec{font-size:24px!important}}
+/* promo tile accents */
+html body .v136cover[data-v136set="FIRE"]{border-color:#fb923c!important;
+ box-shadow:0 0 34px rgba(249,115,22,.45)!important}
+html body .v136cover[data-v136set="STORM"]{border-color:#a78bfa!important;
+ box-shadow:0 0 34px rgba(139,92,246,.5)!important}
+html body .v136cover[data-v136set="FIRE"] .v136num{color:#fed7aa!important;
+ text-shadow:0 0 18px #f97316!important}
+html body .v136cover[data-v136set="STORM"] .v136num{color:#ddd6fe!important;
+ text-shadow:0 0 18px #8b5cf6!important}
+/* fan/hero art: full-bleed cards, no dark letterbox, above shade top zone */
+html body .v136cover .v136fan{z-index:1!important;background:none!important;animation:none!important}
+html body .v136cover .v136fan img{object-fit:cover!important;background:transparent!important;
+ opacity:1!important;visibility:visible!important;display:block!important;
+ top:14px!important;width:auto!important;height:58%!important;aspect-ratio:5/7!important;
+ max-height:none!important;border-radius:14px!important}
+html body .v136cover .v136fan0{left:5%!important;transform:rotate(-10deg)!important;z-index:1!important}
+html body .v136cover .v136fan1{left:50%!important;transform:translateX(-50%)!important;top:6px!important;height:64%!important;z-index:3!important}
+html body .v136cover .v136fan2{right:5%!important;left:auto!important;transform:rotate(10deg)!important;z-index:2!important}
+html body .v136cover .v136shade{z-index:2!important;pointer-events:none!important;
+ background:linear-gradient(180deg,rgba(2,8,20,0) 46%,rgba(2,8,20,.9) 72%)!important}
+html body .v136cover .v136meta{z-index:5!important}
+</style>
 </body>
 </html>
