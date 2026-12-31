@@ -16,7 +16,9 @@ function mount({overlay,pack,pulls,coins,ready,load,statsFor,sfx,muted,setMuted,
  const q=s=>overlay.querySelector(s),canvas=q('canvas'),ctx=canvas.getContext('2d',{alpha:false}),status=q('.tpr-sub'),hint=q('.tpr-v5-hint'),skip=q('[data-v5="skip"]'),finishButton=q('[data-v5="finish"]'),sound=q('[data-v5="sound"]');
  q('h2').textContent=pack.name;overlay.dataset.v5Active='1';overlay.classList.add('open');
  document.body.classList.add('turf-cinematic-on');
- const quality=P.quality(canvas,{required:3,threshold:24});
+ const fit=P.fitCanvas?P.fitCanvas(canvas):null; /*v176 retina backing*/
+ const quality=P.quality(canvas,{threshold:14,required:3}); /*v177 shed particles sooner*/
+ ctx.imageSmoothingEnabled=true;try{ctx.imageSmoothingQuality='high'}catch(e){} /*v177 sharp downscale, was browser-default low*/
  const touch=()=>root.matchMedia?.('(pointer:coarse)').matches;
  function updateSound(){sound.textContent=muted()?'SOUND OFF':'SOUND ON';sound.setAttribute('aria-pressed',String(muted()))}
  function paint(s){ROW.draw(ctx,{cards,images:assets,arena,seen:s.seen,position:s.index})}
@@ -24,14 +26,14 @@ function mount({overlay,pack,pulls,coins,ready,load,statsFor,sfx,muted,setMuted,
    status.textContent=(busy&&s.phase==='opening'?'Opening pack…':'Card '+(s.index+1)+' of '+cards.length)+' · Balance: '+Number(coins).toLocaleString()+' TURF Coins';
    hint.hidden=!(busy||isReady);hint.textContent=touch()?(busy?'Tap Skip Animation to advance.':cards.length===1?'Finish pack to view results.':'Swipe left or right to browse cards.'):(busy?'Hold ← or → to skip animations · B to exit':s.canFinish&&!s.canNext?'→ to view results · ← to browse · B to exit':'Use ← and → to browse · Hold either to skip · B to exit');
    skip.disabled=!busy;finishButton.hidden=!s.canFinish;updateSound();
-   if(isReady){if(quality.level>0)quality.restore();paint(s); /*v173 full-res ready row*/try{canvas.focus({preventScroll:true})}catch{}}
+   if(isReady){paint(s);try{canvas.focus({preventScroll:true})}catch{}}
    report({revealIndex:s.index,revealWaiting:isReady,revealMode:'v5-canvas-carousel',revealStarted:Date.now()});
  }
  function cleanup(){if(closed)return;closed=true;delete overlay.dataset.v5Active;unbind();root.removeEventListener('pagehide',cancel);try{currentAudio?.stop()}catch{}currentAudio=null;}
  function complete(back=false){if(closed)return;cleanup();const close=summary();if(back===true&&typeof close==='function')close()}
  function cancel(){if(closed)return;seq?.cancel();cleanup();document.body.classList.remove('turf-cinematic-on')}
  function job({duration,draw,audioSrc,rate=1,done,skipInitial=false,finalFrame=false}){
-   let active=true,id=null,timer=null,hidden,frames=0,maxGap=0,maxDraw=0,last=0,started=performance.now(),audio=null,elapsed;
+   let active=true,id=null,timer=null,hidden,frames=0,maxGap=0,maxDraw=0,last=0,started=performance.now(),audio=null;
    quality.resetSample();
    function stop(reason){if(!active)return;active=false;if(id!==null)caf(id);if(timer!==null)clear(timer);document.removeEventListener('visibilitychange',hidden);
      if(audio){try{audio.stop()}catch{}if(currentAudio===audio)currentAudio=null;}
@@ -41,28 +43,44 @@ function mount({overlay,pack,pulls,coins,ready,load,statsFor,sfx,muted,setMuted,
    hidden=()=>{if(document.hidden)stop('hidden')};document.addEventListener('visibilitychange',hidden);
    if(reduced||document.hidden){stop('reduced-motion');return{skip:()=>{},cancel:()=>{}}}
    // Prewarm cached layers before the SFX clock begins; avoid redundant final draw before row.
-   if(!skipInitial){try{let b=performance.now();draw(0);quality.observe(performance.now()-b)}catch(e){console.warn('TURF V5 prewarm',e);stop('error');return{skip:()=>{},cancel:()=>{}}}}
+   if(!skipInitial){try{draw(0)}catch(e){console.warn('TURF V5 prewarm',e);stop('error');return{skip:()=>{},cancel:()=>{}}}}
    if(audioSrc&&!muted()){try{audio=sfx(audioSrc,rate);currentAudio=audio}catch{}}
-   elapsed=audio?.elapsed||P.elapsedClock();started=performance.now();
-   function tick(now){if(!active)return;if(!overlay.classList.contains('open')){cancel();return}const t=elapsed()/1000;if(last)maxGap=Math.max(maxGap,now-last);last=now;quality.sample();
-     if(t>=duration){if(finalFrame)try{draw(duration)}catch{}stop('complete');return} // final ready row is painted once by controller
+   started=performance.now();let acc=0,lastT=0; /*v177 wall-bounded clock*/
+   function tick(now){if(!active)return;if(!overlay.classList.contains('open')){cancel();return}
+     /*v177 ROOT CAUSE of stuck pack: v176 clamped frame dt to 50ms, so on a
+       busy Safari main thread (raf gaps 100-500ms from legacy observers)
+       animation time crawled at a fraction of wall time -- pack hung
+       floating behind the cards, nothing moved -- and the watchdog was
+       re-armed every frame so it never rescued. Now: smooth clamped clock
+       when frames flow, but never fall more than 300ms behind wall time,
+       and the watchdog below is absolute, never re-armed.*/
+     if(lastT)acc+=Math.min(now-lastT,50);lastT=now;
+     const t=Math.min(duration,Math.max(acc,now-started-300)/1000);
+     if(last)maxGap=Math.max(maxGap,now-last);last=now;
+     if(t>=duration){if(finalFrame)try{draw(duration)}catch{}stop('complete');return}
      let before=performance.now();try{draw(t)}catch(e){console.warn('TURF V5 draw',e);stop('error');return}
      frames++;const cost=performance.now()-before;quality.observe(cost);maxDraw=Math.max(maxDraw,cost);id=raf(tick);
    }
-   timer=timeout(()=>stop('watchdog'),(duration+1.25)*1000);id=raf(tick);
+   timer=timeout(()=>stop('watchdog'),(duration+1.0)*1000);id=raf(tick); /*v177 absolute watchdog: stage can never hang*/
    return{skip:()=>stop('skip'),cancel:()=>stop('cancel')};
  }
  const get=src=>src?Promise.resolve(load(src)).catch(()=>null):Promise.resolve(null);
- const promoSets=new Set(cards.map(c=>c.set)); /*v173 only load promo assets actually pulled*/
- const preload=Promise.resolve(ready).catch(()=>{}).then(()=>{const jobs=[get('promo-rarity/art/arena.jpg').then(im=>arena=im),get(themeArt).then(im=>packArt=im),get('promo-rarity/art/turf-t.png').then(im=>assets.logo=im),...cards.map(c=>get(c.art).then(im=>{if(im)assets[c.art]=P.displayArt(im)}))];
-  if(promoSets.has('ICE'))jobs.push(get('promo-ice/art/arena.webp').then(im=>assets.iceArena=im),get('promo-ice/art/turf-t.png').then(im=>assets.iceLogo=im),get('promo-ice/art/signature.png').then(im=>assets.iceSignature=im));
-  if(promoSets.has('FIRE'))jobs.push(get('promo-fire/arena.webp').then(im=>assets.fireArena=im),get('promo-fire/turf-t.png').then(im=>assets.fireLogo=im));
-  if(promoSets.has('STORM'))jobs.push(get('promo-storm/arena.webp').then(im=>assets.stormArena=im),get('promo-storm/turf-t.png').then(im=>assets.stormLogo=im));
-  return Promise.all(jobs)});
+ const promoSets=new Set(cards.map(c=>c.set));
+ /*v176: stage art + card art load in parallel from mount; nothing gates the
+   rip on card art (it loads during the 3.8s opening). Original-res art. */
+ const stagePreload=Promise.all([get('promo-rarity/art/arena.jpg').then(im=>arena=im),
+  get(themeArt).then(im=>packArt=im),get('promo-rarity/art/turf-t.png').then(im=>assets.logo=im)]);
+ const artReady={};cards.forEach(c=>{artReady[c.art]=get(c.art).then(im=>{if(im)assets[c.art]=im;return assets[c.art]})});
+ const promoJobs=[];
+ if(promoSets.has('ICE'))promoJobs.push(get('promo-ice/art/arena.webp').then(im=>assets.iceArena=im),get('promo-ice/art/turf-t.png').then(im=>assets.iceLogo=im),get('promo-ice/art/signature.png').then(im=>assets.iceSignature=im));
+ if(promoSets.has('FIRE'))promoJobs.push(get('promo-fire/arena.webp').then(im=>assets.fireArena=im),get('promo-fire/turf-t.png').then(im=>assets.fireLogo=im));
+ if(promoSets.has('STORM'))promoJobs.push(get('promo-storm/arena.webp').then(im=>assets.stormArena=im),get('promo-storm/turf-t.png').then(im=>assets.stormLogo=im));
+ const preload=Promise.all([stagePreload,...Object.values(artReady),...promoJobs]);
  function open(n,done){
    let active=true,inner=null,timer=null;
+   try{OPEN.render(ctx,0.01,{theme,pack:packArt,arena,count:n,premiumSlots:rarities,lowQuality:false})}catch(e){} /*v176 pack visible instantly, never blank*/
    const start=()=>{if(!active||inner)return;clear(timer);inner=job({duration:OPEN.DURATION,done,audioSrc:'pack-v5/opening.mp3',draw:t=>OPEN.render(ctx,t,{theme,pack:packArt,arena,count:n,premiumSlots:rarities,lowQuality:quality.low})})};
-   timer=timeout(start,3000);preload.then(start,start);
+   timer=timeout(start,400);stagePreload.then(start,start); /*v176 rip starts <=400ms; cards load during it*/
    return{skip(){if(!active)return;if(inner)inner.skip();else{active=false;clear(timer);done('skip')}},cancel(){if(!active)return;active=false;clear(timer);inner?.cancel()}};
  }
  function slide(from,to,seen,awards,done){
@@ -70,21 +88,27 @@ function mount({overlay,pack,pulls,coins,ready,load,statsFor,sfx,muted,setMuted,
  }
  function reveal(c,index,total,done){
    let rarity=String(c.rarity).toLowerCase(),isIce=c.set==='ICE',isFire=c.set==='FIRE',isStorm=c.set==='STORM',isPromo=isIce||isFire||isStorm,engine=isIce?(root.TurfIceRevealPerf||root.TurfIceReveal):isFire?root.TurfFireReveal:isStorm?root.TurfStormReveal:(root.TurfRarityRevealPerf||root.TurfRarityReveal);
-   const art=assets[c.art];if(!engine||!art||(!isPromo&&!engine.themes?.[rarity])){done('fallback');return{}}
+   if(!engine||(!isPromo&&!engine.themes?.[rarity])){done('fallback');return{}}
+   if(!assets[c.art]){ /*v176 art still loading: wait, don't skip the animation*/
+     let alive=true,inner=null;
+     const go=()=>{if(alive&&!inner)inner=reveal(c,index,total,done)};
+     Promise.race([artReady[c.art],stagePreload,new Promise(r=>timeout(r,2500))]).then(go,go);
+     return{skip(){if(inner)inner.skip?.();else if(alive){alive=false;done('skip')}},
+      cancel(){alive=false;inner?.cancel?.()}};
+   }
+   const art=assets[c.art];
    const card=statsFor(c),cap=rarity[0].toUpperCase()+rarity.slice(1);if(isPromo)card.rarity=cap;
    let scene;
    try{
      scene=engine.createScene({card,image:art,logo:isIce?assets.iceLogo:isFire?assets.fireLogo:isStorm?assets.stormLogo:assets.logo,background:isIce?assets.iceArena:isFire?assets.fireArena:isStorm?assets.stormArena:arena,signature:assets.iceSignature});
-     // The existing v169 engines cache static panels/backgrounds; warm hero and burst layers offscreen before playback.
-     // Avoid a separate RAF monitor and avoid building/copying stats panels in the visible reveal frame.
-     if(!reduced&&!document.hidden){const warm=document.createElement('canvas');warm.width=480;warm.height=270;
-       const wctx=warm.getContext('2d');if(rarity==='signature'&&!isIce)engine.draw(wctx,scene,scene.burst+.95,480,270);if(isPromo)P.promoTitle(wctx,c.set,.5);engine.draw(wctx,scene,Math.min(scene.duration,Number(scene.burst||3.85)+2.2),warm.width,warm.height);}
+     /*v176 no synchronous warm draws: they blocked the main thread before playback*/
    }catch(e){console.warn('TURF V5 scene',e);done('fallback');return{}}
    const time=isIce?(engine.timing?.[cap]||engine.timing?.Rare||[3.85,9.2]):null;
    report({revealRarity:rarity,revealType:isPromo?c.set.toLowerCase():rarity});
    return job({duration:scene.duration,done,audioSrc:isIce?'promo-ice/ice-sfx.mp3':isFire?'promo-fire/sfx/'+rarity+'.mp3':isStorm?'promo-storm/sfx/'+rarity+'.mp3':'promo-rarity/sfx/'+rarity+'.mp3',rate:isIce?3.85/time[0]:1,
-     draw(t){if(quality.low&&scene.dust?.length>65)scene.dust.length=65;
-       if(quality.low&&scene.snow?.length>80)scene.snow.length=80;
+     draw(t){if(quality.low){if(scene.dust?.length>40)scene.dust.length=40;
+       if(scene.snow?.length>50)scene.snow.length=50;
+       if(scene.shards?.length>24)scene.shards.length=24} /*v177*/
        engine.draw(ctx,scene,t,canvas.width,canvas.height)}});
  }
  seq=root.TurfPackCarousel.create({open,slide,reveal,onState:update,onDone:complete,onError:e=>console.warn('TURF V5',e)});
@@ -113,7 +137,7 @@ function line(ctx,pts,color,w=1){ctx.beginPath();pts.forEach(([x,y],i)=>i?ctx.li
 function rect(ctx,x,y,w,h,r,fill,stroke,lw=1){ctx.beginPath();ctx.roundRect(x,y,w,h,r);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw;ctx.stroke()}}
 const __glowSprites={}; /*v169 cached glow sprite, same gradient*/
 function glow(ctx,x,y,r,c,alpha=1){if(alpha<=.005||r<=0)return;let sp=__glowSprites[c];if(!sp){if(typeof document==='undefined')return;sp=document.createElement('canvas');sp.width=sp.height=256;let g=sp.getContext('2d'),gr=g.createRadialGradient(128,128,0,128,128,128);gr.addColorStop(0,c);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,256,256);__glowSprites[c]=sp}ctx.save();ctx.globalAlpha=alpha;ctx.drawImage(sp,x-r,y-r,r*2,r*2);ctx.restore()}
-function __layer(w,h,fn){if(typeof document==='undefined')return null;let c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'));return c} /*v169 pre-rendered static layer*/
+function __layer(w,h,fn,sc=2){if(typeof document==='undefined')return null;let c=document.createElement('canvas');c.width=w*sc;c.height=h*sc;let g=c.getContext('2d');g.scale(sc,sc);fn(g);return c} /*v176 2x static layers*/ /*v169 pre-rendered static layer*/
 function txt(ctx,s,x,y,size,fill,weight='700',align='center',font='Bebas Neue, sans-serif'){ctx.font=weight+' '+size+'px '+font;ctx.fillStyle=fill;ctx.textAlign=align;ctx.textBaseline='middle';ctx.fillText(s,x,y)}
 const __trackW={}; /*v169 measureText cache: stats phase was ~77/frame*/
 function track(ctx,s,x,y,size,fill,spacing=3,align='center'){ctx.font='600 '+size+'px Barlow Condensed, sans-serif';ctx.textBaseline='middle';let __k=size+'|'+s,widths=__trackW[__k];if(!widths){widths=[...s].map(c=>ctx.measureText(c).width);__trackW[__k]=widths}let total=widths.reduce((a,b)=>a+b,0)+spacing*(s.length-1);let p=align==='center'?x-total/2:x;ctx.fillStyle=fill;ctx.textAlign='left';[...s].forEach((c,i)=>{ctx.fillText(c,p,y);p+=widths[i]+spacing})}
@@ -193,7 +217,7 @@ function draw(ctx,scene,t,width=W,height=H){
     c.fillStyle='rgba(0,11,26,.18)';c.fillRect(0,0,W,H);
     let vignette=c.createRadialGradient(480,275,120,480,275,575);vignette.addColorStop(0,'#06142805');vignette.addColorStop(1,'#01061199');c.fillStyle=vignette;c.fillRect(0,0,W,H);
    }else stratum(c)})}
- if(s.__bgBase)ctx.drawImage(s.__bgBase,0,0);
+ if(s.__bgBase)ctx.drawImage(s.__bgBase,0,0,W,H);
  // A slowly coiling aurora carries the premium pull's tint.
  ctx.save();ctx.globalCompositeOperation='screen';for(let k=0;k<5;k++){ctx.beginPath();let g=ctx.createLinearGradient(70,0,930,290);g.addColorStop(0,'#02a1ff00');g.addColorStop(.45,k%2?'#2cf0dd19':'#4d9dff29');g.addColorStop(.77,'#31bdff0c');g.addColorStop(1,'#00000000');ctx.strokeStyle=g;ctx.lineWidth=20+k*7;ctx.moveTo(-120,170+k*11);ctx.bezierCurveTo(210,20+Math.sin(t*.8+k*.5)*55,520,260+k*10,1100,30+Math.cos(t*.7+k)*40);ctx.stroke()}ctx.restore();
  // Snow at three depth layers.
@@ -201,7 +225,7 @@ function draw(ctx,scene,t,width=W,height=H){
  const intro=smooth(t/.75);
  // Thin top header and logo (subdued throughout).
  if(!s.__header)s.__header=__layer(W,80,c=>{if(s.logo)c.drawImage(s.logo,27,19,42,42);track(c,'TURF  /  ICE',82,38,16,'#c0eaff',3,'left');line(c,[[25,70],[935,70]],'#44bcea44',1)}); /*v169*/
- ctx.save();ctx.globalAlpha=intro;if(s.__header)ctx.drawImage(s.__header,0,0);ctx.restore();
+ ctx.save();ctx.globalAlpha=intro;if(s.__header)ctx.drawImage(s.__header,0,0,W,80);ctx.restore();
  if(dt<0){
  const y=270+(1-out(t/.9))*93-8*Math.sin(t*2);let charge=smooth((t-.5)/(burst-.5));
  ctx.save();ctx.globalAlpha=intro;txt(ctx,'ICE',480,250,300,'#72c9ff11','700');ctx.restore();
@@ -236,8 +260,8 @@ function draw(ctx,scene,t,width=W,height=H){
  ctx.restore();
  let show=smooth((dt-1.4)/.75);
  if(show>0){ctx.save();ctx.globalAlpha=show;let x=70-(1-show)*28; /*v169 panel layer*/
- if(s.__shadow)ctx.drawImage(s.__shadow,0,0);
- if(s.__panel)ctx.drawImage(s.__panel,x-70,0);
+ if(s.__shadow)ctx.drawImage(s.__shadow,0,0,W,H);
+ if(s.__panel)ctx.drawImage(s.__panel,x-70,0,W,H);
  let rating=Math.round(lerp(Math.max(65,card.overall-24),card.overall,out((dt-1.7)/.9)));txt(ctx,String(rating),x,351,118,s.tint[0],'700','left');
  if(card.rarity==='Signature'){let sign=out((dt-2.3)/1.55);ctx.save();ctx.beginPath();ctx.rect(x-7,428,Math.max(0,366*sign),60);ctx.clip();ctx.shadowColor='#5be7ff';ctx.shadowBlur=11;if(s.signature){ctx.drawImage(s.signature,x-4,430,360,63)}else{ctx.font='italic 44px cursive';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillStyle='#e8feff';ctx.fillText('The Icebreaker',x,456);}ctx.restore();if(sign>0&&sign<1)star(ctx,x+366*sign,457,5,1)}
  ctx.restore();}
@@ -272,7 +296,7 @@ function line(ctx,pts,color,w=1){ctx.beginPath();pts.forEach(([x,y],i)=>i?ctx.li
 function rect(ctx,x,y,w,h,r,fill,stroke,lw=1){ctx.beginPath();ctx.roundRect(x,y,w,h,r);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw;ctx.stroke()}}
 const __glowSprites={}; /*v169 cached glow sprite, same gradient*/
 function glow(ctx,x,y,r,c,alpha=1){if(alpha<=.005||r<=0)return;let sp=__glowSprites[c];if(!sp){if(typeof document==='undefined')return;sp=document.createElement('canvas');sp.width=sp.height=256;let g=sp.getContext('2d'),gr=g.createRadialGradient(128,128,0,128,128,128);gr.addColorStop(0,c);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,256,256);__glowSprites[c]=sp}ctx.save();ctx.globalAlpha=alpha;ctx.drawImage(sp,x-r,y-r,r*2,r*2);ctx.restore()}
-function __layer(w,h,fn){if(typeof document==='undefined')return null;let c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'));return c} /*v169 pre-rendered static layer*/
+function __layer(w,h,fn,sc=2){if(typeof document==='undefined')return null;let c=document.createElement('canvas');c.width=w*sc;c.height=h*sc;let g=c.getContext('2d');g.scale(sc,sc);fn(g);return c} /*v176 2x static layers*/ /*v169 pre-rendered static layer*/
 function txt(ctx,s,x,y,size,fill,weight='700',align='center',font='Bebas Neue, sans-serif'){ctx.font=weight+' '+size+'px '+font;ctx.fillStyle=fill;ctx.textAlign=align;ctx.textBaseline='middle';ctx.fillText(s,x,y)}
 const __trackW={}; /*v169 measureText cache: stats phase was ~77/frame*/
 function track(ctx,s,x,y,size,fill,spacing=3,align='center'){ctx.font='600 '+size+'px Barlow Condensed, sans-serif';ctx.textBaseline='middle';let __k=size+'|'+s,widths=__trackW[__k];if(!widths){widths=[...s].map(c=>ctx.measureText(c).width);__trackW[__k]=widths}let total=widths.reduce((a,b)=>a+b,0)+spacing*(s.length-1);let p=align==='center'?x-total/2:x;ctx.fillStyle=fill;ctx.textAlign='left';[...s].forEach((c,i)=>{ctx.fillText(c,p,y);p+=widths[i]+spacing})}
@@ -331,9 +355,9 @@ function arena(ctx,s,t){
   s.__arenaShade=__layer(W,H,c=>{let sh=c.createRadialGradient(480,266,130,480,266,570);
    sh.addColorStop(0,'#06112400');sh.addColorStop(1,'#020612d8');
    c.fillStyle=sh;c.fillRect(0,0,W,H)})}
- if(s.__arenaBase)ctx.drawImage(s.__arenaBase,0,0);
+ if(s.__arenaBase)ctx.drawImage(s.__arenaBase,0,0,W,H);
  ctx.save();ctx.globalCompositeOperation='screen';glow(ctx,480,230,450,p.accent,p.power<3?.17:.29);glow(ctx,288,410,250,p.dark,.35);ctx.restore();
- if(s.__arenaShade)ctx.drawImage(s.__arenaShade,0,0);
+ if(s.__arenaShade)ctx.drawImage(s.__arenaShade,0,0,W,H);
  // Side spotlights sweep upward as the rarity climbs.
  for(let k=0;k<2;k++){let x=k?920:40,y=35,mid=480+Math.sin(t*.75+k)*70;ctx.save();ctx.globalAlpha=.09+p.power*.016;const beam=ctx.createLinearGradient(x,y,mid,490);beam.addColorStop(0,p.light);beam.addColorStop(1,'#ffffff00');path(ctx,[[x-22,y],[x+22,y],[mid+(k?-170:170),500],[mid+(k?50:-50),500]],beam);ctx.restore()}
  for(const q of s.dust){let x=(q.x+q.s*t*.6)%W,y=(q.y-q.s*t+H*3)%H;ctx.globalAlpha=.15+q.r*.34;ctx.fillStyle=q.r>.8?p.light:p.accent;ctx.beginPath();ctx.arc(x,y,.5+q.r*(p.power*.2+.5),0,TAU);ctx.fill()}ctx.globalAlpha=1; /*v169 no save/restore per dust*/
@@ -450,12 +474,12 @@ function hero(ctx,s,dt,t){
  const show=smooth((dt-1.04)/.65);if(show<=0)return;
  if(!s.__panel)buildPanel(s); /*v169*/
  ctx.save();ctx.globalAlpha=show;
- if(s.__shadow)ctx.drawImage(s.__shadow,0,0);
+ if(s.__shadow)ctx.drawImage(s.__shadow,0,0,W,H);
  let x=62-(1-show)*24;
- if(s.__panel)ctx.drawImage(s.__panel,x-62,0);
+ if(s.__panel)ctx.drawImage(s.__panel,x-62,0,W,H);
  const hasRating=s.hasRating;if(hasRating){let rating=Math.round(card.overall*out((dt-1.3)/.65));txt(ctx,String(rating),x,261,88,p.light,'700','left')}
  let statList=s.statList;
- const y0=s.__statY0,cols=2,rowH=39,colW=184;for(let i=0;i<statList.length;i++){let [k,v]=statList[i],sx=x+(i%cols)*(colW+13),sy=y0+Math.floor(i/cols)*rowH,progress=out((dt-1.45-i*.065)/.73);ctx.save();ctx.globalAlpha*=progress;if(s.__statLabels&&s.__statLabels[i])ctx.drawImage(s.__statLabels[i],sx,sy-9);txt(ctx,String(Math.round(v*progress)),sx+colW,sy,23,p.light,'700','right');rect(ctx,sx,sy+13,Math.max(1,colW*clamp(v/100)*progress),4,2,p.accent);ctx.restore()}
+ const y0=s.__statY0,cols=2,rowH=39,colW=184;for(let i=0;i<statList.length;i++){let [k,v]=statList[i],sx=x+(i%cols)*(colW+13),sy=y0+Math.floor(i/cols)*rowH,progress=out((dt-1.45-i*.065)/.73);ctx.save();ctx.globalAlpha*=progress;if(s.__statLabels&&s.__statLabels[i])ctx.drawImage(s.__statLabels[i],sx,sy-9,colW,26);txt(ctx,String(Math.round(v*progress)),sx+colW,sy,23,p.light,'700','right');rect(ctx,sx,sy+13,Math.max(1,colW*clamp(v/100)*progress),4,2,p.accent);ctx.restore()}
  if(card.rarity.toLowerCase()==='signature'){let u=out((dt-2.35)/1.3);ctx.save();ctx.globalAlpha*=u;ctx.beginPath();ctx.rect(x,477,375*u,46);ctx.clip();if(s.autograph)ctx.drawImage(s.autograph,x,478,329,44);else txt(ctx,'SIGNATURE EDITION',x,495,27,p.light,'700','left');ctx.restore()}
  ctx.restore();
 }
@@ -552,7 +576,7 @@ function autographSweep(ctx,s,dt){
  ctx.save();ctx.globalAlpha=fade;ctx.beginPath();ctx.rect(45,150,870*u,245);ctx.clip();
  if(!s.__autoLayer)s.__autoLayer=__layer(W,H,c=>{ let name=String(s.card.name||'Signature'),size=s.__autoSize||155;c.font='italic '+size+'px Z003, cursive';if(!s.__autoSize){while(c.measureText(name).width>825&&size>66){size-=3;c.font='italic '+size+'px Z003, cursive'}s.__autoSize=size} /*v169*/
  c.textAlign='center';c.textBaseline='middle';const g=c.createLinearGradient(0,180,960,365);g.addColorStop(0,'#ffdfa1');g.addColorStop(.48,'#fffcee');g.addColorStop(1,'#efbd65');c.fillStyle=g;c.shadowColor='#f9ce7d';c.shadowBlur=22;c.fillText(name,480,268);c.shadowBlur=0;
- c.beginPath();c.moveTo(122,350);c.bezierCurveTo(320,390,680,313,848,352);c.strokeStyle='#e9bf77';c.lineWidth=2.5;c.stroke();});if(s.__autoLayer)ctx.drawImage(s.__autoLayer,0,0);ctx.restore();
+ c.beginPath();c.moveTo(122,350);c.bezierCurveTo(320,390,680,313,848,352);c.strokeStyle='#e9bf77';c.lineWidth=2.5;c.stroke();});if(s.__autoLayer)ctx.drawImage(s.__autoLayer,0,0,W,H);ctx.restore();
  star(ctx,45+870*u,268,8,fade*(1-u));
 }
 function drawPremium(ctx,s,t){
@@ -574,8 +598,8 @@ function draw(ctx,s,t,width=W,height=H){
  t=clamp(t,0,s.duration);let dt=t-s.burst,p=s.theme;
  ctx.save();ctx.scale(width/W,height/H);ctx.clearRect(0,0,W,H);arena(ctx,s,t);
  if(!s.__header)s.__header=__layer(W,80,c=>{if(s.logo)c.drawImage(s.logo,26,19,42,42);track(c,'TURF  /  CARD REVEAL',81,40,16,'#c7d8e6',2.7,'left');line(c,[[25,71],[935,71]],p.accent+'55',1)}); /*v169*/
- if(s.__header)ctx.drawImage(s.__header,0,0);
- if(p.power>=5){drawPremium(ctx,s,t);if(s.__header)ctx.drawImage(s.__header,0,0);ctx.restore();return}
+ if(s.__header)ctx.drawImage(s.__header,0,0,W,80);
+ if(p.power>=5){drawPremium(ctx,s,t);if(s.__header)ctx.drawImage(s.__header,0,0,W,80);ctx.restore();return}
  if(dt<0){let y=268+(1-out(t/.7))*64-4*Math.sin(t*2.3);introEffects(ctx,s,t,y);shell(ctx,s,t,480,y);if(p.effect==='obsidian')crystalOrbit(ctx,s,t,y,true);if(p.effect==='signature'){comet(ctx,(t-(s.burst-1.8))/1.8,y);let a=out((t-.7)/1.6);for(let i=0;i<7;i++){let x=78+i*132;ctx.save();ctx.globalAlpha=a*.22;let g=ctx.createLinearGradient(x,78,480,440);g.addColorStop(0,'#fff7cc');g.addColorStop(1,'#ffffff00');path(ctx,[[x-12,78],[x+12,78],[480+100+i*3,440],[480-100+i*3,440]],g);ctx.restore()}}track(ctx,p.intro,480,493,21,p.light,4.5)}
  else{burstEffects(ctx,s,dt);if(p.power>=4){let u=dt-.06;if(u>=0&&u<1.4){for(let i=0;i<3;i++)ring(ctx,480,269,65+u*(250+i*55),p.light,Math.max(0,.38-u*.27),3,.5)}if(p.effect==='signature'&&dt<.65){glow(ctx,480,270,300,'#fff0a7',Math.exp(-dt*6)*.7);star(ctx,480,270,160*Math.exp(-dt*4),Math.exp(-dt*3))}}hero(ctx,s,dt,t)}
  ctx.restore();

@@ -31,12 +31,25 @@ function elapsedClock({audioContext,audioStarted=false,now=()=>performance.now()
  let wall=now(),audio=audioContext?.currentTime??0,last=0,useAudio=audioStarted&&audioContext?.state==='running';
  return()=>{let t;if(useAudio&&audioContext.state==='running'){t=(audioContext.currentTime-audio)*1000}else{if(useAudio){wall=now()-last;useAudio=false}t=now()-wall}last=Math.max(last,t);return last};
 }
-// Scale raster cost only after sustained slow frames; preserve timing and all core effects.
-function quality(canvas,{fullW=960,fullH=540,slowW=720,slowH=405,threshold=24,required=3,now=()=>performance.now()}={}){
- let slow=0,fast=0,last=null,level=0,pending=false,pendingUp=false;const sizes=[[fullW,fullH],[slowW,slowH],[640,360]]; /*v173 floor 640x360, never 480x270*/
- function observe(ms){slow=ms>threshold?slow+1:Math.max(0,slow-1);fast=ms<17?fast+1:0;if(ms>85||slow>=required)pending=true;if(level>0&&fast>=30)pendingUp=true} /*v173 sustained-fast recovery*/
- function sample(){let t=now();if(last!==null)observe(t-last);if(pending&&level<sizes.length-1){level++;[canvas.width,canvas.height]=sizes[level];slow=0;fast=0;pending=false;pendingUp=false}else if(pendingUp&&level>0){level=0;[canvas.width,canvas.height]=sizes[level];fast=0;pendingUp=false;pending=false}last=t;return level>0}
- return{sample,observe,resetSample(){last=null;slow=0;fast=0;pending=false;pendingUp=false},restore(){level=0;last=null;slow=0;fast=0;pending=false;pendingUp=false;[canvas.width,canvas.height]=sizes[0]},get low(){return level>0},get level(){return level}};
+// v176: NEVER resize the canvas during an animation (resize = clear +
+// realloc hitch while the clock runs, so chunks of the cinematic were
+// skipped, and the smaller raster was the blur). Quality now only sheds
+// particle counts under sustained slow DRAW cost; gap/vsync is not cost.
+function quality(canvas,{threshold=20,required=5}={}){
+ let slow=0,fast=0,level=0;
+ function observe(ms){if(ms>threshold){slow++;fast=0;if(slow>=required)level=1}
+  else if(ms<12){fast++;slow=0;if(fast>=45)level=0}else slow=0}
+ return{sample(){return level>0},observe,resetSample(){slow=0},
+  restore(){level=0;slow=0;fast=0},get low(){return level>0},get level(){return level}};
+}
+// v176 highest resolution: backing store matches displayed CSS size x DPR
+// (cap 2048x1152). Was fixed 960x540 stretched over the full dialog width.
+function fitCanvas(canvas){
+ const cssW=canvas.clientWidth||Math.min(1100,(root.innerWidth||960)*.94);
+ const dpr=Math.min(root.devicePixelRatio||1,2);
+ const w=Math.round(Math.max(960,Math.min(2048,cssW*dpr))),h=Math.round(w*9/16); /*v177 cap 2048 (1180 CSS x DPR2=2360; 1920 upscaled 1.23x = blur)*/ 
+ if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+ return{w,h,cssW:Math.round(cssW),dpr};
 }
 // Elemental wordmarks use cached, textured glyphs; no full-frame panel or flash.
 // Original TURF motion: ice crystallizes then fractures, fire rises then burns away,
@@ -108,7 +121,8 @@ function promoTitle(c,name,t){
  }
  c.restore()
 }
-const artCache=new WeakMap();
-function displayArt(im){if(!im||typeof im!=="object")return im;let c=artCache.get(im);if(c)return c;const w=im.naturalWidth||im.width,h=im.naturalHeight||im.height;const target=Math.min(768,Math.max(512,Math.round(384*(root.devicePixelRatio||1))));if(!w||!h||w<=target)return im;c=document.createElement("canvas");c.width=target;c.height=Math.round(h*target/w);const g=c.getContext("2d");g.imageSmoothingEnabled=true;g.imageSmoothingQuality="high";g.drawImage(im,0,0,c.width,c.height); /*v173 retina-crisp, was 384*/artCache.set(im,c);return c}
-const api={bindNavigation,elapsedClock,quality,promoTitle,displayArt};root.TurfPackPolish=api;if(typeof module==='object'&&module.exports)module.exports=api;
+// v176: original-resolution art, no downscale cap (was 512-768px, and the
+// host had already cut cards to ~610px wide before this). GPU scales it.
+function displayArt(im){return im}
+const api={bindNavigation,elapsedClock,quality,promoTitle,displayArt,fitCanvas};root.TurfPackPolish=api;if(typeof module==='object'&&module.exports)module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

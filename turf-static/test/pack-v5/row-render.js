@@ -6,7 +6,7 @@ function rect(c,x,y,w,h,r){c.beginPath();c.roundRect(x,y,w,h,r)}
 let base,baseArena;
 function draw(c,{cards,images,arena,seen=[],position=0,overview=0,summary=false}){
  c.save();c.setTransform(c.canvas.width/W,0,0,c.canvas.height/H,0,0);
- if(!base||baseArena!==arena){baseArena=arena;base=document.createElement('canvas');base.width=W;base.height=H;let b=base.getContext('2d');b.fillStyle='#030912';b.fillRect(0,0,W,H);if(arena)b.drawImage(arena,0,0,W,H);b.fillStyle='rgba(2,8,16,.66)';b.fillRect(0,0,W,H);let g=b.createRadialGradient(480,260,50,480,260,540);g.addColorStop(0,'rgba(30,111,155,.25)');g.addColorStop(1,'rgba(0,0,0,.64)');b.fillStyle=g;b.fillRect(0,0,W,H)}c.drawImage(base,0,0,W,H);
+ if(!base||baseArena!==arena||base.width!==c.canvas.width){baseArena=arena;base=document.createElement('canvas');base.width=c.canvas.width;base.height=c.canvas.height;let b=base.getContext('2d');b.scale(base.width/W,base.height/H); /*v176 base at backing res*/b.fillStyle='#030912';b.fillRect(0,0,W,H);if(arena)b.drawImage(arena,0,0,W,H);b.fillStyle='rgba(2,8,16,.66)';b.fillRect(0,0,W,H);let g=b.createRadialGradient(480,260,50,480,260,540);g.addColorStop(0,'rgba(30,111,155,.25)');g.addColorStop(1,'rgba(0,0,0,.64)');b.fillStyle=g;b.fillRect(0,0,W,H)}c.drawImage(base,0,0,W,H);
  c.save();c.beginPath();c.rect(0,50,W,449);c.clip();
  const ov=Math.max(0,Math.min(1,overview)),fitW=Math.min(184,(840-16*(cards.length-1))/Math.max(1,cards.length)),fitH=fitW*1040/720,fitStep=fitW+16;
  cards.forEach((card,i)=>{

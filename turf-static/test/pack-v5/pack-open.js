@@ -16,7 +16,7 @@ const rgba=(rgb,a)=>'rgba('+rgb+','+clamp(a)+')';
 const nativeRAF=root.requestAnimationFrame?.bind(root),nativeCAF=root.cancelAnimationFrame?.bind(root);
 const round=(ctx,x,y,w,h,r)=>{ctx.beginPath();ctx.roundRect(x,y,w,h,r)};
 const glows=new Map();
-function glow(ctx,x,y,r,rgb,a){if(r<=0||a<=.005)return;let sp=glows.get(rgb);if(!sp){sp=document.createElement("canvas");sp.width=sp.height=192;let c=sp.getContext("2d"),g=c.createRadialGradient(96,96,0,96,96,96);g.addColorStop(0,rgba(rgb,1));g.addColorStop(.34,rgba(rgb,.38));g.addColorStop(1,rgba(rgb,0));c.fillStyle=g;c.fillRect(0,0,192,192);glows.set(rgb,sp)}ctx.save();ctx.globalAlpha*=clamp(a);ctx.drawImage(sp,x-r,y-r,r*2,r*2);ctx.restore()}
+function glow(ctx,x,y,r,rgb,a){if(r<=0||a<=.005)return;let sp=glows.get(rgb);if(!sp){sp=document.createElement("canvas");sp.width=sp.height=256;let c=sp.getContext("2d"),g=c.createRadialGradient(128,128,0,128,128,128); /*v177 smaller glow sprite*/g.addColorStop(0,rgba(rgb,1));g.addColorStop(.34,rgba(rgb,.38));g.addColorStop(1,rgba(rgb,0));c.fillStyle=g;c.fillRect(0,0,256,256);glows.set(rgb,sp)}ctx.save();ctx.globalAlpha*=clamp(a);ctx.drawImage(sp,x-r,y-r,r*2,r*2);ctx.restore()}
 function seam(ctx,w,h){ctx.moveTo(-w/2,-h/2+h*.115);for(let i=1;i<=16;i++)ctx.lineTo(-w/2+w*i/16,-h/2+h*(.115+(rng(i+10)-.5)*.035));}
 function foil(ctx,img,x,y,w,h,rotation,part,alpha,sheen,accent){
  if(alpha<=.005)return;ctx.save();ctx.translate(x,y);ctx.rotate(rotation);ctx.globalAlpha=clamp(alpha);
@@ -39,10 +39,11 @@ function cardRaw(ctx,x,y,w,h,r,alpha,premium=false){
  ctx.restore();
 }
 const backs=new Map();
-function card(ctx,x,y,w,h,r,alpha,premium=false){if(alpha<=.005)return;let sp=backs.get(premium);if(!sp){sp=document.createElement("canvas");sp.width=sp.height=448;cardRaw(sp.getContext("2d"),224,224,184,266,0,1,premium);backs.set(premium,sp)}ctx.save();ctx.translate(x,y);ctx.rotate(r);ctx.globalAlpha=clamp(alpha);let sx=w/184,sy=h/266;ctx.drawImage(sp,-224*sx,-224*sy,448*sx,448*sy);ctx.restore()}
+function card(ctx,x,y,w,h,r,alpha,premium=false){if(alpha<=.005)return;let sp=backs.get(premium);if(!sp){sp=document.createElement("canvas");sp.width=sp.height=896;cardRaw(sp.getContext("2d"),448,448,368,532,0,1,premium); /*v176 2x back sprite*/backs.set(premium,sp)}ctx.save();ctx.translate(x,y);ctx.rotate(r);ctx.globalAlpha=clamp(alpha);let sx=w/368,sy=h/532;ctx.drawImage(sp,-448*sx,-448*sy,896*sx,896*sy);ctx.restore()}
 function bolt(ctx,x1,y1,x2,y2,seed,accent,a){
  ctx.save();ctx.globalAlpha=clamp(a);ctx.strokeStyle=accent;ctx.lineWidth=2;let x=x1,y=y1;ctx.beginPath();ctx.moveTo(x,y);for(let k=1;k<8;k++){x=lerp(x1,x2,k/8)+(rng(seed+k)-.5)*38;y=lerp(y1,y2,k/8)+(rng(seed+k+90)-.5)*30;ctx.lineTo(x,y)}ctx.lineTo(x2,y2);ctx.stroke();ctx.strokeStyle='#fff';ctx.lineWidth=.7;ctx.stroke();ctx.restore()
 }
+let _vig=null;function vignette(ctx){if(!_vig){_vig=ctx.createRadialGradient(480,260,155,480,260,565);_vig.addColorStop(0,'rgba(0,0,0,0)');_vig.addColorStop(1,'rgba(0,0,0,.77)')}return _vig}
 function render(ctx,time,{theme='rookie',pack,arena,count,premiumSlots=[],lowQuality=false}={}){
  const t=clamp(time,0,DURATION),m=THEMES[theme]||THEMES.rookie,n=clamp(Math.floor(count??m.count),1,7),rgb=m.rgb;
  ctx.save();ctx.setTransform(ctx.canvas.width/W,0,0,ctx.canvas.height/H,0,0);
@@ -54,9 +55,9 @@ function render(ctx,time,{theme='rookie',pack,arena,count,premiumSlots=[],lowQua
  glow(ctx,480,280,270,rgb,.13+.22*charge);glow(ctx,480,425,240,rgb,.12+.22*burst);
  if(m.motif==='spotlights'||m.motif==='sparks'){ctx.save();ctx.globalCompositeOperation='screen';for(let i=0;i<4;i++){const ox=i<2?110+i*80:850-(i-2)*80,tx=480+Math.sin(t*.7+i*1.8)*140;const g=ctx.createLinearGradient(ox,55,tx,430);g.addColorStop(0,rgba(rgb,.13*entry));g.addColorStop(1,rgba(rgb,0));ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(ox,55);ctx.lineTo(tx-85,450);ctx.lineTo(tx+85,450);ctx.closePath();ctx.fill()}ctx.restore()}
  // floor vignette and atmospheric motes
- const v=ctx.createRadialGradient(480,260,155,480,260,565);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.77)');ctx.fillStyle=v;ctx.fillRect(0,0,W,H);
+ ctx.fillStyle=vignette(ctx);ctx.fillRect(0,0,W,H); /*v177 cached*/
  ctx.save();ctx.globalCompositeOperation='screen';
- for(let i=0;i<(lowQuality?20:42);i++){const ph=(rng(i+8)+t*(.065+rng(i+80)*.07))%1,x=100+rng(i+33)*760+Math.sin(t+i)*10,y=470-ph*390,sz=.5+rng(i)*1.8;ctx.fillStyle=rgba(rgb,(.2+.5*charge)*(1-ph)*entry);ctx.fillRect(x,y,sz,sz)}
+ for(let i=0;i<(lowQuality?14:30);i++){const ph=(rng(i+8)+t*(.065+rng(i+80)*.07))%1,x=100+rng(i+33)*760+Math.sin(t+i)*10,y=470-ph*390,sz=.5+rng(i)*1.8;ctx.fillStyle=rgba(rgb,(.2+.5*charge)*(1-ph)*entry);ctx.fillRect(x,y,sz,sz)}
  ctx.restore();
  const w=244*(.83+.17*entry+.022*Math.sin(t*8)*charge),h=w*1040/720;
  const bob=Math.sin(t*3.1)*4,rot=(1-entry)*-.12+Math.sin(t*3.6)*.016*charge+Math.sin(t*100)*.009*tear*(1-burst),px=480+Math.sin(t*62)*2.6*tear*(1-burst),py=270+(1-entry)*75+bob+out*112;
@@ -69,7 +70,7 @@ function render(ctx,time,{theme='rookie',pack,arena,count,premiumSlots=[],lowQua
   if(m.motif==='lightning'&&charge>.12){for(let k=0;k<3;k++){const phase=(t*6+k*.41)%1;bolt(ctx,480+(k-1)*158,72+k*13,px+(k-1)*85,seamY+55,Math.floor(t*14)*31+k*66,m.accent,Math.pow(1-phase,4)*charge*.8)}}
  }
  // Opened body behind emerging cards. Top strips drift away after the tear travels.
- let ba=entry*(1-smooth((t-2.42)/.52));
+ let ba=t>=2.65?0:entry*(1-smooth((t-2.18)/.42)); /*v177 pack fully gone by 2.6s, never floats behind settled cards*/
  if(t<1.65)foil(ctx,pack,px,py,w,h,rot,'full',entry,charge,m.accent);
  else{
   foil(ctx,pack,px,py,w,h,rot,'bottom',ba,charge,m.accent);
@@ -79,7 +80,7 @@ function render(ctx,time,{theme='rookie',pack,arena,count,premiumSlots=[],lowQua
  // A fast ripping seam before separation. No strobing.
  if(t>=1.43&&t<1.65){let sw=smooth((t-1.43)/.22);ctx.save();ctx.strokeStyle=rgba(rgb,.85);ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(px-w/2,seamY);ctx.lineTo(px-w/2+w*sw,seamY);ctx.stroke();glow(ctx,px-w/2+w*sw,seamY,44,rgb,.65);ctx.restore()}
  // Real foil flecks burst outward and then disappear.
- if(t>=1.69&&t<3.22){const age=t-1.69;ctx.save();ctx.globalCompositeOperation='screen';for(let i=0;i<(lowQuality?32:62);i++){let a=clamp(1-age/(.55+rng(i+4)*1.05)),ang=rng(i+100)*Math.PI*2,sp=80+rng(i+55)*300,xx=480+Math.cos(ang)*sp*age,yy=seamY+Math.sin(ang)*sp*age+75*age*age;ctx.save();ctx.translate(xx,yy);ctx.rotate(ang+age*(rng(i)*9-4));ctx.fillStyle=rgba(i%4===0?'255,255,255':rgb,a*.9);ctx.fillRect(-2,-1,3+rng(i+6)*9,1+rng(i+42)*3);ctx.restore()}ctx.restore()}
+ if(t>=1.69&&t<3.22){const age=t-1.69;ctx.save();ctx.globalCompositeOperation='screen';for(let i=0;i<(lowQuality?20:44);i++){let a=clamp(1-age/(.55+rng(i+4)*1.05)),ang=rng(i+100)*Math.PI*2,sp=80+rng(i+55)*300,xx=480+Math.cos(ang)*sp*age,yy=seamY+Math.sin(ang)*sp*age+75*age*age;ctx.save();ctx.translate(xx,yy);ctx.rotate(ang+age*(rng(i)*9-4));ctx.fillStyle=rgba(i%4===0?'255,255,255':rgb,a*.9);ctx.fillRect(-2,-1,3+rng(i+6)*9,1+rng(i+42)*3);ctx.restore()}ctx.restore()}
  if(t>=2.02){const q=clamp((t-2.02)/.67);ctx.save();ctx.globalCompositeOperation='screen';glow(ctx,480,229,150+q*210,rgb,(1-q)*.47);ctx.strokeStyle=rgba(rgb,(1-q)*.8);ctx.lineWidth=3*(1-q)+.6;ctx.beginPath();ctx.ellipse(480,260,35+q*420,16+q*220,0,0,Math.PI*2);ctx.stroke();ctx.restore()}
  // Show the entire award array in a non-overlapping overview row, no rarity identity.
  if(t>2.06){const gap=16,cw=Math.min(184,(840-gap*(n-1))/n),ch=cw*1040/720,step=cw+gap;for(let i=0;i<n;i++){
