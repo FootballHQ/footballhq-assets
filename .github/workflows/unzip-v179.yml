@@ -1,0 +1,39 @@
+name: unzip-v179
+on:
+  push:
+    paths:
+      - 'assets-upload-v179.zip'
+permissions:
+  contents: write
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip assets into pack-v5
+        run: |
+          set -eux
+          rm -rf /tmp/assets-v179
+          mkdir -p /tmp/assets-v179
+          unzip -o assets-upload-v179.zip -d /tmp/assets-v179
+          find /tmp/assets-v179 -type f | sort
+          SRC=$(find /tmp/assets-v179 -type d -name pack-v5 | head -n 1)
+          if [ -z "$SRC" ]; then
+            f=$(find /tmp/assets-v179 -type f \( -name integration.js -o -name pack-open.js -o -name polish.js -o -name carousel.js -o -name row-render.js -o -name test-integration.js \) | head -n 1)
+            SRC=$(dirname "$f")
+          fi
+          echo "SRC=$SRC"
+          test -n "$SRC"
+          test -d "$SRC"
+          mkdir -p turf-static/test/pack-v5
+          cp -a "$SRC"/. turf-static/test/pack-v5/
+          rm -rf turf-static/test/pack-v5/__MACOSX
+          find turf-static/test/pack-v5 -name .DS_Store -delete
+          rm -f assets-upload-v179.zip .github/workflows/unzip-v179.yml
+          git config user.name "FootballHQ"
+          git config user.email "269917203+FootballHQ@users.noreply.github.com"
+          git add -A turf-static/test/pack-v5 assets-upload-v179.zip .github/workflows/unzip-v179.yml
+          git status --short
+          git diff --cached --stat
+          git commit -m "Assets v179"
+          git push
