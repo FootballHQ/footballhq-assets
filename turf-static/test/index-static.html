@@ -33567,7 +33567,7 @@ html body #turfPackReveal .tpr-v5-hint{color:#a1b7c9;font-size:12px;font-weight:
 html body #turfPackReveal .tpr-v5-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 html body #turfPackReveal .tpr-v5-actions [hidden],html body #turfPackReveal .tpr-v5-hint[hidden]{display:none!important}
 html body #turfPackReveal .tpr-rowactions{flex-wrap:wrap}
-</style><script src="pack-v5/pack-open.js?v=62"></script><script src="pack-v5/carousel.js?v=62"></script><script src="pack-v5/row-render.js?v=62"></script><script src="pack-v5/polish.js?v=62"></script><script src="pack-v5/review-only/fire-reveal.js?v=62"></script><script src="pack-v5/review-only/storm-reveal.js?v=62"></script><script src="pack-v5/integration.js?v=62"></script>
+</style><script src="pack-v5/pack-open.js?v=177"></script><script src="pack-v5/carousel.js?v=177"></script><script src="pack-v5/row-render.js?v=177"></script><script src="pack-v5/polish.js?v=177"></script><script src="pack-v5/review-only/fire-reveal.js?v=177"></script><script src="pack-v5/review-only/storm-reveal.js?v=177"></script><script src="pack-v5/integration.js?v=177"></script>
 <script id="turf-packopen">
 /* TURF pack purchase (static): six packs, exact prices/odds, coins deducted
    from the local profile, cards granted + persisted to Locker/Collections.
@@ -33620,15 +33620,16 @@ function preloadPack(pulls){/*v167: decode+downscale EVERY pull (+arena/logo)
    never populated the cache load() reads, so it re-decoded anyway. */
  var cache=window.__turfImgCache||(window.__turfImgCache={});
  var jobs=[];
- function job(src,maxW,maxH,cors){if(!src)return;
+ function job(src,maxW,maxH,cors){if(!src)return; /*v176 original-res decode, shared promise, no downscale*/
   if(cache[src]&&cache[src].__v167ready)return;
-  jobs.push(new Promise(function(res){var im=new Image();
+  var prs=window.__turfImgPromises||(window.__turfImgPromises={});
+  if(prs[src]){jobs.push(prs[src].then(function(){}));return}
+  var pr=new Promise(function(res){var im=new Image();
    if(cors)im.crossOrigin='anonymous';
-   im.onload=function(){var done=function(){
-     try{var p=turfPrepImg(im,maxW,maxH);p.__v167ready=1;cache[src]=p}catch(e){cache[src]=im}
-     res()};
+   im.onload=function(){var done=function(){im.__v167ready=1;cache[src]=im;res(im)};
     if(im.decode)im.decode().then(done).catch(done);else done()};
-   im.onerror=function(){res()};im.src=src}))}
+   im.onerror=function(){res(null)};im.src=src});
+  prs[src]=pr;jobs.push(pr.then(function(){}))}
  pulls.forEach(function(x){job(x.card.art,768,1100,x.card.set!=='ICE')});
  job('promo-rarity/art/turf-t.png',120,120,true);
  job('promo-rarity/art/arena.jpg',960,540,true);
@@ -34182,9 +34183,12 @@ function reveal(pack,pulls,coins){ /* V5 sole presentation entry; rewards alread
  if(!o){o=document.createElement('div');o.id='turfPackReveal';document.body.appendChild(o)}
  o.onclick=null;setPhase('revealing');o.dataset.phase='revealing';PACK_STATE.revealStarted=Date.now();
  var cache=window.__turfImgCache||(window.__turfImgCache={});
- function load(src){if(!src)return Promise.resolve(null);if(cache[src])return Promise.resolve(cache[src]);
-  return new Promise(function(res){var im=new Image();im.onload=function(){var done=function(){var p=turfPrepImg(im,960,880);cache[src]=p;res(p)};
-   if(im.decode)im.decode().then(done,done);else done()};im.onerror=function(){res(null)};im.src=src})}
+ function load(src){if(!src)return Promise.resolve(null);if(cache[src])return Promise.resolve(cache[src]); /*v176 original res + shared promise*/
+  var prs=window.__turfImgPromises||(window.__turfImgPromises={});
+  if(prs[src])return prs[src];
+  var pr=new Promise(function(res){var im=new Image();im.onload=function(){var done=function(){cache[src]=im;res(im)};
+   if(im.decode)im.decode().then(done,done);else done()};im.onerror=function(){res(null)};im.src=src});
+  prs[src]=pr;return pr}
  function statsFor(c){var rar=String(c.rarity).toLowerCase(),stats=(window.TURF_CARD_STATS?window.TURF_CARD_STATS(c.id,rar):null)||c.stats||{};
   var vals=Object.values(stats).map(Number).filter(function(v){return isFinite(v)});
   return Object.assign({},c,{rarity:rar,number:c.num||parseInt(String(c.id).replace(/\D/g,''),10)||1,stats:stats,
@@ -34316,7 +34320,7 @@ window.TURF_PACK_POOLS=function(){
  return out};
 window.TURF_DEV_CHECKS=function(){
  var counts={};CATALOG.forEach(function(c){counts[c.set]=(counts[c.set]||0)+1});
- return{version:175,revealMode:PACK_STATE.revealMode||'v3-cinematic-arrow',pools:window.TURF_PACK_POOLS?window.TURF_PACK_POOLS():null,phase:PACK_STATE.phase,txId:PACK_STATE.txId,
+ return{version:177,revealMode:PACK_STATE.revealMode||'v3-cinematic-arrow',pools:window.TURF_PACK_POOLS?window.TURF_PACK_POOLS():null,phase:PACK_STATE.phase,txId:PACK_STATE.txId,
   pending:!!readPending(),catalog:CATALOG.length,sets:counts,
   packs:Object.keys(PACKS),preloads:PACK_STATE.preloads,
   particlesCapped:PACK_STATE.particlesCapped,
