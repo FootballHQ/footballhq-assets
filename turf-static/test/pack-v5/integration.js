@@ -24,7 +24,7 @@ function mount({overlay,pack,pulls,coins,ready,load,statsFor,sfx,muted,setMuted,
    status.textContent=(busy&&s.phase==='opening'?'Opening pack…':'Card '+(s.index+1)+' of '+cards.length)+' · Balance: '+Number(coins).toLocaleString()+' TURF Coins';
    hint.hidden=!(busy||isReady);hint.textContent=touch()?(busy?'Tap Skip Animation to advance.':cards.length===1?'Finish pack to view results.':'Swipe left or right to browse cards.'):(busy?'Hold ← or → to skip animations · B to exit':s.canFinish&&!s.canNext?'→ to view results · ← to browse · B to exit':'Use ← and → to browse · Hold either to skip · B to exit');
    skip.disabled=!busy;finishButton.hidden=!s.canFinish;updateSound();
-   if(isReady){paint(s);try{canvas.focus({preventScroll:true})}catch{}}
+   if(isReady){if(quality.level>0)quality.restore();paint(s); /*v173 full-res ready row*/try{canvas.focus({preventScroll:true})}catch{}}
    report({revealIndex:s.index,revealWaiting:isReady,revealMode:'v5-canvas-carousel',revealStarted:Date.now()});
  }
  function cleanup(){if(closed)return;closed=true;delete overlay.dataset.v5Active;unbind();root.removeEventListener('pagehide',cancel);try{currentAudio?.stop()}catch{}currentAudio=null;}
@@ -53,7 +53,12 @@ function mount({overlay,pack,pulls,coins,ready,load,statsFor,sfx,muted,setMuted,
    return{skip:()=>stop('skip'),cancel:()=>stop('cancel')};
  }
  const get=src=>src?Promise.resolve(load(src)).catch(()=>null):Promise.resolve(null);
- const preload=Promise.resolve(ready).catch(()=>{}).then(()=>Promise.all([get('promo-rarity/art/arena.jpg').then(im=>arena=im),get(themeArt).then(im=>packArt=im),get('promo-rarity/art/turf-t.png').then(im=>assets.logo=im),get('promo-ice/art/arena.webp').then(im=>assets.iceArena=im),get('promo-ice/art/turf-t.png').then(im=>assets.iceLogo=im),get('promo-ice/art/signature.png').then(im=>assets.iceSignature=im),get('promo-fire/arena.webp').then(im=>assets.fireArena=im),get('promo-fire/turf-t.png').then(im=>assets.fireLogo=im),get('promo-storm/arena.webp').then(im=>assets.stormArena=im),get('promo-storm/turf-t.png').then(im=>assets.stormLogo=im),...cards.map(c=>get(c.art).then(im=>{if(im)assets[c.art]=P.displayArt(im)}))]));
+ const promoSets=new Set(cards.map(c=>c.set)); /*v173 only load promo assets actually pulled*/
+ const preload=Promise.resolve(ready).catch(()=>{}).then(()=>{const jobs=[get('promo-rarity/art/arena.jpg').then(im=>arena=im),get(themeArt).then(im=>packArt=im),get('promo-rarity/art/turf-t.png').then(im=>assets.logo=im),...cards.map(c=>get(c.art).then(im=>{if(im)assets[c.art]=P.displayArt(im)}))];
+  if(promoSets.has('ICE'))jobs.push(get('promo-ice/art/arena.webp').then(im=>assets.iceArena=im),get('promo-ice/art/turf-t.png').then(im=>assets.iceLogo=im),get('promo-ice/art/signature.png').then(im=>assets.iceSignature=im));
+  if(promoSets.has('FIRE'))jobs.push(get('promo-fire/arena.webp').then(im=>assets.fireArena=im),get('promo-fire/turf-t.png').then(im=>assets.fireLogo=im));
+  if(promoSets.has('STORM'))jobs.push(get('promo-storm/arena.webp').then(im=>assets.stormArena=im),get('promo-storm/turf-t.png').then(im=>assets.stormLogo=im));
+  return Promise.all(jobs)});
  function open(n,done){
    let active=true,inner=null,timer=null;
    const start=()=>{if(!active||inner)return;clear(timer);inner=job({duration:OPEN.DURATION,done,audioSrc:'pack-v5/opening.mp3',draw:t=>OPEN.render(ctx,t,{theme,pack:packArt,arena,count:n,premiumSlots:rarities,lowQuality:quality.low})})};
