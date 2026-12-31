@@ -43,27 +43,45 @@ function card(ctx,x,y,w,h,r,alpha,premium=false){if(alpha<=.005)return;let sp=ba
 function bolt(ctx,x1,y1,x2,y2,seed,accent,a){
  ctx.save();ctx.globalAlpha=clamp(a);ctx.strokeStyle=accent;ctx.lineWidth=2;let x=x1,y=y1;ctx.beginPath();ctx.moveTo(x,y);for(let k=1;k<8;k++){x=lerp(x1,x2,k/8)+(rng(seed+k)-.5)*38;y=lerp(y1,y2,k/8)+(rng(seed+k+90)-.5)*30;ctx.lineTo(x,y)}ctx.lineTo(x2,y2);ctx.stroke();ctx.strokeStyle='#fff';ctx.lineWidth=.7;ctx.stroke();ctx.restore()
 }
+/*v178 opening background composite cached once (arena+dark+vignette was
+  3 full-screen 2048px blends every frame -- halfway tear freeze)*/
+const _bgs=new WeakMap();let _bgNone=null;
+function bgLayer(arena){const key=arena||null;let hit=key?_bgs.get(key):_bgNone;if(hit)return hit;
+ const c=document.createElement('canvas');c.width=1920;c.height=1080;const g=c.getContext('2d');g.scale(2,2);
+ g.fillStyle='#03080f';g.fillRect(0,0,W,H);
+ if(arena)g.drawImage(arena,0,0,W,H);
+ g.fillStyle='rgba(0,4,12,.37)';g.fillRect(0,0,W,H);
+ const v=g.createRadialGradient(480,260,155,480,260,565);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.77)');
+ g.fillStyle=v;g.fillRect(0,0,W,H);
+ if(key)_bgs.set(key,c);else _bgNone=c;return c}
+/*v178 pack art pre-scaled once to displayed backing size (244 logical =
+  ~520 backing px; source 720) with high smoothing: same displayed pixels,
+  no per-frame high-quality downscale of the original inside a clip*/
+const _packScaled=new WeakMap();
+function packImg(img){if(!img||!img.width)return img;let hit=_packScaled.get(img);if(hit)return hit;
+ if(img.width<=560){_packScaled.set(img,img);return img}
+ const c=document.createElement('canvas');c.width=560;c.height=Math.round(560*img.height/img.width);
+ const g=c.getContext('2d');g.imageSmoothingEnabled=true;try{g.imageSmoothingQuality='high'}catch(e){}
+ g.drawImage(img,0,0,c.width,c.height);_packScaled.set(img,c);return c}
 let _vig=null;function vignette(ctx){if(!_vig){_vig=ctx.createRadialGradient(480,260,155,480,260,565);_vig.addColorStop(0,'rgba(0,0,0,0)');_vig.addColorStop(1,'rgba(0,0,0,.77)')}return _vig}
 function render(ctx,time,{theme='rookie',pack,arena,count,premiumSlots=[],lowQuality=false}={}){
  const t=clamp(time,0,DURATION),m=THEMES[theme]||THEMES.rookie,n=clamp(Math.floor(count??m.count),1,7),rgb=m.rgb;
  ctx.save();ctx.setTransform(ctx.canvas.width/W,0,0,ctx.canvas.height/H,0,0);
- ctx.fillStyle='#03080f';ctx.fillRect(0,0,W,H);
  const entry=ease(t/.65),charge=smooth((t-.55)/1.12),tear=clamp((t-1.65)/.42),burst=clamp((t-2.07)/.48),out=ease((t-2.2)/1.2),settle=smooth((t-2.5)/1.15);
- if(arena){ctx.globalAlpha=.28+.50*entry;ctx.drawImage(arena,0,0,W,H);ctx.globalAlpha=1}
- ctx.fillStyle=rgba('0,4,12',.44-.15*charge);ctx.fillRect(0,0,W,H);
+ ctx.fillStyle='#03080f';ctx.fillRect(0,0,W,H);
+ ctx.globalAlpha=.30+.70*entry;ctx.drawImage(bgLayer(arena),0,0,W,H);ctx.globalAlpha=1; /*v178 one cached blend*/
  // Diffuse stadium lighting, floor halo and controlled beams.
- glow(ctx,480,280,270,rgb,.13+.22*charge);glow(ctx,480,425,240,rgb,.12+.22*burst);
- if(m.motif==='spotlights'||m.motif==='sparks'){ctx.save();ctx.globalCompositeOperation='screen';for(let i=0;i<4;i++){const ox=i<2?110+i*80:850-(i-2)*80,tx=480+Math.sin(t*.7+i*1.8)*140;const g=ctx.createLinearGradient(ox,55,tx,430);g.addColorStop(0,rgba(rgb,.13*entry));g.addColorStop(1,rgba(rgb,0));ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(ox,55);ctx.lineTo(tx-85,450);ctx.lineTo(tx+85,450);ctx.closePath();ctx.fill()}ctx.restore()}
- // floor vignette and atmospheric motes
- ctx.fillStyle=vignette(ctx);ctx.fillRect(0,0,W,H); /*v177 cached*/
- ctx.save();ctx.globalCompositeOperation='screen';
+ glow(ctx,480,280,270,rgb,.13+.22*charge);if(!lowQuality)glow(ctx,480,425,240,rgb,.12+.22*burst); /*v178 shed big glow when slow*/
+ if(m.motif==='spotlights'||m.motif==='sparks'){ctx.save();/*v178 source-over: screen blends force slow raster path*/for(let i=0;i<4;i++){const ox=i<2?110+i*80:850-(i-2)*80,tx=480+Math.sin(t*.7+i*1.8)*140;const g=ctx.createLinearGradient(ox,55,tx,430);g.addColorStop(0,rgba(rgb,.13*entry));g.addColorStop(1,rgba(rgb,0));ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(ox,55);ctx.lineTo(tx-85,450);ctx.lineTo(tx+85,450);ctx.closePath();ctx.fill()}ctx.restore()}
+ // floor vignette is in bgLayer (v178)
+ ctx.save();/*v178 source-over: screen blends force slow raster path*/
  for(let i=0;i<(lowQuality?14:30);i++){const ph=(rng(i+8)+t*(.065+rng(i+80)*.07))%1,x=100+rng(i+33)*760+Math.sin(t+i)*10,y=470-ph*390,sz=.5+rng(i)*1.8;ctx.fillStyle=rgba(rgb,(.2+.5*charge)*(1-ph)*entry);ctx.fillRect(x,y,sz,sz)}
  ctx.restore();
  const w=244*(.83+.17*entry+.022*Math.sin(t*8)*charge),h=w*1040/720;
  const bob=Math.sin(t*3.1)*4,rot=(1-entry)*-.12+Math.sin(t*3.6)*.016*charge+Math.sin(t*100)*.009*tear*(1-burst),px=480+Math.sin(t*62)*2.6*tear*(1-burst),py=270+(1-entry)*75+bob+out*112;
  const seamY=py-h/2+h*.115;
  if(t<2.34){
-  ctx.save();ctx.globalCompositeOperation='screen';
+  ctx.save();/*v178 source-over: screen blends force slow raster path*/
   const a=charge*(1-burst);glow(ctx,px,py,190,rgb,.33*a);
   ctx.strokeStyle=rgba(rgb,.6*a);ctx.lineWidth=1.4;for(let k=0;k<3;k++){ctx.beginPath();ctx.ellipse(480,410,100+k*33+Math.sin(t*4+k)*10,16+k*7,0,0,Math.PI*2);ctx.stroke()}
   ctx.restore();
@@ -71,17 +89,17 @@ function render(ctx,time,{theme='rookie',pack,arena,count,premiumSlots=[],lowQua
  }
  // Opened body behind emerging cards. Top strips drift away after the tear travels.
  let ba=t>=2.65?0:entry*(1-smooth((t-2.18)/.42)); /*v177 pack fully gone by 2.6s, never floats behind settled cards*/
- if(t<1.65)foil(ctx,pack,px,py,w,h,rot,'full',entry,charge,m.accent);
+ if(t<1.65)foil(ctx,packImg(pack),px,py,w,h,rot,'full',entry,charge,m.accent);
  else{
-  foil(ctx,pack,px,py,w,h,rot,'bottom',ba,charge,m.accent);
-  const peel=ease((t-1.78)/.44);foil(ctx,pack,px+peel*154,py-peel*132,w,h,rot+peel*.76,'top',ba*(1-smooth((t-2.06)/.42)),0,m.accent);
+  foil(ctx,packImg(pack),px,py,w,h,rot,'bottom',ba,charge,m.accent);
+  const peel=ease((t-1.78)/.44);foil(ctx,packImg(pack),px+peel*154,py-peel*132,w,h,rot+peel*.76,'top',ba*(1-smooth((t-2.06)/.42)),0,m.accent);
   if(t<2.32){ctx.save();ctx.translate(px,py);ctx.rotate(rot);ctx.strokeStyle=rgba(rgb,1-burst);ctx.lineWidth=5;ctx.beginPath();seam(ctx,w,h);ctx.stroke();ctx.strokeStyle=rgba('255,255,255',1-burst);ctx.lineWidth=1.4;ctx.stroke();ctx.restore();glow(ctx,px-w/2+w*tear,seamY,47,rgb,.65*(1-burst))}
  }
  // A fast ripping seam before separation. No strobing.
  if(t>=1.43&&t<1.65){let sw=smooth((t-1.43)/.22);ctx.save();ctx.strokeStyle=rgba(rgb,.85);ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(px-w/2,seamY);ctx.lineTo(px-w/2+w*sw,seamY);ctx.stroke();glow(ctx,px-w/2+w*sw,seamY,44,rgb,.65);ctx.restore()}
  // Real foil flecks burst outward and then disappear.
- if(t>=1.69&&t<3.22){const age=t-1.69;ctx.save();ctx.globalCompositeOperation='screen';for(let i=0;i<(lowQuality?20:44);i++){let a=clamp(1-age/(.55+rng(i+4)*1.05)),ang=rng(i+100)*Math.PI*2,sp=80+rng(i+55)*300,xx=480+Math.cos(ang)*sp*age,yy=seamY+Math.sin(ang)*sp*age+75*age*age;ctx.save();ctx.translate(xx,yy);ctx.rotate(ang+age*(rng(i)*9-4));ctx.fillStyle=rgba(i%4===0?'255,255,255':rgb,a*.9);ctx.fillRect(-2,-1,3+rng(i+6)*9,1+rng(i+42)*3);ctx.restore()}ctx.restore()}
- if(t>=2.02){const q=clamp((t-2.02)/.67);ctx.save();ctx.globalCompositeOperation='screen';glow(ctx,480,229,150+q*210,rgb,(1-q)*.47);ctx.strokeStyle=rgba(rgb,(1-q)*.8);ctx.lineWidth=3*(1-q)+.6;ctx.beginPath();ctx.ellipse(480,260,35+q*420,16+q*220,0,0,Math.PI*2);ctx.stroke();ctx.restore()}
+ if(t>=1.69&&t<3.22){const age=t-1.69;ctx.save();/*v178 source-over: screen blends force slow raster path*/for(let i=0;i<(lowQuality?20:44);i++){let a=clamp(1-age/(.55+rng(i+4)*1.05)),ang=rng(i+100)*Math.PI*2,sp=80+rng(i+55)*300,xx=480+Math.cos(ang)*sp*age,yy=seamY+Math.sin(ang)*sp*age+75*age*age;ctx.save();ctx.translate(xx,yy);ctx.rotate(ang+age*(rng(i)*9-4));ctx.fillStyle=rgba(i%4===0?'255,255,255':rgb,a*.9);ctx.fillRect(-2,-1,3+rng(i+6)*9,1+rng(i+42)*3);ctx.restore()}ctx.restore()}
+ if(t>=2.02){const q=clamp((t-2.02)/.67);ctx.save();/*v178 source-over: screen blends force slow raster path*/glow(ctx,480,229,150+q*210,rgb,(1-q)*.47);ctx.strokeStyle=rgba(rgb,(1-q)*.8);ctx.lineWidth=3*(1-q)+.6;ctx.beginPath();ctx.ellipse(480,260,35+q*420,16+q*220,0,0,Math.PI*2);ctx.stroke();ctx.restore()}
  // Show the entire award array in a non-overlapping overview row, no rarity identity.
  if(t>2.06){const gap=16,cw=Math.min(184,(840-gap*(n-1))/n),ch=cw*1040/720,step=cw+gap;for(let i=0;i<n;i++){
   const p=ease((t-2.06-i*.052)/.93),x=480+(i-(n-1)/2)*step,y=lerp(350,255,p)-Math.sin(p*Math.PI)*68;

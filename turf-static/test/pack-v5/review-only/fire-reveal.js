@@ -23,7 +23,7 @@ function createScene({card,image,logo,background,effects={}}){
 /* Procedural tapered flame ribbons. Fire moves in 3-D around the ignition core.
    No bitmap plume, particle atlas, meteor, or shell. */
 function tapered(c,points,width,col,alpha,blur=0){
- if(alpha<=.002)return;c.save();c.globalAlpha=clamp(alpha);c.fillStyle=col;if(blur){c.shadowColor=col;c.shadowBlur=blur}
+ if(alpha<=.002)return;c.save();c.globalAlpha=clamp(alpha);c.fillStyle=col;/*v178 tapered layers carry glow, no shadowBlur*/
  let l=[],r=[];for(let i=0;i<points.length;i++){
   let a=points[Math.max(0,i-1)],b=points[Math.min(points.length-1,i+1)],dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)||1,ww=points[i].w*width;
   l.push([points[i].x-dy/len*ww,points[i].y+dx/len*ww]);r.push([points[i].x+dy/len*ww,points[i].y-dx/len*ww])
@@ -39,17 +39,17 @@ function ribbon(c,t,x,y,h,radius,phase,opacity){
   let w=(Math.sin(Math.PI*v)**.72)*(.80+.20*Math.sin(t*6-v*17+phase))*(1-.43*v);
   pts.push({x:xx,y:yy,w})
  }
- c.save();c.globalCompositeOperation='screen';
+ c.save();/*v178 source-over*/
  let grd=c.createLinearGradient(x,y,x,y-h);grd.addColorStop(0,'#ffdd6a');grd.addColorStop(.23,'#ff9b25');grd.addColorStop(.63,'#ff4c0b');grd.addColorStop(1,'#6e0900');
  tapered(c,pts,25, '#b21b05',opacity*.42,16);tapered(c,pts,15,grd,opacity*.88);tapered(c,pts,5.5,'#ffc773',opacity*.81);tapered(c,pts,1.5,'#fff0c8',opacity*.70);c.restore()
 }
 function flameTongue(c,t,x,y,h,w,phase,opacity){
- if(h<8||opacity<=0)return;c.save();c.translate(x,y);c.globalCompositeOperation='screen';let d=Math.sin(t*4.2+phase)*w*.65,twist=Math.cos(t*3.7+phase)*w*.48;
+ if(h<8||opacity<=0)return;c.save();c.translate(x,y);/*v178 source-over*/let d=Math.sin(t*4.2+phase)*w*.65,twist=Math.cos(t*3.7+phase)*w*.48;
  let g=c.createLinearGradient(0,0,0,-h);g.addColorStop(0,'#fff0a0');g.addColorStop(.24,'#ff9d27');g.addColorStop(.63,'#ff3f05');g.addColorStop(1,'#7b100000');
- c.globalAlpha=opacity;c.fillStyle=g;c.shadowColor='#eb460b';c.shadowBlur=15;
+ c.globalAlpha=opacity;c.fillStyle=g;/*v178*/
  c.beginPath();c.moveTo(-w*.45,0);c.bezierCurveTo(-w*.9,-h*.29,d-w*.45,-h*.47,d+twist,-h);
  c.bezierCurveTo(d+w*.08,-h*.54,w*.55,-h*.38,w*.42,0);c.bezierCurveTo(w*.15,12,-w*.15,12,-w*.45,0);c.fill();
- c.shadowBlur=0;c.globalAlpha=opacity*.8;let gg=c.createLinearGradient(0,0,0,-h*.65);gg.addColorStop(0,'#fff4bc');gg.addColorStop(.25,'#ffc759');gg.addColorStop(1,'#ff700000');c.fillStyle=gg;
+ c.globalAlpha=opacity*.8;let gg=c.createLinearGradient(0,0,0,-h*.65);gg.addColorStop(0,'#fff4bc');gg.addColorStop(.25,'#ffc759');gg.addColorStop(1,'#ff700000');c.fillStyle=gg;
  c.beginPath();c.moveTo(-w*.18,0);c.bezierCurveTo(-w*.33,-h*.20,d*.4-w*.08,-h*.38,d*.62,-h*.68);c.bezierCurveTo(d*.31+w*.14,-h*.32,w*.24,-h*.17,w*.18,0);c.closePath();c.fill();c.restore()
 }
 /* Real-time flame field. A tiny procedural fluid-like density/temperature buffer
@@ -82,7 +82,7 @@ function updateFire(f,t){
  ctx.putImageData(buf,0,0)
 }
 function field(c,s,t,x,y,w,h,alpha){
- if(!s.fire||alpha<=0||h<8)return;updateFire(s.fire,t);c.save();c.globalAlpha=clamp(alpha);c.globalCompositeOperation='screen';c.drawImage(s.fire.cv,x-w/2,y-h,w,h);c.restore()
+ if(!s.fire||alpha<=0||h<8)return;updateFire(s.fire,t);c.save();c.globalAlpha=clamp(alpha);/*v178 source-over*/c.drawImage(s.fire.cv,x-w/2,y-h,w,h);c.restore()
 }
 function furnace(c,s,t,q,alpha){
  if(alpha<=.002)return;let p=s.theme.power,k=ease((q-.10)/.85),x=480,y=437,hh=lerp(112,385,k)*(.67+.33*p),rad=lerp(48,142,k)*(.8+.2*p);
@@ -94,15 +94,15 @@ function furnace(c,s,t,q,alpha){
  field(c,s,t,x,y+6,rad*2.9,hh,alpha*.97);if(k>.33)field(c,s,t,x-8,y+5,rad*2.0,hh*.91,alpha*.45*ease((k-.33)/.5));
  // One slender, intermittently visible flame filament guides the vortex.
  let pts=[];for(let i=0;i<=48;i++){let v=i/48,a=t*2.3-v*6.8,rr=rad*(1-.68*v)*(.75+.13*Math.sin(v*10+t*4));pts.push({x:x+Math.cos(a)*rr,y:y-hh*v+Math.sin(a)*rr*.14,w:Math.sin(Math.PI*v)**1.4})}
- c.save();c.globalCompositeOperation='screen';tapered(c,pts,5,'#ff650b',alpha*.37,7);tapered(c,pts,1.2,'#ffce83',alpha*.69);c.restore();
+ c.save();/*v178 source-over*/tapered(c,pts,5,'#ff650b',alpha*.37,7);tapered(c,pts,1.2,'#ffce83',alpha*.69);c.restore();
  // Discrete drifting cinders stay around the column rather than blanket the frame.
- c.globalCompositeOperation='screen';for(let i=0;i<38;i++){let v=(i/38+t*.28)%1,a=i*2.399+t*2.8-v*6.4,r=rad*(.78+.38*Math.sin(v*Math.PI));let px=x+Math.cos(a)*r,py=y-hh*v+Math.sin(a)*r*.13;
+ /*v178 source-over*/for(let i=0;i<38;i++){let v=(i/38+t*.28)%1,a=i*2.399+t*2.8-v*6.4,r=rad*(.78+.38*Math.sin(v*Math.PI));let px=x+Math.cos(a)*r,py=y-hh*v+Math.sin(a)*r*.13;
  c.globalAlpha=alpha*Math.sin(v*Math.PI)*(.3+.6*(i%3)/2);c.fillStyle=i%4===0?'#fff1bd':'#ff902d';c.fillRect(px,py,1.2+(i%3)*.5,2.3+(i%3)*1.5);}
  c.restore()
 }
 function controlledBurst(c,s,t,dt){
  let p=s.theme.power,life=1-ease(dt/1.48);if(life<=0)return;
- c.save();c.globalCompositeOperation='screen';
+ c.save();/*v178 source-over*/
  let core=1-ease(dt/.9);glow(c,480,370,170+90*ease(dt/.6),'#ff5b09',life*.42*p);
  field(c,s,t,480,440,350+220*out(dt/.45),420+90*p,core*.87*p);
  let q=out(dt/1.12);ellipse(c,480,434,64+435*q,13+90*q,'#ff6e18',life*.42*p,5);ellipse(c,480,434,64+435*q,13+90*q,'#ffc178',life*.83*p,1.8);
@@ -119,7 +119,7 @@ function lava(c,s,t,charge,after){
 }
 function particles(c,s,t,charge,dt){
  let intensity=s.theme.power;c.save();
- c.globalCompositeOperation='screen';
+ /*v178 source-over*/
  for(let e of s.embers){let y=(e.y-t*e.speed*(.65+charge*1.8)+H*30)%H,wind=(1-y/H)*Math.sin(t*1.9+e.phase)*(15+charge*160),x=(e.x+wind+W)%W;
   let a=(.08+e.z*.38)*(0.35+charge*.65);c.globalAlpha=a; c.fillStyle=e.z>.6?'#ffdc7d':'#ff5b13';let w=.65+e.z*2.0;
   c.fillRect(x,y,w,2+w*(.7+2*charge));
@@ -161,7 +161,7 @@ function draw(c,s,t,width=W,height=H){
   let ww=lerp(146,250,rise),hh=ww*1040/720;
   if(rise>0){c.save();c.globalAlpha=ease((dt-.12)/.37);c.translate(cx,cy);
    glow(c,0,0,190,s.theme.tint,.16+.15*storm);
-   c.shadowColor=s.theme.tint;c.shadowBlur=18;rect(c,-ww/2-4,-hh/2-4,ww+8,hh+8,12,'#230b08',s.theme.tint,2);c.shadowBlur=0;c.drawImage(s.image,-ww/2,-hh/2,ww,hh);c.restore();
+   /*v178 glow sprite carries halo*/rect(c,-ww/2-4,-hh/2-4,ww+8,hh+8,12,'#230b08',s.theme.tint,2);c.drawImage(s.image,-ww/2,-hh/2,ww,hh);c.restore();
    // Short remnant flames at the card's pedestal, receding from the artwork.
    field(c,s,t,cx,cy+hh/2+8,ww*1.02,(30+64*storm)*p,.16+storm*.40)
   }

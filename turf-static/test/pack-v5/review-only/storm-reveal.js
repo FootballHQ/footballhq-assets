@@ -23,8 +23,8 @@ function createScene({card,image,logo,background}){
 function bolt(c,x0,y0,x1,y1,seed,alpha=1,power=1,branches=2){
  if(alpha<=.001)return;let r=rnd(seed),pts=[[x0,y0]],n=12,dx=x1-x0,dy=y1-y0,ln=Math.hypot(dx,dy)||1;
  for(let i=1;i<n;i++){let q=i/n,per=(r()-.5)*57*power*Math.sin(Math.PI*q);pts.push([lerp(x0,x1,q)-dy/ln*per,lerp(y0,y1,q)+dx/ln*per])}pts.push([x1,y1]);
- c.save();c.globalCompositeOperation='screen';c.globalAlpha=alpha*.32;c.shadowColor='#8856ff';c.shadowBlur=15;line(c,pts,'#416cff',9*power);
- c.shadowBlur=0;c.globalAlpha=alpha*.78;line(c,pts,'#80aaff',3.4*power);
+ c.save();/*v178 source-over*/c.globalAlpha=alpha*.32;/*v178 wide stroke carries glow*/line(c,pts,'#416cff',9*power);
+ c.globalAlpha=alpha*.78;line(c,pts,'#80aaff',3.4*power);
  c.globalAlpha=alpha;line(c,pts,'#e9fbff',1.15*power);
  if(branches){for(let j=0;j<branches;j++){let i=2+Math.floor(r()*7),a=pts[i],offset=(r()-.5)*110*power,b=[a[0]+dx*.16+offset,a[1]+dy*.22+20],mid=[(a[0]+b[0])/2+(r()-.5)*24,(a[1]+b[1])/2+(r()-.5)*22];c.globalAlpha=alpha*.5;line(c,[a,mid,b],'#8eaaff',1.25*power)}}
  c.restore()
@@ -68,7 +68,7 @@ function draw(c,s,t,width=W,height=H){
    for(let sp of s.sparks){let d=dt-sp.d;if(d<0||d>1.1)continue;let a=(1-d/1.1)*sp.z,xx=480+Math.cos(sp.a)*sp.v*d,yy=392+Math.sin(sp.a)*sp.v*d*.57;c.save();c.globalAlpha=a;c.strokeStyle='#d4f5ff';c.lineWidth=.8+sp.z;c.beginPath();c.moveTo(xx,yy);c.lineTo(xx-Math.cos(sp.a)*12,yy-Math.sin(sp.a)*8);c.stroke();c.restore()}
   }
   let rise=out((dt-.10)/.97),move=ease((dt-1.17)/1.05),cx=lerp(480,720,move),cy=lerp(335,270,rise),ww=lerp(90,250,rise),hh=ww*1040/720;
-  if(rise>0){c.save();c.globalAlpha=ease((dt-.10)/.40);c.translate(cx,cy);glow(c,0,0,165,s.theme.tint,.16+.11*tail);c.shadowColor=s.theme.tint;c.shadowBlur=16;rect(c,-ww/2-4,-hh/2-4,ww+8,hh+8,12,'#0d1530',s.theme.tint,2);c.shadowBlur=0;c.drawImage(s.image,-ww/2,-hh/2,ww,hh);c.restore();}
+  if(rise>0){c.save();c.globalAlpha=ease((dt-.10)/.40);c.translate(cx,cy);glow(c,0,0,165,s.theme.tint,.16+.11*tail);/*v178*/rect(c,-ww/2-4,-hh/2-4,ww+8,hh+8,12,'#0d1530',s.theme.tint,2);c.drawImage(s.image,-ww/2,-hh/2,ww,hh);c.restore();}
   if(dt>.28&&dt<1.35){let a=1-ease((dt-.28)/1.07);bolt(c,cx-ww*.53,cy-hh*.42,cx-ww*.53,cy+hh*.43,Math.floor(t*8)*31,a*.80,.57,1);bolt(c,cx+ww*.53,cy-hh*.30,cx+ww*.53,cy+hh*.50,Math.floor(t*8)*33+77,a*.65,.58,1);}
   statPanel(c,s,dt);
   if(dt>2.3){c.save();c.globalAlpha=ease((dt-2.3)/.6);track(c,s.card.rarity.toUpperCase()+'  •  STORM',720,483,18,s.theme.tint,3.8);c.restore()}

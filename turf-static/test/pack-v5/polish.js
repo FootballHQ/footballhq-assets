@@ -39,7 +39,11 @@ function quality(canvas,{threshold=20,required=5}={}){
  let slow=0,fast=0,level=0;
  function observe(ms){if(ms>threshold){slow++;fast=0;if(slow>=required)level=1}
   else if(ms<12){fast++;slow=0;if(fast>=45)level=0}else slow=0}
- return{sample(){return level>0},observe,resetSample(){slow=0},
+ /*v178 frame-gap quality: raster backlog freezes frames while JS draw
+   cost stays low, so gap -- not draw cost -- must shed particles*/
+ function observeGap(ms){if(ms>34){slow+=2;fast=0;if(slow>=required)level=1}
+  else if(ms<20){fast++;if(fast>=120){level=0;fast=0;slow=0}}}
+ return{sample(){return level>0},observe,observeGap,resetSample(){slow=0},
   restore(){level=0;slow=0;fast=0},get low(){return level>0},get level(){return level}};
 }
 // v176 highest resolution: backing store matches displayed CSS size x DPR
