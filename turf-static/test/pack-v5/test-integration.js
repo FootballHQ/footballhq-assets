@@ -36,5 +36,7 @@ const target=()=>({listeners:{},addEventListener(k,f){(this.listeners[k]??=[]).p
  assert.equal(singleSummary,1);assert.equal(singleBack,1);assert.equal(m3.active,false);assert.equal(frames.size,0);
  const m4=r.TurfPackV5.mount(cfg);await flush();await step(4500);assert.equal(state.revealWaiting,true);
  key('ArrowRight');assert.equal(singleSummary,2);assert.equal(m4.active,false);assert.equal(frames.size,0);
+ // Original elemental title has no opaque screen cover and disappears on time.
+ for(const name of ['ICE','FIRE','STORM']){const cn=createCanvas(960,540),cx=cn.getContext('2d');r.TurfPackPolish.promoTitle(cx,name,.46);const sample=cx.getImageData(0,0,960,540).data;let visible=0;for(let i=3;i<sample.length;i+=4)if(sample[i])visible++;assert(visible>1000&&visible<120000);assert.equal(cx.getImageData(480,90,1,1).data[3],0);cx.clearRect(0,0,960,540);r.TurfPackPolish.promoTitle(cx,name,1.05);assert.equal(cx.getImageData(480,262,1,1).data[3],0)}
  console.log('PASS: real adapter, three awards incl ICE, full wrapper, keyboard navigation, repeated keys, browse without replay, exact final summary, one audio source, deliberate holds, B exit with saved rewards.');
 })().catch(e=>{console.error(e);process.exit(1)})
