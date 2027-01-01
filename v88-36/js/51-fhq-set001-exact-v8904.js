@@ -12,12 +12,12 @@
   var EXACT={};
   for(var i=1;i<=20;i++){
     var id='tg'+String(i).padStart(3,'0');
-    EXACT[id]=ROOT+'001/'+id+'.png?v=8904';
+    EXACT[id]=ROOT+'001/'+id+'.png?v=9100';
   }
-  EXACT.tg021=ROOT+'021-pylonix-signature-exact.png?v=8904';
-  EXACT.tg022=ROOT+'022-visorcore-signature-exact.png?v=8904';
-  EXACT.tg023=ROOT+'023-stadion-signature-exact.png?v=8904';
-  EXACT.tg024=ROOT+'024-footsu-signature-exact.png?v=8904';
+  EXACT.tg021=ROOT+'021-pylonix-signature-exact.png?v=9100';
+  EXACT.tg022=ROOT+'022-visorcore-signature-exact.png?v=9100';
+  EXACT.tg023=ROOT+'023-stadion-signature-exact.png?v=9100';
+  EXACT.tg024=ROOT+'024-footsu-signature-exact.png?v=9100';
 
   function idOf(card){
     return String(card&&(card.id||card.value||card.cardId||card.cardID||card.card_id)||'').trim().toLowerCase();
