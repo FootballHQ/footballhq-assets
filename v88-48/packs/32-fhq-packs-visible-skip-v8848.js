@@ -141,7 +141,7 @@ function fhq8846InstallRoyalObsidian(){
   try{
     if(window.FHQ_V85_CARD_IMAGES){
       window.FHQ_V85_CARD_IMAGES.tg020=
-        'https://footballhq.github.io/footballhq-assets/001-gridiron/tg020-obsidian-royal-v3.png?v=8846';
+        'https://turftrials.com/v88-36/cards/001/tg020.png?v=9101';
     }
   }catch(e){}
 }

@@ -32,7 +32,7 @@
 
   function gridironExactUrl(id){
     id=String(id||'').toLowerCase();
-    return /^tg0(?:0[1-9]|1\d|20)$/.test(id) ? SET001_ROOT+id+'.png?v=8882' : '';
+    return /^tg0(?:0[1-9]|1\d|20)$/.test(id) ? SET001_ROOT+id+'.png?v=9101' : '';
   }
 
   /* Set 002 art registry: intentionally unchanged. */
