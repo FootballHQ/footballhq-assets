@@ -2394,7 +2394,13 @@ html.turf-v79-boot::before{content:""!important;
   radial-gradient(700px 420px at 50% 32%,rgba(59,130,246,.35),transparent 65%),
   radial-gradient(500px 320px at 82% 88%,rgba(124,58,237,.28),transparent 65%),
   linear-gradient(180deg,#050e1f,#030914)!important}
-html.turf-v79-boot::after{top:calc(42% + 96px)!important}
+html.turf-v79-boot::after{top:calc(42% + 96px)!important;
+ left:50%!important;right:auto!important;width:min(340px,82vw);transform:translateX(-50%);
+ height:36px;box-sizing:border-box;letter-spacing:clamp(1.8px,.7vw,4px)!important;
+ background:linear-gradient(90deg,#158bd8,#53d7ff,#b3f6ff) left bottom/var(--turf-load-progress,12%) 6px no-repeat,
+ linear-gradient(90deg,#14314b,#14314b) left bottom/100% 6px no-repeat;
+ transition:background-size 140ms ease-out}
+@media(prefers-reduced-motion:reduce){html.turf-v79-boot::after{transition:none}}
 /* 6) galaxy whole site */
 html body{background:
  radial-gradient(1000px 560px at 88% -12%,rgba(147,51,234,.34),transparent 62%),
@@ -8785,11 +8791,23 @@ html body #fhqSidebar .turf-logo-slot{background:radial-gradient(300px 120px at 
 <script id="turf-v79-boot">
 (function(){'use strict';document.documentElement.classList.add('turf-v79-boot');
 window.__TURF_V79__={errors:[],boot:Date.now()};
-function ready(){document.documentElement.classList.remove('turf-v79-boot');
- window.__TURF_V79__.readyAt=Date.now()-window.__TURF_V79__.boot}
+var root=document.documentElement,bootReady=false,finishing=false,done=false,progress=12;
+function advance(n){progress=Math.max(progress,n);root.style.setProperty('--turf-load-progress',progress+'%');}
+function release(){if(done)return;done=true;root.classList.remove('turf-v79-boot');
+ window.__TURF_V79__.readyAt=Date.now()-window.__TURF_V79__.boot;}
+function finishIfReady(){
+ if(done||finishing||!bootReady)return;
+ if(!root.classList.contains('turf-ready')&&!root.classList.contains('turf-login'))return;
+ finishing=true;advance(100);
+ var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ setTimeout(release,reduced?0:190);
+}
+function ready(){bootReady=true;advance(86);finishIfReady();}
 window.__TURF_V79__.reveal=ready;
-setTimeout(ready,4200); /* failsafe: never trap user behind splash */
+window.__TURF_V79__.finishIfReady=finishIfReady;
+setTimeout(function(){ready();if(!finishing)release();},4200); /* original hard failsafe */
 document.addEventListener('DOMContentLoaded',function(){
+ advance(64);
  var t0=Date.now();
  (function check(){
   var sb=document.querySelector('#fhqSidebar');
@@ -28874,7 +28892,7 @@ function coin(){
  document.querySelectorAll('#turfTopCoins').forEach(function(el){
   if(String(el.textContent).replace(/[^0-9]/g,'')!==String(val))el.textContent=String(val);});
 }
-function reveal(){brand();coin();document.documentElement.classList.add('turf-ready');}
+function reveal(){brand();coin();document.documentElement.classList.add('turf-ready');if(window.__TURF_V79__&&window.__TURF_V79__.finishIfReady)window.__TURF_V79__.finishIfReady();}
 function unlock(profile,token){
  if(token){try{localStorage.setItem('turfAuthAccountTokenV1',token);}catch(e){}}
  if(profile){try{localStorage.setItem('turfAuthCachedProfileV1',JSON.stringify(profile));}catch(e){}}
