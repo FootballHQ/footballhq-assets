@@ -520,8 +520,8 @@ function burstEffects(ctx,s,dt){
   px; 850px thumb is pixel-identical at final size, no per-frame
   high-quality downscale of the original while it slides/pulls up*/
 function heroImg(s){if(s.__heroImg)return s.__heroImg;const im=s.image;
- if(!im||!im.height||im.height<=850){s.__heroImg=im;return im}
- const c=document.createElement('canvas');c.height=850;c.width=Math.round(850*im.width/im.height);
+ if(!im||!im.height||im.height<=500){s.__heroImg=im;return im}
+ const c=document.createElement('canvas');c.height=500;c.width=Math.round(500*im.width/im.height);
  const g=c.getContext('2d');g.imageSmoothingEnabled=true;try{g.imageSmoothingQuality='high'}catch(e){}
  g.drawImage(im,0,0,c.width,c.height);s.__heroImg=c;return c}
 function hero(ctx,s,dt,t){
@@ -530,13 +530,18 @@ function hero(ctx,s,dt,t){
  ctx.save();ctx.beginPath();ctx.roundRect(-w/2,-h/2,w,h,9);ctx.clip();let xx=-w+((dt%2.7)/2.7)*w*3,g=ctx.createLinearGradient(xx-80,-h/2,xx+95,h/2);g.addColorStop(0,'#ffffff00');g.addColorStop(.44,'#ffffff00');g.addColorStop(.52,p.light+'4d');g.addColorStop(.62,'#ffffff00');g.addColorStop(1,'#ffffff00');ctx.fillStyle=g;ctx.fillRect(-w/2,-h/2,w,h);ctx.restore();ctx.restore();
  const show=smooth((dt-1.04)/.65);if(show<=0)return;
  if(!s.__panel)buildPanel(s); /*v169*/
+ /*v187: the whole stats block is drawn once and then just slid in. Drawing
+   numbers, bars and two full-screen layers every frame stuttered in Safari*/
+ if(!s.__stats)s.__stats=__layer(600,H,c=>{
+  if(s.__shadow)c.drawImage(s.__shadow,0,0,W,H);
+  if(s.__panel)c.drawImage(s.__panel,0,0,W,H);
+  if(s.hasRating)txt(c,String(Math.round(card.overall)),62,261,88,p.light,'700','left');
+  const y0=s.__statY0,colW=184;s.statList.forEach(([k,v],i)=>{const sx=62+(i%2)*(colW+13),sy=y0+Math.floor(i/2)*39;
+   if(s.__statLabels&&s.__statLabels[i])c.drawImage(s.__statLabels[i],sx,sy-9,colW,26);
+   txt(c,String(Math.round(v)),sx+colW,sy,23,p.light,'700','right');rect(c,sx,sy+13,Math.max(1,colW*clamp(v/100)),4,2,p.accent)})});
  ctx.save();ctx.globalAlpha=show;
- if(s.__shadow)ctx.drawImage(s.__shadow,0,0,W,H);
  let x=62-(1-show)*24;
- if(s.__panel)ctx.drawImage(s.__panel,x-62,0,W,H);
- const hasRating=s.hasRating;if(hasRating){let rating=Math.round(card.overall*out((dt-1.3)/.65));txt(ctx,String(rating),x,261,88,p.light,'700','left')}
- let statList=s.statList;
- const y0=s.__statY0,cols=2,rowH=39,colW=184;for(let i=0;i<statList.length;i++){let [k,v]=statList[i],sx=x+(i%cols)*(colW+13),sy=y0+Math.floor(i/cols)*rowH,progress=out((dt-1.45-i*.065)/.73);ctx.save();ctx.globalAlpha*=progress;if(s.__statLabels&&s.__statLabels[i])ctx.drawImage(s.__statLabels[i],sx,sy-9,colW,26);txt(ctx,String(Math.round(v*progress)),sx+colW,sy,23,p.light,'700','right');rect(ctx,sx,sy+13,Math.max(1,colW*clamp(v/100)*progress),4,2,p.accent);ctx.restore()}
+ if(s.__stats)ctx.drawImage(s.__stats,x-62,0,600,H);
  if(card.rarity.toLowerCase()==='signature'){let u=out((dt-2.35)/1.3);ctx.save();ctx.globalAlpha*=u;ctx.beginPath();ctx.rect(x,477,375*u,46);ctx.clip();if(s.autograph)ctx.drawImage(s.autograph,x,478,329,44);else txt(ctx,'SIGNATURE EDITION',x,495,27,p.light,'700','left');ctx.restore()}
  ctx.restore();
 }
