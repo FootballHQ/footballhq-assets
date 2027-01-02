@@ -65,4 +65,6 @@ Runtime path: `v88-36/cards/002/`
 039 The Command Center — Obsidian
 040 Coach Circuit — Signature Edition — Signature
 
+2027-01-01: new card design approved by Caleb and made live (Set 001 layout, night-stadium background). Names, rarities and numbers unchanged.
+
 Do not redesign or rename Set 002 without an explicit new approval pass.
