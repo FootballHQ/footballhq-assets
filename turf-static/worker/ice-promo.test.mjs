@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {ICE_CATALOG,iceCatalogVisible,pickIceBonus,iceReward} from './ice-promo.js';
+const start='2027-01-01T00:00:00Z',end='2027-01-02T00:00:00Z',now=Date.parse(start)+1;
+const cfg={TURF_ICE_CATALOG_ENABLED:'1',TURF_ICE_ENABLED:'1',TURF_ICE_START:start,TURF_ICE_END:end,TURF_ICE_CHANCE:'0.005',TURF_ICE_ELIGIBLE_PACKS:'rookie_cards'};
+const rng=(...a)=>()=>a.shift();
+test('ten unique ICE IDs; all displayed as TR',()=>{assert.equal(ICE_CATALOG.length,10);assert.equal(new Set(ICE_CATALOG.map(c=>c.id)).size,10);assert.ok(ICE_CATALOG.every(c=>c.set==='ICE'&&c.ratingLabel==='TR'&&!c.trialsPlayable));assert.equal(ICE_CATALOG.at(-1).overall,97)});
+test('default off and ownership retained after promo',()=>{assert.equal(pickIceBonus({},'rookie_cards',now,()=>{throw Error('must not roll')}),null);assert.equal(iceCatalogVisible({},[]),false);assert.equal(iceCatalogVisible({},['ice-001']),true);assert.equal(iceCatalogVisible(cfg,[]),true)});
+test('bad config, ineligible packs, end-exclusive window',()=>{for(const c of [{...cfg,TURF_ICE_CHANCE:'1'},{...cfg,TURF_ICE_START:''},{...cfg,TURF_ICE_ELIGIBLE_PACKS:'rookie_cards,free_daily'}])assert.equal(pickIceBonus(c,'rookie_cards',now,()=>0),null);assert.equal(pickIceBonus(cfg,'free_daily',now,()=>0),null);assert.equal(pickIceBonus(cfg,'rookie_cards',Date.parse(end),()=>0),null)});
+test('independent 0.5% gate; rarity exact boundaries',()=>{assert.equal(pickIceBonus(cfg,'rookie_cards',now,rng(.005)),null);for(const [r,v] of [['rare',0],['epic',.40],['legendary',.70],['obsidian',.88],['signature',.97]])assert.equal(pickIceBonus(cfg,'rookie_cards',now,rng(0,v,0)).rarity,r)});
+test('server reward uses canonical id and duplicate result',()=>{const card=ICE_CATALOG[9];assert.equal(iceReward(card,[],225).duplicate,false);assert.equal(iceReward(card,[card.id],225).duplicateCoins,225);assert.throws(()=>iceReward({id:'fake'},[],0))});
