@@ -5235,7 +5235,7 @@ function teamLogoHTML(team) {
   }
 
   const src = "https://a.espncdn.com/i/teamlogos/nfl/500/" + id + ".png";
-  return `<img class="team-logo" src="${src}" alt="${escapeHTML(code)} logo" loading="lazy" onerror="this.src='${nflShield}'">`;
+  return `<img class="team-logo" src="${src}" alt="${escapeHTML(code)} logo" loading="lazy" onerror="this.onerror=function(){this.onerror=null;this.style.display='none'};this.src='${nflShield}'">`; /*no endless retry if both logos fail*/
 }
 
 

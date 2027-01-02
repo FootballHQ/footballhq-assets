@@ -61,17 +61,19 @@ window.MutationObserver=function(cb){var pending=[],timer=0,obs;
    try{cb(recs,obs)}catch(e){}}}
  obs=new MO(function(recs){window.__TURF_GLITCH__.observerCalls++; /*v164 defer in cinematic*/
   if(pending.length<200)pending=pending.concat(recs);
-  if(!timer)timer=setTimeout(deliver,1500)});/*v149*/
+  if(!timer)timer=setTimeout(deliver,250)});/*v184 was 1500: pages rearranged a second late*/
  return obs};
 window.MutationObserver.prototype=MO.prototype;
-var raf=window.requestAnimationFrame.bind(window),rafLast=new WeakMap();
+var raf=window.requestAnimationFrame.bind(window),rafLast=new WeakMap(),rafOld=new WeakMap();
 window.__TURF_GLITCH__.rafThrottled=0;
-var rafExempt=new WeakSet(); /*v164 cinematic tick exempt from 500ms cap*/
+/*v184: the 500ms cap used to hit EVERY animation loop (2 frames a second).
+  It now only slows the old self-repeating page-sweep loops.*/
+var OLD_SWEEP=/assert|homeOrder|lastRun|v96-collapsed|v70a-game-open|fhqShopPage/;
 window.requestAnimationFrame=function(cb){
  if(typeof cb!=='function')return raf(cb);
- if(window.__TURF_RAF_EXEMPT_CAPTURE__>0){window.__TURF_RAF_EXEMPT_CAPTURE__--;
-  rafExempt.add(cb);return raf(cb)}
- if(rafExempt.has(cb))return raf(cb);
+ var old=rafOld.get(cb);
+ if(old===undefined){old=OLD_SWEEP.test(Function.prototype.toString.call(cb));rafOld.set(cb,old)}
+ if(!old)return raf(cb);
  var now=performance.now(),last=rafLast.get(cb)||0;
  if(now-last<500){window.__TURF_GLITCH__.rafThrottled++;
   return setTimeout(function(){rafLast.set(cb,performance.now());raf(cb)},500-(now-last))}
@@ -93,6 +95,10 @@ html body #turfPackReveal *,html body #fhqPackOverlay *,
 html body .tpr-pull,html body .tpr-single,html body .tpr-tear,html body .tpr-back{
  animation-duration:.8s!important}
 html{scrollbar-gutter:stable!important;overflow-y:scroll!important}
+/*v184: no second scrollbar behind an open pack*/
+html:has(#turfPackReveal.open){overflow:hidden!important}
+/*v184: this extra hero logo never appeared before (its painter ran too late); keep the page as it was*/
+html body #turfLogoSlotHome#turfLogoSlotHome{display:none!important}
 /* logo + brand geometry locked: no 220<->238 resize */
 html body #fhqSidebar .fhq-brand{height:102px!important;min-height:102px!important;max-height:102px!important;overflow:hidden!important;flex:none!important}
 html body #fhqSidebar .fhq-brand img{width:238px!important;height:82px!important;min-width:238px!important;max-width:238px!important;object-fit:contain!important;display:block!important}
@@ -29050,7 +29056,8 @@ body.turf-paused #turfPackReveal *,body.turf-paused #fhqPackOverlay *{
 </style>
 <style id="turf-v5-pack-ui">
 html body #turfPackReveal .tpr-v5-card{width:min(1180px,97vw)!important;max-width:97vw!important;max-height:calc(100dvh - 24px)!important;overflow:auto!important;padding:15px!important}
-html body #turfPackReveal .tpr-v5-canvas{display:block!important;width:min(100%,calc((100dvh - 220px)*1.7778));height:auto;aspect-ratio:16/9;margin:auto;border:1px solid #304b61;border-radius:12px;background:#02060c;touch-action:pan-y}
+html body #turfPackReveal.open{padding:12px!important}
+html body #turfPackReveal .tpr-v5-canvas{display:block!important;width:min(100%,calc((100dvh - 250px)*1.7778));height:auto;aspect-ratio:16/9;margin:auto;border:1px solid #304b61;border-radius:12px;background:#02060c;touch-action:pan-y}
 html body #turfPackReveal .tpr-v5-canvas:focus-visible{outline:2px solid #75dfff;outline-offset:2px}
 html body #turfPackReveal .tpr-v5-hint{color:#a1b7c9;font-size:12px;font-weight:500;text-align:center;margin:9px 0}
 html body #turfPackReveal .tpr-v5-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
@@ -39835,9 +39842,11 @@ window.__TURF_V179_NAV_ASSERT__=assert;
 const nativeRaf=(window.__TURF_V5_NATIVE__&&window.__TURF_V5_NATIVE__.raf)||
  window.requestAnimationFrame.bind(window);
 let rafOn=false,mo=null,moQueued=false;
-function rafLoop(){if(!intent||Date.now()>until){rafOn=false;return}
+let rafEnd=0; /*v184: was every frame for 10 minutes after any menu click*/
+function rafLoop(){if(!intent||Date.now()>until||Date.now()>rafEnd){rafOn=false;return}
  assert();nativeRaf(rafLoop)}
 function armFast(){
+ rafEnd=Date.now()+3000;
  if(!rafOn){rafOn=true;nativeRaf(rafLoop)}
  if(!mo){try{mo=new MutationObserver(()=>{
    if(moQueued||!intent||Date.now()>until)return;
