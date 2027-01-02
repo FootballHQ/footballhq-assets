@@ -47,7 +47,7 @@ function bolt(ctx,x1,y1,x2,y2,seed,accent,a){
   3 full-screen 2048px blends every frame -- halfway tear freeze)*/
 const _bgs=new WeakMap();let _bgNone=null;
 function bgLayer(arena){const key=arena||null;let hit=key?_bgs.get(key):_bgNone;if(hit)return hit;
- const c=document.createElement('canvas');c.width=1920;c.height=1080;const g=c.getContext('2d');g.scale(2,2);
+ const c=document.createElement('canvas');c.width=960;c.height=540;const g=c.getContext('2d');
  g.fillStyle='#03080f';g.fillRect(0,0,W,H);
  if(arena)g.drawImage(arena,0,0,W,H);
  g.fillStyle='rgba(0,4,12,.37)';g.fillRect(0,0,W,H);

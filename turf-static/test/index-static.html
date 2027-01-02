@@ -97,6 +97,11 @@ html body .tpr-pull,html body .tpr-single,html body .tpr-tear,html body .tpr-bac
 html{scrollbar-gutter:stable!important;overflow-y:scroll!important}
 /*v184: no second scrollbar behind an open pack*/
 html:has(#turfPackReveal.open){overflow:hidden!important}
+/*v186: buttons light up under the mouse*/
+html body #turfPackConfirm button,html body #turfPackReveal .tpr-actions button{cursor:pointer}
+html body #turfPackConfirm button:hover:not(:disabled),html body #turfPackReveal .tpr-actions button:hover:not(:disabled),
+html body #turfPackConfirm button:focus-visible,html body #turfPackReveal .tpr-actions button:focus-visible{
+ filter:brightness(1.35)!important;outline:3px solid #8fe6ff!important;outline-offset:2px!important;box-shadow:0 0 22px rgba(94,214,255,.75)!important}
 /*v184: this extra hero logo never appeared before (its painter ran too late); keep the page as it was*/
 html body #turfLogoSlotHome#turfLogoSlotHome{display:none!important}
 /* logo + brand geometry locked: no 220<->238 resize */
@@ -29063,7 +29068,7 @@ html body #turfPackReveal .tpr-v5-hint{color:#a1b7c9;font-size:12px;font-weight:
 html body #turfPackReveal .tpr-v5-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 html body #turfPackReveal .tpr-v5-actions [hidden],html body #turfPackReveal .tpr-v5-hint[hidden]{display:none!important}
 html body #turfPackReveal .tpr-rowactions{flex-wrap:wrap}
-</style><script src="pack-v5/pack-open.js?v=181"></script><script src="pack-v5/carousel.js?v=181"></script><script src="pack-v5/row-render.js?v=181"></script><script src="pack-v5/polish.js?v=181"></script><script src="pack-v5/review-only/fire-reveal.js?v=181"></script><script src="pack-v5/review-only/storm-reveal.js?v=181"></script><script src="pack-v5/integration.js?v=185"></script>
+</style><script src="pack-v5/pack-open.js?v=186"></script><script src="pack-v5/carousel.js?v=181"></script><script src="pack-v5/row-render.js?v=181"></script><script src="pack-v5/polish.js?v=181"></script><script src="pack-v5/review-only/fire-reveal.js?v=181"></script><script src="pack-v5/review-only/storm-reveal.js?v=181"></script><script src="pack-v5/integration.js?v=186"></script>
 <script id="turf-packopen">
 /* TURF pack purchase (static): six packs, exact prices/odds, coins deducted
    from the local profile, cards granted + persisted to Locker/Collections.
@@ -29252,10 +29257,8 @@ function rowHTML(pack,pulls,coins,revealed){
   '<div class="tpr-row" data-count="'+pulls.length+'">'+slots+'</div>'+
   '<div class="tpr-actions tpr-rowactions"'+(revealed?'':' hidden')+'>'+
   '<button type="button" data-tpr="again"'+(coins<pack.price?' disabled':'')+'>'+
-  (coins<pack.price?'NEED '+(pack.price-coins).toLocaleString()+' MORE':'OPEN ANOTHER \u00b7 '+pack.price.toLocaleString())+'</button>'+
-  '<button type="button" class="secondary" data-tpr="binder">VIEW BINDER</button>'+
-  '<button type="button" class="secondary" data-tpr="home">HOME</button>'+
-  '<button type="button" class="secondary" data-tpr="done">BACK TO SHOP</button></div>'+
+  (coins<pack.price?'NEED '+(pack.price-coins).toLocaleString()+' MORE':'OPEN ANOTHER')+'</button>'+
+  '<button type="button" class="secondary" data-tpr="done">DONE</button></div>'+
   '<div class="tpr-actions tpr-revealall"'+(revealed?' hidden':'')+'>'+
   '<button type="button" data-tpr="revealall">REVEAL ALL</button></div></div>';
 }
