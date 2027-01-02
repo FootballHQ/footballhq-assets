@@ -19,9 +19,14 @@ function mount({overlay,pack,pulls,coins,ready,load,statsFor,sfx,muted,setMuted,
  const fit=P.fitCanvas?P.fitCanvas(canvas):null; /*v176 retina backing*/
  const quality=P.quality(canvas,{threshold:14,required:3}); /*v177 shed particles sooner*/
  ctx.imageSmoothingEnabled=true;try{ctx.imageSmoothingQuality='high'}catch(e){} /*v177 sharp downscale, was browser-default low*/
+ /*v185: animate at 960x540 (full retina size dropped frames and froze on
+   Mac laptops); still frames are drawn sharp again afterwards*/
+ function smooth_(){ctx.imageSmoothingEnabled=true;try{ctx.imageSmoothingQuality='high'}catch(e){}}
+ function lowRes(){if(canvas.width!==960){canvas.width=960;canvas.height=540;smooth_()}}
+ function sharp(){const w=canvas.width;if(P.fitCanvas)P.fitCanvas(canvas);if(canvas.width!==w)smooth_()}
  const touch=()=>root.matchMedia?.('(pointer:coarse)').matches;
  function updateSound(){sound.textContent=muted()?'SOUND OFF':'SOUND ON';sound.setAttribute('aria-pressed',String(muted()))}
- function paint(s){ROW.draw(ctx,{cards,images:assets,arena,seen:s.seen,position:s.index})}
+ function paint(s){sharp();ROW.draw(ctx,{cards,images:assets,arena,seen:s.seen,position:s.index})}
  function update(s){if(closed)return;let isReady=s.phase==='ready',busy=['opening','sliding','revealing'].includes(s.phase);
    status.textContent=(busy&&s.phase==='opening'?'Opening pack…':'Card '+(s.index+1)+' of '+cards.length)+' · Balance: '+Number(coins).toLocaleString()+' TURF Coins';
    hint.hidden=!(busy||isReady);hint.textContent=touch()?(busy?'Tap Skip Animation to advance.':cards.length===1?'Finish pack to view results.':'Swipe left or right to browse cards.'):(busy?'Hold ← or → to skip animations · B to exit':s.canFinish&&!s.canNext?'→ to view results · ← to browse · B to exit':'Use ← and → to browse · Hold either to skip · B to exit');
@@ -46,29 +51,19 @@ function mount({overlay,pack,pulls,coins,ready,load,statsFor,sfx,muted,setMuted,
    /*v178 prewarm key phases on a scratch canvas (tear/burst/stats caches,
      sprites, panel layers) so first use mid-animation cannot freeze it;
      main canvas never flashes a future frame*/
+   lowRes();
    if(!skipInitial){try{draw(0);
-     if(prewarm&&prewarm.length){if(!scratch){scratch=document.createElement('canvas');scratch.width=canvas.width;scratch.height=canvas.height;
+     if(prewarm&&prewarm.length){if(!scratch){scratch=document.createElement('canvas');scratch.width=960;scratch.height=540;
        scratchCtx=scratch.getContext('2d',{alpha:false});scratchCtx.imageSmoothingEnabled=true;try{scratchCtx.imageSmoothingQuality='high'}catch(e){}}
       for(const pt of prewarm)draw(pt,scratchCtx)}
     }catch(e){console.warn('TURF V5 prewarm',e);stop('error');return{skip:()=>{},cancel:()=>{}}}}
    if(audioSrc&&!muted()){try{audio=sfx(audioSrc,rate);currentAudio=audio}catch{}}
-   started=performance.now();let acc=0,lastT=0,prevT=0,lastFrame=started; /*v178*/
+   started=performance.now();let prevT=0,lastFrame=started;
    function tick(now){if(!active)return;if(!overlay.classList.contains('open')){cancel();return}
      if(last)quality.observeGap?.(now-last);lastFrame=now; /*v178 gap sheds particles*/
-     /*v177 ROOT CAUSE of stuck pack: v176 clamped frame dt to 50ms, so on a
-       busy Safari main thread (raf gaps 100-500ms from legacy observers)
-       animation time crawled at a fraction of wall time -- pack hung
-       floating behind the cards, nothing moved -- and the watchdog was
-       re-armed every frame so it never rescued. Now: smooth clamped clock
-       when frames flow, but never fall more than 300ms behind wall time,
-       and the watchdog below is absolute, never re-armed.*/
-     if(lastT)acc+=Math.min(now-lastT,50);lastT=now;
-     /*v178 smooth catch-up: after a freeze, advance at most half the
-       frozen gap (min 120ms) per frame toward wall time instead of
-       jumping the whole gap at once (freeze -> glitch away)*/
-     const want=Math.min(duration,Math.max(acc,now-started-600)/1000);
-     const cap=Math.max(0.12,(now-(tick.lastNow||now))/2000);tick.lastNow=now;
-     const t=Math.max(prevT,Math.min(want,prevT+cap));prevT=t;
+     /*v185: follow the clock, so the picture stays with the sound; a slow
+       computer skips frames instead of playing in slow motion*/
+     const t=Math.max(prevT,Math.min(duration,(now-started)/1000));prevT=t;
      if(last)maxGap=Math.max(maxGap,now-last);last=now;
      if(t>=duration){if(finalFrame)try{draw(duration)}catch{}stop('complete');return}
      let before=performance.now();try{draw(t)}catch(e){console.warn('TURF V5 draw',e);stop('error');return}
@@ -96,7 +91,7 @@ function mount({overlay,pack,pulls,coins,ready,load,statsFor,sfx,muted,setMuted,
  const preload=Promise.all([stagePreload,...Object.values(artReady),...promoJobs]);
  function open(n,done){
    let active=true,inner=null,timer=null;
-   try{OPEN.render(ctx,0.01,{theme,pack:packArt,arena,count:n,premiumSlots:rarities,lowQuality:false})}catch(e){} /*v176 pack visible instantly, never blank*/
+   try{lowRes();OPEN.render(ctx,0.01,{theme,pack:packArt,arena,count:n,premiumSlots:rarities,lowQuality:false})}catch(e){} /*v176 pack visible instantly, never blank*/
    const start=()=>{if(!active||inner)return;clear(timer);inner=job({duration:OPEN.DURATION,done,audioSrc:'pack-v5/opening.mp3',prewarm:[1.8,2.6],draw:(t,c)=>OPEN.render(c||ctx,t,{theme,pack:packArt,arena,count:n,premiumSlots:rarities,lowQuality:quality.low})})}; /*v178*/
    timer=timeout(start,400);stagePreload.then(start,start); /*v176 rip starts <=400ms; cards load during it*/
    return{skip(){if(!active)return;if(inner)inner.skip();else{active=false;clear(timer);done('skip')}},cancel(){if(!active)return;active=false;clear(timer);inner?.cancel()}};
@@ -144,10 +139,10 @@ function mount({overlay,pack,pulls,coins,ready,load,statsFor,sfx,muted,setMuted,
    try{const card=statsFor(c),cap=rarity[0].toUpperCase()+rarity.slice(1);if(isPromo)card.rarity=cap;
      const scene=engine.createScene({card,image:assets[c.art],logo:isIce?assets.iceLogo:isFire?assets.fireLogo:isStorm?assets.stormLogo:assets.logo,background:isIce?assets.iceArena:isFire?assets.fireArena:isStorm?assets.stormArena:arena,signature:assets.iceSignature});
      preparedScenes[index]=scene;
-     if(!scratch){scratch=document.createElement('canvas');scratch.width=canvas.width;scratch.height=canvas.height;
+     if(!scratch){scratch=document.createElement('canvas');scratch.width=960;scratch.height=540;
        scratchCtx=scratch.getContext('2d',{alpha:false});scratchCtx.imageSmoothingEnabled=true;try{scratchCtx.imageSmoothingQuality='high'}catch(e){}}
-     engine.draw(scratchCtx,scene,Math.min(scene.duration-0.01,(scene.burst||1)+1.6),canvas.width,canvas.height);
-     engine.draw(scratchCtx,scene,scene.duration-0.01,canvas.width,canvas.height);
+     engine.draw(scratchCtx,scene,Math.min(scene.duration-0.01,(scene.burst||1)+1.6),960,540);
+     engine.draw(scratchCtx,scene,scene.duration-0.01,960,540);
    }catch(e){}}
  cards.forEach((c,i)=>{const go=()=>timeout(()=>{if(!closed)prepareScene(c,i)},60+i*90);
    if(assets[c.art])go();else artReady[c.art]?.then(go,go)});
