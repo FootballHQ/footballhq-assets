@@ -141,7 +141,7 @@ function fhq8846InstallRoyalObsidian(){
   try{
     if(window.FHQ_V85_CARD_IMAGES){
       window.FHQ_V85_CARD_IMAGES.tg020=
-        'https://turftrials.com/v88-36/cards/001/tg020.png?v=9101';
+        'https://turftrials.com/v88-36/cards/001/tg020.webp?v=9101';
     }
   }catch(e){}
 }

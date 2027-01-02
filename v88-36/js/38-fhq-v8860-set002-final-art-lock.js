@@ -4,7 +4,7 @@
    v88-36/js/38-fhq-v8860-set002-final-art-lock.js
 
    Requires the 40 standardized approved Set 002 PNGs uploaded to:
-   v88-36/cards/002/ts002-001.png ... ts002-040.png
+   v88-36/cards/002/ts002-001.webp ... ts002-040.png
 
    Scope:
    - Forces ALL Set 002 cards to the exact approved 720x1040 assets.

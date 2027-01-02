@@ -5,7 +5,7 @@
    LOCKED ASSET CONTRACT
    Legacy Set 001 keeps the existing exact-image registry.
    Set 002+ uses deterministic portrait assets:
-     ts002-001 -> v88-36/cards/002/ts002-001.png
+     ts002-001 -> v88-36/cards/002/ts002-001.webp
      ts003-017 -> v88-36/cards/003/ts003-017.png
 
    Every new set card asset must be a finished 720x1040 portrait card.

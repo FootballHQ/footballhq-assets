@@ -27,7 +27,7 @@
 
   function sidelineUrl(id){
     id=String(id||'');
-    return /^ts002-\d{3}$/.test(id) ? SET002_ROOT+id+'.png' : '';
+    return /^ts002-\d{3}$/.test(id) ? SET002_ROOT+id+'.webp' : '';
   }
 
   function gridironExactUrl(id){

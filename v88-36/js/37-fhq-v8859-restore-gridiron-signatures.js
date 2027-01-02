@@ -14,10 +14,10 @@
   var IDS={tg021:1,tg022:1,tg023:1,tg024:1};
   var BASE='https://footballhq.github.io/footballhq-assets/v88-36/cards/';
   var DIRECT={
-    tg021:BASE+'021-pylonix-signature-exact.png?v=9101',
-    tg022:BASE+'022-visorcore-signature-exact.png?v=9101',
-    tg023:BASE+'023-stadion-signature-exact.png?v=9101',
-    tg024:BASE+'024-footsu-signature-exact.png?v=9101'
+    tg021:BASE+'021-pylonix-signature-exact.webp?v=9101',
+    tg022:BASE+'022-visorcore-signature-exact.webp?v=9101',
+    tg023:BASE+'023-stadion-signature-exact.webp?v=9101',
+    tg024:BASE+'024-footsu-signature-exact.webp?v=9101'
   };
 
   function idOf(x){

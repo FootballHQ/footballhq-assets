@@ -524,7 +524,7 @@
   function installRoyalObsidian(){
     const map=window.FHQ_V85_CARD_IMAGES;
     if(!map) return;
-    map.tg020='https://turftrials.com/v88-36/cards/001/tg020.png?v=9101';
+    map.tg020='https://turftrials.com/v88-36/cards/001/tg020.webp?v=9101';
   }
   installRoyalObsidian();
   setTimeout(installRoyalObsidian,700);
